@@ -65,6 +65,14 @@ with sync_playwright() as p:
         confirm.click()
     first_control.wait_for()
     card.locator("#head").first.click(trial=True)
+
+    def wait_for_card(condition, target=card):
+        """A service may finish before HA delivers the resulting state to a client."""
+        target.page.wait_for_function(
+            condition, arg=target.element_handle(), timeout=6000, polling=75
+        )
+
+    wait_for_card("c => Object.keys(c.urls).length === 7")
     print("View opened", page.url.split("?")[0])
     print("Custom card", page.evaluate('!!customElements.get("ensemble-card")'))
     page.screenshot(path=str(OUT / "installed-room.png"))
@@ -94,11 +102,19 @@ with sync_playwright() as p:
             page.wait_for_timeout(14)
         client.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
         page.wait_for_timeout(370)
+        wait_for_card("c => !c.exit")
         actual = card.evaluate("c=>[c.page,c.stack.at(-1)?.[0]||null]")
         assert actual == ["atrium", want], actual
 
     swipe("#head", 210, "nav")
     swipe("#sheet .grab", -200, None)
+    # A touch on a menu item must work on the first try inside HA as well.
+    swipe("#head", 210, "nav")
+    card.locator('#sheet [data-a="go:apps"]').tap()
+    wait_for_card("c => c.page === 'apps' && !c.stack.length")
+    card.locator('#dock [data-a="home"]').tap()
+    wait_for_card("c => c.page === 'atrium' && !c.stack.length")
+    print("pass signed-in single tap after menu swipe")
     swipe("#dock", -201, "destination")
     assert card.evaluate("c=>c.d.version") == VERSION
     assert card.evaluate("""c=>c.d.pages.atrium.areas.join()==='atrium,galley'
@@ -146,8 +162,8 @@ with sync_playwright() as p:
     assert card.evaluate("c=>!c.d.pages.den.complete")
     tap("approve:den")
     tap("apply:den")
-    assert card.evaluate(
-        "c=>c.d.pages.den.complete && c.d.review.den.every(x=>x.status==='Assigned')"
+    wait_for_card(
+        "c => c.d.pages.den.complete && c.d.review.den.every(x => x.status === 'Assigned')"
     )
     print("pass signed-in entity approval, cancel, apply, refreshed scene")
     tap("back")
@@ -156,16 +172,17 @@ with sync_playwright() as p:
     card.locator("#stationNumber").fill("7-2")
     card.locator("#stationName").fill("Local test")
     tap("saveStation:atrium")
-    assert card.evaluate("c=>c.d.pages.atrium.av.favorites[0].number==='7-2'")
+    wait_for_card("c => c.d.pages.atrium.av.favorites[0]?.number === '7-2'")
     tap("editStation:atrium:7-2")
     tap("renameStation:atrium:7-2")
     card.locator("#stationName").fill("Local two")
     tap("saveStation:atrium")
-    assert card.evaluate("c=>c.d.pages.atrium.av.favorites[0].name==='Local two'")
+    wait_for_card("c => c.d.pages.atrium.av.favorites[0]?.name === 'Local two'")
     print("pass signed-in favorites setup and rename")
     tap("back")
     tap("back")
     tap("history")
+    wait_for_card("c => c.history?.length > 0")
     page.screenshot(path=str(OUT / "installed-history.png"))
     print("history", card.evaluate("c=>c.history?.length"))
     assert card.evaluate("c=>c.history?.[0].outcome==='success'")
@@ -192,6 +209,7 @@ with sync_playwright() as p:
     tap("pick:atrium")
     tap("start:atrium:netflix")
     card.locator('.pad[data-player="apple"]').first.wait_for(timeout=6000)
+    wait_for_card("c => c.media('atrium').dest === 'apple'", other)
     print(
         "Other display",
         other.evaluate('c=>[c.page,c.stack.length,c.media("atrium").dest]'),
@@ -227,16 +245,24 @@ with sync_playwright() as p:
         max(abs(l - r) for l, r in zip(x[1:], y[1:])) <= 2 for x, y in zip(live, html)
     ), (live, html)
     print("pass installed vs offline remote geometry, disabled audio and voice")
+
+    def expect_remote_command(key):
+        # Poll only the read-only history. Never retry a user command.
+        page.wait_for_function(
+            """async ({card, key}) => {
+                const history = await card.h.callWS({type: "ensemble/history"});
+                return history[0]?.item === key;
+            }""",
+            arg={"card": card.element_handle(), "key": key},
+            polling=100,
+            timeout=4000,
+        )
+
     touchpad = card.locator("#sheet .pad")
     touchpad.tap()
-    page.wait_for_timeout(260)
-    assert card.evaluate(
-        "async c=>(await c.h.callWS({type:'ensemble/history'}))[0].item==='ok'"
-    )
+    expect_remote_command("ok")
     tap("key:atrium:apple:back")
-    assert card.evaluate(
-        "async c=>(await c.h.callWS({type:'ensemble/history'}))[0].item==='back'"
-    )
+    expect_remote_command("back")
     tap("keyboard:atrium:apple")
     assert card.locator("#keys").is_visible()
     tap("back")
@@ -247,9 +273,7 @@ with sync_playwright() as p:
     assert other.evaluate("c=>c.stack.length===0")
     page.screenshot(path="evidence/installed-google.png")
     tap("key:atrium:google:home")
-    assert card.evaluate(
-        "async c=>(await c.h.callWS({type:'ensemble/history'}))[0].item==='home'"
-    )
+    expect_remote_command("home")
     print("pass installed Apple and Google remotes, keyboard and commands")
     # Match computed interaction styles as well as layout.
     for selector in [

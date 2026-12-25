@@ -26,6 +26,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install browser dependencies
+        id: browser
         run: |
           python -m pip install -r tests/requirements-browser.txt
           python -m playwright install --with-deps --only-shell chromium
@@ -42,9 +43,11 @@ jobs:
           # Fail here if a different version of Roboto would be selected.
           cmp "$fonts/Roboto_400Regular.ttf" "$(fc-match -f '%{file}' 'Roboto:style=Regular')"
           cmp "$fonts/Roboto_700Bold.ttf" "$(fc-match -f '%{file}' 'Roboto:style=Bold')"
-      - name: Check the starter, real HA frontend, interaction and design
+      - name: Check Python style
         run: |
           python -m ruff check .
           python -m ruff format --check .
-          python -B tests/run_regression.py
-          python -B tests/preview_smoke.py
+      - name: Check the starter, real HA frontend, interaction, design and standalone demo
+        # Keep reporting independent failures even when lint or font checks fail.
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: python -B tests/run_regression.py

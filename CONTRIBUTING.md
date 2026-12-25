@@ -68,10 +68,9 @@ python tests/run_regression.py
 python tests/validate_release.py
 ruff check .
 ruff format --check .
-python tests/preview_smoke.py
 ```
 
-The harness uses temporary HA storage and loopback with simulated entities. Leave the local test port free. All service doubles are registered only inside the temporary HA instance. The installed dashboard test starts a separate browser using short-lived lab accounts. No live credentials are needed. The runner exits on failure and writes the offline preview, snapshot and browser evidence under `tests/`. Run it on a clean distribution copy. Do not copy your real HA data into the test directory.
+The harness uses temporary HA storage and loopback with simulated entities. Leave the local test port free. All service doubles are registered only inside the temporary HA instance. The installed dashboard test starts a separate browser using short-lived lab accounts. No live credentials are needed. The runner writes the offline preview, snapshot and browser evidence under `tests/`. Independent checks continue after a failure. Check the log or GitHub job summary for every result. A failed prerequisite blocks its dependent checks, and any failure or blocked check gives a nonzero exit code. Run it on a clean distribution copy. Do not copy your real HA data into the test directory.
 
 | Check | Evidence |
 | --- | --- |
@@ -81,7 +80,8 @@ The harness uses temporary HA storage and loopback with simulated entities. Leav
 | `authenticated_ui.py` | Real HA UI and two users. Compare installed geometry, computed styles and remote behavior to the generated preview. |
 | `behavior.py` and `interaction_cases.js` | Offline state machine, active sources and complete ordered picker. Reject browser errors or network requests. |
 | `visual.py` | Nine viewports. Compare head and dock to the approved design, preserve responsive remote dimensions and reject the discarded control pattern. |
-| `gestures.py` | Touch, holds, dismissal, direction, horizontal navigation, slider and keyboard conflicts. |
+| `gestures.py` | Single taps after fast swipes, holds, dismissal, direction, horizontal navigation, slider and keyboard conflicts. |
+| `preview_smoke.py` | Phone and desktop checks of the committed offline demo. Run separately with `python tests/preview_smoke.py`. |
 | `stability.js` | Partial panel removal, chart identity, stale bulk confirmations, tuner eligibility, local day boundaries and gesture origins. |
 | `configurable_ui.py` | Alternative labels and dock, zero crop, mixed charts, refresh bursts, starter and readings-only pages. |
 

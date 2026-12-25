@@ -1,4 +1,4 @@
-"""Reproduce the release tests using two local Python environments and loopback HA."""
+"""Run independent regressions even if another suite fails. Use loopback HA only."""
 
 import os
 import subprocess
@@ -10,24 +10,63 @@ BROWSER = os.getenv("BROWSER_PYTHON", sys.executable)
 HA = os.getenv("HA", sys.executable)
 
 
-def run(python, script, **settings):
-    """Fail on any test failure. No account credentials are required."""
-    print(f"Checking {script} {settings}", flush=True)
-    env = {**os.environ, "ENSEMBLE_STARTER": "0", "ENSEMBLE_BROWSER": "0", **settings}
-    subprocess.run([python, "-Bu", script], cwd=HERE, env=env, check=True)
+def main() -> int:
+    """Report every result, including checks blocked by a missing prerequisite."""
+    (HERE / "evidence").mkdir(exist_ok=True)
+    results = {}
+
+    def run(name, python, script, *args, requires=None, **settings):
+        # Never reuse an old snapshot or HTML file after its producer failed.
+        if requires and results[requires] != "PASS":
+            results[name] = f"BLOCKED by {requires}"
+            return
+        print(f"Checking {name} ({script})", flush=True)
+        env = {
+            **os.environ,
+            "ENSEMBLE_STARTER": "0",
+            "ENSEMBLE_BROWSER": "0",
+            **settings,
+        }
+        try:
+            subprocess.run(
+                [python, "-Bu", script, *args], cwd=HERE, env=env, check=True
+            )
+        except subprocess.CalledProcessError as exc:
+            results[name] = f"FAIL (exit {exc.returncode})"
+        except OSError as exc:
+            print(f"Could not start {name}: {exc}", flush=True)
+            results[name] = "FAIL (launch)"
+        else:
+            results[name] = "PASS"
+
+    run("Build", sys.executable, "../build.py", "--check")
+    run("Profiles", HA, "profiles.py")
+    run("Profile updates", HA, "profile_updates.py")
+    run("Starter", HA, "ha_integration_lab.py", ENSEMBLE_STARTER="1")
+    run("HA integration", HA, "ha_integration_lab.py")
+    run("Generate preview", BROWSER, "generate_preview.py", requires="HA integration")
+    run(
+        "Signed-in dashboard",
+        HA,
+        "ha_integration_lab.py",
+        requires="Generate preview",
+        ENSEMBLE_BROWSER="1",
+    )
+    for suite in ("behavior", "visual", "gestures", "configurable_ui"):
+        run(suite, BROWSER, f"{suite}.py", requires="Generate preview")
+
+    # This check uses the committed Pages demo, independent of the lab snapshot.
+    run("Standalone demo", BROWSER, "preview_smoke.py")
+    rows = ["## Ensemble simulation", "", "| Check | Result |", "| --- | --- |"]
+    rows.extend(f"| {name} | {result} |" for name, result in results.items())
+    summary = "\n".join(rows)
+    print(summary, flush=True)
+    if path := os.getenv("GITHUB_STEP_SUMMARY"):
+        with Path(path).open("a", encoding="utf-8") as output:
+            print(summary, file=output)
+
+    return int(any(result != "PASS" for result in results.values()))
 
 
 if __name__ == "__main__":
-    (HERE / "evidence").mkdir(exist_ok=True)
-    subprocess.run(
-        [sys.executable, "-B", "build.py", "--check"], cwd=HERE.parent, check=True
-    )
-    run(HA, "profiles.py")
-    run(HA, "profile_updates.py")
-    run(HA, "ha_integration_lab.py", ENSEMBLE_STARTER="1")
-    run(HA, "ha_integration_lab.py")
-    run(BROWSER, "generate_preview.py")
-    run(HA, "ha_integration_lab.py", ENSEMBLE_BROWSER="1")
-    for suite in ["behavior.py", "visual.py", "gestures.py", "configurable_ui.py"]:
-        run(BROWSER, suite)
-    print("All suites passed", flush=True)
+    raise SystemExit(main())

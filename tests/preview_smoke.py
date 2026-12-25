@@ -60,13 +60,13 @@ def exercise(browser, width, height, touch):
     tab.goto(DEMO_URL)
     card = tab.locator("ensemble-card")
     card.get_by_text("The Mainstay", exact=True).first.wait_for()
-    tab.wait_for_function("Object.keys(ui.urls).length === 7")
+    tab.wait_for_function("() => Object.keys(ui.urls).length === 7")
     verify_configuration(tab.evaluate("ui.d"))
     card.locator(".playing").first.click()
     card.locator(".pad").wait_for()
     assert card.locator(".remoteBtns button").count() == 5
     card.locator(".pad").click()
-    tab.wait_for_function("historyRows[0]?.item === 'ok'")
+    tab.wait_for_function("() => historyRows[0]?.item === 'ok'")
     tab.keyboard.press("Escape")
     card.locator(".pad").wait_for(state="detached")
     for title in ("The Retreat", "The Study", "The Lounge"):
@@ -74,7 +74,7 @@ def exercise(browser, width, height, touch):
         tab.wait_for_function("title => ui.$('h1')?.textContent === title", arg=title)
     card.locator('#dock [data-a="go:apps"]').click()
     card.get_by_text("Overview", exact=True).first.click()
-    tab.wait_for_function("ui.$('#toast').textContent.includes('Local shortcut')")
+    tab.wait_for_function("() => ui.$('#toast').textContent.includes('Local shortcut')")
     assert tab.url == DEMO_URL
     tab.reload()
     card.get_by_text("The Mainstay", exact=True).first.wait_for()

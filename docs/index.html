@@ -10213,7 +10213,7 @@ class Gestures {
     });
   }
 
-  /** Handle native scrolling when no pointerup reaches the card. */
+  /** Keep card swipes separate from native scrolling and its momentum. */
   bindTouchFallback(root) {
     // A browser that takes over a native scroll sends pointercancel. Only
     // those touches reach this fallback. A handled pointerup clears it.
@@ -10232,6 +10232,20 @@ class Gestures {
         this.touch = this.g || this.gesture(t.clientX, t.clientY, e.target);
       },
       { passive: true },
+    );
+    // A fast swipe can leave Chromium tracking a fling even on a fixed
+    // surface. The next tap then stops the fling instead of clicking a button.
+    // Claim only drags on fixed surfaces. Scrollable lists and sliders keep
+    // their native behavior, including pointercancel and the fallback below.
+    root.addEventListener(
+      "touchmove",
+      (e) => {
+        const g = this.g;
+        if (!e.cancelable || e.touches.length !== 1 || !g || g.range || !g.up || !g.down) return;
+        const t = e.touches[0];
+        if (Math.hypot(t.clientX - g.x, t.clientY - g.y) >= 10) e.preventDefault();
+      },
+      { passive: false },
     );
     root.addEventListener(
       "touchcancel",

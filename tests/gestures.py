@@ -14,11 +14,28 @@ with sync_playwright() as p:
     client = page.context.new_cdp_session(page)
     page.goto(PREVIEW.as_uri())
     wait = page.wait_for_timeout
-    wait(465)
+    page.locator("#scene .slide").first.wait_for()
+    page.evaluate("() => document.fonts.ready")
     js = page.evaluate
-    js(
-        """()=>{window.events=[];for(let t of ['pointerdown','pointerup','pointercancel','touchstart','touchend','animationend','click'])ui.shadowRoot.addEventListener(t,e=>events.push([t,e.target.className+'',e.clientY??e.changedTouches?.[0]?.clientY,Math.round(performance.now())]));let v=ui.vertical.bind(ui);ui.vertical=(g,d)=>{events.push(['vertical',d,g.page,ui.page,g.sheet?.[0],ui.stack.at(-1)?.[0],g.up,g.down,!!ui.exit,Math.round(performance.now())]);v(g,d)}}"""
-    )
+    # Observe input at the card boundary. A touch can reach the intended control
+    # without producing a click, or a click can be delivered twice.
+    js("""() => {
+        window.events = [];
+        window.actions = [];
+        const act = ui.act.bind(ui);
+        ui.act = (action, ...args) => {
+            actions.push(action);
+            return act(action, ...args);
+        };
+        for (const type of ["pointerdown", "pointerup", "pointercancel",
+                            "touchstart", "touchend", "animationend", "click"]) {
+            ui.shadowRoot.addEventListener(type, event => events.push([
+                type, event.target.closest("button")?.dataset.a || event.target.className + "",
+                event.clientY ?? event.changedTouches?.[0]?.clientY,
+                Math.round(performance.now())
+            ]));
+        }
+    }""")
 
     def wait_until(predicate, timeout_ms):
         """Poll externally without asking the page to evaluate a string under CSP."""
@@ -32,14 +49,15 @@ with sync_playwright() as p:
     def diag():
         print(
             js(
-                """({events:events.slice(-10), sheet:ui.stack.at(-1)?.[0],
+                """({events:events.slice(-10), actions:actions.slice(-4),
+                    page:ui.page, sheet:ui.stack.at(-1)?.[0],
                     scrollTop:ui.$('#sheet .body')?.scrollTop,
                     exit:ui.exit?.playState, ms:Math.round(performance.now())})"""
             ),
             flush=True,
         )
 
-    def swipe(x, y, dx, dy):
+    def swipe(x, y, dx, dy, *, fast=False):
         for i in range(8):
             client.send(
                 "Input.dispatchTouchEvent",
@@ -50,12 +68,12 @@ with sync_playwright() as p:
                     ],
                 },
             )
-            wait(14)
+            wait(5 if fast else 14)
         client.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
-        wait(355)
-        if js("!!ui.exit"):
-            diag()
-            wait_until("!ui.exit", 1550)
+        # Test rapid follow-up input while also allowing slower renderers to
+        # complete dismissal. Never retry a missed tap or issue a second action.
+        wait(230 if fast else 355)
+        wait_until("!ui.exit", 2000)
 
     def check(k, kind=None):
         r = js("[ui.page,ui.stack.at(-1)?.[0]||null,ui.stack.length]")
@@ -76,7 +94,7 @@ with sync_playwright() as p:
             }, {once: true});
         }""")
 
-    def at(sel, dy, *, verify_target=False):
+    def at(sel, dy, *, verify_target=False, fast=False):
         rect = page.locator(sel).last.bounding_box()
         assert rect, sel
         x = rect["x"] + rect["width"] * 0.56
@@ -89,11 +107,23 @@ with sync_playwright() as p:
             if not hit:
                 diag()
                 raise AssertionError(("Swipe target obscured", sel, x, y))
-        swipe(x, y, 0, dy)
+        swipe(x, y, 0, dy, fast=fast)
 
     def tap(a):
         page.locator('[data-a="' + a + '"]:visible').last.tap(timeout=2500)
         wait(390)
+
+    def single_tap(scope, action, target, panel=None):
+        """One actual touch must deliver exactly one intended action."""
+        start, commands = js("[actions.length, historyRows.length]")
+        page.locator(f'{scope} button[data-a="{action}"]:visible').last.tap(
+            timeout=3000
+        )
+        wait(350)
+        check(target, panel)
+        sent = js("start => actions.slice(start)", start)
+        assert sent == [action], (action, sent)
+        assert js("historyRows.length") == commands
 
     def list_check(k):
         assert js("ui.stack[0][1]") == k
@@ -127,15 +157,22 @@ with sync_playwright() as p:
         list_check(k)
         snap("ctrl-" + k)
         if i == 0:
+            watch_sheet_scroll()
             swipe(33, 505, 0, -204)
+            wait_until("window.sheetScrollEnded", 4000)
             check(k, "destination")
             print("scroll", js("ui.$('.body').scrollTop"), flush=True)
             assert js("ui.$('.body').scrollTop") > 75
             snap("scrolled-controls")
+            watch_sheet_scroll()
             swipe(44, 390, 0, 108)
             check(k, "destination")
-            js("ui.$('.body').scrollTop=0")
-            wait(475)
+            wait_until("window.sheetScrollEnded", 4000)
+            if js("ui.$('#sheet .body').scrollTop !== 0"):
+                watch_sheet_scroll()
+                js("ui.$('#sheet .body').scrollTop=0")
+                wait_until("window.sheetScrollEnded", 2000)
+            assert js("ui.$('#sheet .body').scrollTop === 0")
             js(
                 "ui.shadowRoot.addEventListener('pointercancel',()=>ui.sync(),{once:true})"
             )
@@ -173,6 +210,15 @@ with sync_playwright() as p:
         check("atrium")
         print("pass size", w, h, flush=True)
     assert js("historyRows.length===0")
+    # Scope to the menu so the duplicate dock and pager buttons cannot
+    # accidentally satisfy this test. Use a fast swipe on a real touch surface.
+    for target in ("rooms", "apps", "security", "loft"):
+        swipe(216, 24, 2, 230, fast=True)
+        check("atrium", "nav")
+        single_tap("#sheet", "go:" + target, target)
+        js("ui.go('atrium')")
+        check("atrium")
+    print("pass first tap after quick navigation, no duplicate actions")
     group = '#sheet input[data-range="mix:atrium"]'
     at("#dock", -180)
     check("atrium", "destination")
@@ -203,13 +249,12 @@ with sync_playwright() as p:
     assert js("historyRows.length===1&&ui.level('light.demo_arch')<40"), js(
         "historyRows"
     )
-    at("#sheet .grab", 130)
+    at("#sheet .grab", 130, fast=True)
     check("atrium")
     print(
         "pass vertical swipe on range, scroll, no unintended actions, intentional brightness adjustment"
     )
-    tap("remote:atrium")
-    check("atrium", "remote")
+    single_tap("#scene .ent", "remote:atrium", "atrium", "remote")
 
     def last(key):
         assert js("historyRows[0].item") == key, (key, js("historyRows[0].item"))
@@ -233,16 +278,21 @@ with sync_playwright() as p:
         check("atrium", "remote")
         assert js("historyRows.length") == before + 1
     print("pass touchpad select and 4 directions, no duplicate key or escaped swipe")
+    # The previous right swipe must not count as a repeat. Measure only the
+    # commands generated during this hold and check that release stops them.
+    previous = js("historyRows.filter(x=>x.item==='right').length")
     for kind, xx in [("touchStart", x), ("touchMove", x + 60)]:
         client.send(
             "Input.dispatchTouchEvent",
             {"type": kind, "touchPoints": [{"x": round(xx), "y": round(y)}]},
         )
-    wait(830)
+    wait_until(
+        f"historyRows.filter(x=>x.item==='right').length >= {previous + 2}", 2000
+    )
     client.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
     wait(250)
     amount = js("historyRows.filter(x=>x.item==='right').length")
-    assert 3 <= amount <= 5, amount
+    assert 2 <= amount - previous <= 4, (amount, previous)
     wait(370)
     assert js("historyRows.filter(x=>x.item==='right').length") == amount
     tap("key:atrium:apple:back")
@@ -299,9 +349,11 @@ with sync_playwright() as p:
     wait(450)
     tap("pick:atrium")
     page.locator('[data-a="start:atrium:youtube"]').last.tap()
-    wait(115)
+    wait_until("!!ui.starting.atrium", 1500)
     page.locator('#dock [data-a="go:apps"]').tap()
-    wait(910)
+    wait_until(
+        "!ui.starting.atrium && !ui.d.pending.atrium && !ui.busy && !ui.update", 4000
+    )
     check("apps")
     print(
         "pass keyboard navigation, return levels and navigation during startup", errors
