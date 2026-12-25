@@ -1,0 +1,108 @@
+# Development and review
+
+## Before contributing
+
+Bug reports, redacted reproduction steps and suggestions are welcome. Please discuss changes before submitting a patch or artwork. The project reserves commercial rights. The publisher requires a separate written agreement covering the rights to modify, distribute and license accepted work commercially before receiving contributions. Keep personal information, agreements and live configuration out of public issues and pull requests.
+
+## Working locally
+
+Edit the modules in `src/`. Use `python build.py` to produce the ready-to-load card, then `python build.py --check` to check byte equality. The component manifest owns the release number. Only the build writes `_version.py`. No compilation is involved in editing a profile. The repository does not require a JavaScript package manager.
+
+## How the component works
+
+| Module | Responsibility and invariant |
+| --- | --- |
+| `config_flow.py` and `__init__.py` | One HA entry. Register the resource once, configure the runtime, replace listeners together and remove them on unload. |
+| `migrations.py` | Validate staged upgrades and back up the original bytes. Add one explicit step per schema change. Update the commit strategy if a migration affects more than the index. |
+| `profile_api.py` and `profile_files.py` | Restrict ZIP actions to administrators, keep I/O off the HA event loop, verify backups and reject stale confirmations. |
+| `schema.py` | Perform local file I/O in the executor. Reject unknown routes, duplicate keys and ambiguous inputs before swapping a working configuration. |
+| `registry.py` and `websocket.py` | Check the caller, effective area and HA policy before returning data. The card receives a list of authorized dependencies. Recheck policy during every service call. |
+| `services.py` and `execution_history.py` | Resolve the HA user, preserve context, bound waits and record the outcome without keyboard text. |
+| `lighting.py` and `occupancy.py` | Scope changes to the approved circuit set. Protect manual overrides and preserve unknown values. |
+| `entertainment.py`, `receivers.py` and `soundbar.py` | Compute eligible destinations, serialize actions per scene and confirm wake and input before launch. Check incoming signals after each wait. |
+| `setup_tools.py`, `repairs.py` and `diagnostics.py` | Recheck approvals, display active issues and export a small diagnostic summary. |
+
+The card starts with `connection.js`. Methods in the other modules run on the same custom element. `register_card.js` combines them once and rejects duplicate method names. `build_order.json` lists every source file. `theme.css` owns the layout, typography and responsive rules. `translations.json` contains localized security state vocabulary. Most other card text is English. Keep profile values escaped before inserting them into markup.
+
+## Trace a change through the application
+
+1. **Startup and reload.** `async_setup_entry` restores HA stores. `profile_api.initialize` recovers unfinished swaps and seeds missing initial files. The executor runs `migrations.load`, `schema.load` and image verification. `Runtime.prepare_activation` creates an inert subscription. Publishing replaces its revision and retires the old listener on the HA event loop.
+2. **Rendering.** `Access` intersects roles with HA permissions. `navigation_snapshot` limits navigation, `populate_pages` projects each visible scene, and `finalize_snapshot` filters history and media. The HA setter performs a cheap repaint for local state changes. Push notifications call `sync` for server-derived choices. `reconcilePanels` handles disappearing sources or groups before paint.
+3. **Interaction.** `ui_helpers.js` assembles escaped markup. A `data-a` value contains an action and optional target, argument and destination separated by colons. `gestures.js` distinguishes scrolling from an intentional command. `Actions.act` dispatches to a feature handler. The service layer resolves the caller and the device module asks `Run.send` to check the target again. A read-only TV can show its status while the Live TV keypad stays disabled.
+4. **Profile replacement.** Read-only ZIP review serializes file access. Device actions check the writer lock only. Apply rechecks both digests and the revision, verifies a backup and stages the candidate. An existing `.ensemble-previous` directory signals an unfinished swap. Retiring that marker commits the replacement. Failures before retirement restore the old tree. Failure to delete retired files is a cleanup warning. Unload waits for the file transaction before saving HA stores. A recovery directory is private and outside the normal persistent folder. Recover a failed swap before replacing integration code.
+
+### Client state and timing
+
+| State | Owner and invalidation |
+|---|---|
+| `epoch`, `waiters` | A reconnect invalidates old responses and resolves waiting callers. A request made during a poll waits for the following snapshot. |
+| `revision`, `rev` | The runtime publishes a new revision after activation. The client resets profile-dependent transient state on a different revision or visible page order. |
+| `request`, `starting` | Source selection belongs to the initiating client. A newer action or navigation prevents an old request opening the remote. |
+| `photoGeneration` | Dropping a profile revokes image blobs. Late replies cannot populate a new account’s card. |
+| `plotRequest` and panel identity | A different query, removed panel or connection discards obsolete chart results. Visible series follow entity identity if a list is reordered. |
+| `stack` and pointer state | Opening and dismissing panels owns focus and scroll. Eligible swipes work from an edge or center. Inner scrolling, sliders and the remote touchpad take precedence. |
+| Update timers | The runtime coalesces state changes. Browser cleanup cancels polling, pending interactions and display timers. |
+
+Daily comparisons group thermostat readings by local midnight in HA’s configured timezone. Each sample contributes for the time until the next event or query end. A missing value stops the contribution. Recorder statistics remain the source for sensor series.
+
+## Regression procedure
+
+Use an isolated Python environment with Home Assistant Core 2026.12.3 and its normal frontend, recorder, HTTP and onboarding dependencies installed. A second Python environment needs Playwright, Chromium, Pillow and NumPy. The build and migration tools use Python 3.12 or later with PyYAML. Set `HA` and `BROWSER_PYTHON` to absolute Python executable paths. Optionally set `CHROMIUM_PATH` to the installed Chromium executable. Install the pinned packages from `tests/requirements-ha.txt` in the HA environment and `tests/requirements-browser.txt` in the browser environment. Run `python -m playwright install --with-deps --only-shell chromium` in the browser environment or point `CHROMIUM_PATH` at an installed Chromium. The camera dependency can use system libturbojpeg. No camera or live device is needed. On Debian or Ubuntu install the native `libturbojpeg0` package first. A POSIX shell setup from the repository root follows.
+
+```sh
+python3.14 -m venv .venv/ha
+python3.12 -m venv .venv/browser
+export HA="$PWD/.venv/ha/bin/python"
+export BROWSER_PYTHON="$PWD/.venv/browser/bin/python"
+"$HA" -m pip install -r tests/requirements-ha.txt
+"$BROWSER_PYTHON" -m pip install -r tests/requirements-browser.txt
+"$BROWSER_PYTHON" -m playwright install --with-deps --only-shell chromium
+. .venv/browser/bin/activate
+```
+
+For a quick profile-only check run `"$HA" -B tests/profile_updates.py`. Run the full checks from the repository root in the browser environment.
+
+```sh
+python build.py --check
+python tests/run_regression.py
+python tests/validate_release.py
+ruff check .
+ruff format --check .
+python tests/preview_smoke.py
+```
+
+The harness uses temporary HA storage and loopback with simulated entities. Leave the local test port free. All service doubles are registered only inside the temporary HA instance. The installed dashboard test starts a separate browser using short-lived lab accounts. No live credentials are needed. The runner exits on failure and writes the offline preview, snapshot and browser evidence under `tests/`. Run it on a clean distribution copy. Do not copy your real HA data into the test directory.
+
+| Check | Evidence |
+| --- | --- |
+| `profile_updates.py` | Schema upgrades, repeat startup, backup failure, malformed files, restore, interrupted imports and retention |
+| `profiles.py` | Empty, edited, single-scene and eighth-page profiles, input conflicts, receiver order and standby. |
+| `ha_integration_lab.py` | Normal and restricted payloads, action rejection, labeled controls, Repairs, playback, state changes and a new HA process using the saved stores. |
+| `authenticated_ui.py` | Real HA UI and two users. Compare installed geometry, computed styles and remote behavior to the generated preview. |
+| `behavior.py` and `interaction_cases.js` | Offline state machine, active sources and complete ordered picker. Reject browser errors or network requests. |
+| `visual.py` | Nine viewports. Compare head and dock to the approved design, preserve responsive remote dimensions and reject the discarded control pattern. |
+| `gestures.py` | Touch, holds, dismissal, direction, horizontal navigation, slider and keyboard conflicts. |
+| `stability.js` | Partial panel removal, chart identity, stale bulk confirmations, tuner eligibility, local day boundaries and gesture origins. |
+| `configurable_ui.py` | Alternative labels and dock, zero crop, mixed charts, refresh bursts, starter and readings-only pages. |
+
+The frozen JSON measurements are from the approved prototype, the previous responsive build and the rejected control arrangement. The array file contains only the visible touch surface, track, top controls and key row measured over a neutral backdrop. Allow 2.5 CSS pixels for remote geometry. The selected control comparisons allow under 2.7% of pixels to differ by more than 12 channel values. Do not regenerate these expectations from a candidate release. Inspect changed screens before approving a new baseline.
+
+## Reviewing a release
+
+The generated bundle and version module belong in the repository. When you change the frontend, increment the integration version for a release, run `python build.py`, then run the regression procedure. Inspect the new HTML under `tests/` before copying it to `docs/index.html`. Run `python tests/validate_release.py` again after copying. The public preview must contain only the simulated demo and the exact checked-in card. Never generate the public demo from an installed household.
+
+The **Validate Ensemble** workflow checks local package invariants, HACS and Hassfest. **Run full dashboard simulation** is manual. Both workflows are read-only. The HACS action skips the catalog license check for this custom repository. The local package check verifies the personal-use terms, the commercial reservation and the shipped notices. Never submit this edition for default catalog listing. GitHub supplies the public metadata for the HACS action, so local tests are only a preflight for a custom repository. This license excludes default catalog listing.
+
+Before publishing, inspect every tracked path, staged diff and release attachment. Review [privacy guidance](SECURITY.md) and the license. Test HACS install, upgrade and rollback on a disposable instance. Verify that a saved `userdata/` tree survives byte-for-byte and a new install remains admin-only. Do not use uninstall as a rollback procedure.
+
+## Reading the source
+
+`src/build_order.json` lists the card modules in dependency order. The generated bundle includes their filenames. Within UI methods `d` is the latest authorized snapshot, `k` a page ID, `p` its page record and `a` the AV configuration. Shared helpers in `ui_helpers.js` escape plain text and build buttons and icons. `data-a` stores an action name and arguments that `actions.js` decodes. Pointer events are resolved separately to avoid accidental commands while scrolling. The browser cannot grant permission.
+
+The Python runtime uses `rt` for one loaded integration, `eid` for an entity ID and `ctx` for the originating HA context. Profile validation, policy checks, service calls and feedback run at separate boundaries. A service call goes from `services.call` through the relevant device module to `Run.send`. A status refresh takes the reverse path through the filtered snapshot. The card renders current HA state and only requests additional data when needed.
+
+Run `python tests/preview_smoke.py` to exercise the delivered HTML on both a mobile viewport and desktop. The browser serves the file in memory and blocks outgoing requests. The optional GitHub Pages setup uses the default branch’s `/docs` folder.
+
+### Configuration reference
+
+A new page needs an index entry, a matching scene ID inside its file, an entry in the swipe order and the correct role permissions. Refer to [CONFIGURATION.md](CONFIGURATION.md) before editing an example. Keep CI free of real household profiles. See [the regression report](tests/RESULTS.md) for the tested versions, fixture tolerances and coverage limits.

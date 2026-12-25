@@ -1,0 +1,150 @@
+# Fictional example only. Edit files under /config/custom_components/ensemble/userdata/config/.
+# Edit the title, rooms, nearby area order and device IDs here. Background paths are relative to backgrounds/.
+ensemble:
+  scenes:
+    # The ID links this file to index.yaml. Change the title to rename the scene.
+    atrium:
+      title: The Mainstay
+      area: atrium
+      floor: Main
+      icon: sofa
+      background: mainstay.webp
+      focus: 58
+      nearby:
+      - lobby
+      - galley
+      - library
+      - garden
+      fan: fan.demo_atrium
+      # Use real HA entity IDs or omit unused readings.
+      readings:
+        zone: climate.demo_hall
+        lux: sensor.demo_lux
+      # Map your own players and remotes. Verify each input against the display.
+      av:
+        adapter: lg
+        ports:
+          apple: HDMI1
+          google: HDMI2
+          live: Antenna
+          arcade: HDMI4
+        googleApps:
+        - youtube
+        castSignal: ''
+        airplaySignal: ''
+        apple: media_player.demo_atrium_player_a
+        google: media_player.demo_atrium_player_b
+        cast: media_player.demo_atrium_receiver
+        tv: media_player.demo_atrium_tv
+        appleRemote: remote.demo_atrium_player_a
+        googleRemote: remote.demo_atrium_player_b
+        channels: []
+        wakeProxy: apple
+        preferred:
+        - apple
+        - google
+        inputs:
+          arcade:
+            name: Arcade
+            icon: game
+            protect: true
+      # Set dim to false for switches. Use only 0, 100 or null for their levels.
+      lighting:
+        light.demo_panel:
+          area: atrium
+          zone: Living Room
+          name: Main panel
+          dim: true
+          starter: 100
+          calm: 22
+          movie: 0
+          max: 100
+        light.demo_accent:
+          area: atrium
+          zone: Living Room
+          name: Accent lamps
+          dim: true
+          starter: null
+          calm: 22
+          movie: 0
+          max: 100
+        light.demo_fixture_03:
+          area: atrium
+          zone: Living Room
+          name: Reading nook
+          dim: true
+          starter: 0
+          calm: 0
+          movie: 0
+          max: 100
+        light.demo_fixture_04:
+          area: atrium
+          zone: Living Room
+          name: Floor lamp
+          dim: false
+          starter: null
+          calm: 100
+          movie: 0
+          max: 100
+        light.demo_arch:
+          area: galley
+          zone: Kitchen
+          name: Arch lights
+          dim: true
+          starter: 100
+          calm: -30
+          movie: -10
+          max: 100
+        light.demo_wall:
+          area: galley
+          zone: Kitchen
+          name: Wall lights
+          dim: true
+          starter: 100
+          calm: -30
+          movie: -10
+          max: 100
+        light.demo_relay_1:
+          area: galley
+          zone: Kitchen
+          name: Counter left
+          dim: false
+          starter: null
+          calm: null
+          movie: null
+          max: 100
+        light.demo_relay_2:
+          area: galley
+          zone: Kitchen
+          name: Counter right
+          dim: false
+          starter: null
+          calm: null
+          movie: null
+          max: 100
+        light.demo_pendant:
+          area: galley
+          zone: Kitchen
+          name: Pendants
+          dim: true
+          starter: null
+          calm: -25
+          movie: -10
+          max: 100
+        light.demo_fixture_10:
+          area: galley
+          zone: Kitchen
+          name: Pantry
+          dim: true
+          starter: null
+          calm: -40
+          movie: -15
+          max: 100
+      layout: wide
+      controls:
+      - lights
+      - fan
+      presets:
+      - calm
+      - movie
+      - max

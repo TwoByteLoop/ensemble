@@ -1,0 +1,18 @@
+[
+  "ui_helpers.js",
+  "connection.js",
+  "state.js",
+  "scenes.js",
+  "navigation.js",
+  "remote.js",
+  "weather.js",
+  "security_status.js",
+  "charts.js",
+  "diagnostics.js",
+  "profiles.js",
+  "controls.js",
+  "popup_sheets.js",
+  "actions.js",
+  "gestures.js",
+  "register_card.js"
+]

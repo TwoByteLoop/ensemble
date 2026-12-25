@@ -1,0 +1,8 @@
+# Admin-only starter. No device control targets.
+# List each scene as a stable ID mapped to a filename without .yaml.
+# Example: reading: study loads config/study.yaml. Also update navigation in common.yaml.
+ensemble:
+  schema_version: 2
+  scenes: {}
+  utilities:
+  - apps

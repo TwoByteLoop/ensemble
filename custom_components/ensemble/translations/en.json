@@ -1,0 +1,21 @@
+{
+  "title": "Ensemble",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Ensemble",
+        "description": "Load userdata/config and register the card. On a new installation, continuing creates an admin-only starter profile with no device targets. Use the label configured in common.yaml for individual controls."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Ensemble is already configured.",
+      "already_configured": "Ensemble is already configured."
+    }
+  },
+  "issues": {
+    "invalid_config": {
+      "title": "Check the Ensemble settings",
+      "description": "{reason}\n\nCorrect the file in custom_components/ensemble/userdata/config. Run the Ensemble reload action or retry the integration setup."
+    }
+  }
+}

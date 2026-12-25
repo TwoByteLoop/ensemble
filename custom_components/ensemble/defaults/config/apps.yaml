@@ -1,0 +1,14 @@
+# Admin-only starter. No device control targets.
+# Shortcuts for the Apps page. Keep Setup & Diagnostics available to administrators.
+# Optional climate and air sources are described in CONFIGURATION.md.
+ensemble:
+  apps:
+    title: Apps
+    background: welcome.webp
+    items:
+    - name: Setup & Diagnostics
+      icon: layers
+      sheet: setup
+      admin: true
+    climate: []
+    air: {}

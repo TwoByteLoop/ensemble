@@ -1,0 +1,57 @@
+# Fictional example only. Edit files under /config/custom_components/ensemble/userdata/config/.
+# Edit the title, rooms, nearby area order and device IDs here. Background paths are relative to backgrounds/.
+ensemble:
+  scenes:
+    # The ID links this file to index.yaml. Change the title to rename the scene.
+    den:
+      title: The Study
+      area: den
+      floor: Main
+      icon: office
+      background: study.webp
+      focus: 50
+      nearby:
+      - lobby
+      - garden
+      # Use real HA entity IDs or omit unused readings.
+      readings:
+        temperature: sensor.demo_den_temp
+        humidity: sensor.demo_den_rh
+      # Set dim to false for switches. Use only 0, 100 or null for their levels.
+      lighting:
+        light.demo_desk_lamp:
+          area: den
+          zone: Office
+          name: Desk lamp
+          dim: true
+          starter: 100
+          calm: 22
+          focus: 85
+          max: 100
+        light.demo_fixture_17:
+          area: den
+          zone: Office
+          name: Bookshelves
+          dim: false
+          starter: null
+          calm: 100
+          focus: 100
+          max: 100
+        light.demo_fixture_18:
+          area: den
+          zone: Office
+          name: Ceiling light
+          dim: false
+          starter: null
+          calm: 0
+          focus: 0
+          max: 100
+      layout: compact
+      controls:
+      - lights
+      - equipment
+      presets:
+      - calm
+      - focus
+      - max
+      focus_y: 59

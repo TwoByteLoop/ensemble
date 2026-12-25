@@ -1,0 +1,14 @@
+"""Product constants. Household page IDs live in the profile index."""
+
+from pathlib import Path
+
+from ._version import VERSION
+
+DOMAIN = "ensemble"
+ROOT = Path(__file__).parent
+# Only this folder belongs to the user. Keep hacs.json in sync with its name.
+DATA = ROOT / "userdata"
+JS_URL = f"/ensemble-assets/ensemble-card.js?v={VERSION}"
+UPDATED = "ensemble_updated"
+SCHEMA_VERSION = 2
+HISTORY_LIMIT = 50

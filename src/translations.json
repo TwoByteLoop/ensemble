@@ -1,0 +1,22 @@
+{
+  "en": {
+    "unknown": "Unknown",
+    "door": ["Closed", "Open"],
+    "garage": ["Closed", "Open"],
+    "window": ["Closed", "Open"],
+    "occupancy": ["Clear", "Occupied"],
+    "water": ["Clear", "Alert"],
+    "smoke": ["Clear", "Alert"],
+    "activity": ["Inactive", "Active"]
+  },
+  "es": {
+    "unknown": "Desconocido",
+    "door": ["Cerrado", "Abierto"],
+    "garage": ["Cerrado", "Abierto"],
+    "window": ["Cerrado", "Abierto"],
+    "occupancy": ["Despejado", "Ocupado"],
+    "water": ["Despejado", "Alerta"],
+    "smoke": ["Despejado", "Alerta"],
+    "activity": ["Inactivo", "Activo"]
+  }
+}

@@ -1,0 +1,78 @@
+# Fictional example only. Edit files under /config/custom_components/ensemble/userdata/config/.
+# Edit the title, rooms, nearby area order and device IDs here. Background paths are relative to backgrounds/.
+ensemble:
+  scenes:
+    # The ID links this file to index.yaml. Change the title to rename the scene.
+    studio:
+      title: The Lounge
+      area: studio
+      floor: Basement
+      icon: clapper
+      background: lounge.webp
+      focus: 50
+      nearby:
+      - garden
+      - lobby
+      # Use real HA entity IDs or omit unused readings.
+      readings:
+        temperature: sensor.demo_studio_temp
+        humidity: sensor.demo_studio_rh
+      # Map your own players and remotes. Verify each input against the display.
+      av:
+        adapter: player
+        googleApps: []
+        apple: media_player.demo_studio_player_a
+        google: media_player.demo_studio_player_b
+        cast: media_player.demo_studio_receiver
+        tv: media_player.demo_studio_tv
+        appleRemote: remote.demo_studio_player_a
+        googleRemote: remote.demo_studio_player_b
+        channels: []
+        preferred:
+        - apple
+        - google
+      # Set dim to false for switches. Use only 0, 100 or null for their levels.
+      lighting:
+        light.demo_screen:
+          area: studio
+          zone: Theater
+          name: Screen lights
+          dim: true
+          starter: 100
+          calm: 22
+          movie: 0
+          max: 100
+        light.demo_fixture_20:
+          area: studio
+          zone: Theater
+          name: Aisle lights
+          dim: true
+          starter: 100
+          calm: 22
+          movie: 0
+          max: 100
+        light.demo_fixture_21:
+          area: studio
+          zone: Billiards
+          name: Billiards lights
+          dim: true
+          starter: 100
+          calm: 22
+          movie: 0
+          max: 100
+        light.demo_fixture_22:
+          area: studio
+          zone: Wet Bar
+          name: Wet Bar lights
+          dim: true
+          starter: 100
+          calm: 22
+          movie: 10
+          max: 100
+      layout: cinema
+      controls:
+      - lights
+      presets:
+      - calm
+      - movie
+      - max

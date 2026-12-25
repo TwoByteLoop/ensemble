@@ -1,0 +1,5 @@
+{
+  "name": "Ensemble",
+  "homeassistant": "2026.12.3",
+  "persistent_directory": "userdata"
+}

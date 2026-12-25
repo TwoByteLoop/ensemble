@@ -1,0 +1,149 @@
+reload:
+  name: Reload configuration
+  description: Check and apply the profile and its images. Administrator access required.
+start_activity:
+  name: Start activity
+  description: Select a player or start a configured app.
+  fields:
+    room: &room
+      name: Destination
+      required: true
+      selector:
+        text: {}
+    confirm_game: &confirm_game
+      name: Interrupt a game
+      selector:
+        boolean: {}
+    activity:
+      name: App or input ID
+      required: true
+      example: youtube
+      selector:
+        text: {}
+    via:
+      name: Preferred player
+      selector:
+        select:
+          options: [auto, apple, google]
+power_off:
+  name: Entertainment off
+  description: Turn off only supported entertainment devices in one room.
+  fields:
+    room: *room
+    confirm_game: *confirm_game
+set_lighting:
+  name: Adjust lights or a labeled device
+  description: Provide a room for groups or a device for individual changes.
+  fields:
+    room:
+      name: Destination
+      selector:
+        text: {}
+    zone:
+      name: Configured lighting zone
+      selector:
+        text: {}
+    operation:
+      name: Command
+      required: true
+      selector:
+        select:
+          options: [toggle, 'off', default, dim, calm, movie, focus, max, restore, toggle_device, device]
+    device:
+      name: Labeled entity
+      selector:
+        entity:
+          domain: [light, fan, switch]
+    level:
+      name: Level
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 1
+remote:
+  name: Remote control
+  description: Send one command to the selected player.
+  fields:
+    room: *room
+    player:
+      name: Player
+      required: true
+      selector:
+        select:
+          options: [apple, google, live]
+    command:
+      name: Key
+      required: true
+      selector:
+        select:
+          options: [up, down, left, right, ok, back, home, play, channel, channel_up, channel_down, keyboard, switcher]
+    number:
+      name: Channel
+      example: 2-1
+      selector:
+        text: {}
+    text:
+      name: Search text
+      description: Up to 70 characters for a focused search field. Do not enter secrets.
+      selector:
+        text: {}
+audio:
+  name: Soundbar control
+  description: Use the separate soundbar mapped to this scene.
+  fields:
+    room: *room
+    command:
+      name: Soundbar command
+      required: true
+      selector:
+        select:
+          options: [set, mute, up, down]
+    level:
+      name: Absolute volume for set
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 1
+favorite:
+  name: Edit a Live TV favorite
+  description: Administrators can save and remove a shared channel.
+  fields:
+    room: *room
+    command:
+      name: Operation
+      required: true
+      selector:
+        select:
+          options: [save, remove]
+    number:
+      name: Channel number
+      required: true
+      selector:
+        text: {}
+    name:
+      name: Channel name
+      selector:
+        text: {}
+assign_labels:
+  name: Approve scene labels
+  description: Use the scene review under Setup & Diagnostics to approve the exact list of eligible entities.
+  fields:
+    room:
+      name: Scene ID
+      required: true
+      selector:
+        text: {}
+    revision:
+      name: Household revision
+      required: true
+      selector:
+        text: {}
+    entities:
+      name: Approved list
+      required: true
+      selector:
+        entity:
+          multiple: true
+          domain: [light, fan]

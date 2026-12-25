@@ -1,0 +1,20 @@
+# Python 3.14. Device APIs are simulated. The frontend and recorder run locally.
+homeassistant==2026.12.3
+home-assistant-frontend==20261125.7
+SQLAlchemy==2.1.9
+fnv-hash-fast==2.0.3
+psutil-home-assistant==0.0.1
+ifaddr==0.2.0
+PyTurboJPEG==1.8.3
+cronsim==2.8
+securetar==2026.10.0
+aiofiles==25.1.0
+# The HA action selector imports conversation, speech and supervisor modules.
+aiohasupervisor==0.11.0
+gazetteer-matcher==1.1.0
+ha-ffmpeg==3.2.2
+hassil==3.13.1
+home-assistant-intents==2026.12.1
+mutagen==1.48.1
+pymicro-vad==1.0.1
+pyspeex-noise==1.0.2

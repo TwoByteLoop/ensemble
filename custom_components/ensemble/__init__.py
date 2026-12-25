@@ -1,0 +1,429 @@
+"""Ensemble local integration. No dependency on a running dashboard."""
+
+import asyncio
+import logging
+from collections import deque
+from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from time import monotonic, time_ns
+from types import SimpleNamespace
+
+from homeassistant.components import frontend, websocket_api
+from homeassistant.components.http import StaticPathConfig
+from homeassistant.core import Context, callback
+from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.event import async_call_later, async_track_state_change_event
+from homeassistant.helpers.storage import Store
+
+from . import (
+    lighting,
+    migrations,
+    occupancy,
+    profile_api,
+    receivers,
+    registry,
+    repairs,
+    services,
+    websocket,
+)
+from .const import DATA, DOMAIN, HISTORY_LIMIT, JS_URL, ROOT, UPDATED
+from .contracts import Profile
+from .execution_history import Run
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+_LOGGER = logging.getLogger(__name__)
+
+
+async def async_setup(hass, config) -> bool:
+    """Register the card asset and API handlers once for the lifetime of HA."""
+    await hass.http.async_register_static_paths(
+        [StaticPathConfig("/ensemble-assets", str(ROOT / "frontend"), False)]
+    )
+    hass.http.register_view(websocket.Background(hass))
+    hass.http.register_view(profile_api.ProfileView(hass))
+    websocket_api.async_register_command(hass, websocket.ws_snapshot)
+    websocket_api.async_register_command(hass, websocket.ws_history)
+    websocket_api.async_register_command(hass, websocket.ws_subscribe)
+    services.register(hass)
+    return True
+
+
+def av_changed(before, after) -> bool:
+    """Recompute choices on power, source and catalog changes, never on position ticks."""
+    return (
+        before is None
+        or after is None
+        or before.state != after.state
+        or any(
+            before.attributes.get(field) != after.attributes.get(field)
+            for field in (
+                "source",
+                "source_list",
+                "app_id",
+                "supported_features",
+                "restored",
+            )
+        )
+    )
+
+
+class Runtime:
+    """Hold resources for one loaded entry. Each successful reload starts a new revision."""
+
+    def __init__(self, hass, entry) -> None:
+        """Own all locks, timers and saved stores for this entry."""
+        self.hass, self.entry = hass, entry
+        self.history = deque(maxlen=HISTORY_LIMIT)
+        self.running = set()
+        self.started = monotonic()
+        self.closed = False
+        self.error = ""
+        self.pending = {}
+        self.requests = {}
+        self.receiver_ready = set()
+        self.selected = {}
+        self.moods = {}
+        self.contacts = {}
+        self.devices = {}
+        # Files serialize readers with swaps. Device commands only check the
+        # writer lock, so an administrator inspecting a ZIP never stops playback.
+        self.file_lock = asyncio.Lock()
+        self.profile_lock = asyncio.Lock()
+        self.backups = Path(hass.config.path(".storage", "ensemble_profiles"))
+        self.lights = asyncio.Lock()
+        self.favorites_store = Store(hass, 1, "ensemble.favorites")
+        self.favorites_lock = asyncio.Lock()
+        self.favorites = {}
+        self.store = Store(hass, 1, "ensemble.contacts")
+        self.cancel_track = None
+        self.timers = {}
+        self.revision = ""
+
+    @callback
+    def changed(self) -> None:
+        """Combine bursts of device events into a single browser refresh signal."""
+        if self.closed or "update" in self.timers:
+            return
+
+        @callback
+        def emit(now) -> None:
+            """Dispatch a single refresh for the current burst of events."""
+            self.timers.pop("update", None)
+            if not self.closed:
+                self.hass.bus.async_fire(UPDATED)
+
+        self.timers["update"] = async_call_later(self.hass, 0.12, emit)
+
+    @callback
+    def registry_changed(self, event) -> None:
+        """Rebuild the inventory after area, label or device edits have settled."""
+        if "registry" in self.timers:
+            self.timers.pop("registry")()
+
+        @callback
+        def refresh(now) -> None:
+            """Forget active moods when their targets move or lose their label."""
+            self.timers.pop("registry", None)
+            if self.closed:
+                return
+            self.devices = registry.inventory(self.hass, self.config)
+            for key, scene in self.config["scenes"].items():
+                if any(
+                    e not in self.devices or self.devices[e]["area"] != x["area"]
+                    for e, x in scene["lighting"].items()
+                ):
+                    self.moods.pop(key, None)
+            self.changed()
+
+        self.timers["registry"] = async_call_later(self.hass, 0.4, refresh)
+
+    def settle(self, key: str, ctx, delay: float) -> None:
+        """Delay checking a preset until dimmers have finished their transitions."""
+        if key in self.timers:
+            self.timers.pop(key)()
+
+        @callback
+        def check(now) -> None:
+            """Wait until dimmers settle before interpreting a change as a manual edit."""
+            self.timers.pop(key, None)
+            if not self.closed:
+                lighting.reconcile(self, key, ctx)
+
+        self.timers[key] = async_call_later(self.hass, delay, check)
+
+    @callback
+    def handle(self, event) -> None:
+        """Process contact, occupancy, lighting and receiver events on the HA event loop."""
+        if self.closed:
+            return
+        d = event.data
+        k = d["entity_id"]
+        a, b = d["old_state"], d["new_state"]
+        if k in self.av_keys and av_changed(a, b):
+            self.changed()
+        if k in self.signals and self.hass.is_running:
+            room, action, ids = self.signals[k]
+            # Remember an observed start through a brief buffering phase only.
+            buffered = k in self.receiver_ready
+            if ids and b and b.state == "buffering":
+                if receivers.eligible(a):
+                    self.receiver_ready.add(k)
+            else:
+                self.receiver_ready.discard(k)
+            if room not in self.pending and receivers.edge(a, b, ids, buffered):
+                token = self.requests[room] = object()
+                self.entry.async_create_background_task(
+                    self.hass,
+                    self.incoming(room, action, event.context, (k, ids), token),
+                    "Ensemble incoming session",
+                )
+        if k in self.occupancy.owner:
+            self.occupancy.update(self, k, b)
+        if k.startswith("light."):
+            for room, mood in self.moods.items():
+                if k in mood["expected"]:
+                    self.settle(
+                        room,
+                        event.context,
+                        max(0.4, mood["settle"] - monotonic() + 0.1),
+                    )
+            return
+        if (
+            not a
+            or not b
+            or {a.state, b.state} != {"on", "off"}
+            or a.attributes.get("restored")
+            or b.attributes.get("restored")
+        ):
+            return
+        if k in self.contact_keys:
+            self.contacts[k] = {"state": b.state, "time": b.last_changed.isoformat()}
+            self.store.async_delay_save(lambda: dict(self.contacts), 3)
+            self.changed()
+
+    async def incoming(
+        self, room: str, activity: str, ctx, signal=None, token=None
+    ) -> None:
+        """Recheck the receiver signal after a delay before switching a display."""
+        if signal:
+            await asyncio.sleep(0.65)
+            if (
+                self.closed
+                or self.requests.get(room) is not token
+                or room in self.pending
+                or not receivers.matches(self.hass.states.get(signal[0]), signal[1])
+            ):
+                return
+        try:
+            await services.call(
+                self,
+                "start_activity",
+                {"room": room, "activity": activity},
+                ctx,
+                True,
+                signal,
+            )
+        except HomeAssistantError as ex:
+            _LOGGER.warning("Incoming session failed in %s · %s", room, ex)
+
+    async def reload(self, run=None) -> None:
+        """Validate off the event loop, then swap listeners and configuration together."""
+        try:
+            async with self.file_lock, self.profile_lock:
+                registry.require(
+                    not self.closed and not (self.running - ({run} if run else set())),
+                    "Another action is still running. Retry after it finishes.",
+                )
+                config, backup = await self.hass.async_add_executor_job(
+                    migrations.load, DATA, self.backups
+                )
+                publish, _ = self.prepare_activation(config, run)
+                publish()
+                if backup:
+                    with Run(
+                        self, None, Context(), "home", "profile", "migration"
+                    ) as trace:
+                        trace.log("Verified backup and upgraded YAML")
+        except ValueError as ex:
+            self.error = str(ex)
+            repairs.invalid(self.hass, self.error)
+            self.changed()
+            raise
+
+    def prepare_activation(
+        self, config: Profile, run: Run | None
+    ) -> tuple[Callable, Callable]:
+        """Stage a revision without invalidating the current runtime.
+
+        The new subscription is inert until publish. No IO, permission lookup
+        or listener registration remains to do after the disk commit.
+        """
+        registry.require(
+            not self.closed and not (self.running - ({run} if run else set())),
+            "Another action is still running. Retry after it finishes.",
+        )
+        devices = registry.inventory(self.hass, config)
+        contacts = {
+            eid for group in config["security"]["groups"].values() for eid in group
+        }
+        lights = {eid for page in config["scenes"].values() for eid in page["lighting"]}
+        signals = config["receiver_map"]
+        av_keys = {
+            value
+            for page in config["scenes"].values()
+            for value in page.get("av", {}).values()
+            if isinstance(value, str) and value.startswith(("media_player.", "remote."))
+        }
+        presence = occupancy.Rooms(self.hass, config)
+        system = registry.Access(SimpleNamespace(config=config, hass=self.hass), None)
+        locks = {key: asyncio.Lock() for key in config["scenes"]}
+        revision = str(time_ns())
+        watched = contacts | signals.keys() | lights | presence.owner.keys() | av_keys
+        buffered = {}
+
+        @callback
+        def route(event) -> None:
+            # Old listeners continue servicing the current revision during IO.
+            """Record occupancy changes until the prepared revision becomes active."""
+            if self.revision == revision:
+                self.handle(event)
+            elif (eid := event.data["entity_id"]) in presence.owner:
+                buffered[eid] = occupancy.reading(event.data["new_state"])
+
+        cancel = async_track_state_change_event(self.hass, watched, route)
+
+        @callback
+        def publish() -> None:
+            """Swap prepared references together in one event-loop turn."""
+            old_cancel = self.cancel_track
+            old_presence = getattr(self, "occupancy", None)
+            presence.values.update(buffered)
+            self.cancel_track = cancel
+            self.contact_keys, self.signals, self.av_keys = contacts, signals, av_keys
+            self.devices, self.config, self.system = devices, config, system
+            self.occupancy, self.locks = presence, locks
+            self.requests.clear()
+            self.receiver_ready.clear()
+            self.selected.clear()
+            self.moods.clear()
+            self.error = ""
+            self.revision = revision
+
+            # A failed cleanup must never turn a completed swap into a rollback.
+            try:
+                if old_cancel:
+                    old_cancel()
+                if old_presence:
+                    for area, old in old_presence.groups.items():
+                        if presence.groups.get(area) != old:
+                            self.contacts.pop("@occupancy/" + area, None)
+                self.prune(config, contacts)
+                repairs.invalid(self.hass)
+            except Exception:
+                _LOGGER.exception("Profile activated but cleanup needs attention")
+            self.changed()
+            if run:
+                run.log(
+                    "Verified profile and backgrounds",
+                    "Scenes",
+                    str(len(config["scenes"])),
+                )
+
+        return publish, cancel
+
+    def prune(self, config, keys) -> None:
+        """Drop expired transitions and removed targets on reload and before saving."""
+        cutoff = datetime.now(UTC) - timedelta(
+            hours=config["security"]["max_age_hours"]
+        )
+        active = keys | {"@occupancy/" + k for k in self.occupancy.groups}
+        before = (len(self.contacts), len(self.favorites))
+        self.contacts = {
+            k: v
+            for k, v in self.contacts.items()
+            if k in active and datetime.fromisoformat(v["time"]) >= cutoff
+        }
+        if before[0] != len(self.contacts):
+            self.store.async_delay_save(lambda: dict(self.contacts), 3)
+        self.favorites = {
+            k: v
+            for k, v in self.favorites.items()
+            if "live" in config["scenes"].get(k, {}).get("av", {}).get("ports", {})
+        }
+        if before[1] != len(self.favorites):
+            self.favorites_store.async_delay_save(lambda: dict(self.favorites), 3)
+
+    @callback
+    def expire(self, now) -> None:
+        """Keep persistence bounded even if no one reopens a dashboard."""
+        if not self.closed and not self.running:
+            self.prune(self.config, self.contact_keys)
+
+    async def stop(self) -> None:
+        """Cancel subscriptions and persist only transitions and shared favorites."""
+        # A shielded HTTP transaction may outlive the client. Join its commit
+        # before closing subscriptions or persisting the final generation.
+        async with self.file_lock, self.profile_lock:
+            self.closed = True
+        for run in self.running:
+            run.stale = True
+        if self.cancel_track:
+            self.cancel_track()
+        for callback_fn in self.timers.values():
+            callback_fn()
+        self.prune(self.config, self.contact_keys)
+        await self.store.async_save(self.contacts)
+        await self.favorites_store.async_save(self.favorites)
+
+
+async def async_setup_entry(hass, entry) -> bool:
+    """Seed a new profile once, restore saved state and attach the frontend."""
+    rt = Runtime(hass, entry)
+    rt.favorites = await rt.favorites_store.async_load() or {}
+    rt.contacts = await rt.store.async_load() or {}
+    try:
+        await hass.async_add_executor_job(profile_api.initialize, DATA)
+        await rt.reload()
+    except (OSError, ValueError) as ex:
+        repairs.invalid(hass, str(ex))
+        raise ConfigEntryNotReady(str(ex)) from ex
+    hass.data[DOMAIN] = rt
+    entry.runtime_data = rt
+    for kind in ("entity", "device", "area", "label", "floor"):
+        entry.async_on_unload(
+            hass.bus.async_listen(kind + "_registry_updated", rt.registry_changed)
+        )
+
+    @callback
+    def issues_changed(event) -> None:
+        """Wake clients when the HA issue registry adds or removes a repair."""
+        rt.changed()
+
+    entry.async_on_unload(
+        hass.bus.async_listen("repairs_issue_registry_updated", issues_changed)
+    )
+    from homeassistant.helpers.event import async_track_time_interval
+
+    entry.async_on_unload(
+        async_track_time_interval(hass, rt.expire, timedelta(hours=1))
+    )
+    frontend.add_extra_js_url(hass, JS_URL)
+    return True
+
+
+async def async_unload_entry(hass, entry) -> bool:
+    """Detach the browser resource and stop pending work for this entry."""
+    rt = hass.data.pop(DOMAIN)
+    frontend.remove_extra_js_url(hass, JS_URL)
+    await rt.stop()
+    hass.bus.async_fire(UPDATED)
+    return True
+
+
+async def async_remove_entry(hass, entry) -> None:
+    """An intentional removal resets HA storage. Leave all user files untouched."""
+    for key in ("contacts", "favorites"):
+        await Store(hass, 1, "ensemble." + key).async_remove()
+    repairs.invalid(hass)

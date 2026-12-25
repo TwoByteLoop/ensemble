@@ -1,0 +1,75 @@
+Ensemble Personal Use License 1.0
+Copyright (c) 2026, the original author of Ensemble.
+Commercial rights reserved. All rights not expressly granted are reserved.
+
+1. Scope
+
+The Licensor is the original Ensemble rights holder. This license applies
+to the rights the Licensor controls in Ensemble, including the integration,
+dashboard, preview, examples, documentation, artwork and updates supplied
+under these terms. It does not claim rights in your own data, third-party
+materials, methods of operation, ideas or anything outside those rights.
+
+2. Free personal use
+
+The Licensor grants you, as an individual, a worldwide, non-exclusive,
+royalty-free, non-transferable license to download, install, run, study,
+back up and privately modify Ensemble for your own noncommercial household
+use. Members of your household may use your installation on their devices.
+You may use multiple personal residences and devices. You may help another
+individual set up their own authorized copy without payment or other
+commercial benefit. This grant includes the local copies reasonably
+necessary for these activities. Keep this license and attribution notices
+with copies and modifications.
+
+Anyone may examine the public documentation and try the official preview
+to evaluate Ensemble, including to decide whether to request a separate
+commercial license. You may share links to the original repository and
+official preview. You may submit feedback and brief redacted diagnostics.
+This permission does not cover a sales demonstration or deployment.
+
+3. Commercial use requires separate written permission
+
+The Licensor reserves commercial rights. No right to use Ensemble or its
+modified versions for business purposes, paid work or commercial advantage
+is granted here, except for evaluation as described above. Examples include
+selling, renting, sublicensing, bundling with products or properties,
+hosting for customers, providing paid installation, configuration, support
+or maintenance, white-labeling, or operating Ensemble in a business,
+rental property or hospitality service. A customer's personal use does
+not authorize an installer to charge for work involving Ensemble.
+
+Obtain a separate written agreement from the Licensor before any such use.
+Contact the original publisher through the project repository. A public
+fork, issue, contribution, download or donation grants no commercial rights.
+
+4. Sharing and distribution
+
+Except as expressly permitted here, you may not redistribute, publish,
+sublicense or make Ensemble or modified copies available to others. You may
+share your own independently authored configuration and data. These terms
+preserve the permissions needed to view and fork a public repository under
+GitHub's terms. The Licensor permits the hosting, caching and transfer of
+official files by GitHub, GitHub Pages, HACS and comparable delivery tools
+as needed to offer authorized downloads, updates and previews. This does
+not permit publishing independent mirrors or commercial redistribution.
+
+5. Other rights
+
+Third-party components and trademarks remain subject to their own terms.
+See the accompanying NOTICE.txt and Apache-2.0.txt in the credits folder.
+Those third-party permissions remain intact. No trademark license is
+granted. This license does not restrict rights you have independently
+under applicable law or under a separate agreement with the Licensor.
+
+6. End of permission and disclaimer
+
+If you violate these terms, the permissions granted here terminate. Stop
+using and remove copies that depend on those permissions. Any applicable
+separate commercial agreement governs the uses it covers.
+
+To the fullest extent allowed by applicable law, Ensemble is supplied
+"as is", without warranties of any kind, including merchantability,
+fitness for a particular purpose or noninfringement. The Licensor is not
+liable for losses or damages arising from use of Ensemble to the extent
+the law permits that exclusion. Mandatory rights and remedies remain.

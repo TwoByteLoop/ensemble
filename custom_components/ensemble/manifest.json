@@ -1,0 +1,27 @@
+{
+  "domain": "ensemble",
+  "name": "Ensemble",
+  "after_dependencies": [
+    "media_player"
+  ],
+  "categories": [
+    "lighting",
+    "media_entertainment.tv_streaming"
+  ],
+  "codeowners": [
+    "@TwoByteLoop"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http",
+    "websocket_api"
+  ],
+  "documentation": "https://github.com/TwoByteLoop/ensemble",
+  "integration_type": "service",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/TwoByteLoop/ensemble/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.9.1"
+}

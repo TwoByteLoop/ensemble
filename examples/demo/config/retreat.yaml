@@ -1,0 +1,88 @@
+# Fictional example only. Edit files under /config/custom_components/ensemble/userdata/config/.
+# Edit the title, rooms, nearby area order and device IDs here. Background paths are relative to backgrounds/.
+ensemble:
+  scenes:
+    # The ID links this file to index.yaml. Change the title to rename the scene.
+    loft:
+      title: The Retreat
+      area: loft
+      floor: Upstairs
+      icon: suite
+      background: retreat.webp
+      focus: 50
+      nearby:
+      - lobby
+      - garden
+      fan: fan.demo_loft
+      # Use real HA entity IDs or omit unused readings.
+      readings:
+        zone: climate.demo_loft
+        CO₂: sensor.demo_co2
+        NowCast AQI: sensor.demo_index
+        PM2.5: sensor.demo_dust
+        VOC: sensor.demo_voc
+      # Map your own players and remotes. Verify each input against the display.
+      av:
+        adapter: player
+        wakePlayers: true
+        googleApps: []
+        apple: media_player.demo_loft_player_a
+        appleRemote: remote.demo_loft_player_a
+        channels: []
+        preferred:
+        - apple
+      # Set dim to false for switches. Use only 0, 100 or null for their levels.
+      lighting:
+        light.demo_fixture_11:
+          area: loft
+          zone: Master Bedroom
+          name: Overhead lights
+          dim: true
+          starter: 100
+          calm: 22
+          movie: 0
+          max: 100
+        light.demo_fixture_12:
+          area: loft
+          zone: Master Bedroom
+          name: Bedside left
+          dim: true
+          starter: 0
+          calm: 0
+          movie: 0
+          max: 100
+        light.demo_fixture_13:
+          area: loft
+          zone: Master Bedroom
+          name: Bedside right
+          dim: false
+          starter: null
+          calm: 100
+          movie: 0
+          max: 100
+        light.demo_fixture_14:
+          area: loft
+          zone: Master Bedroom
+          name: Dresser
+          dim: false
+          starter: null
+          calm: 100
+          movie: 0
+          max: 100
+        light.demo_fixture_15:
+          area: loft
+          zone: Master Bedroom
+          name: Wardrobe
+          dim: false
+          starter: null
+          calm: 0
+          movie: 100
+          max: 100
+      layout: standard
+      controls:
+      - lights
+      - fan
+      presets:
+      - calm
+      - movie
+      - max

@@ -1,0 +1,55 @@
+# Fictional example only. Edit files under /config/custom_components/ensemble/userdata/config/.
+# Choose the contact groups and occupancy inputs. Each input has one owner.
+ensemble:
+  security:
+    title: Security
+    background: security.webp
+    max_age_hours: 24
+    groups:
+      doors:
+      - binary_sensor.mock_gate
+      windows:
+      - binary_sensor.mock_skylight
+      - binary_sensor.mock_glass
+      water:
+      - binary_sensor.mock_tank
+      smoke:
+      - binary_sensor.mock_alarm
+      garage:
+      - binary_sensor.mock_bay
+      occupancy:
+      - binary_sensor.mock_reading
+    labels:
+      binary_sensor.mock_skylight: Skylight
+      binary_sensor.mock_gate: Garden gate
+      binary_sensor.mock_glass: Picture window
+      binary_sensor.mock_alarm: Hall detector
+      binary_sensor.mock_tank: Tank sensor
+      binary_sensor.mock_bay: Garage door
+      binary_sensor.mock_reading: Reading nook
+    types:
+      doors: door
+      windows: window
+      garage: garage
+      smoke: smoke
+      water: water
+      occupancy: occupancy
+    # Use a distinct sensor list per area. An unknown input prevents a false clear.
+    occupancy_sources:
+      atrium:
+        name: Living Room
+        sensors:
+        - binary_sensor.test_atrium_0
+      galley:
+        name: Kitchen
+        sensors:
+        - binary_sensor.test_galley_0
+        - binary_sensor.test_galley_1
+        - binary_sensor.test_galley_2
+      studio:
+        name: Basement
+        sensors:
+        - binary_sensor.test_studio_0
+        - binary_sensor.test_studio_1
+        - binary_sensor.test_studio_2
+        - binary_sensor.test_studio_3

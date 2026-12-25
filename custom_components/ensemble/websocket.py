@@ -1,0 +1,447 @@
+"""Small household snapshot. Entity states already travel on the HA connection."""
+
+import logging
+
+import probatio as v
+from aiohttp import web
+from homeassistant.components import websocket_api
+from homeassistant.components.http import KEY_HASS_USER, HomeAssistantView
+from homeassistant.core import callback
+
+from . import entertainment, repairs, setup_tools, soundbar
+from .const import DOMAIN, VERSION
+from .contracts import Profile, Snapshot
+from .registry import Access, running
+from .schema import photo
+
+
+def watch_ids(data) -> list[str]:
+    """Collect dependencies only from typed, authorized fields, never from text or paths."""
+    ids = set(data["devices"]) | set(data["running"])
+    if data["weather"]:
+        ids.add(data["weather"])
+    for page in data["pages"].values():
+        ids.update(page.get("readings", {}).values())
+        av = page.get("av", {})
+        ids.update(
+            av[k]
+            for k in ("tv", "apple", "google", "cast", "appleRemote", "googleRemote")
+            if k in av
+        )
+        if "audio" in av:
+            ids.add(av["audio"]["entity"])
+        for entries in page.get("groups", {}).values():
+            ids.update(entries)
+        for group in page.get("climate", []):
+            for row in group["rows"]:
+                ids.update((row["temp"], row["humidity"]))
+        for sensors in page.get("air", {}).values():
+            ids.update(sensors.values())
+    return sorted(e for e in ids if e and not e.startswith("@"))
+
+
+def scene_page(rt, access, key: str, data, missing) -> dict:
+    """Project only permitted area readings and complete groups of controllable lights."""
+    cfg = rt.config
+    devices = data["devices"]
+    source = cfg["scenes"][key]
+    s = {
+        k: v
+        for k, v in source.items()
+        if k not in ("lighting", "readings", "fan", "av", "nearby")
+    }
+    s["nearby"] = [a for a in source["nearby"] if access.area(a)]
+    # Scene membership must survive partial labeling. Nearby is separate.
+    areas = [source["area"], *(v["area"] for v in source["lighting"].values())]
+    s["areas"] = [area for area in dict.fromkeys(areas) if access.area(area)]
+    s["readings"] = {k: v for k, v in source["readings"].items() if access.read(v)}
+    if (
+        source.get("fan") in devices
+        and devices[source["fan"]]["area"] == source["area"]
+    ):
+        s["fan"] = source["fan"]
+    s["lighting"] = {
+        k: v
+        for k, v in source["lighting"].items()
+        if k in devices and v["area"] == devices[k]["area"]
+    }
+    s["complete"] = (
+        bool(s["lighting"])
+        and len(s["lighting"]) == len(source["lighting"])
+        and all(devices[k]["control"] for k in s["lighting"])
+    )
+    s["presets"] = [p for p in source["presets"] if access.allowed("presets", p)]
+    if access.admin:
+        missing.extend(k for k in source["lighting"] if k not in s["lighting"])
+        if "fan" in source and "fan" not in s:
+            missing.append(source["fan"])
+    if (av := source.get("av")) and entertainment.readable(access, av):
+        attach_av(rt, access, key, av, s, data)
+    if key in rt.moods and rt.moods[key]["name"] in s["presets"]:
+        data["moods"][key] = rt.moods[key]["name"]
+    return s
+
+
+def attach_av(rt, access, key: str, a, s, data):
+    """Expose AV display data, omitting receiver signals and hardware command strings."""
+    cfg = rt.config
+    s["av"] = {
+        k: v
+        for k, v in a.items()
+        if k not in ("airplaySignal", "castSignal", "receiverApps", "soundbar")
+    }
+    av = s["av"]
+    if access.allowed("activities", "live"):
+        av["favorites"] = setup_tools.favorites(rt, key, a)
+    else:
+        av["channels"] = []
+    target = soundbar.endpoint(a)
+    if target and access.allowed("activities", "audio") and access.control(target):
+        av["audio"] = {
+            "entity": target,
+            "ir": "remote" in a["soundbar"],
+            "mute": bool(a["soundbar"].get("mute")),
+        }
+    if access.admin:
+        av["incoming"] = [
+            x
+            for x in ("cast", "airplay")
+            if a.get(x + "Signal") or a.get("receiverApps", {}).get(x)
+        ]
+
+    def read(eid: str | None, attr=None):
+        """Return only feedback the current viewer can read."""
+        state = rt.hass.states.get(eid) if eid else None
+        if not state:
+            return None if attr else "unknown"
+        return state.attributes.get(attr) if attr else state.state
+
+    av.update(entertainment.capabilities(a, cfg["catalog"], access, read))
+    av["inputs"] = {k: v for k, v in a["inputs"].items() if k in av["sources"]}
+    av["ports"] = {k: v for k, v in a["ports"].items() if k in av["sources"]}
+    av["googleApps"] = [k for k in a["googleApps"] if access.allowed("activities", k)]
+    av.pop("wakeProxy", None)
+    data["catalog"] = {
+        k: v for k, v in cfg["catalog"].items() if access.allowed("activities", k)
+    }
+    if key in rt.pending and access.allowed("activities", rt.pending[key][1]):
+        data["pending"][key] = rt.pending[key][1]
+    if key in rt.selected and access.allowed("activities", rt.selected[key]):
+        data["selected"][key] = rt.selected[key]
+
+
+def utility_page(rt, access, key: str, data) -> dict:
+    """Utility pages share framing but never inherit other pages' private data."""
+    cfg = rt.config
+    src = cfg[key]
+    s = {
+        k: src[k]
+        for k in [
+            "title",
+            "background",
+            "icon",
+            "short",
+            "focus",
+            "focus_y",
+            "wide_y",
+        ]
+        if k in src
+    }
+    if key == "security":
+        add_security(src, s, data, access, rt)
+    elif key == "apps":
+        add_apps(src, s, data, access, rt)
+    return s
+
+
+def add_security(src, s, data, access, rt) -> None:
+    """Filter IDs first, then labels and transitions keyed by that approved set."""
+    s["groups"] = {
+        k: [i for i in ids if access.read(i)] for k, ids in src["groups"].items()
+    }
+    s["groups"] = {
+        k: v
+        for k, v in s["groups"].items()
+        if v
+        or (
+            k == "occupancy"
+            and any(
+                access.area(area) and all(access.read(e) for e in g["sensors"])
+                for area, g in src["occupancy_sources"].items()
+            )
+        )
+    }
+    s["types"] = {k: src["types"].get(k, "activity") for k in s["groups"]}
+    visible = {e for ids in s["groups"].values() for e in ids}
+    s["labels"] = {k: v for k, v in src["labels"].items() if k in visible}
+    s["max_age_hours"] = src["max_age_hours"]
+    data["events"] = {k: v for k, v in rt.contacts.items() if k in visible}
+
+
+def add_apps(src, s, data, access, rt) -> None:
+    """A hidden sheet must also withhold the rows that populate it."""
+    s["items"] = [
+        x
+        for x in src["items"]
+        if x.get("enabled", True)
+        and (access.admin or (x.get("sheet") != "setup" and not x.get("admin")))
+        and access.allowed("apps", x["name"])
+    ]
+    sheets = {i.get("sheet") for i in s["items"]}
+    if "active" in sheets:
+        data["running"] = running(rt, access)
+    s["comparison_days"] = src["comparison_days"]
+    s["climate"] = []
+    for g in src["climate"] if "climate" in sheets else []:
+        rows = []
+        for row in g["rows"]:
+            stem = "sensor." + row.get("stem", "")
+            temp = row.get("temperature") or row.get(
+                "thermostat", stem + "_temperature" if "stem" in row else ""
+            )
+            hum = row.get("humidity", stem + "_humidity" if "stem" in row else "")
+            if temp and not access.read(temp):
+                temp = ""
+            if hum and not access.read(hum):
+                hum = ""
+            if temp or hum:
+                rows.append(
+                    {
+                        "name": row["name"],
+                        "temp": temp,
+                        "zone": row.get("zone", g.get("zone", "")),
+                        "humidity": hum,
+                        "compare": row.get("compare", False),
+                    }
+                )
+        if rows:
+            s["climate"].append({"name": g["name"], "rows": rows})
+    s["air"] = {
+        name: {k: v for k, v in vals.items() if access.read(v)}
+        for name, vals in src["air"].items()
+        if "air" in sheets and any(access.read(v) for v in vals.values())
+    }
+    if "comparison_title" in src and sum(
+        r["compare"] and bool(r["temp"]) for g in s["climate"] for r in g["rows"]
+    ) == sum(r.get("compare", False) for g in src["climate"] for r in g["rows"]):
+        s["comparison_title"] = src["comparison_title"]
+
+
+def snapshot(rt, access: Access) -> Snapshot:
+    """Project identity and capabilities before filling individual page records."""
+    data = navigation_snapshot(rt, access)
+    populate_pages(rt, access, data)
+    finalize_snapshot(rt.config, data)
+    return data
+
+
+def navigation_snapshot(rt, access: Access) -> Snapshot:
+    """Build the smallest payload allowed for this signed-in user."""
+    cfg = rt.config
+    devices = access.devices(rt)
+    visible_areas = {v["area"] for v in devices.values()}
+    for k, scene in cfg["scenes"].items():
+        if k in access.pages:
+            visible_areas.update(
+                a for a in [scene["area"], *scene["nearby"]] if access.area(a)
+            )
+    floors = {x["floor"] for x in devices.values()}
+    nav = cfg["navigation"]
+
+    def visible_sheet(sheet: str) -> bool:
+        """An app restriction also applies to the corresponding header shortcut."""
+        if "apps" not in access.role:
+            return True
+        return any(
+            item.get("sheet") == sheet
+            and item.get("enabled", True)
+            and not item.get("admin")
+            and access.allowed("apps", item["name"])
+            for item in cfg["apps"]["items"]
+        )
+
+    data = {
+        "showActive": bool(
+            cfg["scenes"] or "rooms" in access.pages or "security" in access.pages
+        )
+        and visible_sheet("active"),
+        "version": VERSION,
+        "revision": rt.revision,
+        "admin": access.admin,
+        "controls": access.controls,
+        "order": access.pages,
+        "home": nav["home"]
+        if nav["home"] in access.pages
+        else next(iter(access.pages), None),
+        "dock": [k for k in nav["dock"] if k == "home" or k in access.pages],
+        "homeLabel": nav["home_label"],
+        "homeIcon": nav["home_icon"],
+        "icons": {a: i for a, i in cfg["rooms"]["icons"].items() if a in visible_areas},
+        "label": cfg["label"] if access.pages else "",
+        "appearance": cfg["appearance"],
+        "weather": cfg["weather"]
+        if access.pages and visible_sheet("weather") and access.read(cfg.get("weather"))
+        else None,
+        "devices": devices,
+        "running": {},
+        "pages": {},
+        "catalog": {},
+        "pending": {},
+        "selected": {},
+        "moods": {},
+        "events": {},
+        "floor_order": [
+            x for x in cfg["rooms"]["floor_order"] if x in floors or access.admin
+        ],
+        "names": {a: n for a, n in cfg["rooms"]["names"].items() if a in visible_areas},
+    }
+    return data
+
+
+def populate_pages(rt, access: Access, data: Snapshot) -> None:
+    """Apply access checks to each page and its optional admin-only diagnostics."""
+    cfg = rt.config
+    missing = []
+    for key in access.pages:
+        data["pages"][key] = (
+            scene_page(rt, access, key, data, missing)
+            if key in cfg["scenes"]
+            else utility_page(rt, access, key, data)
+        )
+    if access.admin:
+        data["history_limit"] = rt.history.maxlen
+        data["review"] = {k: setup_tools.review(rt, access, k) for k in cfg["scenes"]}
+        data.update(missing=missing, label=cfg["label"], error=rt.error)
+    rt.occupancy.add_to_snapshot(data, access, rt.contacts)
+    if (
+        security_page := data["pages"].get("security")
+    ) and "occupancy" in security_page["groups"]:
+        security_page["types"]["occupancy"] = "occupancy"
+
+
+def finalize_snapshot(cfg: Profile, data: Snapshot) -> None:
+    """Project only active history and artwork for visible app destinations."""
+    # Expired data is excluded even before the periodic storage cleanup.
+    from datetime import UTC, datetime, timedelta
+
+    cutoff = datetime.now(UTC) - timedelta(hours=cfg["security"]["max_age_hours"])
+    data["events"] = {
+        k: v
+        for k, v in data["events"].items()
+        if datetime.fromisoformat(v["time"]) >= cutoff
+    }
+    data["playerPaths"] = {
+        k: v
+        for k, v in cfg["player_paths"].items()
+        if any(
+            k in page.get("av", {}).get("sources", [])
+            for page in data["pages"].values()
+        )
+    }
+    data["artwork"] = {k: v for k, v in cfg["artwork"].items() if k in data["catalog"]}
+    data["tileColors"] = {
+        k: v for k, v in cfg["tile_colors"].items() if k in data["catalog"]
+    }
+    data["watch"] = watch_ids(data)
+
+
+@websocket_api.websocket_command({v.Required("type"): "ensemble/snapshot"})
+@websocket_api.async_response
+async def ws_snapshot(hass, connection, msg: dict) -> None:
+    """Return one authorized snapshot. Only administrators receive HA repair details."""
+    rt = hass.data.get(DOMAIN)
+    if not rt:
+        connection.send_error(
+            msg["id"], "not_ready", "Ensemble is not loaded. Check Devices & services."
+        )
+        return
+    issues = []
+    if connection.user.is_admin:
+        try:
+            issues = await repairs.issues(rt)
+        except Exception:
+            logging.getLogger(__name__).exception(
+                "Reading Home Assistant repairs failed"
+            )
+            issues = [
+                {
+                    "name": "Could not load repairs",
+                    "detail": "Check Home Assistant logs",
+                }
+            ]
+    data = snapshot(rt, Access(rt, connection.user))
+    if data["admin"]:
+        data["issues"] = issues
+    connection.send_result(msg["id"], data)
+
+
+@websocket_api.websocket_command({v.Required("type"): "ensemble/history"})
+@callback
+def ws_history(hass, connection, msg: dict) -> None:
+    """Send transient execution traces only to an administrator."""
+    rt = hass.data.get(DOMAIN)
+    if not rt or not connection.user.is_admin:
+        connection.send_error(
+            msg["id"], "unauthorized", "Administrator access required"
+        )
+        return
+    connection.send_result(msg["id"], list(rt.history))
+
+
+class Background(HomeAssistantView):
+    """Resolve authenticated page IDs to images, keeping private files off static paths."""
+
+    url = "/api/ensemble/background/{page}"
+    name = "api:ensemble:background"
+    requires_auth = True
+
+    def __init__(self, hass) -> None:
+        """Bind the authenticated image route to this HA instance."""
+        self.hass = hass
+
+    async def get(self, request: web.Request, page) -> web.Response:
+        """Authorize the requested page before loading its private image."""
+        rt = self.hass.data.get(DOMAIN)
+        if rt is None:
+            raise web.HTTPNotFound()
+
+        # Resolve the page and read its bytes from the same generation. During a
+        # replacement the incoming profile may reuse a filename with a new image.
+        async with rt.file_lock:
+            user = request[KEY_HASS_USER]
+            if rt.closed or not user.is_active or page not in Access(rt, user).pages:
+                raise web.HTTPNotFound()
+            filename = (rt.config["scenes"].get(page) or rt.config[page])["background"]
+            try:
+                body = await self.hass.async_add_executor_job(photo, filename)
+            except (ValueError, OSError) as ex:
+                raise web.HTTPNotFound() from ex
+        mime = {
+            "webp": "image/webp",
+            "jpg": "image/jpeg",
+            "jpeg": "image/jpeg",
+            "png": "image/png",
+        }
+        return web.Response(
+            body=body,
+            content_type=mime[filename.rsplit(".", 1)[1]],
+            headers={
+                "Cache-Control": "private, no-store",
+                "X-Content-Type-Options": "nosniff",
+            },
+        )
+
+
+@websocket_api.websocket_command({v.Required("type"): "ensemble/subscribe"})
+@callback
+def ws_subscribe(hass, connection, msg: dict) -> None:
+    """Allow all signed-in users to refresh, without sending any household data."""
+    from .const import UPDATED
+
+    @callback
+    def changed(event) -> None:
+        """Notify this connection without sending private state through the event."""
+        connection.send_event(msg["id"], {})
+
+    connection.subscriptions[msg["id"]] = hass.bus.async_listen(UPDATED, changed)
+    connection.send_result(msg["id"])

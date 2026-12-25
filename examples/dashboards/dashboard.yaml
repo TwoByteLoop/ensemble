@@ -1,0 +1,9 @@
+# Paste this entire example into the raw editor of an empty dashboard.
+# Standard dashboard. Keep this view accessible during initial testing.
+title: Ensemble
+views:
+  - title: Ensemble
+    path: home
+    type: panel
+    cards:
+      - type: custom:ensemble-card

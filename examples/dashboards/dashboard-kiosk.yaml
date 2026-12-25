@@ -1,0 +1,12 @@
+# Paste this entire example into the raw editor of an empty dashboard.
+# Kiosk Mode must already be installed. Hides the HA header and sidebar for this dashboard.
+kiosk_mode:
+  hide_header: true
+  hide_sidebar: true
+title: Ensemble
+views:
+  - title: Ensemble
+    path: home
+    type: panel
+    cards:
+      - type: custom:ensemble-card

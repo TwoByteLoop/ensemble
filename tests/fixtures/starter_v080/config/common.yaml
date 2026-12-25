@@ -1,0 +1,23 @@
+# Admin-only starter. No device control targets.
+# Edit this copy in userdata/config. Keep defaults/ unchanged.
+# Use page IDs from index.yaml in navigation. Grant account access only after review.
+ensemble:
+  appearance:
+    accent_color: '#FFDC9D'
+    font: system
+    gap_px: 11
+    title_size_px: 0
+  navigation:
+    home: apps
+    swipe_order:
+    - apps
+  label: Ensemble
+  catalog: {}
+  access:
+    default: unassigned
+    users: {}
+    roles:
+      unassigned:
+        pages: []
+        areas: []
+        controls: false

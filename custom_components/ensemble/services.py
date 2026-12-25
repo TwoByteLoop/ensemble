@@ -1,0 +1,144 @@
+"""HA actions. Resolve the caller on the server for each request."""
+
+import probatio as v
+from homeassistant.exceptions import HomeAssistantError
+
+from . import entertainment, lighting, setup_tools, soundbar
+from .const import DOMAIN
+from .execution_history import Run
+from .registry import Access, require
+from .schema import entity, integer, slug
+
+R, O = v.Required, v.Optional
+SCHEMAS = {
+    "start_activity": {
+        R("room"): slug,
+        R("activity"): slug,
+        O("confirm_game"): bool,
+        O("via", default="auto"): v.In(["auto", "apple", "google"]),
+    },
+    "power_off": {R("room"): slug, O("confirm_game"): bool},
+    "set_lighting": {
+        O("room"): slug,
+        R("operation"): v.In(
+            [
+                "toggle",
+                "off",
+                "default",
+                "dim",
+                "device",
+                "toggle_device",
+                "calm",
+                "movie",
+                "max",
+                "focus",
+                "restore",
+            ]
+        ),
+        O("level"): v.All(integer, v.Range(min=0, max=100)),
+        O("device"): entity(),
+        O("zone"): v.All(str, v.Length(min=1, max=100)),
+    },
+    "remote": {
+        R("room"): slug,
+        R("player"): v.In(["apple", "google", "live"]),
+        R("command"): v.In(
+            [
+                "up",
+                "down",
+                "left",
+                "right",
+                "ok",
+                "back",
+                "home",
+                "play",
+                "channel",
+                "channel_up",
+                "channel_down",
+                "keyboard",
+                "switcher",
+            ]
+        ),
+        O("number"): str,
+        O("text"): v.All(str, v.Length(min=1, max=70)),
+    },
+    "audio": {
+        R("room"): slug,
+        R("command"): v.In(["set", "mute", "down", "up"]),
+        O("level"): v.All(integer, v.Range(min=0, max=100)),
+    },
+    "favorite": {
+        R("room"): slug,
+        R("command"): v.In(["save", "remove"]),
+        R("number"): str,
+        O("name"): v.All(str, v.Length(max=32)),
+    },
+    "assign_labels": {R("room"): slug, R("revision"): str, R("entities"): [entity()]},
+    "reload": {},
+}
+
+
+async def call(
+    rt, action: str, data: dict, ctx, incoming: bool = False, signal=None
+) -> None:
+    # Never replace an unknown user with the internal system principal.
+    """Resolve the user and route a validated action through one traceable run."""
+    user = None
+    if ctx.user_id:
+        user = await rt.hass.auth.async_get_user(ctx.user_id)
+        require(user and user.is_active)
+    access = Access(rt, user)
+    require(not rt.closed, "Ensemble unavailable")
+    require(not rt.profile_lock.locked(), "Profile busy. Retry after it finishes.")
+    require(access.admin if action == "reload" else access.controls)
+    room = data.get("room", "home")
+    if data.get("device") and data["device"] in rt.devices:
+        room = rt.devices[data["device"]]["area"]
+    item = (
+        data.get("activity")
+        or data.get("operation")
+        or data.get("command")
+        or ("off" if action == "power_off" else "settings")
+    )
+    try:
+        with Run(rt, access, ctx, room, action, item) as run:
+            run.signal = signal
+            if action == "assign_labels":
+                setup_tools.assign(run, data)
+            elif action == "favorite":
+                await setup_tools.edit_favorite(run, data)
+            elif action == "audio":
+                await soundbar.audio(run, data)
+            elif action == "reload":
+                await rt.reload(run)
+            elif action == "set_lighting":
+                await lighting.execute(run, data)
+            elif action == "remote":
+                await entertainment.remote(run, data)
+            elif action == "power_off":
+                await entertainment.execute(
+                    run, "off", confirm_game=data.get("confirm_game", False)
+                )
+            else:
+                await entertainment.execute(
+                    run,
+                    item,
+                    data.get("via", "auto"),
+                    incoming,
+                    data.get("confirm_game", False),
+                )
+    except (TimeoutError, ValueError) as ex:
+        raise HomeAssistantError(str(ex)) from ex
+
+
+def register(hass) -> None:
+    """Register HA actions once. Look up the current runtime on every invocation."""
+
+    async def handler(request) -> None:
+        """Recover the active entry for each call, including after a reload."""
+        rt = hass.data.get(DOMAIN)
+        require(rt, "Set up Ensemble first")
+        await call(rt, request.service, request.data, request.context)
+
+    for name, schema in SCHEMAS.items():
+        hass.services.async_register(DOMAIN, name, handler, schema=v.Schema(schema))

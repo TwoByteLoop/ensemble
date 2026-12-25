@@ -1,0 +1,39 @@
+{# Local profile check. No commands are sent. #}
+{% set expected = {
+  "light.demo_panel": "atrium",
+  "light.demo_accent": "atrium",
+  "light.demo_fixture_03": "atrium",
+  "light.demo_fixture_04": "atrium",
+  "light.demo_arch": "galley",
+  "light.demo_wall": "galley",
+  "light.demo_relay_1": "galley",
+  "light.demo_relay_2": "galley",
+  "light.demo_pendant": "galley",
+  "light.demo_fixture_10": "galley",
+  "fan.demo_atrium": "atrium",
+  "light.demo_fixture_11": "loft",
+  "light.demo_fixture_12": "loft",
+  "light.demo_fixture_13": "loft",
+  "light.demo_fixture_14": "loft",
+  "light.demo_fixture_15": "loft",
+  "fan.demo_loft": "loft",
+  "light.demo_desk_lamp": "den",
+  "light.demo_fixture_17": "den",
+  "light.demo_fixture_18": "den",
+  "light.demo_screen": "studio",
+  "light.demo_fixture_20": "studio",
+  "light.demo_fixture_21": "studio",
+  "light.demo_fixture_22": "studio"
+} %}
+{% set labeled = label_entities("Ensemble") | list %}
+{% set ns = namespace(ready=0) %}
+ENSEMBLE · STARTER CONTROLS
+{% for id, target in expected.items() -%}
+{% set issues = (['needs label'] if id not in labeled else []) + (['expected area ' ~ target ~ ', found ' ~ (area_id(id) or 'none')] if area_id(id) != target else []) + (['state ' ~ states(id)] if not has_value(id) else []) -%}
+{% if issues | length -%}
+{{ id }} · {{ issues | join(' · ') }}
+{% else -%}
+{% set ns.ready = ns.ready + 1 -%}
+{% endif -%}
+{% endfor %}
+Ready {{ ns.ready }} / {{ expected | count }}

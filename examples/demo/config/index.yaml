@@ -1,0 +1,13 @@
+# Fictional example only. Edit files under /config/custom_components/ensemble/userdata/config/.
+# Map each stable scene ID to the filename without .yaml. Keep utility keys unchanged.
+ensemble:
+  schema_version: 2
+  scenes:
+    atrium: mainstay
+    loft: retreat
+    den: study
+    studio: lounge
+  utilities:
+  - rooms
+  - apps
+  - security
