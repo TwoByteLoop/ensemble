@@ -32,7 +32,9 @@ with sync_playwright() as p:
     def diag():
         print(
             js(
-                "({events:events.slice(-10),sheet:ui.stack.at(-1)?.[0],exit:ui.exit?.playState,ms:Math.round(performance.now())})"
+                """({events:events.slice(-10), sheet:ui.stack.at(-1)?.[0],
+                    scrollTop:ui.$('#sheet .body')?.scrollTop,
+                    exit:ui.exit?.playState, ms:Math.round(performance.now())})"""
             ),
             flush=True,
         )
@@ -65,10 +67,29 @@ with sync_playwright() as p:
     def snap(name):
         page.screenshot(path=str(OUT / (name + ".png")))
 
-    def at(sel, dy):
+    def watch_sheet_scroll():
+        """Arm before input so even a short native scroll is observed."""
+        js("""() => {
+            window.sheetScrollEnded = false;
+            ui.$('#sheet .body').addEventListener('scrollend', () => {
+                window.sheetScrollEnded = true;
+            }, {once: true});
+        }""")
+
+    def at(sel, dy, *, verify_target=False):
         rect = page.locator(sel).last.bounding_box()
         assert rect, sel
-        swipe(rect["x"] + rect["width"] * 0.56, rect["y"] + rect["height"] * 0.5, 0, dy)
+        x = rect["x"] + rect["width"] * 0.56
+        y = rect["y"] + rect["height"] * 0.5
+        if verify_target:
+            hit = js(
+                """([sel, x, y]) => ui.shadowRoot.elementFromPoint(x, y) === ui.$(sel)""",
+                [sel, round(x), round(y)],
+            )
+            if not hit:
+                diag()
+                raise AssertionError(("Swipe target obscured", sel, x, y))
+        swipe(x, y, 0, dy)
 
     def tap(a):
         page.locator('[data-a="' + a + '"]:visible').last.tap(timeout=2500)
@@ -156,12 +177,16 @@ with sync_playwright() as p:
     at("#dock", -180)
     check("atrium", "destination")
     before = js("ui.level('light.demo_arch')")
-    at(group, -152)
+    # Momentum can move the slider offscreen again if we reset mid-scroll.
+    watch_sheet_scroll()
+    at(group, -152, verify_target=True)
     check("atrium", "destination")
+    wait_until("window.sheetScrollEnded", 4000)
     assert js("ui.$('.body').scrollTop>50&&historyRows.length===0")
+    watch_sheet_scroll()
     js("ui.$('.body').scrollTop=0")
-    wait(470)
-    at(group, 125)
+    wait_until("window.sheetScrollEnded && ui.$('#sheet .body')?.scrollTop === 0", 2000)
+    at(group, 125, verify_target=True)
     check("atrium")
     assert js("historyRows.length===0&&ui.level('light.demo_arch')") == before
     at('#scene input[data-range="mix:atrium"]', -180)
