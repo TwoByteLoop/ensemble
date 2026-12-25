@@ -18,7 +18,7 @@ jobs:
       - name: Install the test Home Assistant
         run: |
           sudo apt-get update
-          sudo apt-get install -y libturbojpeg0
+          sudo apt-get install -y libturbojpeg0 fontconfig
           python -m venv "$RUNNER_TEMP/ha"
           "$RUNNER_TEMP/ha/bin/python" -m pip install -r tests/requirements-ha.txt
           echo "HA=$RUNNER_TEMP/ha/bin/python" >> "$GITHUB_ENV"
@@ -29,6 +29,19 @@ jobs:
         run: |
           python -m pip install -r tests/requirements-browser.txt
           python -m playwright install --with-deps --only-shell chromium
+      - name: Install the fonts used for the approved screenshots
+        run: |
+          # The visual references use Roboto 3.015. A fallback font changes the
+          # text pixels and the width of the remote controls in landscape.
+          # Install the two original weights on this disposable runner only.
+          fonts=tests/fixtures/fonts
+          target="$HOME/.local/share/fonts/ensemble"
+          install -Dm644 -t "$target" "$fonts"/*.ttf
+          fc-cache -f "$target"
+
+          # Fail here if a different version of Roboto would be selected.
+          cmp "$fonts/Roboto_400Regular.ttf" "$(fc-match -f '%{file}' 'Roboto:style=Regular')"
+          cmp "$fonts/Roboto_700Bold.ttf" "$(fc-match -f '%{file}' 'Roboto:style=Bold')"
       - name: Check the starter, real HA frontend, interaction and design
         run: |
           python -m ruff check .
