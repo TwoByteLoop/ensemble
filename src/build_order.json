@@ -8,6 +8,7 @@
   "weather.js",
   "security_status.js",
   "charts.js",
+  "household.js",
   "diagnostics.js",
   "profiles.js",
   "controls.js",

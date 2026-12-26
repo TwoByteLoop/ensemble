@@ -10,6 +10,7 @@ for (const feature of [
   Weather,
   Sensors,
   Charts,
+  Household,
   Diagnostics,
   Profiles,
   Controls,

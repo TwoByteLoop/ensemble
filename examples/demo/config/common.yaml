@@ -1,55 +1,34 @@
-# Fictional example only. Edit files under /config/custom_components/ensemble/userdata/config/.
-# Set the home scene, swipe order, dock and role grants here. Names refer to stable page IDs.
+# Edit userdata/config only. Each scene ID loads scenes/<id>.yaml. Catalog rows give the display name, Apple source and Android app ID.
 ensemble:
+  schema_version: 3
   appearance:
     accent_color: '#FFDC9D'
     gap_px: 11
     font: system
     title_size_px: 0
   navigation:
-    home: atrium
+    home: mainstay
     swipe_order:
-    - atrium
-    - loft
-    - den
-    - studio
+    - mainstay
+    - retreat
+    - study
+    - lounge
     - rooms
     - apps
     - security
-  label: Ensemble
-  weather: weather.demo_lake
-  # This role is for simulated devices only. Keep the starter role on a new system.
-  access:
-    default: household
-    users: {}
-    roles:
-      household:
-        pages:
-        - atrium
-        - loft
-        - den
-        - studio
-        - rooms
-        - apps
-        - security
-        areas:
-        - '*'
-        controls: true
-      viewer:
-        pages:
-        - atrium
-        - loft
-        - den
-        - studio
-        - rooms
-        areas:
-        - '*'
-        controls: false
+  weather: weather.demo_home
+  on_off_only:
+  - light.demo_relay_1
+  - light.demo_relay_2
   catalog:
     youtube:
     - YouTube
     - YouTube
     - com.google.android.youtube.tv
+    paramount:
+    - Paramount+
+    - Paramount+
+    - ''
     netflix:
     - Netflix
     - Netflix
@@ -62,7 +41,27 @@ ensemble:
     - Disney+
     - Disney+
     - ''
+    peacock:
+    - Peacock
+    - Peacock
+    - ''
+    tablo:
+    - Tablo
+    - Tablo
+    - ''
     prime:
     - Prime Video
     - Prime Video
+    - ''
+    pluto:
+    - Pluto TV
+    - Pluto TV
+    - ''
+    max:
+    - HBO Max
+    - HBO Max
+    - ''
+    tubi:
+    - Tubi
+    - Tubi
     - ''

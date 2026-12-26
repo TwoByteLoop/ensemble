@@ -57,6 +57,16 @@ class State {
 
   /** Choose the configured area icon with a neutral fallback. */
   areaIcon(a) {
+    if (this.d.directory?.[a]) {
+      const custom = this.d.icons[a],
+        assigned = this.d.directory[a].icon;
+      if (Object.hasOwn(glyphs, custom)) return custom;
+      if (/^mdi:[a-z0-9-]+$/.test(assigned)) {
+        const known = assigned.slice(4);
+        return Object.hasOwn(glyphs, known) ? known : assigned;
+      }
+      return "house";
+    }
     const icon = this.d.icons[a] || Object.values(this.d.devices).find((x) => x.area === a)?.icon;
     return Object.hasOwn(glyphs, icon) ? icon : "house";
   }
@@ -74,12 +84,36 @@ class State {
   }
 
   // Only inert images are allowed. No profile-supplied markup enters the shadow tree.
+  serviceColor(id) {
+    if (this.d.artwork?.[id] || !this.d.discovery) return this.d.tileColors[id] || "";
+    const tones = {
+      youtube: ["#873d39", "#592426"],
+      paramount: ["#355482", "#172d5a"],
+      netflix: ["#87314a", "#44152d"],
+      appletv: ["#4f6076", "#253142"],
+      disney: ["#176773", "#21366d"],
+      peacock: ["#764372", "#40325a"],
+      tablo: ["#477579", "#214143"],
+      prime: ["#245e83", "#193455"],
+      pluto: ["#896142", "#452b20"],
+      max: ["#56568b", "#312a58"],
+      tubi: ["#814266", "#4b2658"],
+    };
+    const colors = tones[id];
+    return colors ? "linear-gradient(135deg," + colors.join(",") + ")" : "";
+  }
+
   mark(id) {
     const image = this.d.artwork?.[id],
       title = this.d.catalog[id]?.[0];
     if (!title) return "";
+    if (this.d.discovery && !image) return '<span class="service-name">' + esc(title) + "</span>";
     const body = image
-      ? '<image width="120" height="50" href="data:image/svg+xml;base64,' + esc(image) + '"/>'
+      ? '<image width="120" height="50" href="data:image/' +
+        (image.startsWith("iVBOR") ? "png" : "svg+xml") +
+        ";base64," +
+        esc(image) +
+        '"/>'
       : '<text x="60" y="33" text-anchor="middle" font-family="sans-serif" font-size="21" fill="currentColor" textLength="104" lengthAdjust="spacingAndGlyphs">' +
         esc(title) +
         "</text>";
@@ -210,12 +244,21 @@ class State {
   caption(k, m) {
     if (!m.dest || !m.title || m.pending) return "";
     const art = this.mark(m.active) || I(m.playing ? "wave" : m.paused ? "pause" : "tv", 21);
-    const subtitle = [m.paused && "Paused", m.title !== m.app && m.app, m.name]
+    const subtitle = [
+      m.paused && "Paused",
+      (!this.d.discovery || !m.active) && m.title !== m.app && m.app,
+      m.name,
+    ]
       .filter(Boolean)
       .join(" · ");
     return B(
       "remote:" + k,
-      '<span class="word">' + art + "</span>" + txt(m.title, subtitle),
+      '<span class="word" style="background:' +
+        esc(this.serviceColor(m.active)) +
+        '">' +
+        art +
+        "</span>" +
+        txt(m.title, subtitle),
       "playing",
       "Now playing · " + m.title + " · Open remote",
     );

@@ -40,7 +40,6 @@ def check_install_path(path: Path) -> None:
         "defaults/backgrounds/welcome.webp",
         "defaults/config/apps.yaml",
         "defaults/config/common.yaml",
-        "defaults/config/index.yaml",
     }
     require(
         not path.is_symlink()
@@ -112,17 +111,12 @@ def check_preview():
         "Scene titles changed.",
     )
     require(
-        order == ["atrium", "loft", "den", "studio", "rooms", "apps", "security"]
+        order == ["mainstay", "retreat", "study", "lounge", "rooms", "apps", "security"]
         and set(pictures) == set(data["pages"]) == set(order),
         "Unexpected demo page.",
     )
     for key, encoded in pictures.items():
-        stem = {
-            "atrium": "mainstay",
-            "loft": "retreat",
-            "den": "study",
-            "studio": "lounge",
-        }.get(key, key)
+        stem = key
         require(
             data["pages"][key]["background"] == stem + ".webp",
             "Unexpected image assignment",
@@ -137,8 +131,7 @@ def check_preview():
     )
     require(
         all(
-            key == "light.extra"
-            or key.partition(".")[2].startswith(("demo_", "test_", "mock_"))
+            key.partition(".")[2].startswith(("demo_", "test_", "mock_"))
             for key in fixture["states"]
         ),
         "Unexpected demo entity.",

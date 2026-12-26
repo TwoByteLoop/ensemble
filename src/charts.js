@@ -54,7 +54,7 @@ class Charts {
       const row = rows[Number(key)];
       return {
         title: row.name,
-        days: 3,
+        days: (p.atmosphere?.history_hours || 72) / 24,
         series: [
           ["Temperature", row.temp],
           ["Humidity", row.humidity],
@@ -64,7 +64,7 @@ class Charts {
     const [room, readings] = Object.entries(p.air)[Number(key)];
     return {
       title: room,
-      days: 3,
+      days: (p.atmosphere?.history_hours || 72) / 24,
       series: Object.entries(readings).map(([label, id]) => [label.toUpperCase(), id]),
     };
   }

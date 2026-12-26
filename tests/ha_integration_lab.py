@@ -33,7 +33,7 @@ async def lab(path):
     p = Path(path)
     if not (p / "custom_components").exists():
         shutil.copytree(ROOT / "custom_components", p / "custom_components")
-        profile = ROOT / "examples" / "demo"
+        profile = ROOT / "tests/fixtures/indexed"
         if STARTER:
             shutil.rmtree(p / "custom_components/ensemble/userdata", ignore_errors=True)
         elif profile.exists():
@@ -137,7 +137,7 @@ async def lab(path):
             # Exercise a real starter-to-household transition and return to the safe starter.
             from custom_components.ensemble import profile_api, profile_files
 
-            source = ROOT / "examples/demo"
+            source = ROOT / "tests/fixtures/indexed"
             if not source.exists():
                 source = ROOT / "custom_components/ensemble/userdata"
             payload = profile_files.pack(profile_files.snapshot(source))
@@ -151,6 +151,11 @@ async def lab(path):
             await manager.change(rt, owner, b"", old, review["token"])
             assert not rt.config["scenes"] and not rt.devices
             # Load an earlier index, then exercise a failed migration and a successful retry.
+            shutil.copytree(
+                ROOT / "tests/fixtures/starter2",
+                p / "custom_components/ensemble/userdata",
+                dirs_exist_ok=True,
+            )
             index = p / "custom_components/ensemble/userdata/config/index.yaml"
             marker = index.read_bytes().replace(
                 b"schema_version: 2", b"schema_version: 1"
@@ -540,9 +545,10 @@ async def verify_frontend(admin, aiohttp, auth, base, hass, json, normal, rt):
     """Sign in as two clients and compare the installed dashboard with the preview."""
     for eid in rt.occupancy.owner:
         hass.states.async_set(eid, "off")
-    er.async_get(hass).async_update_entity("light.demo_desk_lamp", labels=set())
-    await asyncio.sleep(0.63)
-    assert "light.demo_desk_lamp" not in rt.devices
+    if not rt.config.get("discovery"):
+        er.async_get(hass).async_update_entity("light.demo_desk_lamp", labels=set())
+        await asyncio.sleep(0.63)
+        assert "light.demo_desk_lamp" not in rt.devices
     from homeassistant.components.lovelace import LOVELACE_DATA
 
     async with (
@@ -594,7 +600,7 @@ async def verify_frontend(admin, aiohttp, auth, base, hass, json, normal, rt):
     browser = await asyncio.create_subprocess_exec(
         os.getenv("BROWSER_PYTHON", "python3"),
         "-u",
-        "authenticated_ui.py",
+        "area_ui.py" if rt.config.get("discovery") else "authenticated_ui.py",
         stdin=asyncio.subprocess.PIPE,
     )
     await browser.communicate(json.dumps([obj, guest]).encode())
@@ -1229,12 +1235,13 @@ async def verify_persistence(act, admin, diagnostics, entry, hass, reject, rt):
     )
 
 
-if len(sys.argv) == 1:
-    import subprocess
+if __name__ == "__main__":
+    if len(sys.argv) == 1:
+        import subprocess
 
-    with tempfile.TemporaryDirectory() as path:
-        asyncio.run(lab(path))
-        if not (BROWSER or STARTER):
-            subprocess.run([sys.executable, "-Bu", __file__, path], check=True)
-else:
-    asyncio.run(lab(sys.argv[1]))
+        with tempfile.TemporaryDirectory() as path:
+            asyncio.run(lab(path))
+            if not (BROWSER or STARTER):
+                subprocess.run([sys.executable, "-Bu", __file__, path], check=True)
+    else:
+        asyncio.run(lab(sys.argv[1]))

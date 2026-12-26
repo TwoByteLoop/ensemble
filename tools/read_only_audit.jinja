@@ -1,0 +1,76 @@
+{# Ensemble 0.10.0 • Developer Tools → Template. Read-only audit of loaded entities.
+   Start with page 1. Increase page until the final row appears. Add any names missing
+   from the HA person registry to private_names. Review the result before sharing. #}
+{%- set private_names = [] -%}
+{%- set summary_only = false -%}
+{%- set match_person_names = true -%}
+{%- set page = 1 -%}
+{%- set per_page = 60 -%}
+{# All checks use the actual values. Filter only the text sent to the detail report.
+   Match person names at word boundaries, including possessives and HA slug variants.
+   Never read locations, presence, trackers, credentials or network attributes. #}
+{%- set pn = namespace(words=[]) -%}
+{%- if not summary_only -%}
+  {%- set local_names = (states.person | map(attribute='name') | list) if match_person_names else [] -%}
+  {%- for person_name in private_names + local_names -%}
+    {%- for variant in [person_name | string, person_name | slugify] -%}
+      {%- for part in variant | regex_findall('[^\\W_]+') -%}
+        {%- if part | length > 1 and not part.isdigit() and part | lower not in pn.words -%}
+          {%- set pn.words = pn.words + [part | lower] -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endfor -%}
+  {%- endfor -%}
+{%- endif -%}
+{%- set person_re = "(?<![^\\W_])(?:" ~ (pn.words | join('|')) ~ ")(?=(?:['’_]?s)?(?:[\\W_]|$))" -%}
+{# Filter likely embedded secrets before matching names. No fixed list catches every secret. #}
+{%- set url_re = '(?i)(?:[a-z][a-z0-9+.-]*://|[a-z]+_+[a-z0-9.-]+:[^ @]+@)[^ ]+|[^ ]+@[^ ]+' -%}
+{%- set secret_re = '(?i)(?<![a-z0-9])(?:(?:access|refresh|auth|bearer|id|api|session)[ _-]*)?(?:password|passwd|pwd|passphrase|secret|token|api[ _-]?key|auth[ _-]?sig|authorization|bearer|credential[s]?|client[ _-]?secret|private[ _-]?key|session[ _-]?id|login|username|pin[ _-]?code)(?:[ :=_/-]+|(?=[a-z0-9]{6})).+$|(?<![a-z0-9])(?:user|pass|auth|pin|key)[ ]*[:=].+$' -%}
+{%- set opaque_re = '(?i)(?:eyj[a-z0-9_-]+[.][a-z0-9_-]+[.][a-z0-9_-]+|(?:sk-|gh[pousr]_|github_pat_|xox[baprs]-|akia)[a-z0-9_-]{10,}|[a-z0-9+=/-]{32,})' -%}
+{%- set mac_re = '(?i)(?<![0-9a-f])(?:(?:[0-9a-f]{2}[:._ -]){5}[0-9a-f]{2}|(?:[0-9a-f]{4}[._-]){2}[0-9a-f]{4}|[0-9a-f]{12,})(?![0-9a-f])' -%}
+{%- set ipv4_re = '(?<![0-9])(?:[0-9]{1,3}[._-]){3}[0-9]{1,3}(?![0-9])' -%}
+{%- set ipv6_re = '(?i)(?<![0-9a-f])(?:[0-9a-f]{0,4}:){2,}[0-9a-f]{0,4}(?:%[a-z0-9_.-]+)?(?![0-9a-f])|(?<![0-9a-f])(?:[0-9a-f]{1,4}_){7}[0-9a-f]{1,4}(?![0-9a-f])' -%}
+{%- macro clean(value) -%}
+  {%- set text = value | string | regex_replace('\\s+', ' ') | trim
+      | regex_replace(url_re, '<private>')
+      | regex_replace(secret_re, '<private>')
+      | regex_replace(opaque_re, '<private>')
+      | regex_replace(mac_re, '<address>')
+      | regex_replace(ipv4_re, '<address>')
+      | regex_replace(ipv6_re, '<address>') -%}
+  {{- (text | regex_replace(person_re, '<person>', true)) if pn.words else text -}}
+{%- endmacro -%}
+{%- set omit = label_id('Ensemble Exclude') -%}
+{%- set grant = label_id('Ensemble') -%}
+{%- set groups = {'door':'Doors', 'window':'Windows', 'garage_door':'Garage doors',
+  'carbon_monoxide':'Smoke and CO', 'smoke':'Smoke and CO', 'moisture':'Leaks',
+  'occupancy':'Occupancy', 'running':'Running'} -%}
+{%- set n = namespace(rows=[], included=0, review=0) -%}
+{%- for s in states if s.domain in ['light','fan','switch','binary_sensor','sensor','weather','remote','media_player','calendar'] -%}
+  {%- set id = s.entity_id -%}
+  {%- set d = device_id(id) -%}
+  {%- set kind = s.attributes.get('device_class', '') -%}
+  {%- if s.domain != 'sensor' or kind in ['temperature','humidity','illuminance','carbon_dioxide','pm25','volatile_organic_compounds','aqi','nitrogen_dioxide'] -%}
+    {%- set group = groups.get(kind, 'Other') if s.domain == 'binary_sensor' else (kind or s.domain) -%}
+    {%- set reason = 'hidden' if is_hidden_entity(id)
+        else 'excluded' if omit and (omit in labels(id) or (d and omit in labels(d)))
+        else 'map manually' if s.domain in ['weather','media_player','remote','calendar']
+        else 'no area' if not area_id(id)
+        else 'ignored class' if s.domain == 'binary_sensor' and kind not in groups
+        else 'opt-in' if (s.domain == 'switch' or kind == 'running') and not (grant and grant in labels(id))
+        else 'candidate' if s.domain == 'sensor'
+        else 'included' -%}
+    {%- set n.included = n.included + (1 if reason == 'included' else 0) -%}
+    {%- set row = [reason, group, floor_name(id) or 'No floor', area_name(id) or 'No area', id, s.name] | join(' | ') -%}
+    {%- set n.rows = n.rows + [row] -%}
+  {%- endif -%}
+{%- endfor -%}
+ENSEMBLE • {{ n.included }} included candidates / {{ n.rows|length }} loaded rows
+{% if not summary_only -%}
+Page {{ page }} of {{ ((n.rows|length) / per_page) | round(0,'ceil') | int }}
+Result | Category | Floor | Effective area | Entity | Display name
+{% for row in (n.rows|sort)[(page-1)*per_page:page*per_page] -%}
+{{ clean(row) }}
+{% endfor -%}
+{% endif -%}
+END OF ENSEMBLE AUDIT

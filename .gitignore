@@ -41,3 +41,4 @@ config/.storage/
 .envrc
 /.idea/
 /.vscode/
+!/tools/read_only_audit.jinja

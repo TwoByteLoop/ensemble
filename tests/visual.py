@@ -115,6 +115,8 @@ with sync_playwright() as pw:
     )
     controls = np.load(ROOT / "fixtures/controls.npz", allow_pickle=False)
     p = make(b)
+    SCENES = p.evaluate("ui.d.order")
+    assert len(SCENES) == 7
     p.on("pageerror", lambda e: report["exceptions"].append(str(e)))
     for w, h in SIZES:
         size = f"{w}x{h}"
@@ -169,7 +171,7 @@ with sync_playwright() as pw:
             )
             if (w, h) == SIZES[0]:
                 pixels(p, "scene-" + k)
-        p.evaluate("ui.go('atrium');ui.act('remote:atrium')")
+        p.evaluate("ui.go(ui.d.home);ui.act('remote:'+ui.d.home)")
         r = bars(p)
         o = reference[size]["approved"]
         check_remote(size + " apple", r, w, h)
@@ -227,18 +229,18 @@ with sync_playwright() as pw:
                     verify(frac < 0.027, size + " " + sel + " pixels", round(frac, 6))
         report["comparisons"].append(compare)
         p.evaluate(
-            """()=>{const a=d.pages.atrium.av;states[a.tv].attributes.source='HDMI2';states[a.google].state='playing';states[a.google].attributes={app_name:'YouTube',media_title:'The Living Ocean'};ui.paint()}"""
+            """()=>{const a=d.pages[d.home].av;states[a.tv].attributes.source='HDMI2';states[a.google].state='playing';states[a.google].attributes={app_name:'YouTube',media_title:'The Living Ocean'};ui.paint()}"""
         )
         check_remote(size + " Google", bars(p), w, h)
         if w == 448:
             pixels(p, "google")
         p.evaluate(
-            """()=>{const a=d.pages.atrium.av;states[a.tv].attributes.source='HDMI1';states[a.google].state='off';ui.hide()}"""
+            """()=>{const a=d.pages[d.home].av;states[a.tv].attributes.source='HDMI1';states[a.google].state='off';ui.hide()}"""
         )
         for action in [
             "nav",
-            "destination:atrium",
-            "pick:atrium",
+            "destination:" + SCENES[0],
+            "pick:" + SCENES[0],
             "weather",
             "active",
             "setup",

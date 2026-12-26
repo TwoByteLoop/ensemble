@@ -128,7 +128,36 @@ class Runtime:
             self.timers.pop("registry", None)
             if self.closed:
                 return
-            self.devices = registry.inventory(self.hass, self.config)
+            if self.config.get("schema_version") == 3:
+                # Rebind the watcher as well as the visible devices. Preserve
+                # running commands, AV selection and unrelated mood snapshots.
+                old = self.occupancy
+                self.devices = registry.inventory(self.hass, self.config)
+                self.occupancy = occupancy.Rooms(self.hass, self.config)
+                for area, group in old.groups.items():
+                    if self.occupancy.groups.get(area) != group:
+                        self.contacts.pop("@occupancy/" + area, None)
+                self.contact_keys = {
+                    i for ids in self.config["security"]["groups"].values() for i in ids
+                }
+                lights = {
+                    i
+                    for page in self.config["scenes"].values()
+                    for i in page["lighting"]
+                }
+                watched = (
+                    self.contact_keys
+                    | self.signals.keys()
+                    | lights
+                    | self.occupancy.owner.keys()
+                    | self.av_keys
+                )
+                cancel = async_track_state_change_event(self.hass, watched, self.handle)
+                self.cancel_track()
+                self.cancel_track = cancel
+                self.prune(self.config, self.contact_keys)
+            else:
+                self.devices = registry.inventory(self.hass, self.config)
             for key, scene in self.config["scenes"].items():
                 if any(
                     e not in self.devices or self.devices[e]["area"] != x["area"]

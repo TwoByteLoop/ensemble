@@ -1,139 +1,122 @@
-# Editing a profile
+# Configure Ensemble 0.10.0
 
-All paths here are relative to `/config/custom_components/ensemble/userdata/`. Edit through File editor or Studio Code Server. Save all related changes together, then use **Apps → Setup & Diagnostics → Reload configuration** or **Developer Tools → Actions → Ensemble → Reload configuration**. A reload validates the candidate before replacing the running configuration. On an invalid reload, correct the file named in Repairs and retry. A bad first boot requires a correction on disk and a retry of the integration entry. Changes to Python or the shipped browser module require a Core restart and browser refresh.
+**Edit your private copy in `/config/custom_components/ensemble/userdata/`.** Some editors call the same root `/homeassistant`. Changes inside `defaults/` are replaced on update. Export a backup before editing. Choose **Apps → Setup & Diagnostics → Reload configuration** when finished.
 
-## Where every change goes
+## Where each setting belongs
 
-The full configuration path is `/config/custom_components/ensemble/userdata/config/`. Make edits in this directory on your Home Assistant instance. The first confirmed setup creates an administrator-only Apps page. Other pages appear when you add them to the index and navigation. Avoid editing `defaults/`, the bundled JavaScript or the Python code to configure a home.
-
-| Relative to `userdata/` | What belongs here |
+| Path under userdata | Purpose |
 | --- | --- |
-| `config/index.yaml` | Schema version, stable scene IDs mapped to file stems, enabled utilities and optional `include_marks: true` for marks.yaml |
-| `config/common.yaml` | Home, swipe order, dock, access roles, label name, weather, display preferences and app catalog |
-| `config/<scene>.yaml` | One scene’s title, floor, control areas, lighting circuits and levels, fan, readings, devices and AV routes |
-| `config/rooms.yaml` | Optional All Rooms aliases, exclusions, floor order and icons |
-| `config/apps.yaml` | Shortcuts, Setup & Diagnostics, climate and air sources |
-| `config/security.yaml` | Optional read-only contact, water, safety and occupancy groups |
-| `config/marks.yaml` | Optional approved artwork when enabled in the index |
-| `backgrounds/` | Private local WebP, JPEG or PNG images. Use the filename in YAML. |
+| `config/common.yaml` | Schema version, home, swipe order, weather, app catalog, appearance and binary-light exceptions |
+| `config/scenes/<id>.yaml` | One scene with its areas, Nearby order, artwork, light settings, optional sensors, fan and entertainment equipment |
+| `config/rooms.yaml` | All Rooms artwork and optional area icons |
+| `config/security.yaml` | Security artwork and contact history duration |
+| `config/apps.yaml` | App groups, links, Calendar and Atmosphere |
+| `backgrounds/` | Local still photos. Use a filename such as `living.webp` in YAML. |
+| `logos/` | Optional user-supplied service art, keyed by catalog ID |
+| `config/marks.yaml` | Optional advanced local artwork overrides. Most users can omit this file. |
 
-See [the fictional examples](examples/demo/config/) for complete scenes. For example, [The Mainstay](examples/demo/config/mainstay.yaml) has two lighting zones, [The Retreat](examples/demo/config/retreat.yaml) uses a player with manual input switching, [The Study](examples/demo/config/study.yaml) has no AV, and [The Lounge](examples/demo/config/lounge.yaml) uses multiple players. An area is a location in Home Assistant. A scene is a view that can combine multiple areas. Change only `title` to rename a scene without changing its ID or shortcuts.
-
-### Example filenames and live configuration
-
-| Public scene | ID kept across updates | Example YAML | Example image |
-|---|---|---|---|
-| The Mainstay | `atrium` | `mainstay.yaml` | `mainstay.webp` |
-| The Retreat | `loft` | `retreat.yaml` | `retreat.webp` |
-| The Study | `den` | `study.yaml` | `study.webp` |
-| The Lounge | `studio` | `lounge.yaml` | `lounge.webp` |
-
-An ID is the permanent key used by navigation and access rules. An entry such as `atrium: mainstay` in `config/index.yaml` loads `config/mainstay.yaml`. Change the title to rename a scene in the UI. When moving an existing file, change the right side of its index entry and update any affected background paths. None of these changes are required to upgrade.
-
-### Local preflight and backup recovery
-
-From a source checkout, run `python tools/generate_profile_check.py examples/demo` to see how the read-only checklist works. To check a private copy, pass its own profile directory instead. It must contain `config/index.yaml`. This optional utility requires PyYAML. Keep generated device lists private. Paste the output into Home Assistant’s Developer Tools → Template. It checks areas, labels and availability. No action calls are issued.
-
-Administrators can download an original backup beside its entry in **Profile Management** even if its YAML or pictures fail review. A verified ZIP preserves the original bytes. Review validates whether the profile can be loaded now. Repair an invalid copy offline, then review it again before applying. Do not share the original ZIP in a support request.
+[Complete fictional example](examples/demo/config/) · [Prepare Home Assistant](HOME_ASSISTANT_SETUP.md) · [Icons](ICONS.md)
 
 ## Add a first scene to the neutral starter
 
-Keep the existing `config/apps.yaml` and `backgrounds/welcome.webp`. Use this as `config/index.yaml`.
+1. In Home Assistant, check the area name and the entity ID of one visible light. Assign floors and areas before continuing.
+2. Create `userdata/config/scenes/reading.yaml`. The filename supplies the ID. Replace the area and entity below. The supplied starter image lets you test before choosing a photo.
 
 ```yaml
 ensemble:
-  schema_version: 2
-  scenes:
-    nook: reading
-  utilities: [apps]
+  scene:
+    title: Reading Room
+    areas: [Living Room]
+    background: welcome.webp
+    lights:
+      - entity: light.reading_lamp
+        calm: 30
+        movie: 'off'
 ```
 
-Replace only the `navigation` section under `ensemble` in `config/common.yaml`.
+3. In the existing `userdata/config/common.yaml`, keep `schema_version: 3`, appearance and other settings. Change the navigation block under `ensemble`.
 
 ```yaml
-navigation:
-  home: nook
-  swipe_order: [nook, apps]
-  dock: [home, apps]
+  navigation:
+    home: reading
+    swipe_order: [reading, apps]
+    dock: [home, apps]
 ```
 
-Create `config/reading.yaml`. This example has no device actions.
+4. Reload as an administrator. Verify the assigned area, the discovered controls and each user's HA permissions before operating equipment. This step enables automatic discovery for the profile. Keep Apps and the setup entry available for future edits.
+
+## Pages and ordering
+
+Use lowercase IDs with underscores. The only page list is `navigation.swipe_order`. The utility IDs `rooms`, `apps` and `security` load their respective top-level YAML files. Other IDs load `scenes/<id>.yaml`. The selected home must be in the list. A scene file omitted from the list is inactive. To rename a heading, change its title. To change an ID, rename the file and update references together. Keep the same name for your background file if you like.
+
+For a full profile, set `swipe_order: [mainstay, retreat, study, lounge, rooms, apps, security]`. The default dock has Home, All Rooms, Apps and Security. Nearby follows the order in each scene.
+
+## Areas, readings and icons
+
+List actual HA area names or IDs in `areas`. The first area supplies the floor and default readings. For each metric, Ensemble uses the assigned HA area sensor or a single eligible candidate. Ambiguous or missing readings stay blank. Select a preferred sensor in HA to resolve ambiguity. The following optional scene settings let more than one scene use the same source.
 
 ```yaml
-ensemble:
-  scenes:
-    nook:
-      title: Reading nook
-      floor: East
-      area: nook
-      icon: sofa
-      background: welcome.webp
-      focus: 0
-      focus_y: 50
-      wide_y: 45
-      layout: standard
-      nearby: []
-      readings: {}
+    sensors:
+      temperature: sensor.hall_temperature
+      humidity: sensor.hall_humidity
+      illuminance: sensor.reading_light_illuminance
 ```
 
-Use a real HA area ID. Add, for example, `temperature: sensor.example_temperature` under `readings` only if that entity exists. Replace the empty mapping when adding children. A one-room home can omit the utility pages if reload remains available in HA. For ordinary accounts add allowed page IDs to a role before assigning it. Never copy an example role into a production profile without reviewing its controls.
+Use temperature and humidity sensor entities for thermostat readings. Scene overrides affect that scene. Atmosphere reads area assignments. AIR-1 devices supply air quality only. A room can have climate data without air quality, or vice versa. Dew point needs both readings. Graphs require recorder history. Adjust `apps.atmosphere.history_hours` (72), `comparison_days` (90) or `outside` (Outside) in apps.yaml. The comparison uses Attic and the chosen outside area when present. The outside trace is optional.
 
-### Add a light after verifying the first scene
+## Lighting and fans
 
-Inside the same scene mapping as `title`, add the following keys. Replace both the area and entity ID with your own values. The scene area and the light’s effective HA area must agree for this single-area example.
+Use one row per light. A scene can have an ordinary `lights` list or named `zones`. Use zones when several sections share one HA area. These snippets go inside `ensemble.scene`.
 
 ```yaml
-      controls: [lights]
-      presets: [calm, max]
-      lighting:
-        light.example_lamp:
-          name: Reading lamp
-          area: nook
-          zone: Reading
-          dim: true
-          starter: 70
-          calm: 25
-          max: 100
+    zones:
+      Theater:
+        - entity: light.screen_wash
+          name: Lights 1
+          min: 8
+          max: 85
+          default: 60
+          calm: 20
+          movie: 'off'
+      Wet Bar:
+        - entity: light.bar
+          name: Lights
+          calm: 35
+          movie: 10
 ```
 
-For an on/off switch exposed as a light, set `dim: false` and use only `0`, `100` or `null` for each level. Reload, then open **Apps → Setup & Diagnostics → Reading nook**. Confirm the ID and area before approving the label. Test one control and restore a preset before using a group action. Labeling affects visible targets, so review label membership and user permissions separately.
+- Omit `default` for native device memory. Ensemble sends a plain turn-on command. The dimmer decides what it remembers, including physical changes and previous moods.
+- Set an explicit percentage from 1 to 100, or use `'off'`, `'on'` or `keep`. Missing Calm, Movie or Focus values leave the light alone. A mood appears when at least one row sets a value for it. Max uses full brightness subject to the light's limit.
+- The relative slider preserves the mix of active dimmers. A positive minimum keeps a light at that floor during group dimming. Explicit off still works. Use the same bounds everywhere the light appears. Native recall is controlled by the dimmer.
+- If a relay advertises brightness, list its entity ID in `ensemble.on_off_only` in common.yaml. Omit brightness limits and use only on/off, keep or full output. Fans use an on/off control. Set `fan: fan.ceiling` for a featured fan.
+- A zone's short `name` stays local to the scene. All Rooms uses the HA name in the room context. Unassigned lights stay out of custom zones and their group commands. Check **Available to add** in Setup & Diagnostics.
 
-## Reference
+## Apps, permissions and security
 
-- **Index** maps stable scene IDs to filenames without extensions. Use lowercase letters, digits and underscores. Start with a letter. Include each page once in `swipe_order`. Keep backup YAML outside `config/`. Optional utilities are `rooms`, `apps` and `security` with matching filenames and keys. Use `#ensemble-nook` for a direct scene link. A configured card `start` takes precedence on a new session.
-- **Common** holds the entity label, optional `weather`, `appearance`, navigation, `access`, `ownership`, `catalog`. The Home label and icon are `home_label` and `home_icon` in navigation. Utilities use `title`, optional `short` and `icon`. Layout options are `wide`, `standard`, `compact` and `cinema`. Framing coordinates are percentages. Use local WebP, PNG or JPEG filenames under 12 MB. The endpoint checks the authenticated account and page.
-- **Scene controls** use `controls: [lights, fan]`, `[lights, equipment]` or a subset, in order. Omit the list to infer lights and fan. `presets` is an ordered subset of `calm`, `focus`, `movie` and `max`. Each circuit needs `area`, `zone`, `name`, `dim`, `starter` and each selected preset. Use `0` for off, `100` for on and `null` to leave it unchanged. A negative level caps a dimmer that is already on. Set `dim: false` for binary switches even if HA advertises brightness. An active preset restores on a second tap unless a manual change has invalidated it.
-- **All Rooms** lists directly labeled HA lights, fans and switches assigned to areas. Area IDs in `icons` and `names` override the defaults. `aliases`, `special` and `exclude` are optional. No service calls are inferred from an icon. Check the label review before approving any changes.
-- **Apps** entries need a name, icon and exactly one local `path` or built-in `sheet`. Sheets are `active`, `climate`, `air`, `weather` and `setup`. Entries may be disabled or admin-only. In a climate row choose `temperature`, `thermostat` or `stem`. A stem expands to temperature and humidity sensor IDs. Explicit `humidity` overrides the derived value. Row `zone` overrides the optional group metadata. Mark at least two temperature rows `compare: true`. The comparison title derives from accessible rows unless `comparison_title` is set. `comparison_days` controls the data window and caption. Recorder retention determines available history.
-- **Security** maps group IDs to binary sensors. Use `types` to choose `door`, `window`, `garage`, `occupancy`, `water`, `smoke` or `activity`. Unrecognized group IDs without an assigned type use active and inactive. Set `max_age_hours` for recent transitions. In `occupancy_sources` each area has a name and a list of nonoverlapping sensors. One active member means occupied, all confirmed off means clear and all other combinations mean unknown. Security is read-only.
+The three left-aligned groups are Residence, Lifestyle and Management. Entries are alphabetized within each group. Use one local `path` or a built-in `sheet` per entry. Home Assistant and Setup & Diagnostics require HA administrator status. Ensemble uses the signed-in HA identity. Hiding the header is cosmetic and grants no access.
+
+Add the calendars your household is intended to see under `ensemble.apps.calendar.entities`, for example `[calendar.household]`. The default view is `listWeek`. An empty list shares no events. The live dashboard uses the native calendar card. The offline demo uses sample events.
+
+Security is read-only. Visible, assigned binary sensors supply doors, windows, garage doors, smoke and carbon monoxide, water leaks and occupancy. Generic opening and motion are ignored. Occupancy uses the sensor's own area override first. One active sensor means occupied. All must report off for clear. Remaining cases are unknown. Set `ensemble.security.max_age_hours` in security.yaml to change the 48-hour recent-history window. The dashboard supplements existing monitoring and alerts.
+
+## Entertainment and local logos
+
 - **Entertainment** is optional. For manual TV input use `adapter: player` with one or two player and remote pairs. Keys are `apple` and `appleRemote`, or `google` and `googleRemote`. For automatic LG selection use `adapter: lg` with `tv` and unique `ports` per player and input. Use `live` for tuner controls. Define other inputs with `name`, `icon` and `protect` in `inputs`. Set `preferred` to the configured player keys in order. An eligible active player wins. `wakePlayers` allows player-only wake. Specify `wakeProxy` for a cold non-player input or leave the default `manual`. The display is checked again before switching. A missing confirmation stops launch.
 - **Power and signals** require explicit mappings. The optional `standbyOnDisconnect` flag defaults to false. Only use it when a confirmed awake display reliably disconnects after its off command. An already unavailable device stays unconfirmed. Set `soundbar` only for a separate HA player or configured IR remote. Incoming AirPlay and Cast need a verified signal or exact receiver IDs. A playing state alone will not trigger a switch. `catalog` rows hold display name, Apple source and Google package in that order. `googleApps` is per scene. Optional graphics live in `config/marks.yaml` under the ensemble key. Enable them with `marks: true` in the index. With marks disabled keep that file outside config. `tile_colors` uses six-digit hex colors. Omit `artwork` for plain labels. Only use cleared artwork.
-- **Access** intersects HA permissions with role constraints. Administrators have setup access. User IDs map to roles through `access.users`. Roles list `pages`, `areas` and `controls`. Optional allowlists are `devices`, `apps` by menu title, `presets` and `activities` by ID, including the player, app, input, `audio` and quoted `'off'`. A missing allowlist means unrestricted within HA permissions. Empty lists allow nothing in that category. Restricted areas deny unassigned entities. `ownership` maps an unassigned entity to its intended area when needed. A registry area takes precedence. Household roles apply inside Ensemble and do not change HA-wide entity access.
 
-## Profile Management
+Each common.yaml catalog key maps to three values in order, the display name, Apple source and Android package ID. Leave unavailable destinations empty. Use the actual TV source strings. The public menu uses original text treatments. To use your own art, put one still PNG, WebP or JPEG named after the service key in `userdata/logos/`, for example `youtube.png`. Use artwork you have permission to use. Reload the profile. Remove the file to restore the profile's built-in appearance.
 
-Sign in as a Home Assistant administrator and open **Apps → Setup & Diagnostics → Profile Management**. Keep the Apps utility and its `setup` item in your profile if you want access to this menu.
+## Profile management and updates
 
-- **Export ZIP** saves the YAML and backgrounds on disk, including local edits. Validate your edits with **Reload configuration** before relying on an export. Treat every copy as private. The ZIP is unencrypted.
-- **Import ZIP** accepts a trusted profile. Review the scene names, default role, controls and number of account overrides. Inspect the ZIP separately if you need to check individual entities. Cancel leaves the current settings alone. **Replace profile** replaces all YAML, access rules and images together and reloads the card. Review settings and device labels before controlling equipment.
-- **Automatic backups** lists local copies by time. Tap a backup to review it. **Restore profile** saves the current files first, then loads the selected copy using the current schema. **Download original ZIP** saves the exact files in the earlier format. Use that option when preparing to downgrade.
-- Validation checks files, image decoding, page references and configuration structure. It cannot establish that an appliance is wired as configured. Labels, users, integration entries, device registries, dashboards, favorites and history are outside the ZIP. Removing a scene may prune its stored favorites or transitions. Use a full HA backup for a complete reversal.
+**Export ZIP** saves the local profile including settings and images. Treat the unencrypted ZIP as private. **Import ZIP** lets an administrator review a replacement before applying it. Review the household access change and device assignments. Cancel leaves the active setup untouched. **Automatic backups** offers review, restore and original downloads.
 
-A ZIP must have `userdata/config/index.yaml` at its root, alongside the other YAML files under `userdata/config/` and pictures under `userdata/backgrounds/`. Avoid another enclosing folder, hidden operating-system files, links and encrypted archives. Profiles permit at most 192 files, 48 MB both in transit and unpacked, 512 KB per YAML file, and 12 MB per still image up to 24 megapixels. Keep unrelated files elsewhere. A lower server or proxy upload limit may apply.
-
-## Automatic updates
-
-The Marketplace and HACS use `hacs.json` to preserve `userdata` while replacing integration code. Back up both the whole installation and a separate copy of `userdata/` before switching installers. Restart HA after updating code. Refresh the dashboard once.
-
-- New optional features use defaults in memory. Explicit values, including false, zero and empty lists, retain their meaning. The bundled starter and examples never overwrite an existing profile.
-- On the first load of a schema 1 profile from 0.7 or 0.8, Ensemble validates a staged copy, writes and verifies a private backup, then atomically updates `config/index.yaml`. It changes `schema_version` to 2 and renames the optional `marks` key to `include_marks`. The artwork filename stays `marks.yaml`. Other files, local comments, scene IDs and display names stay intact. Subsequent loads leave current files unchanged.
-- A failed validation preserves the previous files and the running profile on reload. After a cold start the entry may be unavailable until you resolve the error. Check **Settings → System → Repairs** and **Setup & Diagnostics → Execution History**. Correct the indicated settings, then reload or restart. A future schema is rejected. Unindexed installations require their matching earlier migration on a copy first.
+New profiles use schema 3. Existing indexed profiles retain schema 2, their explicit labels, access rules and identifiers. A schema 1 profile first upgrades to schema 2 with a verified backup. Installing the new code does not silently opt an existing household into discovery. To adopt schema 3, prepare a separate complete profile using the example, check its entity IDs and permissions, then import it. Simply deleting the old index breaks the old format. Never merge the two layouts in one folder.
 
 ## Storage and rollback
 
 Backups are private ZIPs in `/config/.storage/ensemble_profiles/`. Ensemble retains five pre-migration copies and five recent import or restore copies. They survive entry removal. Keep an independent copy away from the host. Never commit a profile or a backup to a repository.
 
-For a settings rollback, review a backup and select **Restore profile**. For an older integration release, first download the matching original backup. Stop HA before manually replacing files. Restore the prior code and matching `userdata/` together, restart HA and refresh the browser. If the UI is unavailable, restore a full HA backup or use your saved files. A forward migration will run again if 0.9 loads a schema 1 profile.
+For a settings rollback, review a backup and select **Restore profile**. For an older integration release, first download the matching original backup. Stop HA before manually replacing files. Restore the prior code and matching `userdata/` together, restart HA and refresh the browser. If the UI is unavailable, restore a full HA backup or use your saved files. A forward migration will run again if this release loads a schema 1 profile.
 
 For manual staging, run `python tools/stage_upgrade.py OLD_COMPONENT NEW_STAGING_DIRECTORY` on a copy with PyYAML installed. The script creates `backup/ensemble` and `candidate/custom_components/ensemble`. It leaves indexed data intact for migration at HA startup. Review the candidate before replacing any code.
 

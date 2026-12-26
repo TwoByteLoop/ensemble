@@ -3,15 +3,21 @@
 from homeassistant.auth.permissions.const import POLICY_CONTROL, POLICY_READ
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import area_registry as ar
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import floor_registry as fr
 from homeassistant.helpers import label_registry as lr
 
+from . import discovery, scene_readings
 from .contracts import Device, Profile
 
 
 def inventory(hass, config: Profile) -> dict[str, Device]:
-    """Index explicitly labeled controls with their effective HA areas and overrides."""
+    """Never broaden a legacy profile's explicitly approved inventory."""
+    if config.get("starter"):
+        return {}
+    if config.get("discovery"):
+        return area_inventory(hass, config)
     rooms = config["rooms"]
     labels = lr.async_get(hass)
     label = labels.async_get_label_by_name(config["label"])
@@ -54,7 +60,9 @@ def inventory(hass, config: Profile) -> dict[str, Device]:
             "area": aid,
             "icon": rooms["icons"].get(aid) or (area.icon or "").removeprefix("mdi:"),
             "room": rooms["names"].get(aid, area.name),
-            "floor": floor.name if floor else "Other areas",
+            "floor": floor.name
+            if floor
+            else ("Other" if config.get("schema_version") == 3 else "Other areas"),
             "name": rooms["aliases"].get(eid)
             or e.name
             or attrs.get("friendly_name")
@@ -67,6 +75,108 @@ def inventory(hass, config: Profile) -> dict[str, Device]:
             "dim": kind == "light" and eid not in on_off_only and dimmable(attrs),
         }
     return entries
+
+
+def excluded(entry, device, label) -> bool:
+    """HA visibility and optional exclusions apply before creating a control."""
+    return bool(
+        entry.disabled
+        or entry.hidden_by
+        or (device and device.disabled_by)
+        or (
+            label
+            and (
+                label.label_id in entry.labels
+                or (device and label.label_id in device.labels)
+            )
+        )
+    )
+
+
+def area_inventory(hass, config: Profile) -> dict[str, Device]:
+    """Discover lights and fans by effective area. Switches still require opt-in."""
+    areas, floors = ar.async_get(hass), fr.async_get(hass)
+    devices = dr.async_get(hass)
+    labels = lr.async_get(hass)
+    omit = labels.async_get_label_by_name("Ensemble Exclude")
+    grant = labels.async_get_label_by_name(config["label"])
+    binary = set(config.get("on_off_only", []))
+    rooms = config["rooms"]
+    found = {}
+    for entry in er.async_get(hass).entities.values():
+        eid = entry.entity_id
+        if entry.domain not in ("light", "fan") and (
+            entry.domain != "switch" or not grant or grant.label_id not in entry.labels
+        ):
+            continue
+        parent = devices.async_get(entry.device_id) if entry.device_id else None
+        if excluded(entry, parent, omit) or eid in rooms["exclude"]:
+            continue
+        aid = er.async_get_effective_area_id(hass, entry)
+        if not aid or not (area := areas.async_get_area(aid)):
+            continue
+        floor = floors.async_get_floor(area.floor_id) if area.floor_id else None
+        state = hass.states.get(eid)
+        attrs = state.attributes if state else {}
+        # Scene display names never leak into All Rooms. Preserve HA's spelling.
+        name = attrs.get("friendly_name") or entry.name or entry.original_name or eid
+        found[eid] = {
+            "kind": entry.domain,
+            "area": aid,
+            "room": area.name,
+            "name": name,
+            "icon": rooms["icons"].get(aid) or (area.icon or "").removeprefix("mdi:"),
+            "floor": floor.name
+            if floor
+            else ("Other" if config.get("schema_version") == 3 else "Other areas"),
+            "hidden": False,
+            "special": rooms["special"].get(eid, ""),
+            "on_off_only": eid in binary,
+            "dim": entry.domain == "light" and eid not in binary and dimmable(attrs),
+        }
+
+    for page in config["scenes"].values():
+        bind_scene(page, areas, floors, found)
+    if config.get("schema_version") == 3:
+        discovery.rebuild(hass, config, omit, excluded)
+    scene_readings.resolve(hass, config["scenes"])
+    return found
+
+
+def bind_scene(page, areas, floors, devices) -> None:
+    """Map names or stable IDs without creating areas or moving devices.
+
+    Unresolved targets stay in the declared group with a missing area. Group
+    commands therefore fail as a unit instead of silently operating a subset.
+    """
+
+    def resolve(ref):
+        return areas.async_get_area(ref) or areas.async_get_area_by_name(ref)
+
+    primary = resolve(page["_areas"][0])
+    page["area"] = primary.id if primary else "unassigned"
+    page.pop("unresolved", None)
+    if not primary:
+        page["unresolved"] = page["_areas"][0] + " · Check area"
+    page["areas"] = list(
+        dict.fromkeys(a.id for ref in page["_areas"] if (a := resolve(ref)))
+    )
+    page["nearby"] = list(
+        dict.fromkeys(a.id for ref in page["_nearby"] if (a := resolve(ref)))
+    )
+    floor = (
+        floors.async_get_floor(primary.floor_id)
+        if primary and primary.floor_id
+        else None
+    )
+    page["floor"] = floor.name if floor else ""
+    for eid, light in page["lighting"].items():
+        device = devices.get(eid)
+        valid = bool(primary and device and device["area"] in page["areas"])
+        light["area"] = device["area"] if valid else ""
+        if not page["custom_zones"]:
+            light["zone"] = device["room"] if valid else ""
+        light["dim"] = bool(valid and device["dim"])
 
 
 def dimmable(attrs: dict) -> bool:
@@ -150,6 +260,7 @@ class Access:
             k in self.pages
             and (
                 a == s["area"]
+                or a in s.get("areas", ())
                 or a in s["nearby"]
                 or any(x["area"] == a for x in s["lighting"].values())
             )
@@ -178,10 +289,15 @@ def running(rt, access) -> dict:
     if not label:
         return result
     entities = er.async_get(hass)
+    omit = lr.async_get(hass).async_get_label_by_name("Ensemble Exclude")
     for entry in er.async_entries_for_label(entities, label.label_id):
         eid = entry.entity_id
+        parent = (
+            dr.async_get(hass).async_get(entry.device_id) if entry.device_id else None
+        )
         if (
-            not eid.startswith("binary_sensor.")
+            excluded(entry, parent, omit)
+            or not eid.startswith("binary_sensor.")
             or entry.disabled
             or entry.hidden_by
             or entry.platform == "group"

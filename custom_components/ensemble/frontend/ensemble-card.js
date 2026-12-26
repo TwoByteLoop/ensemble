@@ -6026,6 +6026,191 @@ button.mini {
   line-height: 1.16;
 }
 
+/* Grouped applications */
+
+#scene .layout-tools .content:has(.app-group) {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+#scene .layout-tools .app-group {
+  flex: none;
+}
+#scene .layout-tools .utilities {
+  margin-top: auto;
+}
+#scene .layout-tools .app-group .section {
+  margin: 0 2px 9px;
+  justify-content: flex-start;
+  color: #fff1df;
+  text-shadow: 0 1px 6px #000b;
+}
+#scene .layout-tools .app-group .service-grid .entry:last-child:nth-child(odd) {
+  grid-column: 1;
+  width: 100%;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+#scene .layout-tools .app-group .service-grid .entry:last-child .disc {
+  margin-right: 0;
+}
+#scene .layout-tools .app-group .service-grid .entry:last-child:nth-child(odd) > svg {
+  position: absolute;
+}
+
+/* Text identities use the same space as user-supplied artwork. */
+.service-name {
+  display: block;
+  font-weight: 650;
+  font-size: clamp(11px, 3.1vw, 15px);
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+.playing .service-name {
+  font-size: 10px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.playing .word:has(.service-name) {
+  border-radius: 9px;
+  padding: 2px;
+}
+#sheet .stream .logo:has(.service-name) {
+  padding-inline: 2px;
+}
+.atmo-tabs,
+.atmo-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.atmo-tabs {
+  margin: 6px 0 14px;
+}
+.atmo-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 1;
+  min-height: 43px;
+  border-radius: 14px;
+  background: #ffffff0d;
+  font-size: clamp(11px, 3.2vw, 14px);
+  font-weight: 550;
+}
+.atmo-tabs button.selected {
+  background: #ffdc9d19;
+  box-shadow: inset 0 0 0 1px #ffdc9d38;
+  color: var(--gold);
+}
+.atmo-row {
+  min-height: 45px;
+  border-bottom: 1px solid #ffffff12;
+  padding: 10px 4px;
+  text-align: left;
+  font-size: 14px;
+}
+.atmo-row strong {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 530;
+}
+.atmo-row strong svg {
+  margin-left: 6px;
+  color: var(--gold);
+  vertical-align: middle;
+}
+.atmo-row span {
+  font-size: 13px;
+  max-width: 60%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.atmo-row > i {
+  width: 13px;
+  height: 3px;
+  border-radius: 2px;
+}
+.atmo-row.muted {
+  opacity: 0.45;
+}
+.atmo-chart,
+.sensor-details,
+.native-calendar {
+  border-radius: 19px;
+  background: #ffffff08;
+  border: 1px solid #ffffff10;
+  padding: 12px;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.atmo-chart svg {
+  display: block;
+  width: 100%;
+  max-height: 270px;
+}
+.atmo-chart div {
+  font-size: 11px;
+  opacity: 0.75;
+}
+.atmo-chart span {
+  float: right;
+}
+.sensor-details summary {
+  font-size: 14px;
+  cursor: pointer;
+}
+.native-calendar {
+  color-scheme: dark;
+  --primary-text-color: #fff;
+  --ha-card-background: transparent;
+  --primary-color: var(--gold);
+  overflow: auto;
+}
+#veil.from-top:not([hidden]) ~ #dock {
+  z-index: 5;
+}
+.atmo-row strong svg {
+  display: inline-block;
+}
+.atmo-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 12px 0;
+}
+.atmo-metrics > button,
+.atmo-metrics > .label {
+  background: #ffffff0a;
+  border: 1px solid #ffffff0e;
+  border-radius: 14px;
+  text-align: center;
+  padding: 10px 2px;
+}
+.atmo-metrics .label {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+  min-width: 0;
+}
+.atmo-metrics .label small {
+  color: #e7ded5;
+  font-size: 11px;
+}
+.atmo-metrics .label strong {
+  font-size: clamp(12px, 3.4vw, 16px);
+}
+#sheet .section small {
+  font-size: 11px;
+  text-transform: none;
+  letter-spacing: 0;
+  opacity: 0.76;
+}
 `;
 const words = {
   "en": {
@@ -6096,6 +6281,14 @@ const words = {
 /** Built-in line icons and escaped HTML helpers. */
 
 const glyphs = {
+  calendar:
+    '<rect x="3.25" y="4.75" width="17.5" height="16.5" rx="2.6"/><path d="M7.5 2.5v4.4m9-4.4v4.4M3.4 10h17.2"/><path stroke-width="2.1" d="M7.8 13.6h.05m4.1 0H12m4.15 0h.05M7.8 17.4h.05m4.1 0H12"/>',
+  attic:
+    '<path d="M2 14 12 4l10 10M5 11v8.5h14V11M4.5 11V5.5H7V9"/><circle cx="12" cy="13.6" r="2.25"/>',
+  shower:
+    '<path d="M3 20V6.8a4 4 0 0 1 4-4 4 4 0 0 1 4 4v.7m-5 5a5 5 0 0 1 10 0M5 12.5h12M7 15.8v.7m4-.7v.7m4-.7v.7M6.9 20v.7m4.1-.7v.7m4.1-.7v.7" transform="translate(2 0)"/>',
+  boiler:
+    '<rect x="5.6" y="2.4" width="12.8" height="15" rx="3.5"/><path d="M10 17.5V20a1.5 1.5 0 0 1-1.5 1.5H5m9-4V20a1.5 1.5 0 0 0 1.5 1.5H19M9.5 12.7h5"/><circle cx="12" cy="7.4" r="1.9"/>',
   house:
     '<path d="M2.3 10.7 10.8 3a1.8 1.8 0 0 1 2.4 0l8.5 7.7M4.8 8.7v10.8c0 1 .65 1.5 1.5 1.5h3.5v-6a1 1 0 0 1 1-1h2.4a1 1 0 0 1 1 1v6h3.5c.9 0 1.5-.65 1.5-1.5V8.7"/>',
   home: '<path d="M3.4 10.2 11 3.4a1.5 1.5 0 0 1 2 0l7.6 6.8v9a1.6 1.6 0 0 1-1.6 1.6h-4.5v-7H9.6v7H5a1.6 1.6 0 0 1-1.6-1.6Z"/>',
@@ -6277,7 +6470,15 @@ const cap = (s) =>
     .replace(/\b\w/g, (c) => c.toUpperCase());
 
 const I = (g, n = 20) =>
-  g?.vector ? icon("tv", n, "", g.vector) : icon(Object.hasOwn(glyphs, g) ? g : "layers", n);
+  typeof g === "string" && /^mdi:[a-z0-9-]+$/.test(g)
+    ? '<ha-icon aria-hidden="true" icon="' +
+      esc(g) +
+      '" style="--mdc-icon-size:' +
+      n +
+      'px"></ha-icon>'
+    : g?.vector
+      ? icon("tv", n, "", g.vector)
+      : icon(Object.hasOwn(glyphs, g) ? g : "layers", n);
 
 const join = (arr, f) => arr.map(f).join("");
 
@@ -6710,6 +6911,16 @@ class State {
 
   /** Choose the configured area icon with a neutral fallback. */
   areaIcon(a) {
+    if (this.d.directory?.[a]) {
+      const custom = this.d.icons[a],
+        assigned = this.d.directory[a].icon;
+      if (Object.hasOwn(glyphs, custom)) return custom;
+      if (/^mdi:[a-z0-9-]+$/.test(assigned)) {
+        const known = assigned.slice(4);
+        return Object.hasOwn(glyphs, known) ? known : assigned;
+      }
+      return "house";
+    }
     const icon = this.d.icons[a] || Object.values(this.d.devices).find((x) => x.area === a)?.icon;
     return Object.hasOwn(glyphs, icon) ? icon : "house";
   }
@@ -6727,12 +6938,36 @@ class State {
   }
 
   // Only inert images are allowed. No profile-supplied markup enters the shadow tree.
+  serviceColor(id) {
+    if (this.d.artwork?.[id] || !this.d.discovery) return this.d.tileColors[id] || "";
+    const tones = {
+      youtube: ["#873d39", "#592426"],
+      paramount: ["#355482", "#172d5a"],
+      netflix: ["#87314a", "#44152d"],
+      appletv: ["#4f6076", "#253142"],
+      disney: ["#176773", "#21366d"],
+      peacock: ["#764372", "#40325a"],
+      tablo: ["#477579", "#214143"],
+      prime: ["#245e83", "#193455"],
+      pluto: ["#896142", "#452b20"],
+      max: ["#56568b", "#312a58"],
+      tubi: ["#814266", "#4b2658"],
+    };
+    const colors = tones[id];
+    return colors ? "linear-gradient(135deg," + colors.join(",") + ")" : "";
+  }
+
   mark(id) {
     const image = this.d.artwork?.[id],
       title = this.d.catalog[id]?.[0];
     if (!title) return "";
+    if (this.d.discovery && !image) return '<span class="service-name">' + esc(title) + "</span>";
     const body = image
-      ? '<image width="120" height="50" href="data:image/svg+xml;base64,' + esc(image) + '"/>'
+      ? '<image width="120" height="50" href="data:image/' +
+        (image.startsWith("iVBOR") ? "png" : "svg+xml") +
+        ";base64," +
+        esc(image) +
+        '"/>'
       : '<text x="60" y="33" text-anchor="middle" font-family="sans-serif" font-size="21" fill="currentColor" textLength="104" lengthAdjust="spacingAndGlyphs">' +
         esc(title) +
         "</text>";
@@ -6863,12 +7098,21 @@ class State {
   caption(k, m) {
     if (!m.dest || !m.title || m.pending) return "";
     const art = this.mark(m.active) || I(m.playing ? "wave" : m.paused ? "pause" : "tv", 21);
-    const subtitle = [m.paused && "Paused", m.title !== m.app && m.app, m.name]
+    const subtitle = [
+      m.paused && "Paused",
+      (!this.d.discovery || !m.active) && m.title !== m.app && m.app,
+      m.name,
+    ]
       .filter(Boolean)
       .join(" · ");
     return B(
       "remote:" + k,
-      '<span class="word">' + art + "</span>" + txt(m.title, subtitle),
+      '<span class="word" style="background:' +
+        esc(this.serviceColor(m.active)) +
+        '">' +
+        art +
+        "</span>" +
+        txt(m.title, subtitle),
       "playing",
       "Now playing · " + m.title + " · Open remote",
     );
@@ -6885,7 +7129,10 @@ class Scenes {
       ...new Set([p.area, ...Object.values(p.lighting).map((l) => l.area)]),
     ];
     const zones = [...new Set(Object.values(p.lighting).map((l) => l.zone))];
-    return areas.length === 1 && zones.length > 1 ? zones : areas.map((a) => this.label(a));
+    if (p.unresolved) return [p.unresolved];
+    return (p.custom_zones && zones.length) || (areas.length === 1 && zones.length > 1)
+      ? zones
+      : areas.map((a) => this.label(a));
   }
 
   /** Omit unavailable readings from the heading. */
@@ -6906,10 +7153,10 @@ class Scenes {
   }
 
   /** Render a control according to its device kind and effective permissions. */
-  device(id, prefix = "") {
+  device(id, prefix = "", localName = "") {
     const d = this.d.devices[id],
       on = this.level(id),
-      n = prefix + d.name,
+      n = prefix + (localName || d.name),
       s = this.state(id),
       dim = d.kind === "light" && !d.on_off_only && (d.dim || this.attr(id).brightness != null);
     const icon =
@@ -6933,10 +7180,12 @@ class Scenes {
   }
 
   /** Render a filtered collection in display order. */
-  devices(ids) {
+  devices(ids, names = null) {
     return ids.length
-      ? '<div class="list">' + join(ids, (k) => this.device(k)) + "</div>"
-      : help("No labeled controls here yet.");
+      ? '<div class="list">' + join(ids, (k) => this.device(k, "", names?.[k]?.name)) + "</div>"
+      : help(
+          this.d.discovery ? "No visible controls in this area." : "No labeled controls here yet.",
+        );
   }
 
   /** Offer group dimming only for active dimmable circuits. */
@@ -6956,7 +7205,7 @@ class Scenes {
             "mix:" + k + (zone ? ":" + encodeURIComponent(zone) : ""),
             level,
             zone ? zone + " brightness" : "Group brightness",
-            1,
+            this.d.discovery ? 0 : 1,
           ) +
           "</div>"
       : "";
@@ -7094,6 +7343,7 @@ class Scenes {
 
   /** Restrict the directory to visible areas. */
   areas() {
+    if (this.d.directory) return Object.keys(this.d.directory);
     return [...new Set(Object.values(this.d.devices).map((x) => x.area))].sort((a, b) =>
       this.label(a).localeCompare(this.label(b)),
     );
@@ -7101,6 +7351,7 @@ class Scenes {
 
   /** Preserve the configured floor order when filtering. */
   floors() {
+    if (this.d.directory) return this.d.floor_order;
     const present = [...new Set(Object.values(this.d.devices).map((x) => x.floor))];
     return [...new Set([...this.d.floor_order.filter((f) => present.includes(f)), ...present])];
   }
@@ -7112,13 +7363,17 @@ class Scenes {
       join(
         this.floors().filter((f) => !this.floor || this.floor === f),
         (f) => {
-          const items = this.areas().filter((a) =>
-            this.ids(a).some((k) => {
-              const d = this.d.devices[k];
-              return (
-                d.floor === f && [d.room, d.name, k, d.kind, f].join(" ").toLowerCase().includes(q)
-              );
-            }),
+          const items = this.areas().filter(
+            (a) =>
+              (this.d.directory?.[a]?.floor === f &&
+                (this.label(a) + " " + f).toLowerCase().includes(q)) ||
+              this.ids(a).some((k) => {
+                const d = this.d.devices[k];
+                return (
+                  d.floor === f &&
+                  [d.room, d.name, k, d.kind, f].join(" ").toLowerCase().includes(q)
+                );
+              }),
           );
           return items.length
             ? section(f, "<span>" + items.length + "</span>") +
@@ -7132,7 +7387,10 @@ class Scenes {
                     disc(this.areaIcon(a), n ? "gold" : "", 19) +
                       txt(
                         this.label(a),
-                        [n ? n + " on" : missing ? "" : "Off", missing ? missing + " offline" : ""]
+                        [
+                          !ids.length ? this.roomSummary(a) : n ? n + " on" : missing ? "" : "Off",
+                          missing ? missing + " offline" : "",
+                        ]
                           .filter(Boolean)
                           .join(" · "),
                       ),
@@ -7284,7 +7542,30 @@ class Navigation {
             x.sheet === "active" ? "gold" : x.sheet === "climate" ? "blue" : "",
           ),
         );
-      body = '<div class="service-grid">' + body + "</div>";
+      if (k === "apps" && p.items.some((x) => x.group)) {
+        body = join([...new Set(p.items.map((x) => x.group))], (group) => {
+          const cards = join(p.items, (x, i) =>
+            x.group === group
+              ? this.tile(
+                  "app:" + i,
+                  x.name,
+                  x.icon,
+                  "",
+                  x.sheet === "active" ? "gold" : x.sheet === "atmosphere" ? "blue" : "",
+                )
+              : "",
+          );
+          return (
+            '<div class="app-group ' +
+            (group === "Management" ? "utilities" : "") +
+            '">' +
+            section(group) +
+            '<div class="service-grid">' +
+            cards +
+            "</div></div>"
+          );
+        });
+      } else body = '<div class="service-grid">' + body + "</div>";
     }
     const nav =
       '<div class="pager">' +
@@ -7492,7 +7773,7 @@ class Entertainment {
         name,
         !d.controls || !choices.length,
         "via:" + k + ":" + id,
-        d.tileColors[id],
+        this.serviceColor(id),
       );
     });
     return (
@@ -7902,7 +8183,7 @@ class Charts {
       const row = rows[Number(key)];
       return {
         title: row.name,
-        days: 3,
+        days: (p.atmosphere?.history_hours || 72) / 24,
         series: [
           ["Temperature", row.temp],
           ["Humidity", row.humidity],
@@ -7912,7 +8193,7 @@ class Charts {
     const [room, readings] = Object.entries(p.air)[Number(key)];
     return {
       title: room,
-      days: 3,
+      days: (p.atmosphere?.history_hours || 72) / 24,
       series: Object.entries(readings).map(([label, id]) => [label.toUpperCase(), id]),
     };
   }
@@ -8144,6 +8425,389 @@ class Charts {
 }
 
 
+// src/household.js
+/** Climate graphs use recorder statistics. Missing hours stay empty.
+ * A dew point is valid only for a finite temperature and RH in (0, 100].
+ */
+function dewPoint(t, rh, fahrenheit) {
+  if (!Number.isFinite(t) || !Number.isFinite(rh) || rh <= 0 || rh > 100) return null;
+  const c = fahrenheit ? ((t - 32) * 5) / 9 : t;
+  if (c < -100 || c > 100) return null;
+  const a = 17.62,
+    b = 243.12,
+    g = Math.log(rh / 100) + (a * c) / (b + c);
+  const result = (b * g) / (a - g);
+  return fahrenheit ? 32 + (result * 9) / 5 : result;
+}
+
+const traceColors = [
+  "#ffda93",
+  "#88d3ff",
+  "#99e2be",
+  "#f4ada1",
+  "#c9affa",
+  "#ecd481",
+  "#db9eca",
+  "#b5cbe7",
+];
+class Household {
+  /** Never cache calendar data across logins. The native card owns its own event requests. */
+  async attachCalendar(body) {
+    const holder = body.querySelector(".native-calendar");
+    if (!holder) return;
+    const options = this.d.pages.apps.calendar;
+    try {
+      const helpers = await window.loadCardHelpers();
+      if (!holder.isConnected) return;
+      const card = helpers.createCardElement({ type: "calendar", ...options });
+      card.hass = this.h;
+      holder.replaceChildren(card);
+    } catch {
+      if (holder.isConnected)
+        holder.textContent = "Calendar could not load. Check Home Assistant and reopen Calendar.";
+    }
+  }
+
+  calendarView() {
+    if (this.options?.preview)
+      return (
+        section("This week", "Simulated") +
+        list(
+          line("calendar", "Family dinner", "Today · 6 PM") +
+            line("calendar", "Library visit", "Tomorrow · 10 AM"),
+        )
+      );
+    return this.d.pages.apps.calendar.entities.length
+      ? '<div class="native-calendar">Loading calendar…</div>'
+      : help(
+          this.d.admin
+            ? "Add permitted calendar entities under calendar.entities in apps.yaml, then reload configuration."
+            : "No calendars available.",
+        );
+  }
+
+  atmoRow(area) {
+    return this.d.pages.apps?.climate?.flatMap((g) => g.rows).find((r) => r.area === area);
+  }
+  roomSummary(area) {
+    const row = this.atmoRow(area);
+    if (!row) return "No controls";
+    return (
+      [row.temp, row.humidity]
+        .filter(Boolean)
+        .map((x) => this.value(x))
+        .join(" · ") || "Air Quality"
+    );
+  }
+  roomReadings(area) {
+    const row = this.atmoRow(area);
+    if (!row) return "";
+    return list(line("thermo", "Atmosphere", this.roomSummary(area), this.roomRoute(row)));
+  }
+  roomRoute(row) {
+    return (row.temp || row.humidity ? "climateRoom:" : "airRoom:") + row.area;
+  }
+
+  housePanel(parts) {
+    const [kind, key] = parts;
+    if (kind === "calendar") return ["Calendar", this.calendarView()];
+    if (kind === "atmosphere") return ["Atmosphere", this.atmosphere(key)];
+    if (kind === "airRoom") return this.airDetails(this.atmoRow(key));
+    return this.overlayView(parts);
+  }
+
+  /** Omit missing sources, retain unavailable readings, and hide empty sections. */
+  atmosphere(tab) {
+    const app = this.d.pages.apps;
+    const rows = app.climate.flatMap((g) => g.rows);
+    const hasAir = Object.keys(app.air).length > 0;
+    const hasClimate = rows.some((r) => r.temp || r.humidity);
+    const air = hasAir && (!hasClimate || tab === "air");
+    let html =
+      hasClimate && hasAir
+        ? '<div class="atmo-tabs">' +
+          B("atmosphere:climate", I("thermo", 17) + "Climate", air ? "" : "selected") +
+          B("atmosphere:air", I("wave", 17) + "Air Quality", air ? "selected" : "") +
+          "</div>"
+        : "";
+    if (!hasAir && !hasClimate) return help("No visible readings are assigned to these areas.");
+    if (!air && rows.filter((r) => r.compare && r.temp).length >= 2)
+      html += list(
+        line(
+          "activity",
+          this.chartSource("compare").title,
+          app.comparison_days + " days",
+          "trend:compare",
+          "gold",
+        ),
+      );
+    for (const [index, g] of app.climate.entries()) {
+      const items = g.rows.filter((row) => (air ? app.air[row.name] : row.temp || row.humidity));
+      if (!items.length) continue;
+      const compare =
+        !air && items.some((r) => !r.outside)
+          ? B("floorPlot:" + encodeURIComponent(g.name), "Compare", "text-action")
+          : "";
+      html +=
+        section(
+          g.name,
+          compare + (air ? "<small>CO₂　 PM₂.₅　 AQI</small>" : "<small>Temp.　 Humidity</small>"),
+        ) +
+        list(
+          join(items, (row) => {
+            const sensors = app.air[row.name];
+            const labels = air
+              ? ["CO₂", "PM2.5", "AQI"]
+                  .filter((k) => sensors[k])
+                  .map((k) => this.state(sensors[k]) || "—")
+              : [row.temp, row.humidity].filter(Boolean).map((id) => this.value(id));
+            return B(
+              air ? "airRoom:" + row.area : this.roomRoute(row),
+              "<strong>" +
+                esc(row.name) +
+                (sensors && !air ? I("wave", 15) : "") +
+                "</strong><span>" +
+                esc(labels.join(" · ")) +
+                "</span>" +
+                I("next", 15),
+              "atmo-row",
+            );
+          }),
+        );
+    }
+    return html;
+  }
+
+  airDetails(row) {
+    const app = this.d.pages.apps,
+      sensors = app.air[row.name] || {};
+    const idx = Object.keys(app.air).indexOf(row.name);
+    return [
+      row.name,
+      section("Air Quality") +
+        this.airCards(row.name) +
+        section("History") +
+        list(
+          join(Object.entries(sensors), ([name, id], i) =>
+            line("wave", name, this.value(id), "trend:air:" + idx + ":" + i),
+          ),
+        ) +
+        this.sourceDetails(Object.values(sensors)),
+    ];
+  }
+
+  airCards(name) {
+    const app = this.d.pages.apps,
+      readings = app.air[name];
+    const room = Object.keys(app.air).indexOf(name);
+    if (!readings) return "";
+    return (
+      '<div class="atmo-metrics">' +
+      join(Object.entries(readings).slice(0, 3), ([label, id], index) =>
+        B("trend:air:" + room + ":" + index, txt(this.value(id), label), "reading"),
+      ) +
+      "</div>"
+    );
+  }
+
+  sourceDetails(ids) {
+    return (
+      '<details class="sensor-details"><summary>Sensor details</summary>' +
+      list(
+        join([...new Set(ids.filter(Boolean))], (id) =>
+          line("activity", this.attr(id).friendly_name || id, id),
+        ),
+      ) +
+      "</details>"
+    );
+  }
+
+  /** Plan a single series per source, or source pair for calculated dew point. */
+  overlayPlan(parts) {
+    const [kind, key] = parts,
+      app = this.d.pages.apps,
+      all = app.climate.flatMap((g) => g.rows);
+    const floor = kind === "floorPlot";
+    const group = floor ? app.climate.find((g) => g.name === decodeURIComponent(key)) : null;
+    const selected = floor ? group.rows : [this.atmoRow(key)];
+    const outside = all.find((r) => r.outside);
+    const rows = [...selected];
+    if (outside && !rows.includes(outside)) rows.push(outside);
+    const fields = { temp: "Temperature", humidity: "Humidity", dew: "Dew point" };
+    const allowed = (row, m) => (m === "dew" ? row.temp && row.humidity : row[m]);
+    const metrics = Object.keys(fields).filter((m) => selected.some((row) => allowed(row, m)));
+    const metric = metrics.includes(parts[2]) ? parts[2] : metrics[0];
+    const series = new Map();
+    for (const row of rows) {
+      if (!metric || !allowed(row, metric)) continue;
+      const ids = metric === "dew" ? [row.temp, row.humidity] : [row[metric]];
+      const id = ids.join("|");
+      if (!series.has(id)) series.set(id, { ids, names: [], outside: false });
+      const trace = series.get(id);
+      trace.names.push(row.name);
+      trace.outside ||= row.outside;
+    }
+    return {
+      title: floor ? group.name : selected[0].name,
+      metric,
+      metrics,
+      fields,
+      series: [...series.values()],
+      hours: app.atmosphere.history_hours,
+    };
+  }
+
+  /** Fetch all selected statistics in one request. Bind results to the exact
+   * selection to avoid redisplaying stale readings after permission changes. */
+  async loadOverlay(parts) {
+    const plan = this.overlayPlan(parts),
+      ids = [...new Set(plan.series.flatMap((s) => s.ids))];
+    parts.identity = JSON.stringify(plan);
+    parts.until = Date.now();
+    parts.data = null;
+    this.draw();
+    if (!ids.length) return;
+    try {
+      const result = await this.h.callWS({
+        type: "recorder/statistics_during_period",
+        statistic_ids: ids,
+        period: "hour",
+        types: ["mean"],
+        start_time: new Date(parts.until - plan.hours * 3600000).toISOString(),
+      });
+      if (!this.stack.includes(parts)) return;
+      parts.data = plan.series.map(({ ids: [t, rh] }) => {
+        const humidity = new Map((result[rh] || []).map((p) => [p.start, p.mean]));
+        return (result[t] || [])
+          .map((p) => ({
+            t: p.start,
+            y: rh ? dewPoint(p.mean, humidity.get(p.start), this.isFahrenheit(t)) : p.mean,
+          }))
+          .filter((p) => Number.isFinite(p.t) && Number.isFinite(p.y));
+      });
+    } catch {
+      parts.data = [];
+      parts.failed = true;
+    }
+    if (this.stack.at(-1) === parts) this.draw(true);
+  }
+  isFahrenheit(id) {
+    return (this.attr(id).unit_of_measurement || this.h.config?.unit_system?.temperature) === "°F";
+  }
+  currentMetric([t, rh]) {
+    if (!rh) return this.value(t);
+    const f = this.isFahrenheit(t);
+    const dew = dewPoint(parseFloat(this.state(t)), parseFloat(this.state(rh)), f);
+    return dew === null ? "—" : dew.toFixed(1) + (f ? "°F" : "°C");
+  }
+
+  overlayView(parts) {
+    const [kind, key] = parts;
+    const plan = this.overlayPlan(parts);
+    if (!plan.metric) return [plan.title, help("No readings available.")];
+    const row = kind === "climateRoom" ? this.atmoRow(key) : null;
+    const tabs = join(plan.metrics, (m) =>
+      B(kind + ":" + key + ":" + m, esc(plan.fields[m]), m === plan.metric ? "selected" : ""),
+    );
+    let html =
+      '<div class="atmo-tabs">' + tabs + "</div>" + section("Past " + plan.hours + " hours");
+    if (parts.identity !== JSON.stringify(plan))
+      return [plan.title, help("Sources changed. Reopen this chart.")];
+    if (!parts.data) html += help("Loading history…");
+    else if (parts.failed) html += help("History unavailable. Check Recorder.");
+    else html += this.overlayChart(plan, parts);
+    html +=
+      section("Current readings") +
+      list(
+        join(plan.series, (s, i) =>
+          B(
+            "trace:" + i,
+            '<i style="background:' +
+              this.traceColor(s, i) +
+              '"></i><strong>' +
+              esc(s.names.join(" · ")) +
+              "</strong><span>" +
+              esc(this.currentMetric(s.ids)) +
+              "</span>",
+            "atmo-row" + (parts.hidden?.has(i) ? " muted" : ""),
+          ),
+        ),
+      );
+    if (row && parts.data?.[0]?.length) {
+      const y = parts.data[0].map((p) => p.y);
+      const stats = [
+        ["Low", Math.min(...y)],
+        ["Average", y.reduce((a, b) => a + b, 0) / y.length],
+        ["High", Math.max(...y)],
+      ];
+      html +=
+        '<div class="atmo-metrics">' +
+        join(stats, ([label, value]) => txt(value.toFixed(1), label)) +
+        "</div>";
+    }
+    if (row && this.d.pages.apps.air[row.name])
+      html +=
+        section("Air Quality") +
+        this.airCards(row.name) +
+        list(line("wave", "Air Quality", "View readings", "airRoom:" + key, "gold"));
+    if (row) html += this.sourceDetails([row.temp, row.humidity]);
+    return [plan.title, html];
+  }
+
+  traceColor(series, index) {
+    return series.outside ? "#88caff" : traceColors[index % traceColors.length];
+  }
+  overlayChart(plan, parts) {
+    const series = parts.data.map((points, i) => (parts.hidden?.has(i) ? [] : points));
+    const values = series.flatMap((points) => points.map((p) => p.y));
+    if (values.length < 2) return help("No recorded history available for this selection.");
+    const lo = values.reduce((a, b) => Math.min(a, b)),
+      hi = values.reduce((a, b) => Math.max(a, b)),
+      span = plan.hours * 3600000;
+    const x = (t) => (((t - parts.until + span) / span) * 300 + 10).toFixed(2);
+    const y = (v) => (hi === lo ? 69 : (120 - ((v - lo) / (hi - lo)) * 102).toFixed(2));
+    let shapes = join([18, 52, 86, 120], (n) => '<path d="M10 ' + n + 'H310" stroke="#ffffff20"/>');
+    for (const [i, points] of series.entries()) {
+      const s = plan.series[i];
+      const d = join(
+        points,
+        (point, j) =>
+          (!j || point.t - points[j - 1].t > 5400000 ? "M" : "L") +
+          x(point.t) +
+          " " +
+          y(point.y) +
+          " ",
+      );
+      shapes +=
+        '<path d="' +
+        d +
+        '" stroke-width="1.8" stroke="' +
+        this.traceColor(s, i) +
+        '" ' +
+        (s.outside ? 'stroke-dasharray="4 3"' : "") +
+        "/>";
+    }
+    const unit =
+      plan.metric === "humidity" ? "%" : this.isFahrenheit(plan.series[0].ids[0]) ? "°F" : "°C";
+    return (
+      '<div class="atmo-chart"><div>' +
+      hi.toFixed(1) +
+      unit +
+      '</div><svg role="img" aria-label="' +
+      plan.fields[plan.metric] +
+      ' history" viewBox="0 0 320 140" fill="none">' +
+      shapes +
+      "</svg><div>" +
+      lo.toFixed(1) +
+      unit +
+      " · " +
+      plan.hours +
+      "h ago<span>Now</span></div></div>"
+    );
+  }
+}
+
+
 // src/diagnostics.js
 /** Active devices and admin-only history. */
 class Diagnostics {
@@ -8347,7 +9011,7 @@ class Profiles {
     return [
       backup ? "Review restore" : "Review import",
       help(
-        "All YAML, access rules and backgrounds will be replaced. Ensemble saves a backup first.",
+        "All YAML, access settings, logos and backgrounds will be replaced. Ensemble saves a backup first.",
       ) +
         list(
           line(
@@ -8360,8 +9024,12 @@ class Profiles {
             line("layers", "Scenes", review.scenes.join(" · ") || "No scenes") +
             line(
               "layers",
-              "Default role",
-              review.role + " " + access + " · " + review.accounts + " account overrides",
+              review.schema === 3 ? "Home Assistant access" : "Default role",
+              review.schema === 3
+                ? review.controls
+                  ? "All users can control permitted visible devices. Review areas and exclusions before applying."
+                  : "Administrator setup only"
+                : review.role + " " + access + " · " + review.accounts + " account overrides",
             ),
         ) +
         help("Review device assignments in Setup & Diagnostics after applying.") +
@@ -8465,6 +9133,7 @@ class Controls {
       d = this.d,
       ids = Object.keys(p.lighting);
     const zones = [...new Set(ids.map((id) => p.lighting[id].zone))];
+    const names = d.discovery ? p.lighting : null;
     const moods = p.complete
       ? '<div class="moods">' +
         join(p.presets, (id) =>
@@ -8477,7 +9146,9 @@ class Controls {
         "</div>"
       : help(
           d.controls
-            ? "Group controls need every listed light labeled and assigned to the correct area."
+            ? d.discovery
+              ? "Check group membership, area assignments and visibility in Home Assistant."
+              : "Group controls need every listed light labeled and assigned to the correct area."
             : "View only",
         );
     const toggle = (title, items, z) => {
@@ -8505,10 +9176,10 @@ class Controls {
       );
     };
     let h = moods + toggle(zones.length > 1 ? "All lights" : "Lights", ids);
-    if (zones.length <= 1) return h + this.devices(ids);
+    if (zones.length <= 1 && !p.custom_zones) return h + this.devices(ids, names);
     for (const z of zones) {
       const items = ids.filter((id) => p.lighting[id].zone === z);
-      h += toggle(z, items, z) + this.devices(items);
+      h += toggle(z, items, z) + this.devices(items, names);
     }
     return h;
   }
@@ -8538,7 +9209,10 @@ class Controls {
     const areas = p.areas || [
       ...new Set([p.area, ...Object.values(p.lighting).map((l) => l.area)]),
     ];
-    const other = areas.flatMap((a) => this.ids(a)).filter((id) => !Object.hasOwn(p.lighting, id));
+    // An explicit zone list is curated. Additional room controls stay in All Rooms.
+    const other = areas
+      .flatMap((a) => this.ids(a))
+      .filter((id) => !Object.hasOwn(p.lighting, id) && (!p.custom_zones || id === p.fan));
     let html = this.sceneInfo(k, false) + this.lightingGroups(k);
     if (p.av) {
       const m = this.media(k);
@@ -8573,7 +9247,11 @@ class Controls {
       return line(row.id.startsWith("fan.") ? "fan" : "bulb", row.id, status + " · " + row.area);
     };
     let body =
-      help("Review individual lights and fan motors. Existing labels and areas stay in place.") +
+      help(
+        this.d.discovery
+          ? "Controls use Home Assistant areas. Hide an entity or add Ensemble Exclude to omit it."
+          : "Review individual lights and fan motors. Existing labels and areas stay in place.",
+      ) +
       '<div class="assignments">' +
       list(join(rows, detail)) +
       "</div>" +
@@ -8649,6 +9327,15 @@ class Sheets {
     const page = d.pages[key];
     const apps = d.pages.apps;
     switch (kind) {
+      case "calendar":
+        return !!apps?.calendar;
+      case "atmosphere":
+        return !!apps?.atmosphere;
+      case "climateRoom":
+      case "airRoom":
+        return !!this.atmoRow(key);
+      case "floorPlot":
+        return !!apps?.climate?.some((group) => group.name === decodeURIComponent(key));
       case "trend":
         return this.resolveTrend(panel);
       case "security":
@@ -8693,6 +9380,7 @@ class Sheets {
         return !!page?.readings;
       case "room":
         return (
+          d.directory?.[key] ||
           Object.values(d.devices).some((x) => x.area === key) ||
           d.order.some((id) => d.pages[id].area === key)
         );
@@ -8710,6 +9398,8 @@ class Sheets {
       return this.entertainmentPanelView(panel) ?? this.unavailable();
     if (["review", "active", "recent", "security"].includes(kind))
       return this.householdPanelView(panel) ?? this.unavailable();
+    if (["calendar", "atmosphere", "climateRoom", "floorPlot", "airRoom"].includes(kind))
+      return this.housePanel(panel);
     if (["climate", "trend", "air", "weather"].includes(kind))
       return this.environmentPanelView(panel) ?? this.unavailable();
     if (["stations", "station"].includes(kind))
@@ -8772,7 +9462,12 @@ class Sheets {
         let keys = d.order.filter((id) => d.pages[id].area === k);
         return [
           this.label(k),
-          this.devices(this.ids(k)) +
+          (this.ids(k).length
+            ? this.devices(this.ids(k))
+            : this.atmoRow(k)
+              ? ""
+              : help("No visible controls or readings assigned to this area.")) +
+            this.roomReadings(k) +
             list(
               join(keys, (id) => line("house", d.pages[id].title, "Open destination", "go:" + id)),
             ),
@@ -9075,15 +9770,22 @@ class Sheets {
                 line(
                   "check",
                   "Ensemble " + d.version,
-                  Object.keys(d.devices).length + " labeled controls",
+                  Object.keys(d.devices).length +
+                    (d.discovery ? " visible controls" : " labeled controls"),
                 ),
             ) +
               this.issues() +
+              (d.inactive?.length
+                ? section("Inactive scenes") +
+                  help(d.inactive.join(" · ") + " — add the file ID to swipe_order to enable.")
+                : "") +
               section("Scene setup") +
               help(
                 Object.keys(d.review || {}).length
-                  ? "Choose a scene to review labels, areas and connections. Group lighting needs every listed light."
-                  : "Welcome. Import a ZIP in Profile Management or edit index.yaml, common.yaml and your scene files in /config/custom_components/ensemble/userdata/config/. After manual edits, choose Reload configuration. See CONFIGURATION.md for an example.",
+                  ? d.discovery
+                    ? "Choose a scene to review areas, visibility and connections."
+                    : "Choose a scene to review labels, areas and connections. Group lighting needs every listed light."
+                  : "Welcome. Import a ZIP in Profile Management or edit common.yaml and your scene files in /config/custom_components/ensemble/userdata/config/. After manual edits, choose Reload configuration. See CONFIGURATION.md for an example.",
               ) +
               list(
                 join(Object.entries(d.review || {}), ([key, rows]) => {
@@ -9097,6 +9799,19 @@ class Sheets {
                     "assign:" + key,
                   );
                 }),
+              ) +
+              join(Object.entries(d.unassigned || {}), ([key, ids]) =>
+                ids.length && d.pages[key]
+                  ? section(d.pages[key].title + " · Available to add") +
+                    help(
+                      "These controls are available in All Rooms. Add them to a zone only if wanted.",
+                    ) +
+                    list(
+                      join(ids, (id) =>
+                        line(d.devices[id].kind === "fan" ? "fan" : "bulb", d.devices[id].name, id),
+                      ),
+                    )
+                  : "",
               ) +
               help("Download redacted diagnostics from the Ensemble entry in Devices & services."),
           ];
@@ -9139,6 +9854,7 @@ class Sheets {
       (nav ? handle : "");
     for (const x of dialog.querySelectorAll("details")) x.open = opened.has(x.dataset.run);
     const body = this.$(".body");
+    if (kind[0] === "calendar" && !this.options?.preview) this.attachCalendar(body);
     body.classList.toggle("scrollable", body.scrollHeight > body.clientHeight + 1);
     body.scrollTop = y;
     if (this.$(".hourly")) {
@@ -9191,8 +9907,10 @@ class Sheets {
     }
     if (!this.panelAvailable(parts)) return;
     this.stack.push(parts);
+
     this.$("#veil").hidden = false;
     this.$("#scene").inert = true;
+    if (["climateRoom", "floorPlot"].includes(parts[0])) return this.loadOverlay(parts);
     this.draw();
     if (parts[0] === "keyboard") this.$("#keys")?.focus({ preventScroll: true });
     if (parts[0] === "trend") return this.loadTrend(parts);
@@ -9260,6 +9978,13 @@ class Actions {
       d = this.d;
     if (kind === "retry") return this.sync();
     if (!d) return;
+    if (kind === "trace") {
+      const panel = this.stack.at(-1);
+      if (!panel) return;
+      panel.hidden ??= new Set();
+      if (!panel.hidden.delete(+k)) panel.hidden.add(+k);
+      return this.draw(true);
+    }
     if (["off", "start"].includes(kind) && !confirmed && d.pages[k]?.av) {
       const current = this.media(k).dest;
       if (d.pages[k].av.inputs[current]?.protect && arg !== current) {
@@ -9994,6 +10719,7 @@ for (const feature of [
   Weather,
   Sensors,
   Charts,
+  Household,
   Diagnostics,
   Profiles,
   Controls,

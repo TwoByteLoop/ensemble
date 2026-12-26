@@ -6022,3 +6022,188 @@ button.mini {
   line-height: 1.16;
 }
 
+/* Grouped applications */
+
+#scene .layout-tools .content:has(.app-group) {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+#scene .layout-tools .app-group {
+  flex: none;
+}
+#scene .layout-tools .utilities {
+  margin-top: auto;
+}
+#scene .layout-tools .app-group .section {
+  margin: 0 2px 9px;
+  justify-content: flex-start;
+  color: #fff1df;
+  text-shadow: 0 1px 6px #000b;
+}
+#scene .layout-tools .app-group .service-grid .entry:last-child:nth-child(odd) {
+  grid-column: 1;
+  width: 100%;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+#scene .layout-tools .app-group .service-grid .entry:last-child .disc {
+  margin-right: 0;
+}
+#scene .layout-tools .app-group .service-grid .entry:last-child:nth-child(odd) > svg {
+  position: absolute;
+}
+
+/* Text identities use the same space as user-supplied artwork. */
+.service-name {
+  display: block;
+  font-weight: 650;
+  font-size: clamp(11px, 3.1vw, 15px);
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+.playing .service-name {
+  font-size: 10px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.playing .word:has(.service-name) {
+  border-radius: 9px;
+  padding: 2px;
+}
+#sheet .stream .logo:has(.service-name) {
+  padding-inline: 2px;
+}
+.atmo-tabs,
+.atmo-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.atmo-tabs {
+  margin: 6px 0 14px;
+}
+.atmo-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 1;
+  min-height: 43px;
+  border-radius: 14px;
+  background: #ffffff0d;
+  font-size: clamp(11px, 3.2vw, 14px);
+  font-weight: 550;
+}
+.atmo-tabs button.selected {
+  background: #ffdc9d19;
+  box-shadow: inset 0 0 0 1px #ffdc9d38;
+  color: var(--gold);
+}
+.atmo-row {
+  min-height: 45px;
+  border-bottom: 1px solid #ffffff12;
+  padding: 10px 4px;
+  text-align: left;
+  font-size: 14px;
+}
+.atmo-row strong {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 530;
+}
+.atmo-row strong svg {
+  margin-left: 6px;
+  color: var(--gold);
+  vertical-align: middle;
+}
+.atmo-row span {
+  font-size: 13px;
+  max-width: 60%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.atmo-row > i {
+  width: 13px;
+  height: 3px;
+  border-radius: 2px;
+}
+.atmo-row.muted {
+  opacity: 0.45;
+}
+.atmo-chart,
+.sensor-details,
+.native-calendar {
+  border-radius: 19px;
+  background: #ffffff08;
+  border: 1px solid #ffffff10;
+  padding: 12px;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.atmo-chart svg {
+  display: block;
+  width: 100%;
+  max-height: 270px;
+}
+.atmo-chart div {
+  font-size: 11px;
+  opacity: 0.75;
+}
+.atmo-chart span {
+  float: right;
+}
+.sensor-details summary {
+  font-size: 14px;
+  cursor: pointer;
+}
+.native-calendar {
+  color-scheme: dark;
+  --primary-text-color: #fff;
+  --ha-card-background: transparent;
+  --primary-color: var(--gold);
+  overflow: auto;
+}
+#veil.from-top:not([hidden]) ~ #dock {
+  z-index: 5;
+}
+.atmo-row strong svg {
+  display: inline-block;
+}
+.atmo-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 12px 0;
+}
+.atmo-metrics > button,
+.atmo-metrics > .label {
+  background: #ffffff0a;
+  border: 1px solid #ffffff0e;
+  border-radius: 14px;
+  text-align: center;
+  padding: 10px 2px;
+}
+.atmo-metrics .label {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+  min-width: 0;
+}
+.atmo-metrics .label small {
+  color: #e7ded5;
+  font-size: 11px;
+}
+.atmo-metrics .label strong {
+  font-size: clamp(12px, 3.4vw, 16px);
+}
+#sheet .section small {
+  font-size: 11px;
+  text-transform: none;
+  letter-spacing: 0;
+  opacity: 0.76;
+}

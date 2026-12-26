@@ -17,6 +17,7 @@ with sync_playwright() as p:
     page.locator("#scene .slide").first.wait_for()
     page.evaluate("() => document.fonts.ready")
     js = page.evaluate
+    first, second, third, fourth = js("ui.d.order.slice(0,4)")
     # Observe input at the card boundary. A touch can reach the intended control
     # without producing a click, or a click can be delivered twice.
     js("""() => {
@@ -129,13 +130,13 @@ with sync_playwright() as p:
         assert js("ui.stack[0][1]") == k
         assert js('ui.$("#sheetTitle").innerText===ui.d.pages[ui.page].title')
         assert js("""()=>{let p=ui.d.pages[ui.page],areas=[p.area,...Object.values(p.lighting).map(x=>x.area)];
-   let targets=Object.keys(ui.d.devices).filter(id=>areas.includes(ui.d.devices[id].area));
+   let targets=Object.keys(ui.d.devices).filter(id=>areas.includes(ui.d.devices[id].area)&&(!p.custom_zones||p.lighting[id]||p.fan===id));
    let actual=Array.from(ui.$('#sheet').querySelectorAll('button[data-a^="dev:"]'),x=>x.dataset.a.slice(4));
    return targets.sort().join()===actual.sort().join()&&!!p.av===!!ui.$('#sheet [data-a^="pick:"],#sheet [data-a^="remote:"]')
    &&ui.$('.body').scrollWidth<=ui.$('.body').clientWidth+1
   }"""), k
 
-    for i, k in enumerate(("atrium", "loft", "den", "studio")):
+    for i, k in enumerate((first, second, third, fourth)):
         check(k)
         swipe(216, 24, 2, 230)
         check(k, "nav")
@@ -194,50 +195,60 @@ with sync_playwright() as p:
         at("#sheet .grab", 115)
         check(k)
         swipe(323, 245, -212, 5)
-    check("atrium")
+    check(first)
     for w, h in [(320, 568), (844, 390), (768, 1024), (390, 844)]:
         page.set_viewport_size({"width": w, "height": h})
         wait(350)
         swipe(w * 0.46, 19, 0, h * 0.36)
-        check("atrium", "nav")
+        check(first, "nav")
         at("#sheet .grab", -113)
-        check("atrium")
+        check(first)
         at("#dock", -131)
-        check("atrium", "destination")
-        list_check("atrium")
+        check(first, "destination")
+        list_check(first)
         snap("controls" + str(w))
         at("#sheet .sheetTop", 101)
-        check("atrium")
+        check(first)
         print("pass size", w, h, flush=True)
     assert js("historyRows.length===0")
     # Scope to the menu so the duplicate dock and pager buttons cannot
     # accidentally satisfy this test. Use a fast swipe on a real touch surface.
-    for target in ("rooms", "apps", "security", "loft"):
+    for target in ("rooms", "apps", "security", second):
         swipe(216, 24, 2, 230, fast=True)
-        check("atrium", "nav")
+        check(first, "nav")
         single_tap("#sheet", "go:" + target, target)
-        js("ui.go('atrium')")
-        check("atrium")
+        js("ui.go(ui.d.home)")
+        check(first)
     print("pass first tap after quick navigation, no duplicate actions")
-    group = '#sheet input[data-range="mix:atrium"]'
+    group = f'#sheet input[data-range="mix:{first}"]'
     at("#dock", -180)
-    check("atrium", "destination")
-    before = js("ui.level('light.demo_arch')")
+    check(first, "destination")
+    before = js("ui.level(Object.keys(ui.d.pages[ui.d.home].lighting)[0])")
     # Momentum can move the slider offscreen again if we reset mid-scroll.
     watch_sheet_scroll()
     at(group, -152, verify_target=True)
-    check("atrium", "destination")
+    check(first, "destination")
     wait_until("window.sheetScrollEnded", 4000)
     assert js("ui.$('.body').scrollTop>50&&historyRows.length===0")
     watch_sheet_scroll()
     js("ui.$('.body').scrollTop=0")
     wait_until("window.sheetScrollEnded && ui.$('#sheet .body')?.scrollTop === 0", 2000)
     at(group, 125, verify_target=True)
-    check("atrium")
-    assert js("historyRows.length===0&&ui.level('light.demo_arch')") == before
-    at('#scene input[data-range="mix:atrium"]', -180)
-    check("atrium", "destination")
-    assert js("historyRows.length===0&&ui.level('light.demo_arch')") == before
+    check(first)
+    assert (
+        js(
+            "historyRows.length===0&&ui.level(Object.keys(ui.d.pages[ui.d.home].lighting)[0])"
+        )
+        == before
+    )
+    at(f'#scene input[data-range="mix:{first}"]', -180)
+    check(first, "destination")
+    assert (
+        js(
+            "historyRows.length===0&&ui.level(Object.keys(ui.d.pages[ui.d.home].lighting)[0])"
+        )
+        == before
+    )
     box = page.locator(group).bounding_box()
     swipe(
         box["x"] + box["width"] * 0.63,
@@ -245,16 +256,16 @@ with sync_playwright() as p:
         -box["width"] * 0.35,
         1,
     )
-    check("atrium", "destination")
-    assert js("historyRows.length===1&&ui.level('light.demo_arch')<40"), js(
-        "historyRows"
-    )
+    check(first, "destination")
+    assert js(
+        "historyRows.length===1&&ui.level(Object.keys(ui.d.pages[ui.d.home].lighting)[0])<40"
+    ), js("historyRows")
     at("#sheet .grab", 130, fast=True)
-    check("atrium")
+    check(first)
     print(
         "pass vertical swipe on range, scroll, no unintended actions, intentional brightness adjustment"
     )
-    single_tap("#scene .ent", "remote:atrium", "atrium", "remote")
+    single_tap("#scene .ent", f"remote:{first}", first, "remote")
 
     def last(key):
         assert js("historyRows[0].item") == key, (key, js("historyRows[0].item"))
@@ -275,7 +286,7 @@ with sync_playwright() as p:
         before = js("historyRows.length")
         swipe(x, y, dx, dy)
         last(direction)
-        check("atrium", "remote")
+        check(first, "remote")
         assert js("historyRows.length") == before + 1
     print("pass touchpad select and 4 directions, no duplicate key or escaped swipe")
     # The previous right swipe must not count as a repeat. Measure only the
@@ -295,9 +306,9 @@ with sync_playwright() as p:
     assert 2 <= amount - previous <= 4, (amount, previous)
     wait(370)
     assert js("historyRows.filter(x=>x.item==='right').length") == amount
-    tap("key:atrium:apple:back")
+    tap(f"key:{first}:apple:back")
     last("back")
-    tap("key:atrium:apple:home")
+    tap(f"key:{first}:apple:home")
     last("home")
     home = page.locator("#sheet [aria-label=Home]")
     # Resolve the location once. A second locator actionability wait can
@@ -314,45 +325,46 @@ with sync_playwright() as p:
     last("switcher")
     assert js("historyRows.length") == before + 1
     assert page.locator('#sheet [aria-label="Play"]').count() == 1
-    tap("key:atrium:apple:play")
+    tap(f"key:{first}:apple:play")
     last("play")
     assert page.locator('#sheet [aria-label="Pause"]').count() == 1
-    tap("key:atrium:apple:play")
+    tap(f"key:{first}:apple:play")
     last("play")
     assert page.locator('#sheet [aria-label="Play"]').count() == 1
-    tap("keyboard:atrium:apple")
+    tap(f"keyboard:{first}:apple")
     page.locator("#keys").fill("sea turtles")
-    tap("send:atrium:apple")
+    tap(f"send:{first}:apple")
     last("keyboard")
     assert js("!JSON.stringify(historyRows).includes('sea turtles')")
-    check("atrium", "remote")
+    check(first, "remote")
     print(
         "pass held repeat, release, back, Home, double Home, playback, keyboard and history privacy"
     )
-    tap("pick:atrium")
+    tap(f"pick:{first}")
     assert js("ui.stack.map(a=>a[0]).join()==='remote,pick'")
     tap("back")
-    check("atrium", "remote")
-    tap("sources:atrium")
+    check(first, "remote")
+    tap(f"sources:{first}")
     tap("back")
-    check("atrium", "remote")
+    check(first, "remote")
     at("#sheet .grab", 124)
-    check("atrium")
+    check(first)
     page.locator("#dock [data-a=home]").evaluate("e=>e.focus()")
     page.keyboard.press("ArrowDown")
     wait(320)
-    check("atrium", "nav")
+    check(first, "nav")
     page.keyboard.press("ArrowUp")
     wait(335)
-    check("atrium")
-    js('ui.go("atrium")')
+    check(first)
+    js("ui.go(ui.d.home)")
     wait(450)
-    tap("pick:atrium")
-    page.locator('[data-a="start:atrium:youtube"]').last.tap()
-    wait_until("!!ui.starting.atrium", 1500)
+    tap(f"pick:{first}")
+    page.locator(f'[data-a="start:{first}:youtube"]').last.tap()
+    wait_until("!!ui.starting[ui.d.home]", 1500)
     page.locator('#dock [data-a="go:apps"]').tap()
     wait_until(
-        "!ui.starting.atrium && !ui.d.pending.atrium && !ui.busy && !ui.update", 4000
+        "!ui.starting[ui.d.home] && !ui.d.pending[ui.d.home] && !ui.busy && !ui.update",
+        4000,
     )
     check("apps")
     print(

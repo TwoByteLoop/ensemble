@@ -28,6 +28,13 @@ def review(rt, access, key: str) -> list[dict]:
             status = "Disabled in Home Assistant"
         elif eid in rt.config["rooms"]["exclude"]:
             status = "Excluded in rooms.yaml"
+        elif rt.config.get("discovery"):
+            if not expected or actual != expected:
+                status = "Check area or visibility"
+            elif eid not in rt.devices:
+                status = "Hidden or excluded"
+            else:
+                status = "Assigned"
         elif actual != expected:
             status = f"Area is {actual or 'unset'} · expected {expected}"
         elif not label or label.label_id not in e.labels:
@@ -45,6 +52,7 @@ def assign(run, data: dict) -> None:
     require(
         data["revision"] == rt.revision, "Settings changed. Review this scene again."
     )
+    require(not rt.config.get("discovery"), "These scenes use area discovery")
     rows = review(rt, run.access, run.room)
     eligible = [x["id"] for x in rows if x["status"] == "Add label"]
     require(

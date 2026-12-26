@@ -1,4 +1,4 @@
-"""Product constants. Household page IDs live in the profile index."""
+"""Product constants. Household page IDs live in the profile."""
 
 from pathlib import Path
 
@@ -10,5 +10,6 @@ ROOT = Path(__file__).parent
 DATA = ROOT / "userdata"
 JS_URL = f"/ensemble-assets/ensemble-card.js?v={VERSION}"
 UPDATED = "ensemble_updated"
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
+INDEXED_VERSION = 2
 HISTORY_LIMIT = 50

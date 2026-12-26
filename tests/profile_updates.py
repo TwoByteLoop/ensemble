@@ -29,7 +29,9 @@ from custom_components.ensemble import (
 
 CODE = ROOT / "custom_components/ensemble"
 PROFILE = (
-    ROOT / "examples/demo" if (ROOT / "examples/demo").exists() else CODE / "userdata"
+    ROOT / "tests/fixtures/indexed"
+    if (ROOT / "tests/fixtures/indexed").exists()
+    else CODE / "userdata"
 )
 
 

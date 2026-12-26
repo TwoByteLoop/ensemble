@@ -7,6 +7,13 @@ class Actions {
       d = this.d;
     if (kind === "retry") return this.sync();
     if (!d) return;
+    if (kind === "trace") {
+      const panel = this.stack.at(-1);
+      if (!panel) return;
+      panel.hidden ??= new Set();
+      if (!panel.hidden.delete(+k)) panel.hidden.add(+k);
+      return this.draw(true);
+    }
     if (["off", "start"].includes(kind) && !confirmed && d.pages[k]?.av) {
       const current = this.media(k).dest;
       if (d.pages[k].av.inputs[current]?.protect && arg !== current) {

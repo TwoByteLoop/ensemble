@@ -7,16 +7,18 @@ import yaml
 
 from . import profile_files as files
 from . import schema
-from .const import SCHEMA_VERSION
+from .const import INDEXED_VERSION
 
 
 def version(root: Path) -> int:
     """Validate the index before interpreting a version or touching user settings."""
+    if not (root / "config/index.yaml").exists():
+        return schema.flat_version(root)
     index = dict(schema.INDEX)
     index[schema.O("marks")] = bool
     doc = schema.read(root, "index", index)
     value = doc["schema_version"]
-    if value < 1 or value > SCHEMA_VERSION or (value > 1 and "marks" in doc):
+    if value < 1 or value > INDEXED_VERSION or (value > 1 and "marks" in doc):
         raise ValueError(
             "Unsupported schema_version or index keys. Check the installed release."
         )
@@ -52,7 +54,7 @@ STEPS = {1: to_v2}
 def prepare(root: Path) -> dict:
     """Upgrade a disposable candidate and verify its entire configuration."""
     current = version(root)
-    while current < SCHEMA_VERSION:
+    while current < INDEXED_VERSION:
         STEPS[current](root)
         current += 1
         if version(root) != current:
@@ -65,7 +67,7 @@ def prepare(root: Path) -> dict:
 def load(root: Path, folder: Path) -> tuple[dict, str | None]:
     """A current profile is read-only. An old profile gets one verified backup before commit."""
     try:
-        if version(root) == SCHEMA_VERSION:
+        if version(root) >= INDEXED_VERSION:
             return prepare(root), None
         original = files.snapshot(root)
         with tempfile.TemporaryDirectory(

@@ -62,7 +62,30 @@ class Navigation {
             x.sheet === "active" ? "gold" : x.sheet === "climate" ? "blue" : "",
           ),
         );
-      body = '<div class="service-grid">' + body + "</div>";
+      if (k === "apps" && p.items.some((x) => x.group)) {
+        body = join([...new Set(p.items.map((x) => x.group))], (group) => {
+          const cards = join(p.items, (x, i) =>
+            x.group === group
+              ? this.tile(
+                  "app:" + i,
+                  x.name,
+                  x.icon,
+                  "",
+                  x.sheet === "active" ? "gold" : x.sheet === "atmosphere" ? "blue" : "",
+                )
+              : "",
+          );
+          return (
+            '<div class="app-group ' +
+            (group === "Management" ? "utilities" : "") +
+            '">' +
+            section(group) +
+            '<div class="service-grid">' +
+            cards +
+            "</div></div>"
+          );
+        });
+      } else body = '<div class="service-grid">' + body + "</div>";
     }
     const nav =
       '<div class="pager">' +

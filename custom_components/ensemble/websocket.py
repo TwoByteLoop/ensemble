@@ -48,13 +48,20 @@ def scene_page(rt, access, key: str, data, missing) -> dict:
     s = {
         k: v
         for k, v in source.items()
-        if k not in ("lighting", "readings", "fan", "av", "nearby")
+        if not k.startswith("_")
+        and k not in ("lighting", "readings", "fan", "av", "nearby", "areas")
     }
     s["nearby"] = [a for a in source["nearby"] if access.area(a)]
     # Scene membership must survive partial labeling. Nearby is separate.
-    areas = [source["area"], *(v["area"] for v in source["lighting"].values())]
+    areas = source.get(
+        "areas", [source["area"], *(v["area"] for v in source["lighting"].values())]
+    )
     s["areas"] = [area for area in dict.fromkeys(areas) if access.area(area)]
-    s["readings"] = {k: v for k, v in source["readings"].items() if access.read(v)}
+    s["readings"] = {
+        k: v
+        for k, v in source.get("_resolved_readings", source["readings"]).items()
+        if access.read(v)
+    }
     if (
         source.get("fan") in devices
         and devices[source["fan"]]["area"] == source["area"]
@@ -65,6 +72,11 @@ def scene_page(rt, access, key: str, data, missing) -> dict:
         for k, v in source["lighting"].items()
         if k in devices and v["area"] == devices[k]["area"]
     }
+    if cfg.get("discovery"):
+        s["lighting"] = {
+            eid: {**item, "name": item["name"] or devices[eid]["name"]}
+            for eid, item in s["lighting"].items()
+        }
     s["complete"] = (
         bool(s["lighting"])
         and len(s["lighting"]) == len(source["lighting"])
@@ -190,6 +202,17 @@ def add_apps(src, s, data, access, rt) -> None:
     sheets = {i.get("sheet") for i in s["items"]}
     if "active" in sheets:
         data["running"] = running(rt, access)
+    if "calendar" in sheets:
+        calendar = src.get("calendar", {})
+        s["calendar"] = {
+            **calendar,
+            "entities": [
+                eid for eid in calendar.get("entities", []) if access.read(eid)
+            ],
+        }
+    if "atmosphere" in sheets:
+        s["atmosphere"] = src["atmosphere"]
+        sheets.update(("climate", "air"))
     s["comparison_days"] = src["comparison_days"]
     s["climate"] = []
     for g in src["climate"] if "climate" in sheets else []:
@@ -204,10 +227,16 @@ def add_apps(src, s, data, access, rt) -> None:
                 temp = ""
             if hum and not access.read(hum):
                 hum = ""
-            if temp or hum:
+            if (
+                temp
+                or hum
+                or any(access.read(x) for x in src["air"].get(row["name"], {}).values())
+            ):
                 rows.append(
                     {
                         "name": row["name"],
+                        "area": row.get("area", ""),
+                        "outside": row.get("outside", False),
                         "temp": temp,
                         "zone": row.get("zone", g.get("zone", "")),
                         "humidity": hum,
@@ -295,6 +324,30 @@ def navigation_snapshot(rt, access: Access) -> Snapshot:
         ],
         "names": {a: n for a, n in cfg["rooms"]["names"].items() if a in visible_areas},
     }
+    if cfg.get("discovery"):
+        from homeassistant.helpers import area_registry as ar
+
+        areas = ar.async_get(rt.hass)
+        data["discovery"] = True
+        data["names"] = {
+            aid: area.name
+            for aid in visible_areas
+            if aid and (area := areas.async_get_area(aid))
+        }
+    if cfg.get("directory") and "rooms" in access.pages:
+        directory = {k: v for k, v in cfg["directory"].items() if access.area(k)}
+        data["directory"] = directory
+        data["names"].update({k: v["name"] for k, v in directory.items()})
+        data["icons"] = {
+            k: v for k, v in cfg["rooms"]["icons"].items() if k in directory
+        }
+        data["floor_order"] = [
+            f
+            for f in cfg["rooms"]["floor_order"]
+            if any(v["floor"] == f for v in directory.values())
+        ]
+    if access.admin:
+        data["inactive"] = cfg.get("inactive", [])
     return data
 
 
@@ -312,6 +365,19 @@ def populate_pages(rt, access: Access, data: Snapshot) -> None:
         data["history_limit"] = rt.history.maxlen
         data["review"] = {k: setup_tools.review(rt, access, k) for k in cfg["scenes"]}
         data.update(missing=missing, label=cfg["label"], error=rt.error)
+        if cfg.get("discovery"):
+            data["unassigned"] = {
+                key: [
+                    eid
+                    for eid, dev in data["devices"].items()
+                    if dev["area"] in page["areas"]
+                    and dev["kind"] in ("light", "fan")
+                    and eid not in page["lighting"]
+                    and eid != page.get("fan")
+                ]
+                for key, page in data["pages"].items()
+                if page.get("custom_zones")
+            }
     rt.occupancy.add_to_snapshot(data, access, rt.contacts)
     if (
         security_page := data["pages"].get("security")

@@ -1,0 +1,52 @@
+# First area supplies the floor and readings. Omit default for dimmer memory. Use keep, on, off or 1–100. Optional min and max apply to this light.
+ensemble:
+  scene:
+    title: The Lounge
+    areas:
+    - Basement
+    nearby:
+    - Outside
+    - Foyer
+    icon: clapper
+    background: lounge.webp
+    focus: 50
+    layout: cinema
+    controls:
+    - lights
+    zones:
+      Theater:
+      - entity: light.demo_screen
+        name: Lights 1
+        default: 100
+        calm: 25
+        movie: 'off'
+      - entity: light.demo_fixture_20
+        name: Lights 2
+        default: 100
+        calm: 25
+        movie: 'off'
+      Billiards:
+      - entity: light.demo_fixture_21
+        name: Lights
+        default: 100
+        calm: 30
+        movie: 'off'
+      Wet Bar:
+      - entity: light.demo_fixture_22
+        name: Lights
+        default: 100
+        calm: 40
+        movie: 10
+    av:
+      adapter: player
+      googleApps: []
+      apple: media_player.demo_lounge_apple
+      google: media_player.demo_lounge_google
+      cast: media_player.demo_lounge_cast
+      tv: media_player.demo_lounge_tv
+      appleRemote: remote.demo_lounge_apple
+      googleRemote: remote.demo_lounge_google
+      channels: []
+      preferred:
+      - apple
+      - google

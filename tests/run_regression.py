@@ -42,6 +42,7 @@ def main() -> int:
     run("Build", sys.executable, "../build.py", "--check")
     run("Profiles", HA, "profiles.py")
     run("Profile updates", HA, "profile_updates.py")
+    run("Schema 3 profiles", HA, "area_profiles.py")
     run("Starter", HA, "ha_integration_lab.py", ENSEMBLE_STARTER="1")
     run("HA integration", HA, "ha_integration_lab.py")
     run("Generate preview", BROWSER, "generate_preview.py", requires="HA integration")
@@ -57,6 +58,32 @@ def main() -> int:
 
     # This check uses the committed Pages demo, independent of the lab snapshot.
     run("Standalone demo", BROWSER, "preview_smoke.py")
+    # A private profile stays outside the repository. Never write its data to docs.
+    snapshot = HERE / "evidence/area-snapshot.json"
+    demo = HERE / "evidence/area-preview.html"
+    run(
+        "Area profile and signed-in UI",
+        HA,
+        "area_scenes.py",
+        ENSEMBLE_BROWSER="1",
+        SNAPSHOT=str(snapshot),
+    )
+    run(
+        "Render area preview",
+        BROWSER,
+        "render_demo.py",
+        SNAPSHOT=str(snapshot),
+        DEMO_OUTPUT=str(demo),
+        requires="Area profile and signed-in UI",
+    )
+    for suite in ("behavior", "visual", "gestures", "configurable_ui", "household_ui"):
+        run(
+            "Area " + suite,
+            BROWSER,
+            suite + ".py",
+            str(demo),
+            requires="Render area preview",
+        )
     rows = ["## Ensemble simulation", "", "| Check | Result |", "| --- | --- |"]
     rows.extend(f"| {name} | {result} |" for name, result in results.items())
     summary = "\n".join(rows)

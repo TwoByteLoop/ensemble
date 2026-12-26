@@ -1,0 +1,52 @@
+# First area supplies the floor and readings. Omit default for dimmer memory. Use keep, on, off or 1–100. Optional min and max apply to this light.
+ensemble:
+  scene:
+    title: The Retreat
+    areas:
+    - Master Bedroom
+    nearby:
+    - Foyer
+    - Outside
+    icon: suite
+    background: retreat.webp
+    focus: 50
+    layout: standard
+    controls:
+    - lights
+    - fan
+    fan: fan.demo_retreat
+    lights:
+    - entity: light.demo_fixture_11
+      default: 100
+      calm: 25
+      movie: 'off'
+    - entity: light.demo_fixture_12
+      default: 'off'
+      calm: 'off'
+      movie: 'off'
+    - entity: light.demo_fixture_13
+      calm: 'on'
+      movie: 'off'
+      default: keep
+    - entity: light.demo_fixture_14
+      calm: 'on'
+      movie: 'off'
+      default: keep
+    - entity: light.demo_fixture_15
+      calm: 'off'
+      movie: 'on'
+      default: keep
+    av:
+      adapter: player
+      wakePlayers: true
+      googleApps: []
+      apple: media_player.demo_retreat_apple
+      google: media_player.demo_retreat_google
+      cast: media_player.demo_retreat_cast
+      tv: media_player.demo_retreat_tv
+      appleRemote: remote.demo_retreat_apple
+      googleRemote: remote.demo_retreat_google
+      channels: []
+      preferred:
+      - apple
+      - google

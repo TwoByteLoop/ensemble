@@ -19,23 +19,21 @@ def verify_configuration(snapshot: dict) -> None:
     navigation = read("common")["navigation"]
     assert snapshot["order"] == navigation["swipe_order"]
     assert snapshot["home"] == navigation["home"]
-    assert snapshot["names"] == read("rooms")["rooms"]["names"]
-    for key, stem in read("index")["scenes"].items():
+    assert snapshot["icons"] == read("rooms")["rooms"]["icons"]
+    for key in snapshot["order"][:4]:
         page = snapshot["pages"][key]
-        source = read(stem)["scenes"][key]
-        for field in (
-            "title",
-            "background",
-            "floor",
-            "area",
-            "nearby",
-            "controls",
-            "lighting",
-        ):
-            assert page[field] == source[field], (key, field)
-    shortcuts = read("apps")["apps"]["items"]
-    assert [item.get("sheet") for item in snapshot["pages"]["apps"]["items"]] == [
-        item.get("sheet") for item in shortcuts if item.get("enabled", True)
+        scene = read("scenes/" + key)["scene"]
+        assert (
+            page["title"] == scene["title"]
+            and page["background"] == scene["background"]
+        )
+        assert [snapshot["names"][a] for a in page["areas"]] == scene["areas"]
+        assert [snapshot["names"][a] for a in page["nearby"]] == scene["nearby"]
+        assert page["controls"] == scene["controls"]
+        rows = scene.get("lights") or [r for z in scene["zones"].values() for r in z]
+        assert list(page["lighting"]) == [r["entity"] for r in rows]
+    assert [i["name"] for i in snapshot["pages"]["apps"]["items"]] == [
+        i["name"] for g in read("apps")["apps"]["groups"].values() for i in g
     ]
 
 
@@ -73,7 +71,7 @@ def exercise(browser, width, height, touch):
         card.locator('button[aria-label="Next screen"]').last.click()
         tab.wait_for_function("title => ui.$('h1')?.textContent === title", arg=title)
     card.locator('#dock [data-a="go:apps"]').click()
-    card.get_by_text("Overview", exact=True).first.click()
+    card.get_by_text("Home Assistant", exact=True).first.click()
     tab.wait_for_function("() => ui.$('#toast').textContent.includes('Local shortcut')")
     assert tab.url == DEMO_URL
     tab.reload()

@@ -11,6 +11,7 @@ class Controls {
       d = this.d,
       ids = Object.keys(p.lighting);
     const zones = [...new Set(ids.map((id) => p.lighting[id].zone))];
+    const names = d.discovery ? p.lighting : null;
     const moods = p.complete
       ? '<div class="moods">' +
         join(p.presets, (id) =>
@@ -23,7 +24,9 @@ class Controls {
         "</div>"
       : help(
           d.controls
-            ? "Group controls need every listed light labeled and assigned to the correct area."
+            ? d.discovery
+              ? "Check group membership, area assignments and visibility in Home Assistant."
+              : "Group controls need every listed light labeled and assigned to the correct area."
             : "View only",
         );
     const toggle = (title, items, z) => {
@@ -51,10 +54,10 @@ class Controls {
       );
     };
     let h = moods + toggle(zones.length > 1 ? "All lights" : "Lights", ids);
-    if (zones.length <= 1) return h + this.devices(ids);
+    if (zones.length <= 1 && !p.custom_zones) return h + this.devices(ids, names);
     for (const z of zones) {
       const items = ids.filter((id) => p.lighting[id].zone === z);
-      h += toggle(z, items, z) + this.devices(items);
+      h += toggle(z, items, z) + this.devices(items, names);
     }
     return h;
   }
@@ -84,7 +87,10 @@ class Controls {
     const areas = p.areas || [
       ...new Set([p.area, ...Object.values(p.lighting).map((l) => l.area)]),
     ];
-    const other = areas.flatMap((a) => this.ids(a)).filter((id) => !Object.hasOwn(p.lighting, id));
+    // An explicit zone list is curated. Additional room controls stay in All Rooms.
+    const other = areas
+      .flatMap((a) => this.ids(a))
+      .filter((id) => !Object.hasOwn(p.lighting, id) && (!p.custom_zones || id === p.fan));
     let html = this.sceneInfo(k, false) + this.lightingGroups(k);
     if (p.av) {
       const m = this.media(k);
@@ -119,7 +125,11 @@ class Controls {
       return line(row.id.startsWith("fan.") ? "fan" : "bulb", row.id, status + " · " + row.area);
     };
     let body =
-      help("Review individual lights and fan motors. Existing labels and areas stay in place.") +
+      help(
+        this.d.discovery
+          ? "Controls use Home Assistant areas. Hide an entity or add Ensemble Exclude to omit it."
+          : "Review individual lights and fan motors. Existing labels and areas stay in place.",
+      ) +
       '<div class="assignments">' +
       list(join(rows, detail)) +
       "</div>" +

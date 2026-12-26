@@ -1,0 +1,93 @@
+# First area supplies the floor and readings. Omit default for dimmer memory. Use keep, on, off or 1–100. Optional min and max apply to this light.
+ensemble:
+  scene:
+    title: The Mainstay
+    areas:
+    - Living Room
+    - Kitchen
+    nearby:
+    - Foyer
+    - Kitchen
+    - Dining Room
+    - Outside
+    icon: sofa
+    background: mainstay.webp
+    focus: 58
+    layout: wide
+    controls:
+    - lights
+    - fan
+    fan: fan.demo_mainstay
+    lights:
+    - entity: light.demo_panel
+      default: 100
+      calm: 25
+      movie: 'off'
+    - entity: light.demo_accent
+      calm: 40
+      movie: 'off'
+      default: keep
+    - entity: light.demo_fixture_03
+      default: 'off'
+      calm: 'off'
+      movie: 'off'
+    - entity: light.demo_fixture_04
+      calm: 'on'
+      movie: 'off'
+      default: keep
+    - entity: light.demo_arch
+      default: 100
+      calm: 30
+      movie: 10
+    - entity: light.demo_wall
+      default: 100
+      calm: 30
+      movie: 10
+    - entity: light.demo_relay_1
+      default: keep
+    - entity: light.demo_relay_2
+      default: keep
+    - entity: light.demo_pendant
+      calm: 25
+      movie: 10
+      default: keep
+    - entity: light.demo_fixture_10
+      calm: 40
+      movie: 15
+      default: keep
+    av:
+      adapter: lg
+      ports:
+        apple: HDMI1
+        google: HDMI2
+        live: Live TV
+        switch: HDMI3
+        nex: HDMI4
+      googleApps:
+      - youtube
+      castSignal: ''
+      airplaySignal: ''
+      apple: media_player.demo_mainstay_apple
+      google: media_player.demo_mainstay_google
+      cast: media_player.demo_mainstay_cast
+      tv: media_player.demo_mainstay_tv
+      appleRemote: remote.demo_mainstay_apple
+      googleRemote: remote.demo_mainstay_google
+      channels: []
+      wakeProxy: apple
+      preferred:
+      - apple
+      - google
+      inputs:
+        switch:
+          name: Switch
+          icon: game
+          protect: true
+        nex:
+          name: NEX
+          icon: game
+          protect: true
+    sensors:
+      temperature: sensor.demo_hall_temperature
+      humidity: sensor.demo_hall_humidity
+      illuminance: sensor.demo_lux

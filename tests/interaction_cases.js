@@ -19,8 +19,14 @@ async () => {
     await wait(117);
   };
   const panel = () => ui.stack.at(-1)?.[0],
-    destination = () => ui.media("atrium").dest;
-  const av = d.pages.atrium.av;
+    destination = () => ui.media(home).dest;
+  const [home, bedroom, office, lounge] = d.order;
+  const primary = d.pages[home],
+    av = primary.av;
+  const modern = d.discovery;
+  const setup = "app:" + d.pages.apps.items.findIndex((i) => i.sheet === "setup");
+  const studyName = modern && d.artwork.youtube ? d.pages[office].title : "The Study";
+  const loungeName = modern && d.artwork.youtube ? d.pages[lounge].title : "The Lounge";
   const put = (id, state, props = {}) =>
     (states[id] = {
       state,
@@ -31,17 +37,17 @@ async () => {
     trace.push([domain, service, data.room, data.command, data.operation]);
     return savedService(domain, service, data);
   };
-  const list = Object.keys(d.pages.atrium.lighting);
+  const list = Object.keys(primary.lighting);
   const snapshot = () => list.map((id) => ui.level(id)).join();
   const cmd = () => trace.at(-1)?.[3],
     noChange = trace.length;
-  check("entry opens The Mainstay", ui.page === "atrium" && $("h1").textContent === "The Mainstay");
+  check("entry opens The Mainstay", ui.page === home && $("h1").textContent === "The Mainstay");
   check(
     "all four public scene titles and order",
     d.order
       .slice(0, 4)
       .map((k) => d.pages[k].title)
-      .join("|") === "The Mainstay|The Retreat|The Study|The Lounge",
+      .join("|") === ["The Mainstay", "The Retreat", studyName, loungeName].join("|"),
   );
   check(
     "readable demo names",
@@ -55,7 +61,8 @@ async () => {
   );
   check(
     "floating Now Playing",
-    !!$(".play-slot .playing .word svg") && $(".playing").textContent.includes("The Living Ocean"),
+    !!$(".play-slot .playing .word :is(svg,.service-name)") &&
+      $(".playing").textContent.includes("The Living Ocean"),
   );
   check(
     "correct Nearby list",
@@ -65,10 +72,10 @@ async () => {
   );
   // The public example controls its display names, floors and ordered shortcuts in YAML.
   const scenes = [
-    ["atrium", "The Mainstay", "Main", "Living Room|Kitchen", "Foyer|Kitchen|Dining Room|Outside"],
-    ["loft", "The Retreat", "Upstairs", "Master Bedroom", "Foyer|Outside"],
-    ["den", "The Study", "Main", "Office", "Foyer|Outside"],
-    ["studio", "The Lounge", "Basement", "Theater|Billiards|Wet Bar", "Outside|Foyer"],
+    [home, "The Mainstay", "Main", "Living Room|Kitchen", "Foyer|Kitchen|Dining Room|Outside"],
+    [bedroom, "The Retreat", "Upstairs", "Master Bedroom", "Foyer|Outside"],
+    [office, studyName, "Main", "Office", "Foyer|Outside"],
+    [lounge, loungeName, "Basement", "Theater|Billiards|Wet Bar", "Outside|Foyer"],
   ];
   for (const [key, title, floor, rooms, nearby] of scenes) {
     const scene = d.pages[key];
@@ -91,7 +98,7 @@ async () => {
     "pager and caption never overlap",
     $(".pager").getBoundingClientRect().top >= padY.bottom - 1,
   );
-  await act("remote:atrium");
+  await act(`remote:${home}`);
   const grabHandle = $(".grab");
   await ui.sync(true);
   await wait(125);
@@ -117,11 +124,8 @@ async () => {
   check("voice is inert", !!$('.remoteBtns [aria-label="Voice unavailable"]:disabled'));
   check("soundbar mute and volume locked", all("#sheet .volume :disabled").length === 3);
   check("AV-only shutdown label", !!$(".link-off") && !$("#sheet").innerText.includes("Room Off"));
-  await act("pick:atrium");
-  check(
-    "remote Apps opens current room picker",
-    panel() === "pick" && ui.stack.at(-1)[1] === "atrium",
-  );
+  await act(`pick:${home}`);
+  check("remote Apps opens current room picker", panel() === "pick" && ui.stack.at(-1)[1] === home);
   check(
     "live is first full-width input",
     $(".sources").firstElementChild.classList.contains("full") &&
@@ -131,13 +135,19 @@ async () => {
     "complete ordered app grid",
     all(".stream button")
       .map((el) => el.ariaLabel)
-      .join("|") === "YouTube|Netflix|Apple TV|Disney+|Prime Video",
+      .join("|") ===
+      (modern
+        ? "YouTube|Paramount+|Netflix|Apple TV|Disney+|Peacock|Tablo|Prime Video|Pluto TV|HBO Max|Tubi"
+        : "YouTube|Netflix|Apple TV|Disney+|Prime Video"),
   );
   check(
     "ordered input rows",
     all(".sources button")
       .map((el) => el.dataset.a.split(":").at(-1))
-      .join("|") === "live|apple|google|arcade|cast|airplay",
+      .join("|") ===
+      (modern
+        ? "live|apple|google|switch|nex|cast|airplay"
+        : "live|apple|google|arcade|cast|airplay"),
   );
   check(
     "one app per service",
@@ -153,21 +163,21 @@ async () => {
     "input row precedes apps",
     $(".sources").getBoundingClientRect().bottom < $(".stream").getBoundingClientRect().top,
   );
-  await act("via:atrium:youtube");
+  await act(`via:${home}:youtube`);
   check(
     "YouTube offers both supported players",
-    all('#sheet button[data-a^="start:atrium:youtube:"]').length === 2,
+    all(`#sheet button[data-a^="start:${home}:youtube:"]`).length === 2,
   );
   await act("back");
-  await act("via:atrium:netflix");
+  await act(`via:${home}:netflix`);
   check(
     "one-player override excludes unsupported device",
-    !has("start:atrium:netflix:google") && has("start:atrium:netflix:apple"),
+    !has(`start:${home}:netflix:google`) && has(`start:${home}:netflix:apple`),
   );
   await act("back");
   await act("back");
   check("picker Back returns one level", panel() === "remote");
-  await act("keyboard:atrium:apple");
+  await act(`keyboard:${home}:apple`);
   check("keyboard input available", !!$("#keys"));
   put(av.tv, "on", { source: "HDMI2" });
   put(av.google, "playing", {
@@ -184,17 +194,17 @@ async () => {
     "Google metadata follows active HDMI input",
     $(".track").innerText.includes("Google content"),
   );
-  await act("key:atrium:apple:ok");
+  await act(`key:${home}:apple:ok`);
   check("stale key discarded", trace.length === noChange);
   put(av.tv, "on", { source: "HDMI4" });
   await sync();
   check("gaming source has no media keys", !$(".pad") && !$(".remoteBtns") && panel() === "remote");
-  await act("off:atrium");
+  await act(`off:${home}`);
   check("game interruption asks first", panel() === "confirm" && trace.length === noChange);
   await act("back");
-  check("cancelling keeps gaming untouched", destination() === "arcade");
-  await act("start:atrium:apple");
-  await act("proceed:atrium:arcade");
+  check("cancelling keeps gaming untouched", destination() === (modern ? "nex" : "arcade"));
+  await act(`start:${home}:apple`);
+  await act(modern ? `proceed:${home}:nex` : `proceed:${home}:arcade`);
   check("explicit confirmation changes input", destination() === "apple");
   put(av.tv, "off");
   await sync();
@@ -202,24 +212,24 @@ async () => {
   put(av.tv, "on", { source: "HDMI1" });
   await sync();
   check("physical start never opens closed sheet", !panel());
-  await act("start:atrium:google");
-  await act("start:atrium:youtube");
+  await act(`start:${home}:google`);
+  await act(`start:${home}:youtube`);
   check("compatible active Google player stays selected", destination() === "google");
-  await act("start:atrium:netflix");
+  await act(`start:${home}:netflix`);
   check("Apple-only app changes input", destination() === "apple");
-  await act("start:atrium:youtube:google");
+  await act(`start:${home}:youtube:google`);
   check("one-off player override honored", destination() === "google");
-  await act("start:atrium:airplay");
-  check("AirPlay selects Apple Home", destination() === "apple" && !ui.media("atrium").title);
-  await act("start:atrium:cast");
-  check("Cast selects Google Home", destination() === "google" && !ui.media("atrium").title);
+  await act(`start:${home}:airplay`);
+  check("AirPlay selects Apple Home", destination() === "apple" && !ui.media(home).title);
+  await act(`start:${home}:cast`);
+  check("Cast selects Google Home", destination() === "google" && !ui.media(home).title);
   const original = snapshot();
-  await act("off:atrium");
+  await act(`off:${home}`);
   check(
     "entertainment off leaves lights alone",
     snapshot() === original && !panel() && !destination(),
   );
-  const start = ui.act("start:atrium:youtube");
+  const start = ui.act(`start:${home}:youtube`);
   await wait(160);
   check(
     "pending label on tile with stale media hidden",
@@ -231,7 +241,7 @@ async () => {
     "idle prefers Apple TV and opens requester remote",
     destination() === "apple" && panel() === "remote",
   );
-  await act("start:atrium:live");
+  await act(`start:${home}:live`);
   check("live keypad replaces touch surface", !$(".pad") && has("keypad") && !$("#channel"));
   check(
     "no invented household favorites",
@@ -240,56 +250,56 @@ async () => {
   await act("keypad");
   for (const x of [2, "-", 1]) await act("digit:" + x);
   check("direct subchannel entry", $("#channel").value === "2-1");
-  await act("tune:atrium");
+  await act(`tune:${home}`);
   check("channel request accepted", cmd() === "channel" && $(".track").textContent.includes("2-1"));
   const before = trace.length;
   $("#channel").value = "4-";
-  await act("tune:atrium");
+  await act(`tune:${home}`);
   check("invalid entry does not send", trace.length === before);
   $("#channel").value = "7-3";
-  await act("tune:atrium");
-  await act("channel:atrium:2-1");
+  await act(`tune:${home}`);
+  await act(`channel:${home}:2-1`);
   check(
     "Last uses previously requested station",
-    ui.tuned.atrium.last === "7-3" && ui.tuned.atrium.current === "2-1",
+    ui.tuned[home].last === "7-3" && ui.tuned[home].current === "2-1",
   );
-  await act("key:atrium:live:channel_up");
+  await act(`key:${home}:live:channel_up`);
   check("channel step request", cmd() === "channel_up");
-  await act("stations:atrium");
+  await act(`stations:${home}`);
   check("no guessed number after a channel step", $("#stationNumber").value === "");
   await act("back");
-  await act("channel:atrium:2-1");
-  await act("stations:atrium");
+  await act(`channel:${home}:2-1`);
+  await act(`stations:${home}`);
   check("favorites form starts on the requested subchannel", $("#stationNumber").value === "2-1");
   const savedCount = trace.length;
   $("#stationNumber").value = "3-";
-  await act("saveStation:atrium");
+  await act(`saveStation:${home}`);
   check("incomplete favorites blocked", trace.length === savedCount);
   $("#stationNumber").value = "2.1";
   $("#stationName").value = "Kitchen & <Local>";
-  await act("saveStation:atrium");
+  await act(`saveStation:${home}`);
   check(
     "safe shared name with punctuation",
-    has("editStation:atrium:2.1") &&
+    has(`editStation:${home}:2.1`) &&
       $("#sheet").textContent.includes("Kitchen & <Local>") &&
       !$("#sheet local"),
   );
-  await act("editStation:atrium:2.1");
+  await act(`editStation:${home}:2.1`);
   check(
     "both station editing actions visible",
-    has("renameStation:atrium:2.1") && has("removeStation:atrium:2.1"),
+    has(`renameStation:${home}:2.1`) && has(`removeStation:${home}:2.1`),
   );
-  await act("renameStation:atrium:2.1");
+  await act(`renameStation:${home}:2.1`);
   $("#stationName").value = "New local";
-  await act("saveStation:atrium");
+  await act(`saveStation:${home}`);
   await act("back");
   check(
     "renamed favorite is selectable",
-    has("channel:atrium:2.1") && $("#sheet").textContent.includes("New local"),
+    has(`channel:${home}:2.1`) && $("#sheet").textContent.includes("New local"),
   );
-  await act("stations:atrium");
-  await act("editStation:atrium:2.1");
-  await act("removeStation:atrium:2.1");
+  await act(`stations:${home}`);
+  await act(`editStation:${home}:2.1`);
+  await act(`removeStation:${home}:2.1`);
   await act("back");
   check(
     "edits leave the tuner alone and remove the station",
@@ -299,7 +309,7 @@ async () => {
   av.audio = { entity: speaker, ir: false };
   put(speaker, "on", { supported_features: 12, volume_level: 0.35, is_volume_muted: false });
   await sync();
-  const levelInput = $('#sheet [data-range="volume:atrium"]');
+  const levelInput = $(`#sheet [data-range="volume:${home}"]`);
   check("mapped volume reflects HA", levelInput?.value === "35");
   levelInput.value = "26";
   levelInput.dispatchEvent(new Event("change", { bubbles: true }));
@@ -310,7 +320,7 @@ async () => {
       states[speaker].attributes.volume_level === 0.26 &&
       trace.filter((x) => x[1] === "audio").length === 1,
   );
-  await act("audio:atrium:mute");
+  await act(`audio:${home}:mute`);
   check("mute shows returned status", !!$("#sheet .volume .muted"));
   av.audio = { entity: "remote.test_speaker", ir: true, mute: false };
   put(av.audio.entity, "on");
@@ -318,24 +328,24 @@ async () => {
   check(
     "IR exposes only mapped commands and no invented volume",
     !$("#sheet .volume input") &&
-      !!$('#sheet [data-a="audio:atrium:mute"]:disabled') &&
-      !!$('#sheet [data-a="audio:atrium:up"]:enabled'),
+      !!$(`#sheet [data-a="audio:${home}:mute"]:disabled`) &&
+      !!$(`#sheet [data-a="audio:${home}:up"]:enabled`),
   );
   put(av.audio.entity, "unavailable");
   await sync();
   check("offline speaker disabled", !!$("#sheet .volume.locked input:disabled"));
   delete av.audio;
   await sync();
-  const delayed = ui.act("start:atrium:apple");
+  const delayed = ui.act(`start:${home}:apple`);
   await wait(100);
   await act("active");
   await act("dismiss");
   await delayed;
   await wait(130);
   check("intervening sheet cancels automatic navigation", !panel());
-  const race = ui.act("start:atrium:google");
+  const race = ui.act(`start:${home}:google`);
   await wait(90);
-  await act("off:atrium");
+  await act(`off:${home}`);
   await race;
   await wait(160);
   check("off cancels a pending start", !destination() && !panel());
@@ -343,19 +353,19 @@ async () => {
   mock.callService = async () => {
     throw new Error("synthetic failure");
   };
-  await act("start:atrium:apple");
+  await act(`start:${home}:apple`);
   check(
     "failed start presents Retry and Devices",
-    panel() === "recovery" && has("again:atrium") && has("sources:atrium"),
+    panel() === "recovery" && has(`again:${home}`) && has(`sources:${home}`),
   );
   mock.callService = restore;
-  await act("again:atrium");
+  await act(`again:${home}`);
   check("retry returns to remote", panel() === "remote" && destination() === "apple");
   await act("dismiss");
-  await act("off:atrium");
-  await act("lights:atrium");
+  await act(`off:${home}`);
+  await act(`lights:${home}`);
   for (const n of [1, 2]) {
-    const e = "light.demo_relay_" + n;
+    const e = list[n + 5];
     check(
       "counter " + n + " has switch only",
       has("dev:" + e) && !$('#sheet [data-range="device:' + e + '"]'),
@@ -368,57 +378,64 @@ async () => {
     await act("dev:" + e);
     check("counter " + n + " switches off", ui.level(e) === 0);
   }
-  check("adjacent dimmer retains slider", !!$('#sheet [data-range="device:light.demo_arch"]'));
+  check("adjacent dimmer retains slider", !!$('#sheet [data-range="device:' + list[4] + '"]'));
   const snap = snapshot();
-  await act("light:atrium:calm");
-  await act("light:atrium:movie");
-  await act("light:atrium:movie");
-  check("preset chain restores original levels", snapshot() === snap && !d.moods.atrium);
-  await act("light:atrium:calm");
-  await act("dev:light.demo_arch");
-  check("manual override invalidates restore", !d.moods.atrium);
-  await act("light:atrium:max");
-  const atrium = ui.level("light.demo_panel");
-  await act("zlight:atrium:off:Kitchen");
+  await act(`light:${home}:calm`);
+  await act(`light:${home}:movie`);
+  await act(`light:${home}:movie`);
+  check("preset chain restores original levels", snapshot() === snap && !d.moods[home]);
+  await act(`light:${home}:calm`);
+  await act("dev:" + list[4]);
+  check("manual override invalidates restore", !d.moods[home]);
+  await act(`light:${home}:max`);
+  const atrium = ui.level(list[0]);
+  await act(`zlight:${home}:off:Kitchen`);
   check(
     "Kitchen off leaves atrium lights unchanged",
-    atrium > 0 && ui.level("light.demo_panel") === atrium && ui.level("light.demo_arch") === 0,
+    atrium > 0 && ui.level(list[0]) === atrium && ui.level(list[4]) === 0,
   );
-  const prior = ui.state("fan.demo_atrium");
-  await act("dev:fan.demo_atrium");
-  await act("light:atrium:off");
-  check("light group excludes fan motor", ui.state("fan.demo_atrium") !== prior);
-  check("off hides inactive dimmer", $('#scene [data-range="mix:atrium"]') === null);
+  const prior = ui.state(primary.fan);
+  await act("dev:" + primary.fan);
+  await act(`light:${home}:off`);
+  check("light group excludes fan motor", ui.state(primary.fan) !== prior);
+  check("off hides inactive dimmer", $(`#scene [data-range="mix:${home}"]`) === null);
   await act("dismiss");
-  await act("go:den");
-  await act("destination:den");
+  await act(`go:${office}`);
+  await act(`destination:${office}`);
   check(
     "den has Focus and separate equipment",
-    has("light:den:focus") &&
-      !has("light:den:movie") &&
+    has(`light:${office}:focus`) &&
+      !has(`light:${office}:movie`) &&
       has("dev:switch.demo_desk") &&
-      !has("pick:den"),
+      !has(`pick:${office}`),
   );
-  await act("go:studio");
-  await act("destination:studio");
+  await act(`go:${lounge}`);
+  await act(`destination:${lounge}`);
   check(
     "studio three zones exclude nearby",
     ["Theater", "Billiards", "Wet Bar"].every((s) =>
       $("#sheet").innerText.toLowerCase().includes(s.toLowerCase()),
     ) && !has("dev:light.demo_lobby"),
   );
-  await act("pick:studio");
-  check("sleeping manual player is disabled", $('#sheet [data-a="start:studio:apple"]').disabled);
-  await act("go:loft");
-  await act("pick:loft");
-  check("Loft supports approved wake", !$('#sheet [data-a="start:loft:apple"]').disabled);
+  if (modern) {
+    for (const field of ["apple", "google"]) put(d.pages[lounge].av[field], "off");
+    await sync();
+  }
+  await act(`pick:${lounge}`);
+  check(
+    "sleeping manual player is disabled",
+    $(`#sheet [data-a="start:${lounge}:apple"]`).disabled,
+  );
+  await act(`go:${bedroom}`);
+  await act(`pick:${bedroom}`);
+  check("Loft supports approved wake", !$(`#sheet [data-a="start:${bedroom}:apple"]`).disabled);
   await act("go:rooms");
   const search = $("#q");
   search.value = "Kitchen";
   search.dispatchEvent(new Event("input", { bubbles: true }));
   check(
     "room search scopes results",
-    all(".results .room-card").length === 1 && has("room:galley"),
+    all(".results .room-card").length === 1 && has(modern ? "room:kitchen" : "room:galley"),
   );
   await act("clear");
   check("directory reset", all(".results .room-card").length > 3);
@@ -427,14 +444,14 @@ async () => {
   await act("security:windows");
   check("security read-only", !$('#sheet [data-a^="dev:"]') && !$('#sheet [data-a^="light:"]'));
   await act("go:apps");
-  check("dock Apps leaves previous sheet", !panel() && ui.page === "apps" && has("app:5"));
-  await act("app:5");
+  check("dock Apps leaves previous sheet", !panel() && ui.page === "apps" && has(setup));
+  await act(setup);
   await act("history");
   check("history records operations", all("#sheet details").length > 0);
   await act("back");
   check("return to diagnostics", panel() === "setup");
   await act("home");
-  check("Home returns to last scene", ui.page === "loft" && !panel());
+  check("Home returns to last scene", ui.page === bedroom && !panel());
   await act("weather");
   check(
     "hourly and daily forecasts",
@@ -444,10 +461,10 @@ async () => {
   check("hourly pane is navigable", $(".hourly").scrollLeft > 10);
   await act("dismiss");
   await act("go:apps");
-  await act("app:2");
+  await act(modern ? "app:0" : "app:2");
   check(
     "climate groups and per-location chart choices",
-    has("trend:compare") && has("trend:row:0"),
+    has("trend:compare") && has(modern ? "climateRoom:kitchen" : "trend:row:0"),
   );
   await act("trend:row:0");
   check(
@@ -467,7 +484,7 @@ async () => {
       $("#sheet").textContent.includes("Mean"),
   );
   await act("dismiss");
-  await act("app:3");
+  await act(modern ? "app:0" : "app:3");
   await act("trend:air:0");
   check("AIR-1 chart has one series", all('[aria-label="Recorded trend"] path').length === 1);
   await act("back");
@@ -483,8 +500,8 @@ async () => {
   );
   mock.callWS = oldWS;
   await act("dismiss");
-  await act("go:atrium");
-  await act("readings:atrium");
+  await act(`go:${home}`);
+  await act(`readings:${home}`);
   check(
     "two distinct Living Room occupancy readings",
     $("#sheet").textContent.includes("Living Room Occupancy") &&
@@ -493,9 +510,14 @@ async () => {
   await act("dismiss");
   await act("go:security");
   await act("security:occupancy");
-  check("four occupancy rooms", d.pages.security.groups.occupancy.length === 4);
-  d.occupancy["@occupancy/galley"] = "unknown";
-  d.occupancy["@occupancy/atrium"] = "on";
+  check(
+    "one entry per occupancy area",
+    d.pages.security.groups.occupancy.length === (modern ? Object.keys(d.occupancy).length : 4),
+  );
+  const kitchen = modern ? "@occupancy/kitchen" : "@occupancy/galley",
+    living = modern ? "@occupancy/living_room" : "@occupancy/atrium";
+  d.occupancy[kitchen] = "unknown";
+  d.occupancy[living] = "on";
   await sync();
   check(
     "missing occupancy is unknown, occupied room counted once",
@@ -503,28 +525,28 @@ async () => {
       $("#sheet").textContent.includes("Occupied") &&
       ui.status(d.pages.security.groups.occupancy, "occupancy") === "1 occupied · 1 unknown",
   );
-  d.occupancy["@occupancy/galley"] = "off";
-  d.occupancy["@occupancy/atrium"] = "off";
+  d.occupancy[kitchen] = "off";
+  d.occupancy[living] = "off";
   await sync();
   await act("dismiss");
-  await act("go:atrium");
-  await act("light:atrium:default");
+  await act(`go:${home}`);
+  await act(`light:${home}:default`);
   await act("active");
   check(
     "running devices and lights list",
     has("checklist") && $("#sheet").textContent.includes("Washing machine"),
   );
-  const priorFan = ui.state("fan.demo_atrium");
+  const priorFan = ui.state(primary.fan);
   await act("checklist");
   const count = trace.length;
-  put("light.demo_fixture_04", "on");
+  put(list[3], "on");
   await act("approvedLights");
   check("a changed list cancels without sending", trace.length === count && panel() === "active");
   await act("checklist");
   await act("approvedLights");
   check(
     "confirmed list only affects listed lights",
-    !ui.listedLights().length && ui.state("fan.demo_atrium") === priorFan,
+    !ui.listedLights().length && ui.state(primary.fan) === priorFan,
   );
   await act("dismiss");
   d.issues = [{ name: "Repair simulation", detail: "Synthetic issue" }];
@@ -541,8 +563,8 @@ async () => {
     !$(".alert") && !$("#sheet").textContent.includes("Repair simulation"),
   );
   await act("dismiss");
-  await act("go:atrium");
-  await act("start:atrium:apple");
+  await act(`go:${home}`);
+  await act(`start:${home}:apple`);
   d.admin = false;
   d.controls = false;
   d.pages.apps.items = d.pages.apps.items.filter((x) => x.sheet !== "setup");
@@ -555,7 +577,7 @@ async () => {
       all(".remoteBtns button").every((x) => x.disabled),
   );
   await act("go:apps");
-  check("diagnostics hidden from viewer", !has("app:5"));
+  check("diagnostics hidden from viewer", !has(setup));
   check(
     "only Ensemble services simulated",
     trace.every((x) => x[0] === "ensemble"),

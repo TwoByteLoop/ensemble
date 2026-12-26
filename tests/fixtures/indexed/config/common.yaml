@@ -1,0 +1,68 @@
+# Fictional example only. Edit files under /config/custom_components/ensemble/userdata/config/.
+# Set the home scene, swipe order, dock and role grants here. Names refer to stable page IDs.
+ensemble:
+  appearance:
+    accent_color: '#FFDC9D'
+    gap_px: 11
+    font: system
+    title_size_px: 0
+  navigation:
+    home: atrium
+    swipe_order:
+    - atrium
+    - loft
+    - den
+    - studio
+    - rooms
+    - apps
+    - security
+  label: Ensemble
+  weather: weather.demo_lake
+  # This role is for simulated devices only. Keep the starter role on a new system.
+  access:
+    default: household
+    users: {}
+    roles:
+      household:
+        pages:
+        - atrium
+        - loft
+        - den
+        - studio
+        - rooms
+        - apps
+        - security
+        areas:
+        - '*'
+        controls: true
+      viewer:
+        pages:
+        - atrium
+        - loft
+        - den
+        - studio
+        - rooms
+        areas:
+        - '*'
+        controls: false
+  catalog:
+    youtube:
+    - YouTube
+    - YouTube
+    - com.google.android.youtube.tv
+    netflix:
+    - Netflix
+    - Netflix
+    - ''
+    appletv:
+    - Apple TV
+    - TV
+    - ''
+    disney:
+    - Disney+
+    - Disney+
+    - ''
+    prime:
+    - Prime Video
+    - Prime Video
+    - ''

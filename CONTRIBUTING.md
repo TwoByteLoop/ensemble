@@ -16,6 +16,7 @@ Edit the modules in `src/`. Use `python build.py` to produce the ready-to-load c
 | `migrations.py` | Validate staged upgrades and back up the original bytes. Add one explicit step per schema change. Update the commit strategy if a migration affects more than the index. |
 | `profile_api.py` and `profile_files.py` | Restrict ZIP actions to administrators, keep I/O off the HA event loop, verify backups and reject stale confirmations. |
 | `schema.py` | Perform local file I/O in the executor. Reject unknown routes, duplicate keys and ambiguous inputs before swapping a working configuration. |
+| `discovery.py` and `scene_readings.py` | Resolve floor membership, effective areas, security classes and environmental sources on registry changes. |
 | `registry.py` and `websocket.py` | Check the caller, effective area and HA policy before returning data. The card receives a list of authorized dependencies. Recheck policy during every service call. |
 | `services.py` and `execution_history.py` | Resolve the HA user, preserve context, bound waits and record the outcome without keyboard text. |
 | `lighting.py` and `occupancy.py` | Scope changes to the approved circuit set. Protect manual overrides and preserve unknown values. |
@@ -74,6 +75,9 @@ The harness uses temporary HA storage and loopback with simulated entities. Leav
 
 | Check | Evidence |
 | --- | --- |
+| `area_profiles.py` | Validate schema 3 filenames, options, bounds, imported artwork and legacy access. |
+| `area_scenes.py` and `area_ui.py` | Review and import a profile, resolve registries and use signed-in HA as an administrator and a household member. |
+| `household_ui.py` | Test climate overlays, calendar, app groups, every room and the six security categories. |
 | `profile_updates.py` | Schema upgrades, repeat startup, backup failure, malformed files, restore, interrupted imports and retention |
 | `profiles.py` | Empty, edited, single-scene and eighth-page profiles, input conflicts, receiver order and standby. |
 | `ha_integration_lab.py` | Normal and restricted payloads, action rejection, labeled controls, Repairs, playback, state changes and a new HA process using the saved stores. |
@@ -89,7 +93,7 @@ The frozen JSON measurements are from the approved prototype, the previous respo
 
 ## Reviewing a release
 
-The generated bundle and version module belong in the repository. When you change the frontend, increment the integration version for a release, run `python build.py`, then run the regression procedure. Inspect the new HTML under `tests/` before copying it to `docs/index.html`. Run `python tests/validate_release.py` again after copying. The public preview must contain only the simulated demo and the exact checked-in card. Never generate the public demo from an installed household.
+The generated bundle and version module belong in the repository. When you change the frontend, increment the integration version for a release, run `python build.py`, then run the regression procedure. Inspect the fictional public `tests/evidence/area-preview.html` before copying it to `docs/index.html`. Never promote a private simulation, lab fixture or earlier indexed preview. Run `python tests/validate_release.py` again after copying. The public preview must contain only the simulated demo and the exact checked-in card. Never generate the public demo from an installed household.
 
 The **Validate Ensemble** workflow checks local package invariants, HACS and Hassfest. **Run full dashboard simulation** is manual. Both workflows are read-only. The HACS action skips the catalog license check for this custom repository. The local package check verifies the personal-use terms, the commercial reservation and the shipped notices. Never submit this edition for default catalog listing. GitHub supplies the public metadata for the HACS action, so local tests are only a preflight for a custom repository. This license excludes default catalog listing.
 
@@ -105,4 +109,4 @@ Run `python tests/preview_smoke.py` to exercise the delivered HTML on both a mob
 
 ### Configuration reference
 
-A new page needs an index entry, a matching scene ID inside its file, an entry in the swipe order and the correct role permissions. Refer to [CONFIGURATION.md](CONFIGURATION.md) before editing an example. Keep CI free of real household profiles. See [the regression report](tests/RESULTS.md) for the tested versions, fixture tolerances and coverage limits.
+A new scene in schema 3 needs a unique filename in config/scenes and an entry in navigation.swipe_order. Indexed profiles under tests/fixtures cover compatibility only. Refer to [CONFIGURATION.md](CONFIGURATION.md) before editing an example. Keep CI free of real household profiles. See [the regression report](tests/RESULTS.md) for the tested versions, fixture tolerances and coverage limits.

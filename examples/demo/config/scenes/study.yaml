@@ -1,0 +1,30 @@
+# First area supplies the floor and readings. Omit default for dimmer memory. Use keep, on, off or 1–100. Optional min and max apply to this light.
+ensemble:
+  scene:
+    title: The Study
+    areas:
+    - Office
+    nearby:
+    - Foyer
+    - Outside
+    icon: office
+    background: study.webp
+    focus: 50
+    focus_y: 59
+    layout: compact
+    controls:
+    - lights
+    - equipment
+    lights:
+    - entity: light.demo_desk_lamp
+      default: 100
+      calm: 25
+      focus: 85
+    - entity: light.demo_fixture_17
+      calm: 100
+      focus: 100
+      default: keep
+    - entity: light.demo_fixture_18
+      calm: 'off'
+      focus: 'off'
+      default: keep

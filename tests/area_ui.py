@@ -1,0 +1,69 @@
+"""Inspect the v3 card inside a disposable signed-in HA frontend for two accounts."""
+
+import json
+import sys
+
+from browser_helpers import launch, sync_playwright
+
+with sync_playwright() as p:
+    browser = launch(p)
+    for admin, token in zip((True, False), json.load(sys.stdin), strict=True):
+        tab = browser.new_page(
+            viewport={"width": 390, "height": 844},
+            has_touch=True,
+            is_mobile=True,
+            reduced_motion="reduce",
+        )
+        errors = []
+        tab.on("pageerror", lambda exc, errors=errors: errors.append(str(exc)))
+        tab.add_init_script(
+            "localStorage.setItem('hassTokens'," + json.dumps(json.dumps(token)) + ");"
+        )
+        tab.goto("http://127.0.0.1:18223/dashboard-ensemble/home")
+        card = tab.locator("ensemble-card").first
+        first = card.locator('[data-a="lights:mainstay"]').first
+        confirm = tab.get_by_role("button", name="Confirm", exact=True).last
+        first.or_(confirm).first.wait_for(timeout=30000)
+        if confirm.is_visible():
+            confirm.click()
+        first.wait_for()
+        card.locator("#head").first.click(trial=True)
+
+        def inspect(expression, card=card):
+            return card.evaluate("ui=>" + expression)
+
+        assert inspect("ui.d.admin") is admin
+        assert inspect("ui.d.discovery")
+        for key in inspect("ui.d.order"):
+            inspect("ui.go(" + json.dumps(key) + ")")
+            assert inspect("ui.$('h1').textContent===ui.d.pages[ui.page].title")
+        inspect("ui.go('mainstay')")
+        card.locator(".playing").first.tap()
+        card.locator(".pad").wait_for()
+        assert card.locator(".remoteBtns button").count() == 5
+        inspect("ui.act('pick:mainstay')")
+        assert card.locator(".stream button").count() == 11
+        inspect("ui.go('apps')")
+        assert (card.locator(".utilities").count() == 1) is admin
+        assert inspect("ui.d.pages.apps.items.some(i=>i.sheet==='setup')") is admin
+        assert inspect("ui.d.pages.apps.items.some(i=>i.path==='/lovelace')") is admin
+        inspect("ui.act('atmosphere')")
+        card.locator("[data-a='climateRoom:kitchen']").first.tap()
+        assert inspect("ui.stack.at(-1)[0]") == "climateRoom"
+        inspect("ui.hide()")
+        inspect("ui.act('calendar')")
+        if inspect("ui.d.pages.apps.calendar.entities.length"):
+            card.locator("hui-calendar-card").wait_for(state="attached", timeout=10000)
+        else:
+            assert "calendar" in inspect("ui.$('.body').textContent.toLowerCase()")
+        inspect("ui.hide()")
+        if admin:
+            inspect("ui.act('setup')")
+            assert "Reload configuration" in inspect("ui.$('.body').textContent")
+        assert not errors, errors
+        print(
+            "PASS signed-in HA seven pages, remote, apps, calendar and access",
+            "administrator" if admin else "standard",
+        )
+        tab.close()
+    browser.close()

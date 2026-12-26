@@ -1,38 +1,24 @@
-# Fictional example only. Edit files under /config/custom_components/ensemble/userdata/config/.
-# Use area IDs for names and icons. Exclusions remove entries from the directory.
+# Optional Ensemble icons by HA area ID. Names and floors come from Home Assistant.
 ensemble:
   rooms:
     title: All Rooms
     background: rooms.webp
     icons:
-      atrium: sofa
-      den: office
-      galley: kitchen
-      lobby: foyer
-      garden: tree
-      studio: clapper
-      loft: suite
-      library: dine
-    names:
-      atrium: Living Room
-      galley: Kitchen
-      loft: Master Bedroom
-      den: Office
-      studio: Basement
-      library: Dining Room
-      lobby: Foyer
-      garden: Outside
-    floor_order:
-    - Main
-    - Upstairs
-    - Basement
-    aliases:
-      light.demo_panel: Main panel
-      light.demo_library: Reading lamp
-      light.extra: Reading light
-      fan.demo_atrium: Ceiling fan
-      fan.demo_loft: Ceiling fan
-      light.demo_lobby: Pendants
-      light.demo_porch: Lantern
-    special: {}
-    exclude: []
+      dining_room: dine
+      foyer: foyer
+      garage: garage
+      half_bath: sink
+      kitchen: kitchen
+      laundry_room: laundry
+      living_room: sofa
+      office: office
+      outside: tree
+      attic: attic
+      bonus_room: game
+      guest_room: suite
+      master_bathroom: bath
+      master_bedroom: suite
+      upstairs_bathroom: shower
+      basement: clapper
+      basement_bathroom: shower
+      utility_room: boiler

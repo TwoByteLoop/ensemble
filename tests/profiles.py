@@ -19,7 +19,9 @@ from tools.stage_upgrade import stage
 
 CODE = ROOT / "custom_components/ensemble"
 PROFILE = (
-    ROOT / "examples/demo" if (ROOT / "examples/demo").exists() else CODE / "userdata"
+    ROOT / "tests/fixtures/indexed"
+    if (ROOT / "tests/fixtures/indexed").exists()
+    else CODE / "userdata"
 )
 
 
@@ -54,6 +56,9 @@ class Profiles(unittest.TestCase):
         self.assertFalse(role["controls"])
 
     def test_minimal_home(self):
+        import shutil
+
+        shutil.copytree(ROOT / "tests/fixtures/starter2", self.data, dirs_exist_ok=True)
         self.write(
             "index",
             {"schema_version": 2, "scenes": {"reading": "quiet"}, "utilities": []},
@@ -131,6 +136,9 @@ class Profiles(unittest.TestCase):
             stage(source, work / "staging")
 
     def test_typo_and_duplicate_routes(self):
+        import shutil
+
+        shutil.copytree(ROOT / "tests/fixtures/starter2", self.data, dirs_exist_ok=True)
         i = self.read("index")
         for field, value in [
             ("utilities", ["apps", "apps"]),
@@ -146,6 +154,9 @@ class Profiles(unittest.TestCase):
             schema.load(self.data)
 
     def test_mixed_comparison(self):
+        import shutil
+
+        shutil.copytree(ROOT / "tests/fixtures/starter2", self.data, dirs_exist_ok=True)
         data = self.read("apps")
         data["apps"].update(
             comparison_days=17,

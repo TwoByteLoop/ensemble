@@ -114,7 +114,7 @@ def inspect_profile(
             return {
                 "token": key,
                 "source": source,
-                "schema": SCHEMA_VERSION,
+                "schema": migrations.version(staged),
                 "scenes": [scene["title"] for scene in config["scenes"].values()],
                 "role": role,
                 "controls": config["access"]["roles"][role]["controls"],

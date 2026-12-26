@@ -54,7 +54,7 @@ class Profiles {
     return [
       backup ? "Review restore" : "Review import",
       help(
-        "All YAML, access rules and backgrounds will be replaced. Ensemble saves a backup first.",
+        "All YAML, access settings, logos and backgrounds will be replaced. Ensemble saves a backup first.",
       ) +
         list(
           line(
@@ -67,8 +67,12 @@ class Profiles {
             line("layers", "Scenes", review.scenes.join(" · ") || "No scenes") +
             line(
               "layers",
-              "Default role",
-              review.role + " " + access + " · " + review.accounts + " account overrides",
+              review.schema === 3 ? "Home Assistant access" : "Default role",
+              review.schema === 3
+                ? review.controls
+                  ? "All users can control permitted visible devices. Review areas and exclusions before applying."
+                  : "Administrator setup only"
+                : review.role + " " + access + " · " + review.accounts + " account overrides",
             ),
         ) +
         help("Review device assignments in Setup & Diagnostics after applying.") +

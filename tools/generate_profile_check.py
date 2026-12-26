@@ -2,9 +2,52 @@
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 import yaml
+
+
+def area_template(read, common: dict) -> str:
+    """Check only configured scene controls. HA resolves the effective area."""
+    expected = {}
+    for key in common["navigation"]["swipe_order"]:
+        if key in {"rooms", "security", "apps"}:
+            continue
+        if not re.fullmatch(r"[a-z][a-z0-9_]{0,62}", key):
+            raise ValueError("Invalid scene filename")
+        page = read("scenes/" + key)["scene"]
+        ids = [
+            row["entity"]
+            for zone in page.get("zones", {"": page.get("lights", [])}).values()
+            for row in zone
+        ]
+        if page.get("fan"):
+            ids.append(page["fan"])
+        for eid in ids:
+            expected[key + " / " + eid] = [eid, page["areas"]]
+    return (
+        "{# Read-only list. Review mappings in Home Assistant. #}\n{% set expected = "
+        + json.dumps(expected, ensure_ascii=False)
+        + """ %}
+{% set skip = label_id('Ensemble Exclude') %}
+{% set ns = namespace(ready=0) %}
+{% for title, entry in expected.items() -%}
+{% set id, areas = entry -%}
+{% set device = device_id(id) -%}
+{% set reason = 'no reading' if not has_value(id)
+  else 'hidden' if is_hidden_entity(id)
+  else 'excluded' if skip and (skip in labels(id) or (device and skip in labels(device)))
+  else 'check area' if area_id(id) not in areas and area_name(id) not in areas
+  else '' -%}
+{% if reason -%}
+{{ title }} · {{ reason }}
+{% else -%}
+{% set ns.ready = ns.ready + 1 -%}
+{% endif -%}
+{% endfor %}
+Ready {{ ns.ready }} / {{ expected | count }}"""
+    )
 
 
 def template(root: Path) -> str:
@@ -15,6 +58,9 @@ def template(root: Path) -> str:
             (root / "config" / (name + ".yaml")).read_text(encoding="utf-8")
         )["ensemble"]
 
+    common = read("common")
+    if common.get("schema_version") == 3:
+        return area_template(read, common)
     index = read("index")
     label = read("common")["label"]
     targets = {}
@@ -53,6 +99,6 @@ if __name__ == "__main__":
         "profile", type=Path, help="Directory containing config and backgrounds"
     )
     root = parser.parse_args().profile
-    if not (root / "config/index.yaml").is_file():
-        parser.error("Choose a profile directory containing config/index.yaml")
+    if not (root / "config/common.yaml").is_file():
+        parser.error("Choose a profile directory containing config/common.yaml")
     print(template(root))

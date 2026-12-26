@@ -18,11 +18,17 @@ LIMIT = 48_000_000
 MAX_FILES = 192
 MAX_PIXELS = 24_000_000
 ALLOWED = re.compile(
-    r"config/[a-z][a-z0-9_]{0,62}\.yaml|backgrounds/[A-Za-z0-9_-]{1,180}\.(?:webp|png|jpg|jpeg)"
+    r"config/(?:scenes/)?[a-z][a-z0-9_]{0,62}\.yaml|(?:backgrounds|logos)/[A-Za-z0-9_-]{1,180}\.(?:webp|png|jpg|jpeg)"
 )
 # Optional installation notes in older profile distributions never reach disk.
 NOTE = re.compile(r"START-HERE\.md|Check-[A-Za-z0-9_-]{1,52}\.jinja")
-FOLDERS = {"userdata/", "userdata/config/", "userdata/backgrounds/"}
+FOLDERS = {
+    "userdata/",
+    "userdata/config/",
+    "userdata/backgrounds/",
+    "userdata/logos/",
+    "userdata/config/scenes/",
+}
 
 
 def validate_size(name: str, size: int, total: int) -> None:
@@ -40,12 +46,18 @@ def snapshot(root: Path) -> dict[str, bytes]:
         raise ValueError("Expected a local userdata directory.")
     for folder in root.iterdir():
         if (
-            folder.name not in {"config", "backgrounds"}
+            folder.name not in {"config", "backgrounds", "logos"}
             or folder.is_symlink()
             or not folder.is_dir()
         ):
             raise ValueError("Move unrelated files out of userdata before continuing.")
-        for file in folder.iterdir():
+        for file in folder.rglob("*"):
+            if (
+                file == root / "config/scenes"
+                and file.is_dir()
+                and not file.is_symlink()
+            ):
+                continue
             name = file.relative_to(root).as_posix()
             if (
                 not ALLOWED.fullmatch(name)
@@ -58,10 +70,8 @@ def snapshot(root: Path) -> dict[str, bytes]:
             total += size
             validate_size(name, size, total)
             files[name] = file.read_bytes()
-    if "config/index.yaml" not in files:
-        raise ValueError(
-            "Missing index.yaml. Use the matching offline migration for unversioned profiles."
-        )
+    if "config/index.yaml" not in files and "config/common.yaml" not in files:
+        raise ValueError("Missing common.yaml or legacy index.yaml.")
     return files
 
 
@@ -121,7 +131,7 @@ def unpack(data: bytes | bytearray) -> dict[str, bytes]:
                     or stat.S_ISDIR(info.external_attr >> 16)
                 ):
                     raise ValueError(
-                        "Unexpected ZIP path. Use only userdata/config and userdata/backgrounds."
+                        "Unexpected ZIP path. Check userdata/config, backgrounds and logos."
                     )
                 total += info.file_size
                 validate_size(name, info.file_size, total)
@@ -134,16 +144,16 @@ def unpack(data: bytes | bytearray) -> dict[str, bytes]:
         NotImplementedError,
     ) as exc:
         raise ValueError("Unreadable or damaged ZIP.") from exc
-    if "config/index.yaml" not in files:
-        raise ValueError("Missing userdata/config/index.yaml.")
+    if "config/index.yaml" not in files and "config/common.yaml" not in files:
+        raise ValueError("Missing userdata/config/common.yaml.")
     return files
 
 
 def check_images(root: Path) -> None:
     """Decode every uploaded background, including currently unused ones."""
-    for path in (root / "backgrounds").iterdir():
+    for path in [*(root / "backgrounds").glob("*"), *(root / "logos").glob("*")]:
         try:
-            data = schema.photo(path.name, root)
+            data = schema.photo(path.name, root, path.parent.name)
             with Image.open(io.BytesIO(data), formats=("JPEG", "PNG", "WEBP")) as image:
                 if image.width * image.height > MAX_PIXELS or getattr(
                     image, "is_animated", False
@@ -159,6 +169,7 @@ def write_tree(root: Path, files: dict[str, bytes]) -> None:
     for name in ("config", "backgrounds"):
         (root / name).mkdir(parents=True, exist_ok=True)
     for name, data in files.items():
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
         (root / name).write_bytes(data)
 
 

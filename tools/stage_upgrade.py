@@ -28,12 +28,16 @@ class SourceLoader(yaml.SafeLoader):
 
 
 def check_version(config: Path) -> None:
-    """Only indexed profiles can be staged. The running integration migrates on boot."""
+    """Check the user profile generation without modifying the source or backup."""
     index = config / "index.yaml"
+    if not index.exists():
+        index = config / "common.yaml"
     if not index.exists():
         raise ValueError("Unversioned settings require the original migration kit.")
     document = yaml.load(index.read_text(encoding="utf-8"), Loader=SourceLoader)
-    if document["ensemble"]["schema_version"] not in (1, 2):
+    if document["ensemble"]["schema_version"] not in (
+        (1, 2) if index.name == "index.yaml" else (3,)
+    ):
         raise ValueError("Unsupported profile version")
 
 

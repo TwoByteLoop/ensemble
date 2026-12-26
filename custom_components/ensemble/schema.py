@@ -7,7 +7,7 @@ import probatio as v
 import yaml
 
 from . import receivers
-from .const import DATA, ROOT, SCHEMA_VERSION
+from .const import DATA, INDEXED_VERSION, ROOT, SCHEMA_VERSION
 from .contracts import Profile
 
 R, O = v.Required, v.Optional
@@ -60,6 +60,7 @@ common = {
     O("weather"): entity("weather"),
     O("ownership", default={}): {entity(): slug},
     R("label"): text,
+    O("on_off_only", default=[]): [entity("light")],
     R("catalog"): {slug: v.All([str], v.Length(min=3, max=3))},
     R("access"): {
         R("default"): slug,
@@ -145,6 +146,77 @@ scene = {
     O("readings", default={}): {str: entity()},
     O("lighting", default={}): {entity("light"): lighting},
 }
+# Shape shared by registry-driven scenes. Indexed profiles retain their original grants.
+light_row = {
+    R("entity"): entity("light"),
+    O("name"): text,
+    **{O(key): level for key in ("default", "calm", "movie", "focus")},
+}
+area_scene = {
+    **base,
+    R("areas"): v.All([text], v.Length(min=1)),
+    O("layout", default="standard"): v.In(["wide", "standard", "compact", "cinema"]),
+    O("controls"): [v.In(["lights", "equipment", "fan"])],
+    O("nearby", default=[]): [text],
+    O("av"): av,
+    O("fan"): entity("fan"),
+    O("readings", default={}): {str: entity()},
+    O("lights"): [light_row],
+    O("zones"): v.All({text: v.All([light_row], v.Length(min=1))}, v.Length(min=1)),
+}
+
+
+def expand_scene(page: dict, cfg: dict) -> None:
+    """Translate one row per light to the existing, validated command format.
+
+    Only listed lights join a group. Missing preset keys mean leave unchanged.
+    No editable Max levels. Area IDs, display names and dimming are resolved
+    from HA on activation, never guessed from an entity's spelling.
+    """
+    if "zones" in page and "lights" in page:
+        raise ValueError("Choose zones or lights, not both")
+    refs = page.pop("areas")
+    if len(set(refs)) != len(refs):
+        raise ValueError("Duplicate scene area")
+    page["_areas"] = refs
+    page["_nearby"] = page["nearby"]
+    page["area"] = refs[0]
+    page["floor"] = ""
+    page["custom_zones"] = "zones" in page
+    rows = page.pop("zones", {"": page.pop("lights", [])})
+    group = page["lighting"] = {}
+    presets = ("calm", "movie", "focus")
+    for zone, lights in rows.items():
+        if zone and not zone.strip():
+            raise ValueError("A zone needs a name")
+        for row in lights:
+            eid = row["entity"]
+            if eid in group:
+                raise ValueError(f"Duplicate light {eid}")
+            group[eid] = {
+                "area": "",
+                "zone": zone,
+                "name": row.get("name", ""),
+                "dim": eid not in cfg["on_off_only"],
+                "starter": row.get("default"),
+                "max": row.get("max", 100),
+                "min": row.get("min", 0),
+                **{key: row.get(key) for key in presets},
+            }
+    page["presets"] = [
+        key for key in presets if any(x[key] is not None for x in group.values())
+    ]
+    if group:
+        page["presets"].append("max")
+    for key, value in page["readings"].items():
+        if value.startswith("media_player."):
+            raise ValueError("Media players do not belong in scene readings")
+        if key in ("temperature", "humidity") and not value.startswith("sensor."):
+            raise ValueError(f"Use a sensor for {key}")
+        if key == "zone" and not value.startswith("climate."):
+            raise ValueError("Use a climate entity for the thermostat")
+
+
 rooms = {
     O("icons", default={}): {slug: slug},
     **base,
@@ -163,7 +235,17 @@ apps = {
             R("name"): text,
             R("icon"): slug,
             O("path"): v.Match(r"^/[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*/?$"),
-            O("sheet"): v.In(["active", "climate", "air", "setup", "weather"]),
+            O("sheet"): v.In(
+                [
+                    "active",
+                    "climate",
+                    "air",
+                    "setup",
+                    "weather",
+                    "calendar",
+                    "atmosphere",
+                ]
+            ),
             O("admin"): bool,
             O("enabled"): bool,
         }
@@ -223,13 +305,14 @@ class StrictLoader(yaml.SafeLoader):
         return result
 
 
-def photo(filename: str, root: Path = DATA) -> bytes:
+def photo(filename: str, root: Path = DATA, folder="backgrounds") -> bytes:
     """Accept one bounded local image and verify its signature before serving it."""
     if not re.fullmatch(r"[a-zA-Z0-9_-]+\.(?:webp|png|jpg|jpeg)", filename):
         raise ValueError("Invalid image name")
-    path = root / "backgrounds" / filename
+    path = root / folder / filename
     if (
         path.is_symlink()
+        or (root / "config").is_symlink()
         or path.parent.is_symlink()
         or not path.is_file()
         or path.stat().st_size > 12_000_000
@@ -265,8 +348,11 @@ def seed(root: Path = DATA) -> None:
         return
     root.mkdir(exist_ok=True, parents=True)
     marker.touch(exist_ok=True)
-    for file in sorted((ROOT / "defaults").glob("*/*")):
-        dest = root / file.relative_to(ROOT / "defaults")
+    # An in-place update may retain obsolete distribution files. In particular,
+    # copying an old index.yaml would select the legacy schema on first boot.
+    for name in ("config/apps.yaml", "config/common.yaml", "backgrounds/welcome.webp"):
+        file = ROOT / "defaults" / name
+        dest = root / name
         if dest.parent.is_symlink() or dest.is_symlink():
             raise ValueError("Use local profile files")
         if dest.exists():
@@ -283,6 +369,7 @@ def read(root: Path, name: str, spec) -> dict:
         path = root / "config" / (name + ".yaml")
         if (
             root.is_symlink()
+            or (root / "config").is_symlink()
             or path.parent.is_symlink()
             or path.is_symlink()
             or path.stat().st_size > 512000
@@ -392,7 +479,7 @@ def normalize(page, cfg, flags: dict) -> None:
         if not set(presets) <= circuit.keys():
             raise ValueError("Each circuit needs all selected preset levels")
         if not circuit["dim"] and any(
-            circuit.get(k) not in (None, 0, 100)
+            circuit.get(k) not in (None, 0, 100, "native")
             for k in ["starter", "calm", "movie", "focus", "max"]
         ):
             raise ValueError("A non-dimming light must use 0, 100 or null")
@@ -400,8 +487,10 @@ def normalize(page, cfg, flags: dict) -> None:
 
 def load(root: Path = DATA) -> Profile:
     """Build a candidate on the executor. Only a complete candidate replaces the live profile."""
+    if not (root / "config/index.yaml").exists():
+        return load_flat(root)
     idx = read(root, "index", INDEX)
-    if idx["schema_version"] != SCHEMA_VERSION:
+    if idx["schema_version"] != INDEXED_VERSION:
         raise ValueError(
             "Unsupported schema_version. Migrate a backup before updating."
         )
@@ -450,7 +539,7 @@ def validate_navigation(cfg: dict, files: dict[str, str], utilities: list[str]) 
         or nav["home"] not in pages
         or len(set(nav["dock"])) != len(nav["dock"])
     ):
-        raise ValueError("Check home, dock and swipe_order against index.yaml")
+        raise ValueError("Check home, dock and swipe_order")
     if not {access["default"], *access["users"].values()} <= access[
         "roles"
     ].keys() or any(
@@ -483,15 +572,58 @@ def load_pages(
     )
     flags = {}
     for key, fn in files.items():
-        page = read(root, fn, {R("scenes"): {R(key): scene}})["scenes"][key]
+        page = (
+            flat_scene(root, key)
+            if cfg.get("schema_version") == 3
+            else read(root, fn, {R("scenes"): {R(key): v.Any(scene, area_scene)}})[
+                "scenes"
+            ][key]
+        )
         try:
+            if "areas" in page:
+                expand_scene(page, cfg)
             normalize(page, cfg, flags)
             photo(page["background"], root)
         except ValueError as ex:
             raise ValueError(f"{fn}.yaml · {ex}") from ex
         cfg["scenes"][key] = page
+    modes = {"_areas" in page for page in cfg["scenes"].values()}
+    if len(modes) > 1:
+        raise ValueError("All scenes must use the same discovery mode")
+    cfg["discovery"] = True in modes
     for key in utilities:
-        page = read(root, key, {R(key): UTILITIES[key]})[key]
+        if cfg.get("schema_version") == 3:
+            if key == "apps":
+                page = grouped_apps(root)
+            elif key == "rooms":
+                page = {
+                    **cfg[key],
+                    **read(
+                        root,
+                        key,
+                        {R(key): {**base, O("icons", default={}): {slug: slug}}},
+                    )[key],
+                }
+            else:
+                page = {
+                    **cfg[key],
+                    "labels": {},
+                    "max_age_hours": 48,
+                    **read(
+                        root,
+                        key,
+                        {
+                            R(key): {
+                                **base,
+                                O("max_age_hours"): v.All(
+                                    integer, v.Range(min=1, max=720)
+                                ),
+                            }
+                        },
+                    )[key],
+                }
+        else:
+            page = read(root, key, {R(key): UTILITIES[key]})[key]
         photo(page["background"], root)
         cfg[key] = page
 
@@ -517,3 +649,191 @@ def validate_references(cfg: Profile) -> None:
                 raise ValueError(f"Duplicate occupancy source {eid}")
             used.add(eid)
             cfg["ownership"].setdefault(eid, area)
+
+
+# A v3 page is identified by its file. Resolve IDs once and pass the same
+# internal objects to the access layer, command engine and offline preview.
+def flat_version(root):
+    """Refuse arbitrary archives with no recognizable profile."""
+    doc = read(root, "common", {R("schema_version"): integer, str: object})
+    if doc["schema_version"] != SCHEMA_VERSION:
+        raise ValueError("Unsupported schema_version in common.yaml")
+    return SCHEMA_VERSION
+
+
+def flat_scene(root, key):
+    """Validate human-readable presets, then translate them for the command engine."""
+    value = v.Any(
+        v.All(integer, v.Range(min=1, max=100)), v.In(["on", "off", "keep"]), bool
+    )
+    row = {
+        R("entity"): entity("light"),
+        O("name"): text,
+        O("min"): percent,
+        O("max"): v.All(integer, v.Range(min=1, max=100)),
+        **{O(k): value for k in ("default", "calm", "movie", "focus")},
+    }
+    spec = {
+        k: x for k, x in area_scene.items() if k not in ("lights", "zones", "readings")
+    }
+    spec.update(
+        {
+            O("lights"): [row],
+            O("zones"): v.All({text: v.All([row], v.Length(min=1))}, v.Length(min=1)),
+            O("sensors", default={}): {
+                v.In(("temperature", "humidity", "illuminance")): entity("sensor")
+            },
+        }
+    )
+    page = read(root, "scenes/" + key, {R("scene"): spec})["scene"]
+    sensors = page.pop("sensors")
+    if "illuminance" in sensors:
+        sensors["lux"] = sensors.pop("illuminance")
+    page["readings"] = sensors
+    for entries in [page.get("lights", []), *page.get("zones", {}).values()]:
+        for item in entries:
+            if item.get("min", 0) > item.get("max", 100):
+                raise ValueError(f"{key}: min exceeds max")
+            item.setdefault("default", "native")
+            for preset in ("default", "calm", "movie", "focus"):
+                if preset in item:
+                    x = item[preset]
+                    item[preset] = (
+                        (100 if x else 0)
+                        if type(x) is bool
+                        else {"keep": None, "off": 0, "on": 100}.get(x, x)
+                    )
+    return page
+
+
+def grouped_apps(root):
+    """Keep group order stable, sort visible apps alphabetically and protect management."""
+    item = apps["items"][0]
+    groups = ("Residence", "Lifestyle", "Management")
+    spec = {
+        **base,
+        R("groups"): {v.In(groups): [item]},
+        O("calendar", default={}): {
+            O("initial_view", default="listWeek"): v.In(
+                ["dayGridMonth", "timeGridDay", "timeGridWeek", "listWeek"]
+            ),
+            O("entities", default=[]): [entity("calendar")],
+        },
+        O("atmosphere", default={}): {
+            O("history_hours", default=72): v.All(integer, v.Range(min=1, max=720)),
+            O("comparison_days", default=90): v.All(integer, v.Range(min=1, max=365)),
+            O("outside", default="Outside"): text,
+        },
+    }
+    page = read(root, "apps", {R("apps"): spec})["apps"]
+    page.update(
+        items=[],
+        air={},
+        climate=[],
+        comparison_days=page["atmosphere"]["comparison_days"],
+    )
+    sections = page.pop("groups")
+    for group in groups:
+        for link in sorted(sections.get(group, []), key=lambda x: x["name"].casefold()):
+            if (
+                group == "Management"
+                or link.get("sheet") == "setup"
+                or link.get("path", "").split("/")[1:2] == ["lovelace"]
+            ):
+                link["admin"] = True
+            page["items"].append(dict(link, group=group))
+    return page
+
+
+def load_flat(root: Path):
+    """Resolve only swipe_order entries. Never enable files just because they exist."""
+    import base64
+    import io
+
+    from PIL import Image
+
+    spec = {
+        k: x
+        for k, x in common.items()
+        if k not in ("access", "ownership", "catalog", "label")
+    }
+    spec.update(
+        {
+            R("schema_version"): integer,
+            O("label", default="Ensemble"): text,
+            O("catalog", default={}): common["catalog"],
+        }
+    )
+    cfg = read(root, "common", spec)
+    flat_version(root)
+    order = cfg["navigation"]["swipe_order"]
+    reserved = {"home", "common", "marks", "index", "scenes"}
+    if not order or set(order) & reserved or len(order) != len(set(order)):
+        raise ValueError("Empty, duplicate or reserved page in swipe_order")
+    utilities = [key for key in order if key in UTILITIES]
+    scenes = {key: key for key in order if key not in utilities}
+    for file in (root / "config").glob("*.yaml"):
+        if file.stem not in {"common", "marks", *UTILITIES}:
+            raise ValueError("Move scene YAML into config/scenes/")
+    available = {p.stem for p in (root / "config/scenes").glob("*.yaml")}
+    if available & (reserved | set(UTILITIES)):
+        raise ValueError("Reserved scene filename")
+    cfg["inactive"] = sorted(available - scenes.keys())
+    cfg["ownership"] = {}
+    cfg.update(
+        read(root, "marks", MARKS)
+        if (root / "config/marks.yaml").exists()
+        else {"tile_colors": {}, "artwork": {}, "player_paths": {}}
+    )
+    # Rasterize local logos to bounded PNGs. Never send paths or remote URLs.
+    if (root / "logos").is_symlink() or (root / "config/scenes").is_symlink():
+        raise ValueError("Expected local directories.")
+    seen = set()
+    for path in sorted((root / "logos").glob("*")):
+        if path.stem in seen:
+            raise ValueError(f"Duplicate logo for {path.stem}")
+        seen.add(path.stem)
+        if path.stem not in cfg["catalog"]:
+            continue
+        blob = photo(path.name, root, "logos")
+        with Image.open(io.BytesIO(blob), formats=("JPEG", "WEBP", "PNG")) as im:
+            if im.width * im.height > 24000000 or getattr(im, "is_animated", False):
+                raise ValueError("Choose a smaller still logo")
+            im.thumbnail((192, 96))
+            out = io.BytesIO()
+            im.convert("RGBA").save(out, "PNG")
+            cfg["artwork"][path.stem] = base64.b64encode(out.getvalue()).decode("ascii")
+    # The neutral installer contains only the admin setup shortcut.
+    starter = order == ["apps"]
+    cfg["access"] = {
+        "default": "household",
+        "users": {},
+        "roles": {
+            "household": {
+                "pages": [] if starter else order,
+                "areas": [] if starter else ["*"],
+                "controls": not starter,
+            }
+        },
+    }
+    validate_navigation(cfg, scenes, utilities)
+    load_pages(root, cfg, scenes, utilities)
+    if starter and any(not item.get("admin") for item in cfg["apps"]["items"]):
+        starter = False
+        cfg["access"]["roles"]["household"].update(
+            pages=order, areas=["*"], controls=True
+        )
+    cfg["discovery"] = not starter
+    cfg["starter"] = starter
+    limits = {}
+    for page in cfg["scenes"].values():
+        for eid, rule in page["lighting"].items():
+            bound = (rule["min"], rule["max"])
+            if eid in cfg["on_off_only"] and bound != (0, 100):
+                raise ValueError(f"Remove brightness limits on binary light {eid}")
+            if limits.setdefault(eid, bound) != bound:
+                raise ValueError(f"Conflicting minimum or maximum for {eid}")
+    cfg["limits"] = limits
+    validate_references(cfg)
+    cfg["receiver_map"] = receivers.mapping(cfg)
+    return cfg

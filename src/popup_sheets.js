@@ -19,6 +19,15 @@ class Sheets {
     const page = d.pages[key];
     const apps = d.pages.apps;
     switch (kind) {
+      case "calendar":
+        return !!apps?.calendar;
+      case "atmosphere":
+        return !!apps?.atmosphere;
+      case "climateRoom":
+      case "airRoom":
+        return !!this.atmoRow(key);
+      case "floorPlot":
+        return !!apps?.climate?.some((group) => group.name === decodeURIComponent(key));
       case "trend":
         return this.resolveTrend(panel);
       case "security":
@@ -63,6 +72,7 @@ class Sheets {
         return !!page?.readings;
       case "room":
         return (
+          d.directory?.[key] ||
           Object.values(d.devices).some((x) => x.area === key) ||
           d.order.some((id) => d.pages[id].area === key)
         );
@@ -80,6 +90,8 @@ class Sheets {
       return this.entertainmentPanelView(panel) ?? this.unavailable();
     if (["review", "active", "recent", "security"].includes(kind))
       return this.householdPanelView(panel) ?? this.unavailable();
+    if (["calendar", "atmosphere", "climateRoom", "floorPlot", "airRoom"].includes(kind))
+      return this.housePanel(panel);
     if (["climate", "trend", "air", "weather"].includes(kind))
       return this.environmentPanelView(panel) ?? this.unavailable();
     if (["stations", "station"].includes(kind))
@@ -142,7 +154,12 @@ class Sheets {
         let keys = d.order.filter((id) => d.pages[id].area === k);
         return [
           this.label(k),
-          this.devices(this.ids(k)) +
+          (this.ids(k).length
+            ? this.devices(this.ids(k))
+            : this.atmoRow(k)
+              ? ""
+              : help("No visible controls or readings assigned to this area.")) +
+            this.roomReadings(k) +
             list(
               join(keys, (id) => line("house", d.pages[id].title, "Open destination", "go:" + id)),
             ),
@@ -445,15 +462,22 @@ class Sheets {
                 line(
                   "check",
                   "Ensemble " + d.version,
-                  Object.keys(d.devices).length + " labeled controls",
+                  Object.keys(d.devices).length +
+                    (d.discovery ? " visible controls" : " labeled controls"),
                 ),
             ) +
               this.issues() +
+              (d.inactive?.length
+                ? section("Inactive scenes") +
+                  help(d.inactive.join(" · ") + " — add the file ID to swipe_order to enable.")
+                : "") +
               section("Scene setup") +
               help(
                 Object.keys(d.review || {}).length
-                  ? "Choose a scene to review labels, areas and connections. Group lighting needs every listed light."
-                  : "Welcome. Import a ZIP in Profile Management or edit index.yaml, common.yaml and your scene files in /config/custom_components/ensemble/userdata/config/. After manual edits, choose Reload configuration. See CONFIGURATION.md for an example.",
+                  ? d.discovery
+                    ? "Choose a scene to review areas, visibility and connections."
+                    : "Choose a scene to review labels, areas and connections. Group lighting needs every listed light."
+                  : "Welcome. Import a ZIP in Profile Management or edit common.yaml and your scene files in /config/custom_components/ensemble/userdata/config/. After manual edits, choose Reload configuration. See CONFIGURATION.md for an example.",
               ) +
               list(
                 join(Object.entries(d.review || {}), ([key, rows]) => {
@@ -467,6 +491,19 @@ class Sheets {
                     "assign:" + key,
                   );
                 }),
+              ) +
+              join(Object.entries(d.unassigned || {}), ([key, ids]) =>
+                ids.length && d.pages[key]
+                  ? section(d.pages[key].title + " · Available to add") +
+                    help(
+                      "These controls are available in All Rooms. Add them to a zone only if wanted.",
+                    ) +
+                    list(
+                      join(ids, (id) =>
+                        line(d.devices[id].kind === "fan" ? "fan" : "bulb", d.devices[id].name, id),
+                      ),
+                    )
+                  : "",
               ) +
               help("Download redacted diagnostics from the Ensemble entry in Devices & services."),
           ];
@@ -509,6 +546,7 @@ class Sheets {
       (nav ? handle : "");
     for (const x of dialog.querySelectorAll("details")) x.open = opened.has(x.dataset.run);
     const body = this.$(".body");
+    if (kind[0] === "calendar" && !this.options?.preview) this.attachCalendar(body);
     body.classList.toggle("scrollable", body.scrollHeight > body.clientHeight + 1);
     body.scrollTop = y;
     if (this.$(".hourly")) {
@@ -561,8 +599,10 @@ class Sheets {
     }
     if (!this.panelAvailable(parts)) return;
     this.stack.push(parts);
+
     this.$("#veil").hidden = false;
     this.$("#scene").inert = true;
+    if (["climateRoom", "floorPlot"].includes(parts[0])) return this.loadOverlay(parts);
     this.draw();
     if (parts[0] === "keyboard") this.$("#keys")?.focus({ preventScroll: true });
     if (parts[0] === "trend") return this.loadTrend(parts);

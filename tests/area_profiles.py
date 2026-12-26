@@ -1,0 +1,159 @@
+"""Validate v3 profile contracts and ZIP safety without a running household."""
+
+import base64
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from custom_components.ensemble import migrations, profile_files, schema
+
+
+class AreaProfiles(unittest.TestCase):
+    """Use a new disposable profile per test so failures cannot contaminate other cases."""
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name) / "userdata"
+        shutil.copytree(ROOT / "examples/demo", self.root)
+        self.config = self.root / "config"
+
+    def edit(self, stem, change):
+        path = self.config / (stem + ".yaml")
+        doc = yaml.safe_load(path.read_bytes())
+        change(doc["ensemble"])
+        path.write_text(yaml.safe_dump(doc, sort_keys=False))
+
+    def test_first_run_after_overlay_update(self):
+        """A stale installer index must never select an old permission model."""
+        package = self.root.parent / "install"
+        shutil.copytree(schema.ROOT / "defaults", package / "defaults")
+        (package / "defaults/config/index.yaml").write_text("legacy: true")
+        user = package / "userdata"
+        with patch.object(schema, "ROOT", package):
+            schema.seed(user)
+            self.assertFalse((user / "config/index.yaml").exists())
+            self.assertTrue(migrations.prepare(user)["starter"])
+
+    def test_enabled_pages(self):
+        self.edit(
+            "common",
+            lambda c: c["navigation"].update(swipe_order=["mainstay", "rooms"]),
+        )
+        data = migrations.prepare(self.root)
+        self.assertEqual(list(data["scenes"]), ["mainstay"])
+        self.assertEqual(data["inactive"], ["lounge", "retreat", "study"])
+        self.assertEqual(data["apps"]["items"], [])
+
+    def test_invalid_pages(self):
+        for names in (
+            ["mainstay", "mainstay"],
+            ["mainstay", "missing"],
+            ["../escape"],
+            ["home"],
+            [],
+        ):
+            self.edit(
+                "common",
+                lambda c, names=names: c["navigation"].update(swipe_order=names),
+            )
+            with self.assertRaises(ValueError):
+                migrations.prepare(self.root)
+
+    def test_reserved_filename(self):
+        (self.config / "scenes/apps.yaml").touch()
+        with self.assertRaises(ValueError):
+            schema.load(self.root)
+
+    def test_native_and_bounds(self):
+        def change(c):
+            row = c["scene"]["lights"][0]
+            row.pop("default")
+            row.update(min=10, max=80)
+
+        self.edit("scenes/mainstay", change)
+        data = migrations.prepare(self.root)
+        lamp = next(iter(data["scenes"]["mainstay"]["lighting"].values()))
+        self.assertEqual(
+            (lamp["starter"], lamp["min"], lamp["max"]), ("native", 10, 80)
+        )
+        for edit in [
+            {"min": 81},
+            {"default": 0},
+            {"movie": -1},
+            {"max": 101},
+            {"default": None},
+        ]:
+            self.edit(
+                "scenes/mainstay",
+                lambda c, edit=edit: c["scene"]["lights"][0].update(edit),
+            )
+            with self.assertRaises(ValueError):
+                schema.load(self.root)
+            shutil.copyfile(
+                ROOT / "examples/demo/config/scenes/mainstay.yaml",
+                self.config / "scenes/mainstay.yaml",
+            )
+            self.edit("scenes/mainstay", change)
+
+    def test_optional_icons_and_protected_apps(self):
+        self.edit("rooms", lambda c: c["rooms"].pop("icons"))
+        self.edit(
+            "apps",
+            lambda c: [i.pop("admin") for i in c["apps"]["groups"]["Management"]],
+        )
+        data = schema.load(self.root)
+        self.assertFalse(data["rooms"]["icons"])
+        self.assertTrue(
+            all(i["admin"] for i in data["apps"]["items"] if i["group"] == "Management")
+        )
+
+    def test_backup_logos_and_nested_settings(self):
+        logos = self.root / "logos"
+        logos.mkdir()
+        shutil.copy(
+            ROOT / "custom_components/ensemble/brand/icon.png", logos / "youtube.png"
+        )
+        files = profile_files.snapshot(self.root)
+        data = profile_files.unpack(profile_files.pack(files))
+        copy = self.root.parent / "copy"
+        profile_files.write_tree(copy, data)
+        config, key = migrations.load(copy, self.root.parent / "backups")
+        self.assertIsNone(key)
+        self.assertEqual(files, profile_files.snapshot(copy))
+        self.assertTrue(
+            base64.b64decode(config["artwork"]["youtube"]).startswith(b"\x89PNG")
+        )
+        (logos / "youtube.webp").write_bytes(b"bad")
+        with self.assertRaises(ValueError):
+            migrations.prepare(self.root)
+
+    def test_nested_path_safety(self):
+        for path in [
+            "config/scenes/../a.yaml",
+            "config/scenes/test/a.yaml",
+            "logos/a.svg",
+            "logos/../x.png",
+        ]:
+            with self.assertRaises(ValueError):
+                profile_files.unpack(
+                    profile_files.pack({"config/common.yaml": b"x", path: b"x"})
+                )
+
+    def test_old_permissions_are_unchanged(self):
+        legacy = ROOT / "tests/fixtures/indexed"
+        original = profile_files.snapshot(legacy)
+        data = migrations.prepare(legacy)
+        self.assertFalse(data["discovery"])
+        self.assertEqual(original, profile_files.snapshot(legacy))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

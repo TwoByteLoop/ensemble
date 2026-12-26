@@ -8,11 +8,13 @@ An in-room dashboard and local Home Assistant integration. Use one screen for li
 
 The self-contained demo uses fictional devices and simulated actions. It needs no Home Assistant login. Save [the HTML file](docs/index.html) and open it in a browser for offline use. No telemetry or external assets are required.
 
-[![Main screen, Quick Navigation and the Apple TV touchpad in the interactive demo](assets/preview.webp)](https://twobyteloop.github.io/ensemble/)
+[![Main screen, Entertainment and the Apple TV touchpad in the interactive demo](assets/preview.webp)](https://twobyteloop.github.io/ensemble/)
 
 ## Updating an existing installation
 
-Version 0.9.1 keeps schema 2. Existing settings and backgrounds remain under `custom_components/ensemble/userdata/`. Keep an independent backup before updating. A normal update needs no profile import. Use **Replace profile** only when you intend to replace the existing files.
+Version 0.10.0 adds area discovery, Atmosphere and grouped apps. Existing indexed profiles retain their permissions and format. New profiles use schema 3. [Read the upgrade notes](CONFIGURATION.md#profile-management-and-updates) before moving to automatic discovery. Existing settings and backgrounds remain under `custom_components/ensemble/userdata/`. Keep an independent backup before updating. A normal update needs no profile import. Use **Replace profile** only when you intend to replace the existing files.
+
+[Quick start](QUICK_START.md) · [Prerequisites](PREREQUISITES.md) · [Prepare Home Assistant](HOME_ASSISTANT_SETUP.md) · [Icon reference](ICONS.md)
 
 ## Try the controls
 
@@ -33,7 +35,7 @@ The minimum supported version for this release is Home Assistant Core 2026.12.3.
 1. Open **Settings → Marketplace → Add from link**. Connect GitHub if prompted. Enter `https://github.com/TwoByteLoop/ensemble`, choose **Integration** and add the repository. Open Ensemble and install it. For manual installation, copy only [custom_components/ensemble](custom_components/ensemble/) into the Home Assistant configuration directory under `custom_components/ensemble/`.
 2. Restart Home Assistant. Open [Add Ensemble](https://my.home-assistant.io/redirect/config_flow_start/?domain=ensemble) or **Settings → Devices & services → Add integration → Ensemble** and confirm. Refresh the browser or reopen the Companion app.
 3. Create an empty dashboard under **Settings → Dashboards**. Open **Edit → Raw configuration editor**, paste [examples/dashboards/dashboard.yaml](examples/dashboards/dashboard.yaml) and save. The integration registers the card. Keep the normal dashboard accessible while testing. [Kiosk mode](examples/dashboards/dashboard-kiosk.yaml) is optional and requires the separate Kiosk Mode frontend plugin.
-4. Open **Apps → Setup & Diagnostics**. The first installation creates an administrator-only starter with no device targets. Choose **Profile Management → Import ZIP** to review a trusted profile, or follow [Add your first scene](CONFIGURATION.md#add-a-first-scene-to-the-neutral-starter) to configure a room. Review the exact entity list before applying any Ensemble label.
+4. Open **Apps → Setup & Diagnostics**. The first installation creates an administrator-only starter with no device targets. Choose **Profile Management → Import ZIP** to review a trusted profile, or follow [Add your first scene](CONFIGURATION.md#add-a-first-scene-to-the-neutral-starter) to configure a room. Review visible lights and fans and HA permissions before enabling discovery. See the [quick start](QUICK_START.md).
 
 ## Your configuration
 

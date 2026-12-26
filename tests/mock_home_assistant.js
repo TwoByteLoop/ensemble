@@ -7,6 +7,7 @@ const item = (k, val) => {
   states[k] = { ...states[k], state: val };
 };
 const light = (k, n) => {
+  if (n === "native") return item(k, "on");
   if (n === null || n === undefined) return;
   if (d.devices[k]?.on_off_only) {
     if (n !== 0 && n !== 100) throw Error("This device is on/off only");
@@ -29,10 +30,11 @@ const activeJobs = {},
     appletv: "Earth at Night",
   };
 if (location.hash === "#idle") {
-  const a = d.pages.atrium.av;
+  const a = d.pages[d.home].av;
   item(a.tv, "off");
   item(a.apple, "off");
-  for (const id of Object.keys(d.pages.atrium.lighting)) if (id !== "light.demo_arch") light(id, 0);
+  for (const id of Object.keys(d.pages[d.home].lighting))
+    if (id !== "light.demo_arch") light(id, 0);
 }
 const mock = {
   config: { unit_system: { temperature: "°F" } },
@@ -127,8 +129,13 @@ const mock = {
       if (data.command === "mute") x.is_volume_muted = !x.is_volume_muted;
     } else if (action === "set_lighting") {
       if (device) {
-        if (operation === "device") light(device, level);
-        else if (d.devices[device]?.kind === "light")
+        if (operation === "device") {
+          const x = Object.values(d.pages).find((p) => p.lighting?.[device])?.lighting[device];
+          light(
+            device,
+            d.discovery && x && level ? Math.max(x.min, Math.min(level, x.max)) : level,
+          );
+        } else if (d.devices[device]?.kind === "light")
           light(device, states[device].state === "on" ? 0 : 100);
         else item(device, states[device].state === "on" ? "off" : "on");
         for (const [k, p] of Object.entries(d.pages))
@@ -166,8 +173,20 @@ const mock = {
             if (off) light(id, 0);
             else if (operation === "dim") {
               if (x.dim && ui.level(id))
-                light(id, Math.max(1, Math.round((level * ui.level(id)) / top)));
-            } else light(id, x[preset ? operation : "starter"]);
+                light(
+                  id,
+                  Math.max(
+                    d.discovery ? x.min : 1,
+                    Math.min(d.discovery ? x.max : 100, Math.round((level * ui.level(id)) / top)),
+                  ),
+                );
+            } else {
+              const n = x[preset ? operation : "starter"];
+              light(
+                id,
+                d.discovery && n && Number.isFinite(n) ? Math.max(x.min, Math.min(x.max, n)) : n,
+              );
+            }
           }
         }
       }

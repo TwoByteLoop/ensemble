@@ -6,7 +6,10 @@ class Scenes {
       ...new Set([p.area, ...Object.values(p.lighting).map((l) => l.area)]),
     ];
     const zones = [...new Set(Object.values(p.lighting).map((l) => l.zone))];
-    return areas.length === 1 && zones.length > 1 ? zones : areas.map((a) => this.label(a));
+    if (p.unresolved) return [p.unresolved];
+    return (p.custom_zones && zones.length) || (areas.length === 1 && zones.length > 1)
+      ? zones
+      : areas.map((a) => this.label(a));
   }
 
   /** Omit unavailable readings from the heading. */
@@ -27,10 +30,10 @@ class Scenes {
   }
 
   /** Render a control according to its device kind and effective permissions. */
-  device(id, prefix = "") {
+  device(id, prefix = "", localName = "") {
     const d = this.d.devices[id],
       on = this.level(id),
-      n = prefix + d.name,
+      n = prefix + (localName || d.name),
       s = this.state(id),
       dim = d.kind === "light" && !d.on_off_only && (d.dim || this.attr(id).brightness != null);
     const icon =
@@ -54,10 +57,12 @@ class Scenes {
   }
 
   /** Render a filtered collection in display order. */
-  devices(ids) {
+  devices(ids, names = null) {
     return ids.length
-      ? '<div class="list">' + join(ids, (k) => this.device(k)) + "</div>"
-      : help("No labeled controls here yet.");
+      ? '<div class="list">' + join(ids, (k) => this.device(k, "", names?.[k]?.name)) + "</div>"
+      : help(
+          this.d.discovery ? "No visible controls in this area." : "No labeled controls here yet.",
+        );
   }
 
   /** Offer group dimming only for active dimmable circuits. */
@@ -77,7 +82,7 @@ class Scenes {
             "mix:" + k + (zone ? ":" + encodeURIComponent(zone) : ""),
             level,
             zone ? zone + " brightness" : "Group brightness",
-            1,
+            this.d.discovery ? 0 : 1,
           ) +
           "</div>"
       : "";
@@ -215,6 +220,7 @@ class Scenes {
 
   /** Restrict the directory to visible areas. */
   areas() {
+    if (this.d.directory) return Object.keys(this.d.directory);
     return [...new Set(Object.values(this.d.devices).map((x) => x.area))].sort((a, b) =>
       this.label(a).localeCompare(this.label(b)),
     );
@@ -222,6 +228,7 @@ class Scenes {
 
   /** Preserve the configured floor order when filtering. */
   floors() {
+    if (this.d.directory) return this.d.floor_order;
     const present = [...new Set(Object.values(this.d.devices).map((x) => x.floor))];
     return [...new Set([...this.d.floor_order.filter((f) => present.includes(f)), ...present])];
   }
@@ -233,13 +240,17 @@ class Scenes {
       join(
         this.floors().filter((f) => !this.floor || this.floor === f),
         (f) => {
-          const items = this.areas().filter((a) =>
-            this.ids(a).some((k) => {
-              const d = this.d.devices[k];
-              return (
-                d.floor === f && [d.room, d.name, k, d.kind, f].join(" ").toLowerCase().includes(q)
-              );
-            }),
+          const items = this.areas().filter(
+            (a) =>
+              (this.d.directory?.[a]?.floor === f &&
+                (this.label(a) + " " + f).toLowerCase().includes(q)) ||
+              this.ids(a).some((k) => {
+                const d = this.d.devices[k];
+                return (
+                  d.floor === f &&
+                  [d.room, d.name, k, d.kind, f].join(" ").toLowerCase().includes(q)
+                );
+              }),
           );
           return items.length
             ? section(f, "<span>" + items.length + "</span>") +
@@ -253,7 +264,10 @@ class Scenes {
                     disc(this.areaIcon(a), n ? "gold" : "", 19) +
                       txt(
                         this.label(a),
-                        [n ? n + " on" : missing ? "" : "Off", missing ? missing + " offline" : ""]
+                        [
+                          !ids.length ? this.roomSummary(a) : n ? n + " on" : missing ? "" : "Off",
+                          missing ? missing + " offline" : "",
+                        ]
                           .filter(Boolean)
                           .join(" · "),
                       ),

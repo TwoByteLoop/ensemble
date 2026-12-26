@@ -25,6 +25,10 @@ def matches(rt, expected) -> bool:
     """Allow two percentage points for hardware rounding and state conversion."""
     for eid, target in expected.items():
         actual = level(rt, eid)
+        if target == "native":
+            if not actual:
+                return False
+            continue
         if actual is None or bool(actual) != bool(target) or abs(actual - target) > 2:
             return False
     return True
@@ -66,6 +70,9 @@ async def set_one(run, eid: str, target, dim: bool = True) -> None:
     # No brightness parameter is permitted for an on/off-only circuit,
     # including Max, explicit level 100 and automatic restore.
     dim = dim and not d["on_off_only"]
+    if target == "native":
+        await run.send(eid, kind + ".turn_on")
+        return
     if target not in (0, 100):
         require(
             dim and kind == "light" and dimmable(run.hass.states.get(eid).attributes),
@@ -110,6 +117,9 @@ async def change_device(run, data: dict, op: str) -> None:
         )
     else:
         value = 0 if level(rt, eid) else 100
+    if op == "device" and value and device["dim"]:
+        lower, upper = rt.config.get("limits", {}).get(eid, (0, 100))
+        value = max(lower, min(value, upper))
     invalidate(rt, eid)
     await set_one(run, eid, value, op == "device")
     if op == "device" and 0 < value < 100:
@@ -175,7 +185,11 @@ def plan_levels(
         targets = old["original"].copy()
         run.log("Restore original levels")
     elif op == "dim":
-        require(data.get("level", 0) > 0, "Choose a level above zero")
+        require(
+            data.get("level", -1) >= 0
+            and (data["level"] or rt.config.get("schema_version") == 3),
+            "Choose a level",
+        )
         active = {
             eid: current
             for eid, current in original.items()
@@ -183,7 +197,10 @@ def plan_levels(
         }
         require(active, "No active dimmers")
         targets = {
-            eid: max(1, round(n * data["level"] / max(active.values())))
+            eid: max(
+                0 if rt.config.get("schema_version") == 3 else 1,
+                round(n * data["level"] / max(active.values())),
+            )
             for eid, n in active.items()
         }
     elif op == "off" or (
@@ -198,9 +215,18 @@ def plan_levels(
             source = old["original"] if old else original
         for eid, x in group.items():
             n = x[pattern]
-            if n is not None and (n >= 0 or original[eid]):
+            if n == "native":
+                targets[eid] = n
+            elif n is not None and (n >= 0 or original[eid]):
                 targets[eid] = n if n >= 0 else min(-n, original[eid])
     for eid, n in targets.items():
+        if n == "native":
+            continue
+        # Restore exact prior levels, even if a physical control set them
+        # beyond a scene limit. Explicit Off always takes priority over min.
+        adjust = source is not None or op in ("dim", "default", "toggle")
+        if rt.config.get("schema_version") == 3 and adjust and (n or op == "dim"):
+            n = targets[eid] = max(group[eid]["min"], min(n, group[eid]["max"]))
         if 0 < n < 100:
             require(
                 group[eid]["dim"] and dimmable(h.states.get(eid).attributes),

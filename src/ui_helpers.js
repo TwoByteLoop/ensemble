@@ -1,6 +1,14 @@
 /** Built-in line icons and escaped HTML helpers. */
 
 const glyphs = {
+  calendar:
+    '<rect x="3.25" y="4.75" width="17.5" height="16.5" rx="2.6"/><path d="M7.5 2.5v4.4m9-4.4v4.4M3.4 10h17.2"/><path stroke-width="2.1" d="M7.8 13.6h.05m4.1 0H12m4.15 0h.05M7.8 17.4h.05m4.1 0H12"/>',
+  attic:
+    '<path d="M2 14 12 4l10 10M5 11v8.5h14V11M4.5 11V5.5H7V9"/><circle cx="12" cy="13.6" r="2.25"/>',
+  shower:
+    '<path d="M3 20V6.8a4 4 0 0 1 4-4 4 4 0 0 1 4 4v.7m-5 5a5 5 0 0 1 10 0M5 12.5h12M7 15.8v.7m4-.7v.7m4-.7v.7M6.9 20v.7m4.1-.7v.7m4.1-.7v.7" transform="translate(2 0)"/>',
+  boiler:
+    '<rect x="5.6" y="2.4" width="12.8" height="15" rx="3.5"/><path d="M10 17.5V20a1.5 1.5 0 0 1-1.5 1.5H5m9-4V20a1.5 1.5 0 0 0 1.5 1.5H19M9.5 12.7h5"/><circle cx="12" cy="7.4" r="1.9"/>',
   house:
     '<path d="M2.3 10.7 10.8 3a1.8 1.8 0 0 1 2.4 0l8.5 7.7M4.8 8.7v10.8c0 1 .65 1.5 1.5 1.5h3.5v-6a1 1 0 0 1 1-1h2.4a1 1 0 0 1 1 1v6h3.5c.9 0 1.5-.65 1.5-1.5V8.7"/>',
   home: '<path d="M3.4 10.2 11 3.4a1.5 1.5 0 0 1 2 0l7.6 6.8v9a1.6 1.6 0 0 1-1.6 1.6h-4.5v-7H9.6v7H5a1.6 1.6 0 0 1-1.6-1.6Z"/>',
@@ -182,7 +190,15 @@ const cap = (s) =>
     .replace(/\b\w/g, (c) => c.toUpperCase());
 
 const I = (g, n = 20) =>
-  g?.vector ? icon("tv", n, "", g.vector) : icon(Object.hasOwn(glyphs, g) ? g : "layers", n);
+  typeof g === "string" && /^mdi:[a-z0-9-]+$/.test(g)
+    ? '<ha-icon aria-hidden="true" icon="' +
+      esc(g) +
+      '" style="--mdc-icon-size:' +
+      n +
+      'px"></ha-icon>'
+    : g?.vector
+      ? icon("tv", n, "", g.vector)
+      : icon(Object.hasOwn(glyphs, g) ? g : "layers", n);
 
 const join = (arr, f) => arr.map(f).join("");
 

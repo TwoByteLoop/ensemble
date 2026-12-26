@@ -50,7 +50,7 @@ class Entertainment {
         name,
         !d.controls || !choices.length,
         "via:" + k + ":" + id,
-        d.tileColors[id],
+        this.serviceColor(id),
       );
     });
     return (

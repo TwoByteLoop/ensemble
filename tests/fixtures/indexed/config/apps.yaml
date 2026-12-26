@@ -1,0 +1,43 @@
+# Fictional example only. Edit files under /config/custom_components/ensemble/userdata/config/.
+# Define visible shortcuts and the available sources for climate and air charts.
+ensemble:
+  apps:
+    title: Apps
+    background: apps.webp
+    items:
+    - name: Quick weather
+      icon: cloud
+      sheet: weather
+    - name: What’s On
+      icon: activity
+      sheet: active
+    - name: Climate
+      icon: thermo
+      sheet: climate
+    - name: Air Quality
+      icon: wave
+      sheet: air
+    - name: Overview
+      icon: house
+      path: /dashboard-demo
+    - name: Setup & Diagnostics
+      icon: layers
+      sheet: setup
+    climate:
+    - name: Main
+      rows:
+      - name: Outside
+        temperature: sensor.demo_garden_temp
+        humidity: sensor.demo_garden_rh
+        compare: true
+      - name: Ridge
+        stem: demo_ridge
+        compare: true
+      - name: Master Bedroom
+        thermostat: climate.demo_loft
+    comparison_days: 90
+    air:
+      Master Bedroom:
+        co2: sensor.demo_co2
+        pm25: sensor.demo_dust
+        aqi: sensor.demo_index
