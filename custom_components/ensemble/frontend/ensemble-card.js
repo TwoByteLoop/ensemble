@@ -6211,6 +6211,563 @@ button.mini {
   letter-spacing: 0;
   opacity: 0.76;
 }
+#scene .quick.light.demo-fill {
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(135deg, #36302bdd, #261f1eea);
+  border-color: #ffe2a553;
+}
+#scene .quick.demo-fill::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: var(--v);
+  z-index: -1;
+  background: linear-gradient(175deg, #ffe4ac, #edc682);
+  border-top: 1px solid #fff0cb;
+}
+#scene .quick.demo-fill .big {
+  padding: 10px 14px;
+  justify-content: space-between;
+}
+#scene .quick.demo-fill .big strong {
+  color: #352615;
+  text-shadow: none;
+  margin-bottom: 0;
+}
+#scene .quick.demo-fill .utility-top {
+  margin-top: 1px;
+}
+#sheet .body .ribbon,
+#sheet .body .device.row {
+  border: none;
+  padding: 0;
+  margin: 0;
+  box-shadow: inset 0 0 0 1px #ffffff10;
+  background: linear-gradient(115deg, #ffffff11, #ffffff0a);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 16px;
+  min-height: 55px;
+}
+#sheet .body .ribbon {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px 0 16px;
+}
+#sheet .body .ribbon + .ribbon {
+  margin-top: 21px;
+}
+#sheet .body .ribbon h3 {
+  font-size: 14px;
+  margin: 0;
+  letter-spacing: 1.4px;
+}
+#sheet .body .ribbon .text-action {
+  font-size: 14px;
+  padding: 0;
+}
+#sheet .body .ribbon + .list {
+  margin: 8px 0 0;
+  padding: 0;
+  border: none;
+  display: grid;
+  gap: 7px;
+  box-shadow: none;
+  background: none;
+  border-radius: 0;
+}
+#sheet .body .device.row .devbtn {
+  padding: 9px 13px;
+  margin: 0;
+  min-height: 55px;
+  position: relative;
+  gap: 11px;
+}
+#sheet .body .device.row:not(.engaged)::before {
+  display: none;
+}
+#sheet .body .engaged::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--v);
+  height: auto;
+  background: linear-gradient(95deg, #8d6439, #a57a49);
+  z-index: -1;
+  border-right: 1px solid #fdd38b99;
+}
+#sheet .body .engaged.ribbon::before {
+  background: linear-gradient(95deg, #f8d594, #ffe3ae);
+}
+#sheet .body .engaged.ribbon h3 {
+  color: #3e2c17;
+}
+#sheet .body .fill-row.engaged .disc {
+  background: #ffe4ac;
+  color: #503819;
+}
+#sheet .body .fill-row .devbtn:after {
+  content: "";
+  position: absolute;
+  right: 16px;
+  top: calc(50% - 7px);
+  height: 14px;
+  width: 3px;
+  border-radius: 3px;
+  background: #ffffff38;
+}
+#scene .quick.light.demo-fill::after {
+  content: "";
+  height: 3px;
+  width: 26px;
+  border-radius: 3px;
+  position: absolute;
+  left: calc(50% - 13px);
+  bottom: calc(var(--v) - 8px);
+  background: #64461e65;
+}
+#scene .quick.demo-fill .big {
+  padding-bottom: 11px;
+}
+#scene .quick.demo-fill .big strong {
+  font-size: 18px;
+}
+#sheet .body .device.row.engaged::before {
+  background: linear-gradient(103deg, #75512d, #89643b);
+  border-right-color: #efc98387;
+}
+#sheet .body .fill-row .devbtn::after {
+  display: none;
+}
+#sheet .body .fill-row.engaged::after,
+#sheet .body .ribbon.engaged::after {
+  content: "";
+  height: 18px;
+  width: 3px;
+  border-radius: 12px;
+  position: absolute;
+  left: calc(var(--v) - 7px);
+  top: calc(50% - 9px);
+  background: #ffdfa1a8;
+}
+#sheet .body .ribbon.engaged::after {
+  background: #68411460;
+}
+#sheet .body .device.row .devbtn {
+  gap: 0px;
+}
+#sheet .body .list .fill-row:not(.engaged) .devbtn .label {
+  color: #ebe8e5;
+}
+/* The face handles touch. Keep the native range focusable for keyboards. */
+.fill {
+  position: relative;
+}
+.fill input[data-range] {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 0;
+  margin: 0 !important;
+  pointer-events: none;
+}
+.fill:has(input:focus-visible) {
+  outline: 2px solid var(--gold);
+  outline-offset: -3px;
+}
+#sheet .fill,
+#sheet .fill button {
+  touch-action: pan-y;
+}
+#scene .quick.light.demo-fill,
+#scene .demo-fill .big {
+  touch-action: none;
+}
+#scene .quick.demo-fill:not(.engaged) .big strong {
+  color: inherit;
+}
+#scene .quick.demo-fill:not(.engaged)::before,
+#scene .quick.demo-fill:not(.engaged)::after {
+  display: none;
+}
+#scene .quick.demo-fill.engaged .big strong,
+#sheet .engaged.ribbon .group-label,
+#sheet .engaged.ribbon .text-action {
+  color: #fffaf3;
+  text-shadow: 0 1px 3px #120f0ace;
+}
+#sheet .body .ribbon {
+  padding: 0;
+}
+#sheet .ribbon button.group-toggle {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 55px;
+  padding: 0 14px;
+  text-align: left;
+  gap: 6px;
+  background: transparent;
+  border: 0;
+}
+#sheet .group-label {
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  font-size: 14px;
+}
+#sheet .ribbon .text-action {
+  white-space: nowrap;
+}
+#sheet .device.fill-row .disc {
+  margin-right: 10px;
+}
+#sheet .fill-row .label {
+  flex: 1;
+}
+#sheet .fill-row::after,
+#sheet .ribbon::after,
+#scene .quick.demo-fill::after {
+  pointer-events: none;
+}
+#sheet .fill .devbtn {
+  background: none;
+  border: 0;
+}
+.directory .chips[hidden] {
+  display: none;
+}
+.studyRange {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: rgba(0, 0, 0, 0.17);
+  border-radius: 15px;
+  box-shadow: inset 0 0 0 1px #ffffff0a;
+  margin: 14px 0 10px;
+}
+.studyRange button {
+  text-align: center;
+  flex: 1;
+  line-height: 32px;
+  font-weight: 550;
+  font-size: 13px;
+  color: #eeece9;
+  border-radius: 11px;
+  letter-spacing: 0.1px;
+}
+.studyRange .selected {
+  color: #ffe0a5;
+  box-shadow: inset 0 0 0 1px #ffda9347;
+  background: #ffda931f;
+}
+.studyGraph {
+  border-radius: 19px;
+  background: linear-gradient(180deg, #ffffff0b, #ffffff05);
+  box-shadow: inset 0 0 0 1px #ffffff11;
+  padding: 14px 11px 11px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.studyGraph svg.chartArea {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+.studyGraph,
+.studyRange {
+  font-variant-numeric: tabular-nums;
+}
+.studyGraph .chartArea text {
+  font:
+    500 11.6px -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  letter-spacing: -0.15px;
+  fill: #d9d6d3;
+}
+.studyHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  line-height: 19px;
+  margin: 0 4px 14px;
+  color: #f6f4f0;
+  font-size: 14px;
+  font-weight: 550;
+  letter-spacing: -0.15px;
+  white-space: nowrap;
+}
+.studyHead .muted {
+  color: #c9c7c3;
+  font-size: 12px;
+  font-weight: 450;
+}
+.studyHead .coverage {
+  color: #ffda93;
+  font-size: 12.5px;
+  font-weight: 450;
+}
+.studyHead .points {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font-size: 14px;
+}
+.studyHead .points span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.studyHead .points i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.studyKey {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 12px 0 1px;
+  color: #e1ded7;
+  line-height: 18px;
+  font-size: 12.5px;
+}
+.studyKey span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.studyKey i {
+  display: block;
+  width: 15px;
+  height: 2px;
+  border-radius: 4px;
+  background: #e3e0d9;
+}
+.studyKey span:first-child i {
+  border-radius: 2px;
+  background: #d5d1c899;
+  width: 4px;
+  height: 14px;
+}
+/* Fixed tab origin, independent scrolling in each view. */
+#sheet:is([data-panel="recent"], [data-panel="atmosphere"]) {
+  height: min(82dvh, 760px);
+}
+#sheet:is([data-panel="recent"], [data-panel="atmosphere"]) .body {
+  flex: 1;
+}
+#sheet:is([data-panel="recent"], [data-panel="atmosphere"]) .atmo-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #2d2d2f;
+  padding: 6px 0 9px;
+  margin: 0 0 12px;
+}
+#sheet[data-panel="recent"] .atmo-tabs {
+  gap: 3px;
+}
+#sheet[data-panel="recent"] .atmo-tabs button {
+  font-size: clamp(10px, 3vw, 14px);
+  padding: 3px;
+  min-width: 0;
+}
+#sheet[data-panel="recent"] .atmo-tabs button:nth-child(3) {
+  flex: 1.45;
+}
+.metric-list {
+  background: #ffffff09;
+  border-radius: 17px;
+  padding: 7px 12px;
+}
+.metric-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(var(--cols), min(14vw, 70px));
+  gap: 3px;
+  width: 100%;
+  align-items: center;
+  text-align: right;
+  min-height: 44px;
+  padding: 5px 0;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(12px, 3.4vw, 15px);
+  border-top: 1px solid #ffffff12;
+}
+.metric-grid strong {
+  text-align: left;
+  overflow-wrap: anywhere;
+  font-weight: 530;
+}
+.metric-grid svg {
+  margin-left: 4px;
+  color: var(--gold);
+  vertical-align: middle;
+}
+.metrics-head {
+  color: var(--gold);
+  font-size: 12px;
+  min-height: 30px;
+  border: none;
+}
+/* Empty regions inside the plot must capture a drag as well as the lines. */
+.studyGraph svg.chartArea * {
+  pointer-events: none;
+}
+.studyGraph svg.chartArea {
+  pointer-events: all;
+  touch-action: none;
+  user-select: none;
+}
+.studyGraph .studyHead,
+.studyGraph .studyHead .points {
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+  opacity: 1;
+}
+.studyGraph .studyHead span {
+  float: none;
+}
+.studyGraph .studyHead .points {
+  font-size: 12px;
+}
+.studyRange button {
+  min-height: 36px;
+}
+#sheet .preference {
+  justify-content: space-between;
+  gap: 8px;
+}
+#sheet .preference select {
+  color: var(--gold);
+  background: #383838;
+  border: 0;
+  border-radius: 12px;
+  padding: 10px;
+}
+#sheet .full-title {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: 1.35;
+}
+#sheet .track {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: flex;
+  align-items: center;
+}
+#sheet .track svg:last-child {
+  margin: 0 0 0 6px;
+}
+@media (min-height: 690px) {
+  #sheet .track > span,
+  .hero .playing strong {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    line-height: 1.12;
+  }
+}
+#sheet .pulse,
+#sheet .twice {
+  color: var(--gold);
+  background-color: #ffda9333;
+  box-shadow: inset 0 0 0 1px #ffda9377;
+  border-radius: 15px;
+}
+#sheet .pad .pulse {
+  filter: drop-shadow(0 0 6px #ffda93);
+  background: none;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #sheet .twice {
+    animation: feedback 0.15s ease-out 2;
+  }
+  @keyframes feedback {
+    from {
+      background-color: #ffda9377;
+    }
+    to {
+      background-color: #ffda9311;
+    }
+  }
+}
+#sheet .engaged.ribbon .group-toggle,
+#scene .demo-fill.engaged .big,
+#scene .demo-fill.engaged .details {
+  mix-blend-mode: difference;
+}
+#scene .demo-fill.engaged .big strong,
+#sheet .engaged.ribbon .group-label,
+#sheet .engaged.ribbon .text-action,
+#scene .demo-fill.engaged .utility-top {
+  color: white;
+  text-shadow: none;
+}
+
+#sheet .ribbon .group-toggle .text-action {
+  position: static;
+  align-self: center;
+  line-height: normal;
+  margin: 0;
+}
+.metric-grid strong svg {
+  display: inline-block;
+}
+/* Keep a short title centered exactly where it was. The disclosure stays
+   outside its text flow and reserves no additional height. */
+#sheet .track {
+  position: relative;
+  line-height: normal;
+}
+#sheet .track > span {
+  line-height: normal;
+  max-width: calc(100% - 64px);
+}
+#sheet .track svg:last-child {
+  position: absolute;
+  right: 3px;
+  opacity: 0.78;
+}
+
+#sheet .full-title {
+  display: grid;
+  gap: 14px;
+  padding: 14px 4px;
+  font-size: 15px;
+}
+#sheet .full-title .wordmark {
+  width: 96px;
+  max-height: 40px;
+}
+#sheet .full-title strong {
+  font-size: 21px;
+}
+
+#sheet [data-sensor]:not(:last-child) .line {
+  border-bottom: 1px solid #ffffff12;
+}
 `;
 const words = {
   "en": {
@@ -6605,6 +7162,7 @@ class Transport extends HTMLElement {
 
   /** Track the height available below the host toolbar. */
   connectedCallback() {
+    this.watchVisibility();
     this.size = () => {
       const top = Math.max(0, this.getBoundingClientRect().top);
       this.style.setProperty("--available", Math.max(180, window.innerHeight - top) + "px");
@@ -6618,6 +7176,8 @@ class Transport extends HTMLElement {
 
   /** Release external observers even when Lovelace keeps the card instance. */
   disconnectedCallback() {
+    this.depart();
+    this.unwatchVisibility();
     this.cleanup();
     this.ro?.disconnect();
     window.removeEventListener("resize", this.size);
@@ -6626,6 +7186,10 @@ class Transport extends HTMLElement {
   /** Invalidate asynchronous replies, resolve pending callers and forget the previous user. */
   cleanup() {
     this.epoch++;
+    this.adjustments?.clear();
+    this.activity = null;
+    this.scope = null;
+    this.leftAt = 0;
     this.profileDraft = this.profileStatus = null;
     this.request++;
     clearInterval(this.poll);
@@ -6687,6 +7251,8 @@ class Transport extends HTMLElement {
   /** Subscribe first and retain polling as a recovery path. */
   connect() {
     this.cleanup();
+    if (this.h.user?.id)
+      this.scope = "ensemble:" + this.h.user.id + ":" + location.pathname.split("/")[1] + ":";
     const e = this.epoch;
     this.conn = this.h.connection;
     this.ready = () => this.sync();
@@ -6767,20 +7333,13 @@ class Transport extends HTMLElement {
             d.appearance.font === "serif" ? "Georgia,serif" : "Arial,sans-serif",
           );
         else this.style.removeProperty("--font");
-        const route = location.hash.replace(/^#(?:ensemble-)?/, "");
-        const home = this.options?.start || route;
-        this.page = d.order.includes(this.page)
-          ? this.page
-          : d.order.includes(home)
-            ? home
-            : d.order.includes(d.home)
-              ? d.home
-              : d.order[0];
-        this.last =
-          this.page && d.pages[this.page].area ? this.page : d.order.find((k) => d.pages[k].area);
+        this.resume(d, !this.d);
+        this.activity = null;
+        this.adjustments?.clear();
         for (const k of d.order) this.photo(k, this.photoGeneration);
       }
       this.d = d;
+      this.collectActivity(d);
       this.reconcilePanels();
       this.watch = d.watch;
       if (this.stack.at(-1)?.[0] === "history" && d.admin) await this.fetchHistory();
@@ -6799,6 +7358,7 @@ class Transport extends HTMLElement {
       this.plot = null;
       this.plotRequest++;
       this.watch = [];
+      this.activity = null;
       this.d = null;
       this.releasePhotos();
       return false;
@@ -6869,13 +7429,25 @@ class State {
     return this.h.states[id]?.attributes || {};
   }
 
+  /** Preserve raw values for math. Round at presentation time only. */
+  measurement(value, particles = false) {
+    if (value == null || value === "" || !Number.isFinite(+value)) return "—";
+    const text = Number(value).toFixed(particles ? 1 : 0);
+    return Number(text) === 0 ? text.replace("-", "") : text;
+  }
+
   /** Format a reading with its reported unit and unavailable-state fallback. */
   value(id) {
     const a = this.attr(id),
       s = id?.startsWith("climate.") ? a.current_temperature : this.state(id);
     if (id?.startsWith("@occupancy/"))
       return s === "on" ? "Occupied" : s === "off" ? "Clear" : "Unknown";
-    return offline(String(s ?? "")) ? "—" : s + (a.unit_of_measurement || "");
+    if (offline(String(s ?? ""))) return "—";
+    const pm =
+      a.device_class === "pm25" ||
+      (this.d.pages.apps?.air &&
+        Object.values(this.d.pages.apps.air).some((m) => m["PM2.5"] === id));
+    return (Number.isFinite(+s) ? this.measurement(s, pm) : s) + (a.unit_of_measurement || "");
   }
 
   /** Honor binary-only overrides even when the device advertises brightness. */
@@ -7008,7 +7580,9 @@ class State {
     const status = pending
       ? pending === "off"
         ? "Stopping…"
-        : "Starting " + (this.d.catalog[pending]?.[0] || this.source(k, pending) || pending) + "…"
+        : this.starting?.[k]?.details && a.stage
+          ? a.stage
+          : "Starting " + (this.d.catalog[pending]?.[0] || this.source(k, pending) || pending) + "…"
       : dest
         ? name
         : unavailable
@@ -7145,8 +7719,12 @@ class Scenes {
       this.h.config?.unit_system?.temperature ||
       "°";
     return [
-      !offline(temp) && "<span>" + I("temp", 18) + esc(temp) + esc(unit) + "</span>",
-      !offline(hum) && "<span>" + I("drop", 18) + esc(hum) + "%</span>",
+      temp != null &&
+        !offline(String(temp)) &&
+        "<span>" + I("temp", 18) + this.measurement(temp) + esc(unit) + "</span>",
+      hum != null &&
+        !offline(String(hum)) &&
+        "<span>" + I("drop", 18) + this.measurement(hum) + "%</span>",
     ]
       .filter(Boolean)
       .join("");
@@ -7161,20 +7739,21 @@ class Scenes {
       dim = d.kind === "light" && !d.on_off_only && (d.dim || this.attr(id).brightness != null);
     const icon =
       d.kind === "fan" ? "fan" : d.kind === "switch" ? "plug" : /lamp/i.test(n) ? "lamp" : "bulb";
+    const slider = dim && d.control && !offline(s);
+    const key = "device:" + id;
+    const position = this.requestedLevel(key, on);
     return (
-      '<div class="device row ' +
-      (on ? "enabled" : "") +
-      '">' +
+      this.fillFace("device row" + (on ? " enabled" : ""), slider ? "fill-row" : "", position) +
       B(
         "dev:" + id,
         disc(icon, on ? "gold" : "", 19) +
           txt(n, offline(s) ? "Unavailable" : d.special || "") +
-          '<span class="sw"></span>',
+          (dim ? "" : '<span class="sw"></span>'),
         "devbtn",
         n,
         offline(s) || !d.control,
       ) +
-      (dim && d.control && !offline(s) ? range("device:" + id, on, n + " brightness") : "") +
+      (slider ? range(key, position, n + " brightness") : "") +
       "</div>"
     );
   }
@@ -7188,27 +7767,29 @@ class Scenes {
         );
   }
 
-  /** Offer group dimming only for active dimmable circuits. */
-  groupMix(k, inline = false, zone = null) {
-    const p = this.d.pages[k],
-      level = Math.max(
-        0,
-        ...Object.keys(p.lighting)
-          .filter((id) => p.lighting[id].dim && (!zone || p.lighting[id].zone === zone))
-          .map((id) => this.level(id)),
-      );
-    return level && p.complete
-      ? '<div class="mix ' +
-          (inline ? "inline" : "") +
-          '">' +
-          range(
-            "mix:" + k + (zone ? ":" + encodeURIComponent(zone) : ""),
-            level,
-            zone ? zone + " brightness" : "Group brightness",
-            this.d.discovery ? 0 : 1,
-          ) +
-          "</div>"
-      : "";
+  /** Keep a native range for keyboard access. Pointer gestures use the whole face. */
+  groupFill(k, zone = null) {
+    const p = this.d.pages[k];
+    const ids = Object.keys(p.lighting).filter((id) => !zone || p.lighting[id].zone === zone);
+    const active = ids.filter((id) => p.lighting[id].dim && this.level(id));
+    const key = "mix:" + k + (zone ? ":" + encodeURIComponent(zone) : "");
+    const level = this.requestedLevel(key, Math.max(0, ...active.map((id) => this.level(id))));
+    const ready = p.complete && ids.every((id) => !offline(this.state(id)));
+    return {
+      ready,
+      on: ids.some((id) => this.level(id)),
+      level,
+      slider:
+        ready && active.length
+          ? range(key, level, (zone || "Group") + " brightness", this.d.discovery ? 0 : 1)
+          : "",
+    };
+  }
+
+  /** Only numeric percentages are interpolated into styles. */
+  fillFace(classes, kind, level) {
+    const base = kind ? classes + " fill " + kind + (level ? " engaged" : "") : classes;
+    return '<div class="' + base + '"' + (kind ? ' style="--v:' + Number(level) + '%"' : "") + ">";
   }
 
   /** Reflect current playback or a pending start on the main card. */
@@ -7250,12 +7831,11 @@ class Scenes {
       n = ids.filter((x) => this.level(x)).length;
     const top = (icon, sub, t) =>
       '<span class="utility-top">' + I(icon, 18) + esc(sub) + "</span><strong>" + t + "</strong>";
+    const group = this.groupFill(k);
     let lights =
-      '<div class="quick glass light ' +
-      (n ? "lit" : "") +
-      '">' +
+      this.fillFace("quick glass light" + (n ? " lit" : ""), "demo-fill", group.level) +
       B(
-        p.complete ? "light:" + k + ":toggle" : "lights:" + k,
+        group.ready ? "light:" + k + ":toggle" : "lights:" + k,
         top(
           "bulb",
           n
@@ -7273,7 +7853,7 @@ class Scenes {
         "lights:" + k,
       ) +
       B("lights:" + k, I("more", 19), "details", "Lighting controls") +
-      this.groupMix(k, true) +
+      group.slider +
       "</div>";
     const tiles = { lights };
     for (const control of p.controls.filter((t) => t !== "lights")) {
@@ -7350,6 +7930,10 @@ class Scenes {
   }
 
   /** Preserve the configured floor order when filtering. */
+  physicalFloors() {
+    return this.floors().filter((f) => !["Other", "Other areas"].includes(f)).length;
+  }
+
   floors() {
     if (this.d.directory) return this.d.floor_order;
     const present = [...new Set(Object.values(this.d.devices).map((x) => x.floor))];
@@ -7421,7 +8005,9 @@ class Scenes {
       esc(this.query) +
       '"></label>' +
       B("clear", I("close", 16), "clear", "Clear search") +
-      '</div><div class="chips">' +
+      '</div><div class="chips"' +
+      (this.physicalFloors() ? "" : " hidden") +
+      ">" +
       join(floors, (f, i) =>
         B(
           "zone:" + i,
@@ -7507,9 +8093,11 @@ class Navigation {
       meta =
         '<span class="note">' +
         this.areas().length +
-        " areas · " +
-        this.floors().length +
-        " floors</span>";
+        " areas" +
+        (this.physicalFloors()
+          ? " · " + this.physicalFloors() + (this.physicalFloors() === 1 ? " floor" : " floors")
+          : "") +
+        "</span>";
       body = this.directory();
     } else {
       if (k === "security") {
@@ -7716,6 +8304,7 @@ class Navigation {
     if (this.d.pages[k].area) this.last = k;
     this.page = k;
     this.paint(i === j ? 0 : dir || Math.sign(j - i));
+    if (k === "security") this.loadActivity();
   }
 }
 
@@ -7849,11 +8438,15 @@ class Entertainment {
       '<div class="remoteTop">' +
       B("pick:" + k, I("rooms", 17) + "Apps") +
       B("sources:" + k, I("layers", 18) + "Devices") +
-      '</div><div class="track">' +
+      '</div><button class="track" data-a="playingInfo:' +
+      esc(k) +
+      '" aria-label="Now Playing details">' +
       I(m.playing ? "wave" : "tv", 18) +
       "<span>" +
       esc(m.pending ? m.status : m.title || m.app || "Home") +
-      "</span></div>";
+      "</span>" +
+      I("next", 14) +
+      "</button>";
     let controls = "";
     if (m.pending || !p)
       controls = help(m.pending ? m.status : "Check the active input in Devices.");
@@ -8040,6 +8633,195 @@ class Sensors {
     const terms = words[this.h.language?.split("-")[0]] || words.en;
     const pair = terms[type] || terms.activity;
     return !["on", "off"].includes(state) ? terms.unknown : pair[state === "on" ? 1 : 0];
+  }
+
+  /** The HA entity's effective area also disambiguates identical contact names. */
+  sensorName(sec, id, local = false) {
+    const area = sec.areaInfo?.[sec.locations?.[id]]?.name;
+    const name = sec.labels[id] || this.attr(id).friendly_name || cap(id.split(".").at(-1));
+    if (local || !area || name.toLowerCase().includes(area.toLowerCase())) return name;
+    return area + " · " + name;
+  }
+
+  elapsed(when) {
+    const total = Math.floor((Date.now() - Date.parse(when)) / 60000);
+    if (!Number.isFinite(total) || total < 0) return "";
+    const hours = Math.floor(total / 60),
+      days = Math.floor(hours / 24);
+    if (days)
+      return (
+        days + (days === 1 ? " day" : " days") + (hours % 24 ? " " + (hours % 24) + " hr" : "")
+      );
+    if (hours) return hours + " hr" + (total % 60 ? " " + (total % 60) + " min" : "");
+    return total ? total + " min" : "Just now";
+  }
+
+  /** Keep the directory stable during live updates. The alert summary is a second
+   * view of the same open contacts, never a subtraction from the full list. */
+  sensorView(sec, key) {
+    const type = sec.types[key],
+      occupancy = type === "occupancy";
+    const rooms = new Map(),
+      active = [];
+    const row = (id, local) => {
+      const state = this.state(id),
+        event = this.d.events[id];
+      const time = event?.state === state ? event.time : this.h.states[id]?.last_changed;
+      const duration = ["on", "off"].includes(state) ? this.elapsed(time) : "";
+      return (
+        '<div data-sensor="' +
+        esc((local ? "local/" : "summary/") + id) +
+        '">' +
+        line(
+          groups[key]?.[1],
+          this.sensorName(sec, id, local),
+          [state === "unavailable" ? "Unavailable" : this.statusLabel(type, state), duration]
+            .filter(Boolean)
+            .join(" · "),
+          "",
+          state === "on" ? (occupancy ? "gold" : "peach") : "",
+        ) +
+        "</div>"
+      );
+    };
+    const ids = [...sec.groups[key]].sort((a, b) =>
+      this.sensorName(sec, a).localeCompare(this.sensorName(sec, b), undefined, { numeric: true }),
+    );
+    for (const id of ids) {
+      const area = sec.areaInfo?.[sec.locations?.[id]];
+      const group = (occupancy ? area?.floor : area?.name) || "Other";
+      if (!rooms.has(group)) rooms.set(group, []);
+      rooms.get(group).push(id);
+      if (!occupancy && this.state(id) === "on") active.push(id);
+    }
+    let html = active.length
+      ? section(["door", "window", "garage"].includes(type) ? "Open" : "Detected") +
+        list(join(active, (id) => row(id, false)))
+      : "";
+    const order = this.d.floor_order || [];
+    const rank = (name) => (order.includes(name) ? order.indexOf(name) : order.length);
+    const names = [...rooms.keys()].sort(
+      (a, b) => (occupancy ? rank(a) - rank(b) : 0) || a.localeCompare(b),
+    );
+    for (const name of names)
+      html += section(name) + list(join(rooms.get(name), (id) => row(id, !occupancy)));
+    return html || help("No sensors available.");
+  }
+
+  /** Only keep live transitions for the current, permitted projection. No
+   * browser persistence or background polling of Recorder is required. */
+  collectActivity(d) {
+    const sec = d.pages.security;
+    if (!sec) {
+      this.activity = null;
+      return;
+    }
+    const signature = JSON.stringify([sec.groups, sec.locations, sec.max_age_hours]);
+    if (this.activity?.signature !== signature) {
+      const categories = new Map();
+      for (const [group, ids] of Object.entries(sec.groups)) {
+        for (const id of ids) categories.set(id, group);
+      }
+      this.activity = { signature, categories, events: new Map() };
+    }
+    this.mergeEvents(
+      this.activity,
+      Object.entries(d.events || {}).map(([id, event]) => ({ ...event, id })),
+    );
+    if (this.page === "security" && !this.activity.loaded) this.loadActivity();
+  }
+
+  mergeEvents(activity, rows) {
+    const cutoff = Date.now() - this.d.pages.security.max_age_hours * 3600000;
+    for (const event of rows) {
+      const t = Date.parse(event.time);
+      if (activity.categories.has(event.id) && t >= cutoff && ["on", "off"].includes(event.state))
+        activity.events.set(event.id + "|" + t + "|" + event.state, { ...event, t });
+    }
+    for (const [key, event] of activity.events) if (event.t < cutoff) activity.events.delete(key);
+  }
+
+  async loadActivity() {
+    const a = this.activity;
+    if (!a || a.busy || Date.now() - a.loaded < 60000) return;
+    a.busy = true;
+    try {
+      const reply = await this.h.callWS({ type: "ensemble/activity" });
+      if (a !== this.activity) return;
+      this.mergeEvents(a, reply.rows || []);
+      a.notice = reply.unavailable
+        ? "History unavailable. Showing confirmed live changes."
+        : reply.partial
+          ? "Some history is unavailable."
+          : "";
+    } catch {
+      a.notice = "History unavailable. Showing confirmed live changes.";
+    } finally {
+      a.loaded = Date.now();
+      a.busy = false;
+      if (a === this.activity && this.stack.at(-1)?.[0] === "recent") this.queue();
+    }
+  }
+
+  recentView(filter) {
+    const sec = this.d.pages.security,
+      a = this.activity;
+    if (!a) return help("No history available.");
+    const classify = (type) =>
+      type === "occupancy"
+        ? "occupancy"
+        : ["door", "window", "garage"].includes(type)
+          ? "access"
+          : "safety";
+    const types = new Set(Object.values(sec.types).map(classify));
+    const choices = ["all", ...["access", "occupancy", "safety"].filter((k) => types.has(k))];
+    if (!choices.includes(filter) || types.size < 2) filter = "all";
+    let html =
+      '<div class="atmo-tabs">' +
+      join(choices, (k) => B("recent:" + k, cap(k), k === filter ? "selected" : "")) +
+      "</div>";
+    if (types.size < 2) html = "";
+    if (a.busy || !a.loaded) html += help("Loading history…");
+    if (a.notice) html += help(a.notice);
+    const days = new Map(),
+      today = new Date(),
+      yesterday = new Date();
+    yesterday.setDate(today.getDate() - 1);
+    this.mergeEvents(a, []);
+    for (const e of [...a.events.values()].sort((x, y) => y.t - x.t)) {
+      const key = a.categories.get(e.id),
+        type = sec.types[key];
+      const category = classify(type);
+      if (filter !== "all" && filter !== category) continue;
+      const time = new Date(e.t),
+        day = time.toDateString();
+      const label =
+        day === today.toDateString()
+          ? "Today"
+          : day === yesterday.toDateString()
+            ? "Yesterday"
+            : day;
+      if (!days.has(label)) days.set(label, []);
+      days
+        .get(label)
+        .push(
+          '<div data-sensor="' +
+            esc(e.id + "/" + e.t) +
+            '">' +
+            line(
+              groups[key]?.[1],
+              this.sensorName(sec, e.id),
+              this.statusLabel(type, e.state) + " · " + time.toLocaleTimeString(),
+              "",
+              e.state === "on" && category !== "occupancy" ? "peach" : "",
+            ) +
+            "</div>",
+        );
+    }
+    for (const [title, rows] of days) html += section(title) + list(rows.join(""));
+    if (!days.size && a.loaded)
+      html += help("No confirmed changes in the past " + sec.max_age_hours + " hours.");
+    return html;
   }
 
   /** Count open and unknown contacts separately. */
@@ -8287,7 +9069,8 @@ class Charts {
     const one = chart.series[this.chartIndex];
     const compare = kind === "compare",
       ids = compare ? chart.series.map((x) => x[1]) : [one[1]];
-    const from = Date.now() - chart.days * 86400000;
+    const hours = kind === "air" ? this.rangeHours(parts, "air_quality") : chart.days * 24;
+    const from = Date.now() - hours * 3600000;
     const seq = ++this.plotRequest;
     this.plot = null;
     this.draw(true);
@@ -8341,6 +9124,39 @@ class Charts {
           ),
         );
     const shown = compare ? series : [series[this.chartIndex]];
+    if (kind === "air") {
+      const parts = this.stack.at(-1),
+        hours = this.rangeHours(parts, "air_quality");
+      const [metric, id] = shown[0],
+        unit = this.attr(id).unit_of_measurement || "";
+      let html = chips + this.rangeButtons(hours);
+      if (!this.plot) html += help("Loading history…");
+      else if (this.plotFailures) html += help("History unavailable. Check Recorder.");
+      else {
+        html += this.historyChart(
+          parts,
+          this.plot,
+          [{ names: [metric] }],
+          unit,
+          hours,
+          metric === "PM2.5",
+        );
+        const values = this.plot[0].map((p) => p.y);
+        if (values.length)
+          html +=
+            '<div class="atmo-metrics">' +
+            join(
+              [
+                ["Low", Math.min(...values)],
+                ["Average", values.reduce((a, b) => a + b, 0) / values.length],
+                ["High", Math.max(...values)],
+              ],
+              ([label, y]) => txt(this.measurement(y, metric === "PM2.5"), label),
+            ) +
+            "</div>";
+      }
+      return [title, html];
+    }
     const summary = section(
       compare ? days + " days · daily range and mean" : "Past " + days * 24 + " hours",
     );
@@ -8531,17 +9347,30 @@ class Household {
           "</div>"
         : "";
     if (!hasAir && !hasClimate) return help("No visible readings are assigned to these areas.");
-    if (!air && rows.filter((r) => r.compare && r.temp).length >= 2)
-      html += list(
-        line(
-          "activity",
-          this.chartSource("compare").title,
-          app.comparison_days + " days",
-          "trend:compare",
-          "gold",
-        ),
+    // Reserve one column per supported metric for the entire tab. Missing
+    // values never shift a reading into a neighbouring column.
+    const idsFor = (row, field) => {
+      if (air) return [app.air[row.name]?.[field]];
+      return field === "dew" ? [row.temp, row.humidity] : [row[field]];
+    };
+    const metrics = air ? ["CO₂", "VOC", "PM2.5"] : ["temp", "humidity", "dew"];
+    const fields = metrics.filter((field) => rows.some((row) => idsFor(row, field).every(Boolean)));
+    const labels = { temp: "Temp", humidity: "RH", dew: "Dew", "PM2.5": "PM₂.₅" };
+    const cell = (row, field) => {
+      const ids = idsFor(row, field);
+      let value = "—";
+      if (ids.every(Boolean)) {
+        const raw = ids.map((id) => this.state(id));
+        if (raw.some((v) => offline(v))) value = "N/A";
+        else if (air) value = this.measurement(raw[0], field === "PM2.5");
+        else value = this.currentMetric(ids);
+      }
+      const unit = air ? this.attr(ids[0]).unit_of_measurement || "" : "";
+      return (
+        '<span aria-label="' + esc(field + " " + value + " " + unit) + '">' + esc(value) + "</span>"
       );
-    for (const [index, g] of app.climate.entries()) {
+    };
+    for (const g of app.climate) {
       const items = g.rows.filter((row) => (air ? app.air[row.name] : row.temp || row.humidity));
       if (!items.length) continue;
       const compare =
@@ -8549,33 +9378,34 @@ class Household {
           ? B("floorPlot:" + encodeURIComponent(g.name), "Compare", "text-action")
           : "";
       html +=
-        section(
-          g.name,
-          compare + (air ? "<small>CO₂　 PM₂.₅　 AQI</small>" : "<small>Temp.　 Humidity</small>"),
+        section(g.name, compare) +
+        '<div class="metric-list" style="--cols:' +
+        fields.length +
+        '">' +
+        '<div class="metric-grid metrics-head"><strong>Room</strong>' +
+        join(fields, (k) => "<span>" + esc(labels[k] || k) + "</span>") +
+        "</div>" +
+        join(items, (row) =>
+          B(
+            air ? "airRoom:" + row.area : this.roomRoute(row),
+            "<strong>" +
+              esc(row.name) +
+              (app.air[row.name] && !air ? I("wave", 14) : "") +
+              "</strong>" +
+              join(fields, (k) => cell(row, k)),
+            "metric-grid",
+          ),
         ) +
-        list(
-          join(items, (row) => {
-            const sensors = app.air[row.name];
-            const labels = air
-              ? ["CO₂", "PM2.5", "AQI"]
-                  .filter((k) => sensors[k])
-                  .map((k) => this.state(sensors[k]) || "—")
-              : [row.temp, row.humidity].filter(Boolean).map((id) => this.value(id));
-            return B(
-              air ? "airRoom:" + row.area : this.roomRoute(row),
-              "<strong>" +
-                esc(row.name) +
-                (sensors && !air ? I("wave", 15) : "") +
-                "</strong><span>" +
-                esc(labels.join(" · ")) +
-                "</span>" +
-                I("next", 15),
-              "atmo-row",
-            );
-          }),
-        );
+        "</div>";
     }
-    return html;
+    return (
+      html +
+      help(
+        air
+          ? "CO₂ in ppm · PM₂.₅ in µg/m³ · VOC in device units"
+          : "RH is relative humidity. Dew is the calculated dew point.",
+      )
+    );
   }
 
   airDetails(row) {
@@ -8653,7 +9483,7 @@ class Household {
       metrics,
       fields,
       series: [...series.values()],
-      hours: app.atmosphere.history_hours,
+      hours: this.rangeHours(parts, floor ? "comparison" : "climate"),
     };
   }
 
@@ -8663,6 +9493,8 @@ class Household {
     const plan = this.overlayPlan(parts),
       ids = [...new Set(plan.series.flatMap((s) => s.ids))];
     parts.identity = JSON.stringify(plan);
+    const request = (parts.request = (parts.request || 0) + 1);
+    parts.failed = false;
     parts.until = Date.now();
     parts.data = null;
     this.draw();
@@ -8675,7 +9507,7 @@ class Household {
         types: ["mean"],
         start_time: new Date(parts.until - plan.hours * 3600000).toISOString(),
       });
-      if (!this.stack.includes(parts)) return;
+      if (!this.stack.includes(parts) || request !== parts.request) return;
       parts.data = plan.series.map(({ ids: [t, rh] }) => {
         const humidity = new Map((result[rh] || []).map((p) => [p.start, p.mean]));
         return (result[t] || [])
@@ -8686,6 +9518,7 @@ class Household {
           .filter((p) => Number.isFinite(p.t) && Number.isFinite(p.y));
       });
     } catch {
+      if (request !== parts.request) return;
       parts.data = [];
       parts.failed = true;
     }
@@ -8698,7 +9531,7 @@ class Household {
     if (!rh) return this.value(t);
     const f = this.isFahrenheit(t);
     const dew = dewPoint(parseFloat(this.state(t)), parseFloat(this.state(rh)), f);
-    return dew === null ? "—" : dew.toFixed(1) + (f ? "°F" : "°C");
+    return dew === null ? "—" : this.measurement(dew) + (f ? "°F" : "°C");
   }
 
   overlayView(parts) {
@@ -8709,8 +9542,7 @@ class Household {
     const tabs = join(plan.metrics, (m) =>
       B(kind + ":" + key + ":" + m, esc(plan.fields[m]), m === plan.metric ? "selected" : ""),
     );
-    let html =
-      '<div class="atmo-tabs">' + tabs + "</div>" + section("Past " + plan.hours + " hours");
+    let html = '<div class="atmo-tabs">' + tabs + "</div>" + this.rangeButtons(plan.hours);
     if (parts.identity !== JSON.stringify(plan))
       return [plan.title, help("Sources changed. Reopen this chart.")];
     if (!parts.data) html += help("Loading history…");
@@ -8742,7 +9574,7 @@ class Household {
       ];
       html +=
         '<div class="atmo-metrics">' +
-        join(stats, ([label, value]) => txt(value.toFixed(1), label)) +
+        join(stats, ([label, value]) => txt(this.measurement(value), label)) +
         "</div>";
     }
     if (row && this.d.pages.apps.air[row.name])
@@ -8758,52 +9590,9 @@ class Household {
     return series.outside ? "#88caff" : traceColors[index % traceColors.length];
   }
   overlayChart(plan, parts) {
-    const series = parts.data.map((points, i) => (parts.hidden?.has(i) ? [] : points));
-    const values = series.flatMap((points) => points.map((p) => p.y));
-    if (values.length < 2) return help("No recorded history available for this selection.");
-    const lo = values.reduce((a, b) => Math.min(a, b)),
-      hi = values.reduce((a, b) => Math.max(a, b)),
-      span = plan.hours * 3600000;
-    const x = (t) => (((t - parts.until + span) / span) * 300 + 10).toFixed(2);
-    const y = (v) => (hi === lo ? 69 : (120 - ((v - lo) / (hi - lo)) * 102).toFixed(2));
-    let shapes = join([18, 52, 86, 120], (n) => '<path d="M10 ' + n + 'H310" stroke="#ffffff20"/>');
-    for (const [i, points] of series.entries()) {
-      const s = plan.series[i];
-      const d = join(
-        points,
-        (point, j) =>
-          (!j || point.t - points[j - 1].t > 5400000 ? "M" : "L") +
-          x(point.t) +
-          " " +
-          y(point.y) +
-          " ",
-      );
-      shapes +=
-        '<path d="' +
-        d +
-        '" stroke-width="1.8" stroke="' +
-        this.traceColor(s, i) +
-        '" ' +
-        (s.outside ? 'stroke-dasharray="4 3"' : "") +
-        "/>";
-    }
     const unit =
       plan.metric === "humidity" ? "%" : this.isFahrenheit(plan.series[0].ids[0]) ? "°F" : "°C";
-    return (
-      '<div class="atmo-chart"><div>' +
-      hi.toFixed(1) +
-      unit +
-      '</div><svg role="img" aria-label="' +
-      plan.fields[plan.metric] +
-      ' history" viewBox="0 0 320 140" fill="none">' +
-      shapes +
-      "</svg><div>" +
-      lo.toFixed(1) +
-      unit +
-      " · " +
-      plan.hours +
-      "h ago<span>Now</span></div></div>"
-    );
+    return this.historyChart(parts, parts.data, plan.series, unit, plan.hours);
   }
 }
 
@@ -8827,7 +9616,7 @@ class Diagnostics {
             join(open, ([g, id]) =>
               line(
                 groups[g]?.[1],
-                sec.labels[id] || this.attr(id).friendly_name || cap(id.split(".")[1]),
+                this.sensorName(sec, id),
                 groups[g]?.[0] || cap(g),
                 "security:" + g,
               ),
@@ -9151,35 +9940,37 @@ class Controls {
               : "Group controls need every listed light labeled and assigned to the correct area."
             : "View only",
         );
-    const toggle = (title, items, z) => {
-      const on = z
-        ? items.some((id) => this.level(id))
-        : d.moods[k] || items.some((id) => this.level(id) && p.lighting[id].starter);
+    const toggle = (title, z) => {
+      const group = this.groupFill(k, z);
       const act =
         (z ? "zlight:" : "light:") +
         k +
         ":" +
-        (on ? "off" : "default") +
+        (group.on ? "off" : "default") +
         (z ? ":" + encodeURIComponent(z) : "");
+      const label = group.ready ? (group.on ? "Turn off" : "Turn on") : "";
       return (
-        section(
-          title,
-          p.complete
-            ? B(
-                act,
-                on ? "Turn off" : "Turn on",
-                "text-action",
-                title + " · " + (on ? "Turn off" : "Turn on"),
-              )
-            : "",
-        ) + this.groupMix(k, false, z)
+        this.fillFace("section", "ribbon", group.level) +
+        B(
+          act,
+          '<span class="group-label">' +
+            esc(title) +
+            '</span><span class="text-action">' +
+            label +
+            "</span>",
+          "group-toggle",
+          title + " " + label,
+          !group.ready,
+        ) +
+        group.slider +
+        "</div>"
       );
     };
-    let h = moods + toggle(zones.length > 1 ? "All lights" : "Lights", ids);
+    let h = moods + toggle(zones.length > 1 ? "All lights" : "Lights");
     if (zones.length <= 1 && !p.custom_zones) return h + this.devices(ids, names);
     for (const z of zones) {
       const items = ids.filter((id) => p.lighting[id].zone === z);
-      h += toggle(z, items, z) + this.devices(items, names);
+      h += toggle(z, z) + this.devices(items, names);
     }
     return h;
   }
@@ -9244,7 +10035,13 @@ class Controls {
       let status = row.status;
       if (status === "Assigned")
         status = offline(this.state(row.id)) ? "Check connection" : "Ready";
-      return line(row.id.startsWith("fan.") ? "fan" : "bulb", row.id, status + " · " + row.area);
+      const device = this.d.devices[row.id];
+      const original = device?.original_name;
+      const detail =
+        original && original !== device.name
+          ? status + " · " + row.area + " · " + original
+          : status + " · " + row.area;
+      return line(row.id.startsWith("fan.") ? "fan" : "bulb", row.id, detail);
     };
     let body =
       help(
@@ -9354,6 +10151,7 @@ class Sheets {
         return d.controls && !!this.review;
       case "via":
         return !!d.catalog[arg] && !!page?.av?.destinations?.[arg]?.length;
+      case "playingInfo":
       case "pick":
       case "sources":
       case "keyboard":
@@ -9394,6 +10192,23 @@ class Sheets {
     const [kind] = panel;
     if (["nav", "room", "destination", "lights", "readings"].includes(kind))
       return this.navigationPanelView(panel) ?? this.unavailable();
+    if (kind === "playingInfo") {
+      const m = this.media(panel[1]);
+      return [
+        "Now Playing",
+        '<div class="full-title">' +
+          (this.mark(m.active) || "") +
+          "<strong>" +
+          esc(m.title || m.app || m.name) +
+          "</strong>" +
+          esc(
+            [m.app, m.name, m.playing ? "Playing" : m.paused ? "Paused" : ""]
+              .filter(Boolean)
+              .join(" · "),
+          ) +
+          "</div>",
+      ];
+    }
     if (["pick", "via", "sources", "remote", "keyboard", "confirm", "recovery"].includes(kind))
       return this.entertainmentPanelView(panel) ?? this.unavailable();
     if (["review", "active", "recent", "security"].includes(kind))
@@ -9531,7 +10346,8 @@ class Sheets {
                   ),
               ),
             ) +
-            (this.media(k).dest ? this.footer(k, true) : ""),
+            (this.media(k).dest ? this.footer(k, true) : "") +
+            this.preferencesView(),
         ];
       case "remote":
         return [this.media(k).name || "Entertainment", this.remote(k)];
@@ -9590,49 +10406,10 @@ class Sheets {
       case "active":
         if (!d.showActive) break;
         return ["What’s On", this.active()];
-      case "recent": {
-        const recent = Object.entries(d.events)
-          .filter(([id, e]) => Date.now() - Date.parse(e.time) < sec.max_age_hours * 3600000)
-          .sort((a, b) => b[1].time.localeCompare(a[1].time));
-        return [
-          "Recent activity",
-          list(
-            join(recent, ([id, e]) =>
-              line(
-                "history",
-                sec.labels[id] || this.attr(id).friendly_name || cap(id.split(".")[1]),
-                this.statusLabel(
-                  sec.types[Object.keys(sec.groups).find((key) => sec.groups[key].includes(id))],
-                  e.state,
-                ) +
-                  " · " +
-                  formatTime(e.time),
-              ),
-            ),
-          ) || help("No confirmed changes in the past " + sec.max_age_hours + " hours."),
-        ];
-      }
+      case "recent":
+        return ["Recent activity", this.recentView(k || "all")];
       case "security":
-        return [
-          groups[k]?.[0] || cap(k),
-          list(
-            join(
-              [...sec.groups[k]].sort((a, b) => this.level(b) - this.level(a)),
-              (id) => {
-                const s = this.state(id),
-                  flag = s === "on",
-                  label = this.statusLabel(sec.types[k], s);
-                return line(
-                  groups[k]?.[1],
-                  sec.labels[id] || this.attr(id).friendly_name || cap(id.split(".")[1]),
-                  label + (d.events[id] ? " · " + formatTime(d.events[id].time) : ""),
-                  "",
-                  flag ? "peach" : "",
-                );
-              },
-            ),
-          ),
-        ];
+        return [groups[k]?.[0] || cap(k), this.sensorView(sec, k)];
     }
   }
 
@@ -9828,6 +10605,16 @@ class Sheets {
       kind = this.stack.at(-1),
       [title, content] = this.describe(kind);
     let y = preserve ? this.$(".body")?.scrollTop || 0 : kind.scroll || 0;
+    // Preserve the first in-view record when an alert is inserted above it.
+    const anchor =
+      preserve && y > 0 && ["security", "recent"].includes(kind[0])
+        ? [...dialog.querySelectorAll("[data-sensor]")].find(
+            (node) =>
+              node.getBoundingClientRect().bottom >
+              this.$(".body").getBoundingClientRect().top + 55,
+          )
+        : null;
+    const offset = anchor?.getBoundingClientRect().top;
     const opened = new Set([...dialog.querySelectorAll("details[open]")].map((x) => x.dataset.run));
     const back = this.stack.length > 1 ? B("back", I("back", 22), "round", "Back") : "";
     const handle = '<div class="grab"><i></i></div>',
@@ -9857,6 +10644,12 @@ class Sheets {
     if (kind[0] === "calendar" && !this.options?.preview) this.attachCalendar(body);
     body.classList.toggle("scrollable", body.scrollHeight > body.clientHeight + 1);
     body.scrollTop = y;
+    if (anchor) {
+      const current = body.querySelector(
+        '[data-sensor="' + CSS.escape(anchor.dataset.sensor) + '"]',
+      );
+      if (current) body.scrollTop += current.getBoundingClientRect().top - offset;
+    }
     if (this.$(".hourly")) {
       const el = this.$(".hourly");
       el.scrollLeft = scrollX || 0;
@@ -9889,7 +10682,17 @@ class Sheets {
   async open(parts) {
     if (Object.keys(this.starting).length) this.request++;
     if (this.stack.length) this.stack.at(-1).scroll = this.$(".body")?.scrollTop;
-    if (this.stack.at(-1)?.[0] === parts[0]) this.stack.pop();
+    const prior = this.stack.at(-1);
+    if (prior?.[0] === parts[0]) {
+      this.stack.pop();
+      if (["recent", "atmosphere"].includes(parts[0])) {
+        const first = parts[0] === "recent" ? "all" : "climate";
+        parts.positions = prior.positions || new Map();
+        parts.positions.set(prior[1] || first, prior.scroll);
+        parts.scroll = parts.positions.get(parts[1] || first) || 0;
+      }
+      if (prior[1] === parts[1]) parts.hours = prior.hours;
+    }
     if (["remote", "pick", "sources"].includes(parts[0])) {
       const at = this.stack.findIndex((x) => x[0] === parts[0] && x[1] === parts[1]);
       if (at !== -1) this.stack.splice(at);
@@ -9912,6 +10715,7 @@ class Sheets {
     this.$("#scene").inert = true;
     if (["climateRoom", "floorPlot"].includes(parts[0])) return this.loadOverlay(parts);
     this.draw();
+    if (parts[0] === "recent") this.loadActivity();
     if (parts[0] === "keyboard") this.$("#keys")?.focus({ preventScroll: true });
     if (parts[0] === "trend") return this.loadTrend(parts);
     if (parts[0] === "history") {
@@ -9978,6 +10782,17 @@ class Actions {
       d = this.d;
     if (kind === "retry") return this.sync();
     if (!d) return;
+    if (kind === "period") {
+      const parts = this.stack.at(-1);
+      if (
+        !parts ||
+        !["climateRoom", "floorPlot", "trend"].includes(parts[0]) ||
+        ![24, 72, 168, 720].includes(+k)
+      )
+        return;
+      parts.hours = +k;
+      return parts[0] === "trend" ? this.loadTrend(parts) : this.loadOverlay(parts);
+    }
     if (kind === "trace") {
       const panel = this.stack.at(-1);
       if (!panel) return;
@@ -10205,7 +11020,16 @@ class Actions {
         if (this.starting[k]?.action === a || this.starting[k]?.label === "off") return;
         const request = ++this.request;
         this.hide();
-        this.starting[k] = { id: request, label: arg, action: a };
+        const launchId = Array.from(crypto.getRandomValues(new Uint8Array(12)), (n) =>
+          n.toString(16).padStart(2, "0"),
+        ).join("");
+        const job = (this.starting[k] = { id: request, label: arg, action: a });
+        const timer = setTimeout(() => {
+          if (this.starting[k] === job) {
+            job.details = true;
+            this.queue();
+          }
+        }, 3000);
         this.queue();
         const eligible = () =>
           this.request === request &&
@@ -10218,6 +11042,7 @@ class Actions {
           await this.service("start_activity", {
             room: k,
             activity: arg,
+            launch_id: launchId,
             via: via || "auto",
             ...(confirmed ? { confirm_game: true } : {}),
           });
@@ -10226,9 +11051,18 @@ class Actions {
             (["apple", "google", "cast", "airplay", "live"].includes(arg) || d.catalog[arg])
           ) {
             // HA can deliver the state packet just after the service result.
-            for (let i = 0; i < 10 && eligible() && (!this.media(k).dest || this.d.pending[k]); i++)
+            for (
+              let i = 0;
+              i < 10 &&
+              eligible() &&
+              (!this.media(k).dest ||
+                this.d.pending[k] ||
+                this.d.pages[k].av.launchId !== launchId);
+              i++
+            )
               await new Promise((r) => setTimeout(r, 85));
-            if (eligible() && this.media(k).dest) this.open(["remote", k]);
+            if (eligible() && this.media(k).dest && this.d.pages[k].av.launchId === launchId)
+              this.open(["remote", k]);
           }
         } catch (err) {
           if (eligible()) {
@@ -10236,6 +11070,7 @@ class Actions {
             this.open(["recovery", k]);
           } else if (this.request === request) this.say("Check Devices or Execution History.");
         } finally {
+          clearTimeout(timer);
           if (this.starting[k]?.id === request) delete this.starting[k];
           this.queue();
         }
@@ -10270,6 +11105,7 @@ class Actions {
       }
       case "key": {
         if (!d.controls || this.media(k).dest !== arg || this.media(k).pending) return;
+        this.feedback(a, via, via === "home" && this.homeKey?.room === k);
         if (arg === "apple" && via === "home") {
           if (this.homeKey?.room === k && this.homeKey.sheet === this.stack.at(-1)) {
             clearTimeout(this.homeKey.timer);
@@ -10315,6 +11151,7 @@ class Actions {
       case "channel": {
         const number = kind === "tune" ? this.$("#channel").value : arg;
         if (!/^\d{1,4}([.-]\d{1,3})?$/.test(number)) return this.say("Use a channel such as 2-1");
+        this.feedback(a, "channel");
         const top = this.stack.at(-1);
         await this.service("remote", { room: k, player: "live", command: "channel", number });
         if (number !== this.tuned[k]?.current)
@@ -10327,13 +11164,428 @@ class Actions {
         const x = d.pages.apps.items[+k];
         if (x.path) {
           if (this.options?.preview) return this.say("Local shortcut · " + x.path);
-          if (/^\/[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*\/?$/.test(x.path))
-            window.location.assign(x.path);
+          if (/^\/[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*\/?$/.test(x.path)) {
+            this.depart();
+            history.pushState(null, "", x.path);
+            window.dispatchEvent(
+              new CustomEvent("location-changed", { detail: { replace: false } }),
+            );
+          }
           return;
         }
         return this.open([x.sheet]);
       }
     }
+  }
+}
+
+
+// src/preferences.js
+/** Store only page IDs, a departure timestamp and the local feedback choice.
+ * Scope to HA user, dashboard and browser. A blocked storage API is harmless.
+ */
+class Preferences {
+  preference(name, value) {
+    if (!this.scope) return;
+    const key = this.scope + name;
+    try {
+      if (value === undefined) return JSON.parse(localStorage.getItem(key));
+      if (value === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      /* Private browsing may disable storage. */
+    }
+  }
+
+  depart() {
+    if (!this.d || this.leftAt) return;
+    this.leftAt = Date.now();
+    this.preference("resume", { page: this.page, last: this.last, at: this.leftAt });
+    this.request++;
+    this.hide();
+  }
+
+  resume(d, fresh) {
+    const route = location.hash.replace(/^#(?:ensemble-)?/, "");
+    const shortcut = d.order.includes(route) ? route : this.options?.start;
+    const saved = this.preference("resume");
+    const minutes = d.resumeMinutes ?? 30;
+    const within =
+      saved && (minutes === -1 || (minutes > 0 && Date.now() - saved.at < minutes * 60000));
+    const prior = fresh ? (within ? saved : {}) : this;
+    const page = fresh && d.order.includes(shortcut) ? shortcut : prior.page;
+    this.page = d.order.includes(page) ? page : d.home;
+    this.last = [this.page, prior.last, d.home, ...d.order].find(
+      (k) => d.order.includes(k) && d.pages[k].area,
+    );
+    this.leftAt = 0;
+    this.hapticChoice = this.preference("haptic") ?? "default";
+  }
+
+  watchVisibility() {
+    this.visibility = () => {
+      if (document.hidden) return this.depart();
+      if (this.d && this.leftAt) {
+        this.resume(this.d, true);
+        this.queue();
+      }
+    };
+    this.onLeave = () => this.depart();
+    document.addEventListener("visibilitychange", this.visibility);
+    window.addEventListener("pagehide", this.onLeave);
+    window.addEventListener("pageshow", this.visibility);
+    this.relativeTimer = setInterval(() => {
+      if (this.stack.at(-1)?.[0] === "security") this.queue();
+    }, 30000);
+  }
+
+  unwatchVisibility() {
+    document.removeEventListener("visibilitychange", this.visibility);
+    window.removeEventListener("pagehide", this.onLeave);
+    window.removeEventListener("pageshow", this.visibility);
+    clearInterval(this.relativeTimer);
+  }
+
+  preferencesView() {
+    return (
+      section("Remote preferences") +
+      '<label class="line preference">Haptic feedback<select aria-label="Haptic feedback" id="hapticChoice">' +
+      join(
+        ["default", "on", "off"],
+        (v) =>
+          '<option value="' +
+          v +
+          '" ' +
+          (this.hapticChoice === v ? "selected" : "") +
+          ">" +
+          cap(v) +
+          (v === "default" ? (this.d.haptics ? " (On)" : " (Off)") : "") +
+          "</option>",
+      ) +
+      "</select></label>"
+    );
+  }
+
+  /** Acknowledge a local gesture, independently of eventual device success.
+   * Delegate haptics to HA so platform vibration preferences take priority.
+   */
+  feedback(key, command, twice = false) {
+    const arrow = ["up", "left", "ok", "right", "down"].indexOf(command);
+    const button =
+      arrow >= 0
+        ? this.$(".pad")?.children[arrow]
+        : Array.from(this.shadowRoot.querySelectorAll("#sheet [data-a]")).find(
+            (el) => el.dataset.a === key,
+          );
+    if (button) {
+      button.classList.remove("pulse", "twice");
+      button.classList.add(twice ? "twice" : "pulse");
+      clearTimeout(button.flash);
+      button.flash = setTimeout(() => button.classList.remove("pulse", "twice"), twice ? 300 : 150);
+    }
+    const enabled =
+      this.hapticChoice === "on" || (this.hapticChoice === "default" && this.d.haptics);
+    if (!enabled || this.options?.preview) return;
+    // The first tap has already produced a pulse. A double Home adds only one.
+    this.dispatchEvent(
+      new CustomEvent("haptic", {
+        detail: (arrow >= 0 && command !== "ok") || command === "channel" ? "selection" : "light",
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  }
+}
+
+
+// src/light_gestures.js
+/** Keep each requested fill independent of stale HA snapshots during a command. */
+class LightGestures {
+  requestedLevel(key, reported) {
+    return this.adjustments?.get(key)?.value ?? reported;
+  }
+
+  paintLevel(input, value) {
+    input.value = String(value);
+    const face = input.closest(".fill");
+    face.style.setProperty("--v", value + "%");
+    face.classList.toggle("engaged", value > 0);
+  }
+
+  trackLevel({ face, input, vertical }, event) {
+    const box = face.getBoundingClientRect();
+    const fraction = vertical
+      ? (box.bottom - event.clientY) / box.height
+      : (event.clientX - box.left) / box.width;
+    const value = Math.max(+input.min, Math.min(100, Math.round(fraction * 100)));
+    this.paintLevel(input, value);
+    return value;
+  }
+
+  async commitLevel(input, value) {
+    const key = input.dataset.range;
+    const [kind, target, zone] = key.split(":");
+    const changes = (this.adjustments ??= new Map());
+    const job = { value };
+    changes.set(key, job);
+    const command =
+      kind === "mix"
+        ? {
+            room: target,
+            operation: "dim",
+            level: value,
+            ...(zone ? { zone: decodeURIComponent(zone) } : {}),
+          }
+        : { device: target, operation: "device", level: value };
+    try {
+      // The integration waits for physical confirmation. Do not race the final state packet.
+      await this.service("set_lighting", command);
+      for (let i = 0; i < 8 && changes.get(key) === job && this.d; i++) {
+        if (this.levelMatches(command)) break;
+        await new Promise((resolve) => setTimeout(resolve, 80));
+      }
+    } catch (error) {
+      if (changes.get(key) === job) this.say(error.message || "Could not adjust brightness");
+    } finally {
+      if (changes.get(key) === job) {
+        changes.delete(key);
+        this.queue();
+      }
+    }
+  }
+
+  levelMatches(cmd) {
+    if (cmd.device) return Math.abs(this.level(cmd.device) - cmd.level) <= 2;
+    const lights = this.d.pages[cmd.room]?.lighting || {};
+    const active = Object.keys(lights).filter(
+      (id) => lights[id].dim && (!cmd.zone || lights[id].zone === cmd.zone),
+    );
+    return Math.abs(Math.max(0, ...active.map((id) => this.level(id))) - cmd.level) <= 2;
+  }
+}
+
+
+// src/inspector.js
+/** Shared hourly chart for room climate, floor comparisons and air quality.
+ * Values stay at Recorder precision until they reach a label. No interpolation
+ * is performed across recording gaps, even while inspecting a trace.
+ */
+class Inspector {
+  rangeHours(parts, kind) {
+    const settings = this.d.pages.apps.atmosphere || {};
+    const hours = { "24h": 24, "72h": 72, "7d": 168, "30d": 720 };
+    const fallback = { comparison: 168, air_quality: 24, climate: settings.history_hours || 72 };
+    return parts.hours || hours[settings.chart_ranges?.[kind]] || fallback[kind];
+  }
+
+  rangeButtons(hours) {
+    const options = [24, 72, 168, 720];
+    if (!options.includes(hours)) options.push(hours);
+    return (
+      '<div class="studyRange">' +
+      join(
+        options.sort((a, b) => a - b),
+        (n) =>
+          B(
+            "period:" + n,
+            n >= 168 && n % 24 === 0 ? n / 24 + "D" : n + "H",
+            n === hours ? "selected" : "",
+          ),
+      ) +
+      "</div>"
+    );
+  }
+
+  historyChart(panel, rows, series, unit, hours, particles = false) {
+    const points = rows.map((line, i) => (panel.hidden?.has(i) ? [] : line));
+    const all = points.flat();
+    if (!all.length) return help("No recorded history available for this selection.");
+    const hour = 3600000,
+      times = [...new Set(all.map((p) => p.t))].sort((a, b) => a - b);
+    const first = times[0],
+      last = times.at(-1);
+    const values = all.map((p) => p.y);
+    const min = Math.min(...values),
+      max = Math.max(...values);
+    const step = Math.max(
+      particles ? 0.1 : 1,
+      Math.ceil(((max - min) / 4) * (particles ? 10 : 1)) / (particles ? 10 : 1),
+    );
+    const low = Math.floor((max + min) / 2 / step) * step - 2 * step;
+    const count = Math.max(4, Math.ceil((max - low) / step));
+    const x = (t) => (first === last ? 180 : 42 + (278 * (t - first)) / (last - first));
+    const y = (v) => 166 - (154 * (v - low)) / (step * count);
+    const colors = series.map((trace, i) => this.traceColor(trace, i));
+    const label = (a, b, text, anchor = "end") =>
+      '<text x="' + a + '" y="' + b + '" text-anchor="' + anchor + '">' + esc(text) + "</text>";
+    let grid = "";
+    for (let i = 0; i <= count; i++) {
+      const tick = low + i * step,
+        py = y(tick);
+      grid +=
+        '<path d="M42 ' +
+        py +
+        ' H320" stroke="#ffffff20"/>' +
+        label(
+          35,
+          py + 4,
+          this.measurement(tick, particles) + (unit.startsWith("°") || unit === "%" ? unit : ""),
+        );
+    }
+    const date = (t) =>
+      new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    const ticks =
+      first === last ? [first] : [0, 1, 2, 3].map((n) => first + ((last - first) * n) / 3);
+    for (const [i, t] of ticks.entries()) {
+      const text =
+        last - first < 48 * hour
+          ? new Date(t).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })
+          : date(t);
+      grid += label(x(t), 186, text, !i ? "start" : i === 3 ? "end" : "middle");
+    }
+    const paths = join(points, (line, i) => {
+      const chunks = [];
+      for (const [j, p] of line.entries()) {
+        if (!j || p.t - line[j - 1].t > hour * 1.5) chunks.push([]);
+        chunks.at(-1).push(p);
+      }
+      return join(chunks, (segment) => {
+        const d = join(
+          segment,
+          (p, j) => (j ? "L" : "M") + x(p.t).toFixed(2) + " " + y(p.y).toFixed(2),
+        );
+        if (segment.length === 1)
+          return (
+            '<circle cx="' +
+            x(segment[0].t) +
+            '" cy="' +
+            y(segment[0].y) +
+            '" r="2.6" fill="' +
+            colors[i] +
+            '"/>'
+          );
+        const shade =
+          points.length === 1
+            ? '<path d="' +
+              d +
+              "L" +
+              x(segment.at(-1).t) +
+              " 166H" +
+              x(segment[0].t) +
+              'Z" fill="url(#goldFade)"/>'
+            : "";
+        return (
+          shade +
+          '<path d="' +
+          d +
+          '" stroke-width="2" stroke="' +
+          colors[i] +
+          '" ' +
+          (series[i].outside ? 'stroke-dasharray="5 4"' : "") +
+          "/>"
+        );
+      });
+    });
+    const coverage =
+      times.length < hours - 1
+        ? times.length + " of " + hours + " hours"
+        : hours >= 168
+          ? "Past " + hours / 24 + " days"
+          : "Past " + hours + " hours";
+    const title = date(first) + (date(first) !== date(last) ? " – " + date(last) : "");
+    panel.chart = { x, y, first, last, times, colors, points, series, particles, unit };
+    return (
+      '<div class="studyGraph atmo-chart"><div class="studyHead"><span>' +
+      esc(title) +
+      '</span><span class="coverage">' +
+      esc([unit, coverage].filter(Boolean).join(" · ")) +
+      "</span></div>" +
+      '<svg class="chartArea" tabindex="0" role="img" aria-label="Hourly history. Tap, drag or use arrow keys to inspect." viewBox="0 0 336 196" fill="none"><defs><linearGradient id="goldFade" x2="0" y2="1"><stop stop-color="#ffda93" stop-opacity=".2"/><stop offset="1" stop-color="#ffda93" stop-opacity=".01"/></linearGradient></defs>' +
+      grid +
+      paths +
+      '<g class="cursor"></g></svg></div>'
+    );
+  }
+
+  inspectPoint(svg, chart, time) {
+    const { x, y, points, series, colors, unit, particles } = chart;
+    const header = svg.parentElement.querySelector(".studyHead");
+    let dots = '<path d="M' + x(time) + ' 10V166" stroke="#ffffff90"/>';
+    let text = "";
+    for (const [i, line] of points.entries()) {
+      const point = line.find((p) => p.t === time);
+      if (!point) continue;
+      dots +=
+        '<circle cx="' +
+        x(time) +
+        '" cy="' +
+        y(point.y) +
+        '" r="7" fill="' +
+        colors[i] +
+        '" fill-opacity=".22"/><circle cx="' +
+        x(time) +
+        '" cy="' +
+        y(point.y) +
+        '" r="4" fill="' +
+        colors[i] +
+        '" stroke="#29292b"/>';
+      text +=
+        '<span style="color:' +
+        colors[i] +
+        '">' +
+        esc(
+          (points.length > 2 ? series[i].names.join(" / ") + " " : "") +
+            this.measurement(point.y, particles) +
+            unit,
+        ) +
+        "</span>";
+    }
+    svg.querySelector(".cursor").innerHTML = dots;
+    header.innerHTML =
+      "<span>" +
+      esc(
+        new Date(time).toLocaleString(undefined, {
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+        }),
+      ) +
+      '</span><div class="points">' +
+      text +
+      "</div>";
+    chart.time = time;
+  }
+
+  /** Delegate once. A drag on the graph must never turn into a room swipe. */
+  bindChart(root) {
+    const move = (e) => {
+      const svg = e.target.closest(".chartArea"),
+        chart = this.stack.at(-1)?.chart;
+      if (!svg || !chart) return;
+      if (e.type === "pointerdown") svg.setPointerCapture(e.pointerId);
+      else if (!svg.hasPointerCapture(e.pointerId)) return;
+      const px = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()).x;
+      const nearest = chart.times.reduce((a, t) =>
+        Math.abs(chart.x(t) - px) < Math.abs(chart.x(a) - px) ? t : a,
+      );
+      this.inspectPoint(svg, chart, nearest);
+    };
+    root.addEventListener("pointerdown", move);
+    root.addEventListener("pointermove", move);
+    root.addEventListener("keydown", (e) => {
+      if (!e.target.matches(".chartArea") || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+      const chart = this.stack.at(-1)?.chart;
+      if (!chart) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const index =
+        chart.times.indexOf(chart.time ?? chart.last) + (e.key === "ArrowLeft" ? -1 : 1);
+      this.inspectPoint(
+        e.target,
+        chart,
+        chart.times[Math.max(0, Math.min(index, chart.times.length - 1))],
+      );
+    });
   }
 }
 
@@ -10368,6 +11620,7 @@ class Gestures {
     )
       return;
     if (g.sheet) {
+      if (down && g.sheet[0] === "playingInfo") return this.act("back");
       const top = g.sheet[0] === "nav";
       if (top === down) return;
       if (matchMedia("(prefers-reduced-motion:reduce)").matches) return this.hide();
@@ -10392,6 +11645,7 @@ class Gestures {
   /** Register each input path once. Pointer cancellation hands native scrolling to touchend. */
   bind() {
     this.bindControls(this.shadowRoot);
+    this.bindChart(this.shadowRoot);
     this.bindKeyboard(this.shadowRoot);
     this.bindPointerStart(this.shadowRoot);
     this.bindPointerEnd(this.shadowRoot);
@@ -10429,10 +11683,16 @@ class Gestures {
       if (x.id === "stationNumber") this.channelDraft = x.value;
       if (x.id === "stationName") this.nameDraft = x.value;
       if (x.id === "channel") this.digits = x.value;
+      if (x.closest(".fill")) this.paintLevel(x, Number(x.value));
       if (x.dataset.range) x.style.setProperty("--pct", x.value + "%");
     });
     root.addEventListener("change", (e) => {
       const x = e.target;
+      if (x.id === "hapticChoice") {
+        this.hapticChoice = x.value;
+        this.preference("haptic", x.value === "default" ? null : x.value);
+        return;
+      }
       if (x.dataset.filter) {
         this.filters[x.dataset.filter] = x.value;
         this.draw(true);
@@ -10456,15 +11716,7 @@ class Gestures {
           });
           return;
         }
-        this.service(
-          "set_lighting",
-          cmd === "mix"
-            ? { room: k, operation: "dim", level, ...(z ? { zone: decodeURIComponent(z) } : {}) }
-            : { device: k, operation: "device", level },
-        ).catch((err) => {
-          this.say(err.message || "Could not adjust brightness");
-          this.queue();
-        });
+        this.commitLevel(x, level);
       }
     });
   }
@@ -10535,7 +11787,7 @@ class Gestures {
         this.exit ||
         !e.isPrimary ||
         e.button !== 0 ||
-        e.target.closest("input:not([data-range]),select,.chips,.hourly,details")
+        e.target.closest("input:not([data-range]),select,.chips,.hourly,details,.chartArea")
       )
         return;
       this.block = 0;
@@ -10547,6 +11799,12 @@ class Gestures {
         pad: e.target.closest("[data-pad]")?.dataset.pad,
         el: e.target.closest("button") || e.target,
       };
+      const face = e.target.closest(".fill");
+      if (face && !e.target.closest(".details")) {
+        const input = face.querySelector("input[data-range]");
+        // A dormant group has a toggle but cannot start a set of dimmers by dragging.
+        this.g.fill = { face, input, vertical: face.classList.contains("demo-fill") };
+      }
       if (this.g.pad) {
         if (this.g.el.disabled) {
           this.g = null;
@@ -10572,7 +11830,17 @@ class Gestures {
       if (!g || e.pointerId !== g.id) return;
       const dx = e.clientX - g.x,
         dy = e.clientY - g.y;
-      if (Math.hypot(dx, dy) < 10) return;
+      if (Math.hypot(dx, dy) < 9 && !g.axis) return;
+      if (g.fill) {
+        g.axis ??= Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+        if (g.axis === (g.fill.vertical ? "y" : "x")) {
+          clearTimeout(this.hold);
+          if (!g.levelDrag) g.fill.face.setPointerCapture(g.id);
+          g.levelDrag = true;
+          if (g.fill.input) this.trackLevel(g.fill, e);
+          return;
+        }
+      }
       clearTimeout(this.hold);
       if (g.range) {
         if (Math.abs(dy) > Math.abs(dx)) this.canceledRange = g.range;
@@ -10592,6 +11860,7 @@ class Gestures {
             g.count++;
             this.block = Date.now() + 360;
             try {
+              this.feedback("", g.dir);
               await this.service("remote", { room: g.pad, player: g.player, command: g.dir });
             } catch {
               this.say("Check the player in Devices");
@@ -10611,6 +11880,10 @@ class Gestures {
       }
     });
     root.addEventListener("pointercancel", () => {
+      if (this.g?.levelDrag) {
+        this.touch = null;
+        this.queue();
+      }
       if (this.g?.range) this.canceledRange = this.g.range;
       this.g = null;
       clearTimeout(this.hold);
@@ -10626,6 +11899,14 @@ class Gestures {
         dy = e.clientY - g.y,
         h = Math.abs(dx) > Math.abs(dy) * 1.1;
       this.touch = null;
+      if (g.levelDrag) {
+        this.block = Date.now() + 300;
+        if (g.fill.input && g.fill.face.isConnected) {
+          const value = this.trackLevel(g.fill, e);
+          this.commitLevel(g.fill.input, value);
+        }
+        return;
+      }
       if (g.range) {
         if (h || Math.abs(dy) < 10) return;
         this.canceledRange = g.range;
@@ -10653,12 +11934,20 @@ class Gestures {
       (e) => {
         this.touch = null;
         if (e.touches.length !== 1) {
+          if (this.g?.levelDrag) {
+            this.touch = null;
+            this.queue();
+          }
           if (this.g?.range) this.canceledRange = this.g.range;
           this.g = null;
           clearTimeout(this.hold);
           return;
         }
-        if (!this.d || e.target.closest("input:not([data-range]),select,[data-pad],.chips")) return;
+        if (
+          !this.d ||
+          e.target.closest("input:not([data-range]),select,[data-pad],.chips,.chartArea")
+        )
+          return;
         const t = e.touches[0];
         this.touch = this.g || this.gesture(t.clientX, t.clientY, e.target);
       },
@@ -10725,6 +12014,9 @@ for (const feature of [
   Controls,
   Sheets,
   Actions,
+  Preferences,
+  LightGestures,
+  Inspector,
   Gestures,
 ]) {
   const descriptors = Object.getOwnPropertyDescriptors(feature.prototype);

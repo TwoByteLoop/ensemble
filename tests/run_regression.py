@@ -76,7 +76,14 @@ def main() -> int:
         DEMO_OUTPUT=str(demo),
         requires="Area profile and signed-in UI",
     )
-    for suite in ("behavior", "visual", "gestures", "configurable_ui", "household_ui"):
+    for suite in (
+        "behavior",
+        "visual",
+        "gestures",
+        "configurable_ui",
+        "household_ui",
+        "release_ui",
+    ):
         run(
             "Area " + suite,
             BROWSER,

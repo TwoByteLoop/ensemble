@@ -53,6 +53,7 @@ class Transport extends HTMLElement {
 
   /** Track the height available below the host toolbar. */
   connectedCallback() {
+    this.watchVisibility();
     this.size = () => {
       const top = Math.max(0, this.getBoundingClientRect().top);
       this.style.setProperty("--available", Math.max(180, window.innerHeight - top) + "px");
@@ -66,6 +67,8 @@ class Transport extends HTMLElement {
 
   /** Release external observers even when Lovelace keeps the card instance. */
   disconnectedCallback() {
+    this.depart();
+    this.unwatchVisibility();
     this.cleanup();
     this.ro?.disconnect();
     window.removeEventListener("resize", this.size);
@@ -74,6 +77,10 @@ class Transport extends HTMLElement {
   /** Invalidate asynchronous replies, resolve pending callers and forget the previous user. */
   cleanup() {
     this.epoch++;
+    this.adjustments?.clear();
+    this.activity = null;
+    this.scope = null;
+    this.leftAt = 0;
     this.profileDraft = this.profileStatus = null;
     this.request++;
     clearInterval(this.poll);
@@ -135,6 +142,8 @@ class Transport extends HTMLElement {
   /** Subscribe first and retain polling as a recovery path. */
   connect() {
     this.cleanup();
+    if (this.h.user?.id)
+      this.scope = "ensemble:" + this.h.user.id + ":" + location.pathname.split("/")[1] + ":";
     const e = this.epoch;
     this.conn = this.h.connection;
     this.ready = () => this.sync();
@@ -215,20 +224,13 @@ class Transport extends HTMLElement {
             d.appearance.font === "serif" ? "Georgia,serif" : "Arial,sans-serif",
           );
         else this.style.removeProperty("--font");
-        const route = location.hash.replace(/^#(?:ensemble-)?/, "");
-        const home = this.options?.start || route;
-        this.page = d.order.includes(this.page)
-          ? this.page
-          : d.order.includes(home)
-            ? home
-            : d.order.includes(d.home)
-              ? d.home
-              : d.order[0];
-        this.last =
-          this.page && d.pages[this.page].area ? this.page : d.order.find((k) => d.pages[k].area);
+        this.resume(d, !this.d);
+        this.activity = null;
+        this.adjustments?.clear();
         for (const k of d.order) this.photo(k, this.photoGeneration);
       }
       this.d = d;
+      this.collectActivity(d);
       this.reconcilePanels();
       this.watch = d.watch;
       if (this.stack.at(-1)?.[0] === "history" && d.admin) await this.fetchHistory();
@@ -247,6 +249,7 @@ class Transport extends HTMLElement {
       this.plot = null;
       this.plotRequest++;
       this.watch = [];
+      this.activity = null;
       this.d = null;
       this.releasePhotos();
       return false;

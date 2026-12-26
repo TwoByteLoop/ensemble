@@ -8,6 +8,8 @@ ensemble:
     title_size_px: 0
   navigation:
     home: mainstay
+    # Minutes away before returning home. Use 0 for home or -1 to always resume.
+    resume_minutes: 30
     swipe_order:
     - mainstay
     - retreat
@@ -16,6 +18,9 @@ ensemble:
     - rooms
     - apps
     - security
+  # Default on this profile. Each user can override it in Devices.
+  feedback:
+    haptics: false
   weather: weather.demo_home
   on_off_only:
   - light.demo_relay_1

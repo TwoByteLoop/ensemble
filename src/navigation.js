@@ -27,9 +27,11 @@ class Navigation {
       meta =
         '<span class="note">' +
         this.areas().length +
-        " areas · " +
-        this.floors().length +
-        " floors</span>";
+        " areas" +
+        (this.physicalFloors()
+          ? " · " + this.physicalFloors() + (this.physicalFloors() === 1 ? " floor" : " floors")
+          : "") +
+        "</span>";
       body = this.directory();
     } else {
       if (k === "security") {
@@ -236,5 +238,6 @@ class Navigation {
     if (this.d.pages[k].area) this.last = k;
     this.page = k;
     this.paint(i === j ? 0 : dir || Math.sign(j - i));
+    if (k === "security") this.loadActivity();
   }
 }

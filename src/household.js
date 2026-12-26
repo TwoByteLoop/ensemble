@@ -103,17 +103,30 @@ class Household {
           "</div>"
         : "";
     if (!hasAir && !hasClimate) return help("No visible readings are assigned to these areas.");
-    if (!air && rows.filter((r) => r.compare && r.temp).length >= 2)
-      html += list(
-        line(
-          "activity",
-          this.chartSource("compare").title,
-          app.comparison_days + " days",
-          "trend:compare",
-          "gold",
-        ),
+    // Reserve one column per supported metric for the entire tab. Missing
+    // values never shift a reading into a neighbouring column.
+    const idsFor = (row, field) => {
+      if (air) return [app.air[row.name]?.[field]];
+      return field === "dew" ? [row.temp, row.humidity] : [row[field]];
+    };
+    const metrics = air ? ["CO₂", "VOC", "PM2.5"] : ["temp", "humidity", "dew"];
+    const fields = metrics.filter((field) => rows.some((row) => idsFor(row, field).every(Boolean)));
+    const labels = { temp: "Temp", humidity: "RH", dew: "Dew", "PM2.5": "PM₂.₅" };
+    const cell = (row, field) => {
+      const ids = idsFor(row, field);
+      let value = "—";
+      if (ids.every(Boolean)) {
+        const raw = ids.map((id) => this.state(id));
+        if (raw.some((v) => offline(v))) value = "N/A";
+        else if (air) value = this.measurement(raw[0], field === "PM2.5");
+        else value = this.currentMetric(ids);
+      }
+      const unit = air ? this.attr(ids[0]).unit_of_measurement || "" : "";
+      return (
+        '<span aria-label="' + esc(field + " " + value + " " + unit) + '">' + esc(value) + "</span>"
       );
-    for (const [index, g] of app.climate.entries()) {
+    };
+    for (const g of app.climate) {
       const items = g.rows.filter((row) => (air ? app.air[row.name] : row.temp || row.humidity));
       if (!items.length) continue;
       const compare =
@@ -121,33 +134,34 @@ class Household {
           ? B("floorPlot:" + encodeURIComponent(g.name), "Compare", "text-action")
           : "";
       html +=
-        section(
-          g.name,
-          compare + (air ? "<small>CO₂　 PM₂.₅　 AQI</small>" : "<small>Temp.　 Humidity</small>"),
+        section(g.name, compare) +
+        '<div class="metric-list" style="--cols:' +
+        fields.length +
+        '">' +
+        '<div class="metric-grid metrics-head"><strong>Room</strong>' +
+        join(fields, (k) => "<span>" + esc(labels[k] || k) + "</span>") +
+        "</div>" +
+        join(items, (row) =>
+          B(
+            air ? "airRoom:" + row.area : this.roomRoute(row),
+            "<strong>" +
+              esc(row.name) +
+              (app.air[row.name] && !air ? I("wave", 14) : "") +
+              "</strong>" +
+              join(fields, (k) => cell(row, k)),
+            "metric-grid",
+          ),
         ) +
-        list(
-          join(items, (row) => {
-            const sensors = app.air[row.name];
-            const labels = air
-              ? ["CO₂", "PM2.5", "AQI"]
-                  .filter((k) => sensors[k])
-                  .map((k) => this.state(sensors[k]) || "—")
-              : [row.temp, row.humidity].filter(Boolean).map((id) => this.value(id));
-            return B(
-              air ? "airRoom:" + row.area : this.roomRoute(row),
-              "<strong>" +
-                esc(row.name) +
-                (sensors && !air ? I("wave", 15) : "") +
-                "</strong><span>" +
-                esc(labels.join(" · ")) +
-                "</span>" +
-                I("next", 15),
-              "atmo-row",
-            );
-          }),
-        );
+        "</div>";
     }
-    return html;
+    return (
+      html +
+      help(
+        air
+          ? "CO₂ in ppm · PM₂.₅ in µg/m³ · VOC in device units"
+          : "RH is relative humidity. Dew is the calculated dew point.",
+      )
+    );
   }
 
   airDetails(row) {
@@ -225,7 +239,7 @@ class Household {
       metrics,
       fields,
       series: [...series.values()],
-      hours: app.atmosphere.history_hours,
+      hours: this.rangeHours(parts, floor ? "comparison" : "climate"),
     };
   }
 
@@ -235,6 +249,8 @@ class Household {
     const plan = this.overlayPlan(parts),
       ids = [...new Set(plan.series.flatMap((s) => s.ids))];
     parts.identity = JSON.stringify(plan);
+    const request = (parts.request = (parts.request || 0) + 1);
+    parts.failed = false;
     parts.until = Date.now();
     parts.data = null;
     this.draw();
@@ -247,7 +263,7 @@ class Household {
         types: ["mean"],
         start_time: new Date(parts.until - plan.hours * 3600000).toISOString(),
       });
-      if (!this.stack.includes(parts)) return;
+      if (!this.stack.includes(parts) || request !== parts.request) return;
       parts.data = plan.series.map(({ ids: [t, rh] }) => {
         const humidity = new Map((result[rh] || []).map((p) => [p.start, p.mean]));
         return (result[t] || [])
@@ -258,6 +274,7 @@ class Household {
           .filter((p) => Number.isFinite(p.t) && Number.isFinite(p.y));
       });
     } catch {
+      if (request !== parts.request) return;
       parts.data = [];
       parts.failed = true;
     }
@@ -270,7 +287,7 @@ class Household {
     if (!rh) return this.value(t);
     const f = this.isFahrenheit(t);
     const dew = dewPoint(parseFloat(this.state(t)), parseFloat(this.state(rh)), f);
-    return dew === null ? "—" : dew.toFixed(1) + (f ? "°F" : "°C");
+    return dew === null ? "—" : this.measurement(dew) + (f ? "°F" : "°C");
   }
 
   overlayView(parts) {
@@ -281,8 +298,7 @@ class Household {
     const tabs = join(plan.metrics, (m) =>
       B(kind + ":" + key + ":" + m, esc(plan.fields[m]), m === plan.metric ? "selected" : ""),
     );
-    let html =
-      '<div class="atmo-tabs">' + tabs + "</div>" + section("Past " + plan.hours + " hours");
+    let html = '<div class="atmo-tabs">' + tabs + "</div>" + this.rangeButtons(plan.hours);
     if (parts.identity !== JSON.stringify(plan))
       return [plan.title, help("Sources changed. Reopen this chart.")];
     if (!parts.data) html += help("Loading history…");
@@ -314,7 +330,7 @@ class Household {
       ];
       html +=
         '<div class="atmo-metrics">' +
-        join(stats, ([label, value]) => txt(value.toFixed(1), label)) +
+        join(stats, ([label, value]) => txt(this.measurement(value), label)) +
         "</div>";
     }
     if (row && this.d.pages.apps.air[row.name])
@@ -330,51 +346,8 @@ class Household {
     return series.outside ? "#88caff" : traceColors[index % traceColors.length];
   }
   overlayChart(plan, parts) {
-    const series = parts.data.map((points, i) => (parts.hidden?.has(i) ? [] : points));
-    const values = series.flatMap((points) => points.map((p) => p.y));
-    if (values.length < 2) return help("No recorded history available for this selection.");
-    const lo = values.reduce((a, b) => Math.min(a, b)),
-      hi = values.reduce((a, b) => Math.max(a, b)),
-      span = plan.hours * 3600000;
-    const x = (t) => (((t - parts.until + span) / span) * 300 + 10).toFixed(2);
-    const y = (v) => (hi === lo ? 69 : (120 - ((v - lo) / (hi - lo)) * 102).toFixed(2));
-    let shapes = join([18, 52, 86, 120], (n) => '<path d="M10 ' + n + 'H310" stroke="#ffffff20"/>');
-    for (const [i, points] of series.entries()) {
-      const s = plan.series[i];
-      const d = join(
-        points,
-        (point, j) =>
-          (!j || point.t - points[j - 1].t > 5400000 ? "M" : "L") +
-          x(point.t) +
-          " " +
-          y(point.y) +
-          " ",
-      );
-      shapes +=
-        '<path d="' +
-        d +
-        '" stroke-width="1.8" stroke="' +
-        this.traceColor(s, i) +
-        '" ' +
-        (s.outside ? 'stroke-dasharray="4 3"' : "") +
-        "/>";
-    }
     const unit =
       plan.metric === "humidity" ? "%" : this.isFahrenheit(plan.series[0].ids[0]) ? "°F" : "°C";
-    return (
-      '<div class="atmo-chart"><div>' +
-      hi.toFixed(1) +
-      unit +
-      '</div><svg role="img" aria-label="' +
-      plan.fields[plan.metric] +
-      ' history" viewBox="0 0 320 140" fill="none">' +
-      shapes +
-      "</svg><div>" +
-      lo.toFixed(1) +
-      unit +
-      " · " +
-      plan.hours +
-      "h ago<span>Now</span></div></div>"
-    );
+    return this.historyChart(parts, parts.data, plan.series, unit, plan.hours);
   }
 }

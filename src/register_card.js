@@ -16,6 +16,9 @@ for (const feature of [
   Controls,
   Sheets,
   Actions,
+  Preferences,
+  LightGestures,
+  Inspector,
   Gestures,
 ]) {
   const descriptors = Object.getOwnPropertyDescriptors(feature.prototype);

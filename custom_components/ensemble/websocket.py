@@ -138,6 +138,9 @@ def attach_av(rt, access, key: str, a, s, data):
     }
     if key in rt.pending and access.allowed("activities", rt.pending[key][1]):
         data["pending"][key] = rt.pending[key][1]
+        av["stage"] = getattr(rt.pending[key][0], "stage", "")
+    if key in getattr(rt, "launch_ids", {}):
+        av["launchId"] = rt.launch_ids[key]
     if key in rt.selected and access.allowed("activities", rt.selected[key]):
         data["selected"][key] = rt.selected[key]
 
@@ -187,6 +190,11 @@ def add_security(src, s, data, access, rt) -> None:
     visible = {e for ids in s["groups"].values() for e in ids}
     s["labels"] = {k: v for k, v in src["labels"].items() if k in visible}
     s["max_age_hours"] = src["max_age_hours"]
+    s["locations"] = {
+        eid: area
+        for eid, area in src.get("locations", {}).items()
+        if eid in visible and access.area(area)
+    }
     data["events"] = {k: v for k, v in rt.contacts.items() if k in visible}
 
 
@@ -303,6 +311,8 @@ def navigation_snapshot(rt, access: Access) -> Snapshot:
         if nav["home"] in access.pages
         else next(iter(access.pages), None),
         "dock": [k for k in nav["dock"] if k == "home" or k in access.pages],
+        "resumeMinutes": nav.get("resume_minutes", 30),
+        "haptics": cfg.get("feedback", {}).get("haptics", False),
         "homeLabel": nav["home_label"],
         "homeIcon": nav["home_icon"],
         "icons": {a: i for a, i in cfg["rooms"]["icons"].items() if a in visible_areas},
@@ -346,6 +356,9 @@ def navigation_snapshot(rt, access: Access) -> Snapshot:
             for f in cfg["rooms"]["floor_order"]
             if any(v["floor"] == f for v in directory.values())
         ]
+    if not access.admin:
+        for device in devices.values():
+            device.pop("original_name", None)
     if access.admin:
         data["inactive"] = cfg.get("inactive", [])
     return data
@@ -383,6 +396,15 @@ def populate_pages(rt, access: Access, data: Snapshot) -> None:
         security_page := data["pages"].get("security")
     ) and "occupancy" in security_page["groups"]:
         security_page["types"]["occupancy"] = "occupancy"
+        for area in rt.occupancy.groups:
+            eid = "@occupancy/" + area
+            if eid in security_page["groups"]["occupancy"]:
+                security_page["locations"][eid] = area
+    if security_page:
+        security_page["areaInfo"] = {
+            aid: cfg.get("directory", {}).get(aid, {})
+            for aid in set(security_page["locations"].values())
+        }
 
 
 def finalize_snapshot(cfg: Profile, data: Snapshot) -> None:

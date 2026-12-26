@@ -34,6 +34,14 @@ with sync_playwright() as p:
 
         assert inspect("ui.d.admin") is admin
         assert inspect("ui.d.discovery")
+        activity = inspect("ui.h.callWS({type:'ensemble/activity'})")
+        contact = inspect("ui.d.pages.security.groups.windows[0]")
+        history = [e["state"] for e in activity["rows"] if e["id"] == contact]
+        assert history[:3] == ["off", "off", "on"], history
+        assert inspect("Object.values(ui.d.devices).some(x=>x.original_name)") is admin
+        print(
+            "PASS authenticated Recorder history, gaps and original label permissions"
+        )
         for key in inspect("ui.d.order"):
             inspect("ui.go(" + json.dumps(key) + ")")
             assert inspect("ui.$('h1').textContent===ui.d.pages[ui.page].title")

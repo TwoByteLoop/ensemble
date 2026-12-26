@@ -50,9 +50,23 @@ const mock = {
     return new Response(new Blob([bytes], { type: "image/webp" }));
   },
   async callWS(msg) {
+    if (msg.type === "ensemble/activity") {
+      const sec = d.pages.security;
+      const rows = Object.values(sec.groups).flatMap((ids, index) =>
+        ids.length
+          ? ["on", "off"].map((state, j) => ({
+              id: ids[0],
+              state,
+              time: new Date(Date.now() - (index * 5 + 3 - j) * 600000).toISOString(),
+            }))
+          : [],
+      );
+      return { rows };
+    }
     if (msg.type === "ensemble/history") return historyRows;
     if (["history/history_during_period", "recorder/statistics_during_period"].includes(msg.type)) {
-      const count = msg.period === "day" ? 90 : 72;
+      const count =
+        msg.period === "day" ? 90 : Math.round((Date.now() - Date.parse(msg.start_time)) / 3600000);
       return Object.fromEntries(
         (msg.statistic_ids || msg.entity_ids).map((id, j) => [
           id,
@@ -136,7 +150,7 @@ const mock = {
             d.discovery && x && level ? Math.max(x.min, Math.min(level, x.max)) : level,
           );
         } else if (d.devices[device]?.kind === "light")
-          light(device, states[device].state === "on" ? 0 : 100);
+          light(device, states[device].state === "on" ? 0 : "native");
         else item(device, states[device].state === "on" ? "off" : "on");
         for (const [k, p] of Object.entries(d.pages))
           if (p.lighting?.[device]) {
@@ -149,9 +163,7 @@ const mock = {
         );
         const off =
           operation === "off" ||
-          (operation === "toggle" &&
-            (d.moods[room] ||
-              ids.some((x) => scene.lighting[x].starter && states[x].state === "on")));
+          (operation === "toggle" && ids.some((x) => states[x].state === "on"));
         const preset = scene.presets.includes(operation);
         if (preset && d.moods[room] === operation) {
           Object.assign(states, saved[room]);
@@ -229,8 +241,10 @@ const mock = {
           media_title: sampleShows[activity] || d.catalog[activity]?.[0] || "",
         });
       }
+      a.launchId = data.launch_id;
       d.selected[room] = dest;
     } else if (action === "power_off") {
+      delete a.launchId;
       delete activeJobs[room];
       delete d.pending[room];
       delete d.selected[room];

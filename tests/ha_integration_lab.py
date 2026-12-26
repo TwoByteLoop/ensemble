@@ -1190,7 +1190,7 @@ async def verify_commands(a, act, admin, calls, hass, reject, rt, sent, slow):
     await reject(act("start_activity", room="atrium", activity="google"))
     await act("start_activity", room="loft", activity="apple")
     await act("start_activity", room="atrium", activity="apple")
-    await reject(t)
+    await t  # Supersession completes quietly, with a cancellation trace.
     assert any(r["outcome"] == "cancelled" for r in rt.history)
     await reject(act("start_activity", room="atrium", activity="youtube", via="google"))
     assert rt.history[0]["outcome"] == "timeout"

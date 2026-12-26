@@ -7,6 +7,17 @@ class Actions {
       d = this.d;
     if (kind === "retry") return this.sync();
     if (!d) return;
+    if (kind === "period") {
+      const parts = this.stack.at(-1);
+      if (
+        !parts ||
+        !["climateRoom", "floorPlot", "trend"].includes(parts[0]) ||
+        ![24, 72, 168, 720].includes(+k)
+      )
+        return;
+      parts.hours = +k;
+      return parts[0] === "trend" ? this.loadTrend(parts) : this.loadOverlay(parts);
+    }
     if (kind === "trace") {
       const panel = this.stack.at(-1);
       if (!panel) return;
@@ -234,7 +245,16 @@ class Actions {
         if (this.starting[k]?.action === a || this.starting[k]?.label === "off") return;
         const request = ++this.request;
         this.hide();
-        this.starting[k] = { id: request, label: arg, action: a };
+        const launchId = Array.from(crypto.getRandomValues(new Uint8Array(12)), (n) =>
+          n.toString(16).padStart(2, "0"),
+        ).join("");
+        const job = (this.starting[k] = { id: request, label: arg, action: a });
+        const timer = setTimeout(() => {
+          if (this.starting[k] === job) {
+            job.details = true;
+            this.queue();
+          }
+        }, 3000);
         this.queue();
         const eligible = () =>
           this.request === request &&
@@ -247,6 +267,7 @@ class Actions {
           await this.service("start_activity", {
             room: k,
             activity: arg,
+            launch_id: launchId,
             via: via || "auto",
             ...(confirmed ? { confirm_game: true } : {}),
           });
@@ -255,9 +276,18 @@ class Actions {
             (["apple", "google", "cast", "airplay", "live"].includes(arg) || d.catalog[arg])
           ) {
             // HA can deliver the state packet just after the service result.
-            for (let i = 0; i < 10 && eligible() && (!this.media(k).dest || this.d.pending[k]); i++)
+            for (
+              let i = 0;
+              i < 10 &&
+              eligible() &&
+              (!this.media(k).dest ||
+                this.d.pending[k] ||
+                this.d.pages[k].av.launchId !== launchId);
+              i++
+            )
               await new Promise((r) => setTimeout(r, 85));
-            if (eligible() && this.media(k).dest) this.open(["remote", k]);
+            if (eligible() && this.media(k).dest && this.d.pages[k].av.launchId === launchId)
+              this.open(["remote", k]);
           }
         } catch (err) {
           if (eligible()) {
@@ -265,6 +295,7 @@ class Actions {
             this.open(["recovery", k]);
           } else if (this.request === request) this.say("Check Devices or Execution History.");
         } finally {
+          clearTimeout(timer);
           if (this.starting[k]?.id === request) delete this.starting[k];
           this.queue();
         }
@@ -299,6 +330,7 @@ class Actions {
       }
       case "key": {
         if (!d.controls || this.media(k).dest !== arg || this.media(k).pending) return;
+        this.feedback(a, via, via === "home" && this.homeKey?.room === k);
         if (arg === "apple" && via === "home") {
           if (this.homeKey?.room === k && this.homeKey.sheet === this.stack.at(-1)) {
             clearTimeout(this.homeKey.timer);
@@ -344,6 +376,7 @@ class Actions {
       case "channel": {
         const number = kind === "tune" ? this.$("#channel").value : arg;
         if (!/^\d{1,4}([.-]\d{1,3})?$/.test(number)) return this.say("Use a channel such as 2-1");
+        this.feedback(a, "channel");
         const top = this.stack.at(-1);
         await this.service("remote", { room: k, player: "live", command: "channel", number });
         if (number !== this.tuned[k]?.current)
@@ -356,8 +389,13 @@ class Actions {
         const x = d.pages.apps.items[+k];
         if (x.path) {
           if (this.options?.preview) return this.say("Local shortcut · " + x.path);
-          if (/^\/[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*\/?$/.test(x.path))
-            window.location.assign(x.path);
+          if (/^\/[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*\/?$/.test(x.path)) {
+            this.depart();
+            history.pushState(null, "", x.path);
+            window.dispatchEvent(
+              new CustomEvent("location-changed", { detail: { replace: false } }),
+            );
+          }
           return;
         }
         return this.open([x.sheet]);

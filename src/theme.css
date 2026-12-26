@@ -6207,3 +6207,560 @@ button.mini {
   letter-spacing: 0;
   opacity: 0.76;
 }
+#scene .quick.light.demo-fill {
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(135deg, #36302bdd, #261f1eea);
+  border-color: #ffe2a553;
+}
+#scene .quick.demo-fill::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: var(--v);
+  z-index: -1;
+  background: linear-gradient(175deg, #ffe4ac, #edc682);
+  border-top: 1px solid #fff0cb;
+}
+#scene .quick.demo-fill .big {
+  padding: 10px 14px;
+  justify-content: space-between;
+}
+#scene .quick.demo-fill .big strong {
+  color: #352615;
+  text-shadow: none;
+  margin-bottom: 0;
+}
+#scene .quick.demo-fill .utility-top {
+  margin-top: 1px;
+}
+#sheet .body .ribbon,
+#sheet .body .device.row {
+  border: none;
+  padding: 0;
+  margin: 0;
+  box-shadow: inset 0 0 0 1px #ffffff10;
+  background: linear-gradient(115deg, #ffffff11, #ffffff0a);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 16px;
+  min-height: 55px;
+}
+#sheet .body .ribbon {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px 0 16px;
+}
+#sheet .body .ribbon + .ribbon {
+  margin-top: 21px;
+}
+#sheet .body .ribbon h3 {
+  font-size: 14px;
+  margin: 0;
+  letter-spacing: 1.4px;
+}
+#sheet .body .ribbon .text-action {
+  font-size: 14px;
+  padding: 0;
+}
+#sheet .body .ribbon + .list {
+  margin: 8px 0 0;
+  padding: 0;
+  border: none;
+  display: grid;
+  gap: 7px;
+  box-shadow: none;
+  background: none;
+  border-radius: 0;
+}
+#sheet .body .device.row .devbtn {
+  padding: 9px 13px;
+  margin: 0;
+  min-height: 55px;
+  position: relative;
+  gap: 11px;
+}
+#sheet .body .device.row:not(.engaged)::before {
+  display: none;
+}
+#sheet .body .engaged::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--v);
+  height: auto;
+  background: linear-gradient(95deg, #8d6439, #a57a49);
+  z-index: -1;
+  border-right: 1px solid #fdd38b99;
+}
+#sheet .body .engaged.ribbon::before {
+  background: linear-gradient(95deg, #f8d594, #ffe3ae);
+}
+#sheet .body .engaged.ribbon h3 {
+  color: #3e2c17;
+}
+#sheet .body .fill-row.engaged .disc {
+  background: #ffe4ac;
+  color: #503819;
+}
+#sheet .body .fill-row .devbtn:after {
+  content: "";
+  position: absolute;
+  right: 16px;
+  top: calc(50% - 7px);
+  height: 14px;
+  width: 3px;
+  border-radius: 3px;
+  background: #ffffff38;
+}
+#scene .quick.light.demo-fill::after {
+  content: "";
+  height: 3px;
+  width: 26px;
+  border-radius: 3px;
+  position: absolute;
+  left: calc(50% - 13px);
+  bottom: calc(var(--v) - 8px);
+  background: #64461e65;
+}
+#scene .quick.demo-fill .big {
+  padding-bottom: 11px;
+}
+#scene .quick.demo-fill .big strong {
+  font-size: 18px;
+}
+#sheet .body .device.row.engaged::before {
+  background: linear-gradient(103deg, #75512d, #89643b);
+  border-right-color: #efc98387;
+}
+#sheet .body .fill-row .devbtn::after {
+  display: none;
+}
+#sheet .body .fill-row.engaged::after,
+#sheet .body .ribbon.engaged::after {
+  content: "";
+  height: 18px;
+  width: 3px;
+  border-radius: 12px;
+  position: absolute;
+  left: calc(var(--v) - 7px);
+  top: calc(50% - 9px);
+  background: #ffdfa1a8;
+}
+#sheet .body .ribbon.engaged::after {
+  background: #68411460;
+}
+#sheet .body .device.row .devbtn {
+  gap: 0px;
+}
+#sheet .body .list .fill-row:not(.engaged) .devbtn .label {
+  color: #ebe8e5;
+}
+/* The face handles touch. Keep the native range focusable for keyboards. */
+.fill {
+  position: relative;
+}
+.fill input[data-range] {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 0;
+  margin: 0 !important;
+  pointer-events: none;
+}
+.fill:has(input:focus-visible) {
+  outline: 2px solid var(--gold);
+  outline-offset: -3px;
+}
+#sheet .fill,
+#sheet .fill button {
+  touch-action: pan-y;
+}
+#scene .quick.light.demo-fill,
+#scene .demo-fill .big {
+  touch-action: none;
+}
+#scene .quick.demo-fill:not(.engaged) .big strong {
+  color: inherit;
+}
+#scene .quick.demo-fill:not(.engaged)::before,
+#scene .quick.demo-fill:not(.engaged)::after {
+  display: none;
+}
+#scene .quick.demo-fill.engaged .big strong,
+#sheet .engaged.ribbon .group-label,
+#sheet .engaged.ribbon .text-action {
+  color: #fffaf3;
+  text-shadow: 0 1px 3px #120f0ace;
+}
+#sheet .body .ribbon {
+  padding: 0;
+}
+#sheet .ribbon button.group-toggle {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 55px;
+  padding: 0 14px;
+  text-align: left;
+  gap: 6px;
+  background: transparent;
+  border: 0;
+}
+#sheet .group-label {
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  font-size: 14px;
+}
+#sheet .ribbon .text-action {
+  white-space: nowrap;
+}
+#sheet .device.fill-row .disc {
+  margin-right: 10px;
+}
+#sheet .fill-row .label {
+  flex: 1;
+}
+#sheet .fill-row::after,
+#sheet .ribbon::after,
+#scene .quick.demo-fill::after {
+  pointer-events: none;
+}
+#sheet .fill .devbtn {
+  background: none;
+  border: 0;
+}
+.directory .chips[hidden] {
+  display: none;
+}
+.studyRange {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: rgba(0, 0, 0, 0.17);
+  border-radius: 15px;
+  box-shadow: inset 0 0 0 1px #ffffff0a;
+  margin: 14px 0 10px;
+}
+.studyRange button {
+  text-align: center;
+  flex: 1;
+  line-height: 32px;
+  font-weight: 550;
+  font-size: 13px;
+  color: #eeece9;
+  border-radius: 11px;
+  letter-spacing: 0.1px;
+}
+.studyRange .selected {
+  color: #ffe0a5;
+  box-shadow: inset 0 0 0 1px #ffda9347;
+  background: #ffda931f;
+}
+.studyGraph {
+  border-radius: 19px;
+  background: linear-gradient(180deg, #ffffff0b, #ffffff05);
+  box-shadow: inset 0 0 0 1px #ffffff11;
+  padding: 14px 11px 11px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.studyGraph svg.chartArea {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+.studyGraph,
+.studyRange {
+  font-variant-numeric: tabular-nums;
+}
+.studyGraph .chartArea text {
+  font:
+    500 11.6px -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  letter-spacing: -0.15px;
+  fill: #d9d6d3;
+}
+.studyHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  line-height: 19px;
+  margin: 0 4px 14px;
+  color: #f6f4f0;
+  font-size: 14px;
+  font-weight: 550;
+  letter-spacing: -0.15px;
+  white-space: nowrap;
+}
+.studyHead .muted {
+  color: #c9c7c3;
+  font-size: 12px;
+  font-weight: 450;
+}
+.studyHead .coverage {
+  color: #ffda93;
+  font-size: 12.5px;
+  font-weight: 450;
+}
+.studyHead .points {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font-size: 14px;
+}
+.studyHead .points span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.studyHead .points i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.studyKey {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 12px 0 1px;
+  color: #e1ded7;
+  line-height: 18px;
+  font-size: 12.5px;
+}
+.studyKey span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.studyKey i {
+  display: block;
+  width: 15px;
+  height: 2px;
+  border-radius: 4px;
+  background: #e3e0d9;
+}
+.studyKey span:first-child i {
+  border-radius: 2px;
+  background: #d5d1c899;
+  width: 4px;
+  height: 14px;
+}
+/* Fixed tab origin, independent scrolling in each view. */
+#sheet:is([data-panel="recent"], [data-panel="atmosphere"]) {
+  height: min(82dvh, 760px);
+}
+#sheet:is([data-panel="recent"], [data-panel="atmosphere"]) .body {
+  flex: 1;
+}
+#sheet:is([data-panel="recent"], [data-panel="atmosphere"]) .atmo-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #2d2d2f;
+  padding: 6px 0 9px;
+  margin: 0 0 12px;
+}
+#sheet[data-panel="recent"] .atmo-tabs {
+  gap: 3px;
+}
+#sheet[data-panel="recent"] .atmo-tabs button {
+  font-size: clamp(10px, 3vw, 14px);
+  padding: 3px;
+  min-width: 0;
+}
+#sheet[data-panel="recent"] .atmo-tabs button:nth-child(3) {
+  flex: 1.45;
+}
+.metric-list {
+  background: #ffffff09;
+  border-radius: 17px;
+  padding: 7px 12px;
+}
+.metric-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(var(--cols), min(14vw, 70px));
+  gap: 3px;
+  width: 100%;
+  align-items: center;
+  text-align: right;
+  min-height: 44px;
+  padding: 5px 0;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(12px, 3.4vw, 15px);
+  border-top: 1px solid #ffffff12;
+}
+.metric-grid strong {
+  text-align: left;
+  overflow-wrap: anywhere;
+  font-weight: 530;
+}
+.metric-grid svg {
+  margin-left: 4px;
+  color: var(--gold);
+  vertical-align: middle;
+}
+.metrics-head {
+  color: var(--gold);
+  font-size: 12px;
+  min-height: 30px;
+  border: none;
+}
+/* Empty regions inside the plot must capture a drag as well as the lines. */
+.studyGraph svg.chartArea * {
+  pointer-events: none;
+}
+.studyGraph svg.chartArea {
+  pointer-events: all;
+  touch-action: none;
+  user-select: none;
+}
+.studyGraph .studyHead,
+.studyGraph .studyHead .points {
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+  opacity: 1;
+}
+.studyGraph .studyHead span {
+  float: none;
+}
+.studyGraph .studyHead .points {
+  font-size: 12px;
+}
+.studyRange button {
+  min-height: 36px;
+}
+#sheet .preference {
+  justify-content: space-between;
+  gap: 8px;
+}
+#sheet .preference select {
+  color: var(--gold);
+  background: #383838;
+  border: 0;
+  border-radius: 12px;
+  padding: 10px;
+}
+#sheet .full-title {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: 1.35;
+}
+#sheet .track {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: flex;
+  align-items: center;
+}
+#sheet .track svg:last-child {
+  margin: 0 0 0 6px;
+}
+@media (min-height: 690px) {
+  #sheet .track > span,
+  .hero .playing strong {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    line-height: 1.12;
+  }
+}
+#sheet .pulse,
+#sheet .twice {
+  color: var(--gold);
+  background-color: #ffda9333;
+  box-shadow: inset 0 0 0 1px #ffda9377;
+  border-radius: 15px;
+}
+#sheet .pad .pulse {
+  filter: drop-shadow(0 0 6px #ffda93);
+  background: none;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #sheet .twice {
+    animation: feedback 0.15s ease-out 2;
+  }
+  @keyframes feedback {
+    from {
+      background-color: #ffda9377;
+    }
+    to {
+      background-color: #ffda9311;
+    }
+  }
+}
+#sheet .engaged.ribbon .group-toggle,
+#scene .demo-fill.engaged .big,
+#scene .demo-fill.engaged .details {
+  mix-blend-mode: difference;
+}
+#scene .demo-fill.engaged .big strong,
+#sheet .engaged.ribbon .group-label,
+#sheet .engaged.ribbon .text-action,
+#scene .demo-fill.engaged .utility-top {
+  color: white;
+  text-shadow: none;
+}
+
+#sheet .ribbon .group-toggle .text-action {
+  position: static;
+  align-self: center;
+  line-height: normal;
+  margin: 0;
+}
+.metric-grid strong svg {
+  display: inline-block;
+}
+/* Keep a short title centered exactly where it was. The disclosure stays
+   outside its text flow and reserves no additional height. */
+#sheet .track {
+  position: relative;
+  line-height: normal;
+}
+#sheet .track > span {
+  line-height: normal;
+  max-width: calc(100% - 64px);
+}
+#sheet .track svg:last-child {
+  position: absolute;
+  right: 3px;
+  opacity: 0.78;
+}
+
+#sheet .full-title {
+  display: grid;
+  gap: 14px;
+  padding: 14px 4px;
+  font-size: 15px;
+}
+#sheet .full-title .wordmark {
+  width: 96px;
+  max-height: 40px;
+}
+#sheet .full-title strong {
+  font-size: 21px;
+}
+
+#sheet [data-sensor]:not(:last-child) .line {
+  border-bottom: 1px solid #ffffff12;
+}

@@ -40,6 +40,7 @@ class Device(TypedDict, total=False):
     kind: str
     area: str
     name: str
+    original_name: str
     floor: str
     control: bool
     on_off_only: bool
@@ -50,6 +51,8 @@ class Snapshot(TypedDict, total=False):
 
     version: str
     revision: str
+    resumeMinutes: int
+    haptics: bool
     pages: dict[str, dict[str, Any]]
     order: list[str]
     devices: dict[str, Device]

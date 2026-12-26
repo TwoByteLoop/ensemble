@@ -59,6 +59,7 @@ def rebuild(hass, cfg, omit, excluded):
     scene_readings.resolve(hass, readings)
     groups = {key: [] for key in GROUPS}
     labels = {}
+    locations = {}
     presence = {}
     air = defaultdict(dict)
     for e in er.async_get(hass).entities.values():
@@ -99,12 +100,17 @@ def rebuild(hass, cfg, omit, excluded):
                 "sensors"
             ].append(e.entity_id)
         elif group:
+            locations[e.entity_id] = area
             groups[group].append(e.entity_id)
             labels[e.entity_id] = (
                 attrs.get("friendly_name") or e.name or e.original_name or e.entity_id
             )
     cfg["security"].update(
-        groups=groups, labels=labels, types=GROUPS, occupancy_sources=presence
+        groups=groups,
+        labels=labels,
+        locations=locations,
+        types=GROUPS,
+        occupancy_sources=presence,
     )
     apps = cfg["apps"]
     apps["air"] = {directory[k]["name"]: v for k, v in air.items()}
@@ -117,8 +123,7 @@ def rebuild(hass, cfg, omit, excluded):
                 dict(
                     name=room["name"],
                     area=key,
-                    compare=room["name"].casefold() == "attic"
-                    or outside in (room["name"], key),
+                    compare=False,
                     outside=outside in (room["name"], key),
                     **sensors,
                 )

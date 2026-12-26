@@ -14,6 +14,7 @@ SCHEMAS = {
     "start_activity": {
         R("room"): slug,
         R("activity"): slug,
+        O("launch_id"): v.Match(r"^[a-f0-9]{24}$"),
         O("confirm_game"): bool,
         O("via", default="auto"): v.In(["auto", "apple", "google"]),
     },
@@ -103,6 +104,7 @@ async def call(
     try:
         with Run(rt, access, ctx, room, action, item) as run:
             run.signal = signal
+            run.launch_id = data.get("launch_id")
             if action == "assign_labels":
                 setup_tools.assign(run, data)
             elif action == "favorite":
@@ -127,7 +129,15 @@ async def call(
                     incoming,
                     data.get("confirm_game", False),
                 )
-    except (TimeoutError, ValueError) as ex:
+    except (HomeAssistantError, TimeoutError) as ex:
+        # The run context has already recorded the cancellation. A normal
+        # supersession must not trigger a HA error banner in the initiating UI.
+        if action == "start_activity" and run.stale and not rt.closed:
+            return
+        if isinstance(ex, TimeoutError):
+            raise HomeAssistantError(str(ex)) from ex
+        raise
+    except ValueError as ex:
         raise HomeAssistantError(str(ex)) from ex
 
 

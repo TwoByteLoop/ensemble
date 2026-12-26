@@ -16,7 +16,7 @@ class Diagnostics {
             join(open, ([g, id]) =>
               line(
                 groups[g]?.[1],
-                sec.labels[id] || this.attr(id).friendly_name || cap(id.split(".")[1]),
+                this.sensorName(sec, id),
                 groups[g]?.[0] || cap(g),
                 "security:" + g,
               ),

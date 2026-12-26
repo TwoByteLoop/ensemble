@@ -203,10 +203,7 @@ def plan_levels(
             )
             for eid, n in active.items()
         }
-    elif op == "off" or (
-        op == "toggle"
-        and (old or any(original[eid] and x["starter"] for eid, x in group.items()))
-    ):
+    elif op == "off" or (op == "toggle" and any(original.values())):
         targets = dict.fromkeys(group, 0)
     else:
         pattern = "starter" if op in ("toggle", "default") else op

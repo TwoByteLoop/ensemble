@@ -75,7 +75,15 @@ async () => {
     [home, "The Mainstay", "Main", "Living Room|Kitchen", "Foyer|Kitchen|Dining Room|Outside"],
     [bedroom, "The Retreat", "Upstairs", "Master Bedroom", "Foyer|Outside"],
     [office, studyName, "Main", "Office", "Foyer|Outside"],
-    [lounge, loungeName, "Basement", "Theater|Billiards|Wet Bar", "Outside|Foyer"],
+    [
+      lounge,
+      loungeName,
+      "Basement",
+      modern && Object.keys(d.pages[lounge].lighting).length === 6
+        ? "Theater|Billiards|Wet Bar|Entry"
+        : "Theater|Billiards|Wet Bar",
+      "Outside|Foyer",
+    ],
   ];
   for (const [key, title, floor, rooms, nearby] of scenes) {
     const scene = d.pages[key];
@@ -464,7 +472,7 @@ async () => {
   await act(modern ? "app:0" : "app:2");
   check(
     "climate groups and per-location chart choices",
-    has("trend:compare") && has(modern ? "climateRoom:kitchen" : "trend:row:0"),
+    has("trend:compare") === !modern && has(modern ? "climateRoom:kitchen" : "trend:row:0"),
   );
   await act("trend:row:0");
   check(
@@ -477,16 +485,24 @@ async () => {
     all('[aria-label="Recorded trend"]').length === 1,
   );
   await act("back");
-  await act("trend:compare");
-  check(
-    "90 day outdoor comparison includes low, mean and high",
-    all('[aria-label="Recorded trend"] path').length === 4 &&
-      $("#sheet").textContent.includes("Mean"),
-  );
+  if (modern) {
+    await act("floorPlot:Main:temp");
+    check(
+      "Floor comparison replaces the fixed pairing",
+      !!$(".chartArea") && !!$(".chartArea path[stroke-dasharray]"),
+    );
+  } else {
+    await act("trend:compare");
+    check(
+      "Legacy outdoor comparison includes low, mean and high",
+      all('[aria-label="Recorded trend"] path').length === 4 &&
+        $("#sheet").textContent.includes("Mean"),
+    );
+  }
   await act("dismiss");
   await act(modern ? "app:0" : "app:3");
   await act("trend:air:0");
-  check("AIR-1 chart has one series", all('[aria-label="Recorded trend"] path').length === 1);
+  check("AIR-1 chart has one series", all('.chartArea path[stroke-width="2"]').length === 1);
   await act("back");
   await act("trend:air:0:1");
   check("selecting a different metric charts that value", ui.chartIndex === 1);

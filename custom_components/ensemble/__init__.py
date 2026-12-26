@@ -18,6 +18,7 @@ from homeassistant.helpers.event import async_call_later, async_track_state_chan
 from homeassistant.helpers.storage import Store
 
 from . import (
+    activity,
     lighting,
     migrations,
     occupancy,
@@ -43,6 +44,7 @@ async def async_setup(hass, config) -> bool:
     )
     hass.http.register_view(websocket.Background(hass))
     hass.http.register_view(profile_api.ProfileView(hass))
+    websocket_api.async_register_command(hass, activity.ws_activity)
     websocket_api.async_register_command(hass, websocket.ws_snapshot)
     websocket_api.async_register_command(hass, websocket.ws_history)
     websocket_api.async_register_command(hass, websocket.ws_subscribe)
@@ -81,6 +83,7 @@ class Runtime:
         self.closed = False
         self.error = ""
         self.pending = {}
+        self.launch_ids = {}
         self.requests = {}
         self.receiver_ready = set()
         self.selected = {}
@@ -229,7 +232,8 @@ class Runtime:
             return
         if k in self.contact_keys:
             self.contacts[k] = {"state": b.state, "time": b.last_changed.isoformat()}
-            self.store.async_delay_save(lambda: dict(self.contacts), 3)
+            if self.config.get("schema_version") != 3:
+                self.store.async_delay_save(lambda: dict(self.contacts), 3)
             self.changed()
 
     async def incoming(
@@ -336,6 +340,7 @@ class Runtime:
             self.requests.clear()
             self.receiver_ready.clear()
             self.selected.clear()
+            self.launch_ids.clear()
             self.moods.clear()
             self.error = ""
             self.revision = revision
@@ -374,7 +379,7 @@ class Runtime:
             for k, v in self.contacts.items()
             if k in active and datetime.fromisoformat(v["time"]) >= cutoff
         }
-        if before[0] != len(self.contacts):
+        if before[0] != len(self.contacts) and config.get("schema_version") != 3:
             self.store.async_delay_save(lambda: dict(self.contacts), 3)
         self.favorites = {
             k: v
@@ -403,7 +408,8 @@ class Runtime:
         for callback_fn in self.timers.values():
             callback_fn()
         self.prune(self.config, self.contact_keys)
-        await self.store.async_save(self.contacts)
+        if self.config.get("schema_version") != 3:
+            await self.store.async_save(self.contacts)
         await self.favorites_store.async_save(self.favorites)
 
 
@@ -411,10 +417,14 @@ async def async_setup_entry(hass, entry) -> bool:
     """Seed a new profile once, restore saved state and attach the frontend."""
     rt = Runtime(hass, entry)
     rt.favorites = await rt.favorites_store.async_load() or {}
-    rt.contacts = await rt.store.async_load() or {}
+
     try:
         await hass.async_add_executor_job(profile_api.initialize, DATA)
         await rt.reload()
+        # Only indexed installations still need the legacy last-change store.
+        if rt.config.get("schema_version") != 3:
+            rt.contacts = {**(await rt.store.async_load() or {}), **rt.contacts}
+            rt.prune(rt.config, rt.contact_keys)
     except (OSError, ValueError) as ex:
         repairs.invalid(hass, str(ex))
         raise ConfigEntryNotReady(str(ex)) from ex

@@ -259,6 +259,25 @@ class Receiver(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.commands), 1)
         self.assertNotIn("select_source", self.commands[0][1])
 
+    async def test_explicit_standby_wake(self):
+        """Allow a configured CEC proxy on request only. Never guess unknown."""
+        self.endpoint["wakeProxy"] = "apple"
+        self.state = "unavailable"
+        self.endpoint["wakeWhenUnavailable"] = False
+        with self.assertRaises(HomeAssistantError):
+            await av.execute(self, "live")
+        self.endpoint["wakeWhenUnavailable"] = True
+        with self.assertRaises(HomeAssistantError):
+            await av.execute(self, "live", incoming=True)
+        self.state = "unknown"
+        with self.assertRaises(HomeAssistantError):
+            await av.execute(self, "live")
+        self.assertFalse(self.commands)
+        self.state = "unavailable"
+        await av.execute(self, "live")
+        self.assertEqual(self.commands[0][0], self.endpoint["appleRemote"])
+        self.assertEqual(self.source, self.endpoint["ports"]["live"])
+
     async def test_unreachable_is_not_off(self):
         for old, policy in [
             ("unavailable", False),

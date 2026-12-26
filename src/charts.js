@@ -158,7 +158,8 @@ class Charts {
     const one = chart.series[this.chartIndex];
     const compare = kind === "compare",
       ids = compare ? chart.series.map((x) => x[1]) : [one[1]];
-    const from = Date.now() - chart.days * 86400000;
+    const hours = kind === "air" ? this.rangeHours(parts, "air_quality") : chart.days * 24;
+    const from = Date.now() - hours * 3600000;
     const seq = ++this.plotRequest;
     this.plot = null;
     this.draw(true);
@@ -212,6 +213,39 @@ class Charts {
           ),
         );
     const shown = compare ? series : [series[this.chartIndex]];
+    if (kind === "air") {
+      const parts = this.stack.at(-1),
+        hours = this.rangeHours(parts, "air_quality");
+      const [metric, id] = shown[0],
+        unit = this.attr(id).unit_of_measurement || "";
+      let html = chips + this.rangeButtons(hours);
+      if (!this.plot) html += help("Loading history…");
+      else if (this.plotFailures) html += help("History unavailable. Check Recorder.");
+      else {
+        html += this.historyChart(
+          parts,
+          this.plot,
+          [{ names: [metric] }],
+          unit,
+          hours,
+          metric === "PM2.5",
+        );
+        const values = this.plot[0].map((p) => p.y);
+        if (values.length)
+          html +=
+            '<div class="atmo-metrics">' +
+            join(
+              [
+                ["Low", Math.min(...values)],
+                ["Average", values.reduce((a, b) => a + b, 0) / values.length],
+                ["High", Math.max(...values)],
+              ],
+              ([label, y]) => txt(this.measurement(y, metric === "PM2.5"), label),
+            ) +
+            "</div>";
+      }
+      return [title, html];
+    }
     const summary = section(
       compare ? days + " days · daily range and mean" : "Past " + days * 24 + " hours",
     );

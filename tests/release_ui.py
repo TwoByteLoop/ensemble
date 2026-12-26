@@ -1,0 +1,159 @@
+"""Exercise 0.11 controls with real browser input against the local example."""
+
+from browser_helpers import OUT, launch, make, sync_playwright
+
+
+def exercise(browser):
+    """Run gesture, history and formatting checks on the supplied area profile."""
+    tab = make(browser, w=390, h=844)
+    js = tab.evaluate
+    errors = []
+    tab.on("pageerror", lambda ex: errors.append(str(ex)))
+    client = tab.context.new_cdp_session(tab)
+
+    def shot(name):
+        tab.screenshot(path=str(OUT / ("review-" + name + ".png")))
+
+    def drag(selector, axis, start, end):
+        tab.wait_for_function("() => !ui.update && !ui.busy")
+        tab.wait_for_timeout(140)
+        control = tab.locator(selector).first
+        control.scroll_into_view_if_needed()
+        box = control.bounding_box()
+        for i in range(8):
+            f = start + (end - start) * i / 7
+            x = box["x"] + box["width"] * (f if axis == "x" else 0.4)
+            y = box["y"] + box["height"] * (f if axis == "y" else 0.5)
+            client.send(
+                "Input.dispatchTouchEvent",
+                {
+                    "type": "touchStart" if not i else "touchMove",
+                    "touchPoints": [{"x": x, "y": y}],
+                },
+            )
+            tab.wait_for_timeout(18)
+        client.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+        tab.wait_for_timeout(365)
+
+    # Release one request, even if the browser receives unrelated state updates.
+    js("ui.go(d.home)")
+    drag("#scene .demo-fill", "y", 0.25, 0.61)
+    assert js(
+        "historyRows.length===1 && Math.abs(ui.groupFill(d.home).level-39)<4 && !ui.stack.length"
+    ), js("historyRows")
+    js("ui.act('light:'+d.home+':off')")
+    js("ui.paint()")
+    drag("#scene .demo-fill", "y", 0.85, 0.15)
+    assert js("!ui.groupFill(d.home).on && historyRows.length===2")
+    js("ui.act('lights:'+d.home)")
+    drag("#sheet .fill-row", "x", 0.13, 0.57)
+    assert js("Math.abs(ui.groupFill(d.home).level-57)<4 && historyRows.length===3")
+    assert js(
+        """!d.pages[d.home].fan || !ui.$('#sheet input[data-range="device:'+d.pages[d.home].fan+'"]')"""
+    )
+    shot("lights")
+    assert js("""async ()=>{
+        const input=ui.$('#sheet .fill-row input'),key=input.dataset.range;
+        const original=mock.callService;
+        let finish;
+        mock.callService=()=>new Promise(resolve=>finish=resolve);
+        const job=ui.commitLevel(input,42);
+        ui.paint();
+        const held=ui.requestedLevel(key,90)===42 && ui.$('#sheet .fill-row input').value==='42';
+        mock.callService=original;
+        finish();
+        await job;
+        return held && !ui.adjustments.size;
+    }""")
+    print(
+        "PASS vertical scene dim, inactive group, horizontal drag from off, delayed feedback"
+    )
+
+    js("ui.go('security')")
+    js("ui.act('recent')")
+    tab.wait_for_function("() => ui.activity.loaded>0")
+    js("ui.draw(true)")
+    assert js("ui.$('.body').querySelectorAll('[data-sensor]').length>=12")
+    shot("recent")
+    for category in ("access", "safety", "occupancy"):
+        js("key=>ui.act('recent:'+key)", category)
+        assert js("ui.stack.length===1 && !!ui.$('[data-sensor]')")
+    js("""()=>{const s=d.pages.security, ids=s.groups.windows;
+        for(const id of ids){item(id,'off');s.labels[id]='Window 1'}
+        item(ids[0],'on');ui.d.pages.security=s;ui.hide();return ui.act('security:windows')}""")
+    assert js("""()=>{const s=ui.d.pages.security;
+      const ids=s.groups.windows;
+      return ui.$('.body').querySelectorAll('[data-sensor]').length===ids.length+1 &&
+        ui.$('[data-sensor]').textContent.includes(s.areaInfo[s.locations[ids[0]]].name) &&
+        ui.securitySummary(s).includes("1 window")}""")
+    shot("window-groups")
+    js("ui.go('rooms')")
+    assert js(
+        "ui.physicalFloors()===3 && ui.areas().some(a=>d.directory[a].floor==='Other')"
+    )
+    print(
+        "PASS contact summary, grouped inventory, three floors and history categories"
+    )
+
+    js("ui.go('apps')")
+    js("ui.act('atmosphere')")
+    y = tab.locator(".atmo-tabs").first.bounding_box()["y"]
+    js("ui.$('.body').scrollTop=122")
+    js("ui.act('atmosphere:air')")
+    assert abs(tab.locator(".atmo-tabs").first.bounding_box()["y"] - y) < 1
+    assert js("""()=>{const air=ui.d.pages.apps.air.Kitchen;item(air['CO₂'],'0');
+      delete air.VOC;item(air['PM2.5'],'3.57');ui.draw();
+      return Array.from(ui.$('[data-a="airRoom:kitchen"]').querySelectorAll("span"),el=>el.textContent).join('|')==='0|—|3.6'
+          &&!ui.$('.metric-list').textContent.includes('AQI')}""")
+    shot("missing-values")
+    js("ui.act('atmosphere:climate')")
+    assert js("ui.$('.body').scrollTop===122")
+    js("ui.act('climateRoom:kitchen:humidity')")
+    assert js("ui.stack.at(-1).data[0].length===72")
+    js("ui.act('period:24')")
+    assert js("ui.stack.at(-1).data[0].length===24")
+    drag(".chartArea", "x", 0.33, 0.71)
+    assert js("!!ui.$('.cursor circle') && ui.stack.length===2")
+    shot("inspection")
+    js("ui.act('back')")
+    assert js("ui.$('.body').scrollTop===122")
+    assert js("""()=>{const p=ui.d.pages.apps.atmosphere;
+        p.chart_ranges={climate:'30d'};return ui.rangeHours([],'climate')===720 &&
+        ui.rangeHours([],'comparison')===168 && ui.rangeHours([],'air_quality')===24}""")
+    print(
+        "PASS stationary tabs, scroll restoration, absent and zero cells, ranges and interactive cursor"
+    )
+
+    assert js("""()=>{ui.go('retreat');ui.go('apps');ui.depart();ui.resume(ui.d,true);
+        if(ui.page!=='apps'||ui.last!=='retreat'||ui.stack.length)return false;
+        const saved=ui.preference('resume'),scope=ui.scope;
+        ui.scope+='second:';ui.resume(ui.d,true);
+        if(ui.page!==d.home)return false;
+        ui.scope=scope;ui.preference('resume',{...saved,at:Date.now()-31*60000});
+        ui.resume(ui.d,true);
+        if(ui.page!==d.home)return false;
+        ui.resume({...ui.d,resumeMinutes:-1},true);
+        return ui.page==='apps'&&ui.last==='retreat'}""")
+    js("ui.go(d.home)")
+    js("""()=>{states[d.pages[d.home].av.apple].attributes.media_title='Long title '.repeat(18);
+        return ui.act('remote:'+d.home)}""")
+    js("ui.act('playingInfo:'+d.home)")
+    assert js("ui.$('.full-title').textContent.includes('Long title '.repeat(18))")
+    shot("full-title")
+    js("ui.act('back')")
+    assert js("!!ui.$('.pad')")
+    assert js("""()=>{let haptic=0; ui.addEventListener('haptic',()=>haptic++);
+      ui.options.preview=false;ui.hapticChoice='default';ui.feedback('','up');
+      if(!ui.$('.pad .pulse')||haptic)return false;
+      ui.hapticChoice='on';ui.feedback('','ok');ui.options.preview=true;return haptic===1}""")
+    assert not errors, errors
+    print(
+        "PASS user scope, return timeout, always resume, Now Playing, back, visual and optional haptic signals"
+    )
+    tab.close()
+
+
+with sync_playwright() as pw:
+    browser = launch(pw)
+    exercise(browser)
+    browser.close()

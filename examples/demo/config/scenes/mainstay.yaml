@@ -75,6 +75,8 @@ ensemble:
       googleRemote: remote.demo_mainstay_google
       channels: []
       wakeProxy: apple
+      # Only enable if HDMI-CEC can wake this display from standby.
+      wakeWhenUnavailable: false
       preferred:
       - apple
       - google

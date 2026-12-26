@@ -75,7 +75,12 @@ def exercise(browser, width, height, touch):
     tab.wait_for_function("() => ui.$('#toast').textContent.includes('Local shortcut')")
     assert tab.url == DEMO_URL
     tab.reload()
-    card.get_by_text("The Mainstay", exact=True).first.wait_for()
+    # Reload is an immediate return. Resume Apps and retain the last scene
+    # without replaying the shortcut, a command or a previously open sheet.
+    card.locator('#dock [data-a="go:apps"].chosen').wait_for()
+    assert tab.evaluate("() => ui.last==='lounge' && !ui.stack.length")
+    card.locator('#dock [data-a="home"]').click()
+    tab.wait_for_function("() => ui.page==='lounge'")
     assert tab.evaluate("() => historyRows.length") == 0
     assert not failures, failures
     tab.close()

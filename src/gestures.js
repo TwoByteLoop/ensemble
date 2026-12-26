@@ -27,6 +27,7 @@ class Gestures {
     )
       return;
     if (g.sheet) {
+      if (down && g.sheet[0] === "playingInfo") return this.act("back");
       const top = g.sheet[0] === "nav";
       if (top === down) return;
       if (matchMedia("(prefers-reduced-motion:reduce)").matches) return this.hide();
@@ -51,6 +52,7 @@ class Gestures {
   /** Register each input path once. Pointer cancellation hands native scrolling to touchend. */
   bind() {
     this.bindControls(this.shadowRoot);
+    this.bindChart(this.shadowRoot);
     this.bindKeyboard(this.shadowRoot);
     this.bindPointerStart(this.shadowRoot);
     this.bindPointerEnd(this.shadowRoot);
@@ -88,10 +90,16 @@ class Gestures {
       if (x.id === "stationNumber") this.channelDraft = x.value;
       if (x.id === "stationName") this.nameDraft = x.value;
       if (x.id === "channel") this.digits = x.value;
+      if (x.closest(".fill")) this.paintLevel(x, Number(x.value));
       if (x.dataset.range) x.style.setProperty("--pct", x.value + "%");
     });
     root.addEventListener("change", (e) => {
       const x = e.target;
+      if (x.id === "hapticChoice") {
+        this.hapticChoice = x.value;
+        this.preference("haptic", x.value === "default" ? null : x.value);
+        return;
+      }
       if (x.dataset.filter) {
         this.filters[x.dataset.filter] = x.value;
         this.draw(true);
@@ -115,15 +123,7 @@ class Gestures {
           });
           return;
         }
-        this.service(
-          "set_lighting",
-          cmd === "mix"
-            ? { room: k, operation: "dim", level, ...(z ? { zone: decodeURIComponent(z) } : {}) }
-            : { device: k, operation: "device", level },
-        ).catch((err) => {
-          this.say(err.message || "Could not adjust brightness");
-          this.queue();
-        });
+        this.commitLevel(x, level);
       }
     });
   }
@@ -194,7 +194,7 @@ class Gestures {
         this.exit ||
         !e.isPrimary ||
         e.button !== 0 ||
-        e.target.closest("input:not([data-range]),select,.chips,.hourly,details")
+        e.target.closest("input:not([data-range]),select,.chips,.hourly,details,.chartArea")
       )
         return;
       this.block = 0;
@@ -206,6 +206,12 @@ class Gestures {
         pad: e.target.closest("[data-pad]")?.dataset.pad,
         el: e.target.closest("button") || e.target,
       };
+      const face = e.target.closest(".fill");
+      if (face && !e.target.closest(".details")) {
+        const input = face.querySelector("input[data-range]");
+        // A dormant group has a toggle but cannot start a set of dimmers by dragging.
+        this.g.fill = { face, input, vertical: face.classList.contains("demo-fill") };
+      }
       if (this.g.pad) {
         if (this.g.el.disabled) {
           this.g = null;
@@ -231,7 +237,17 @@ class Gestures {
       if (!g || e.pointerId !== g.id) return;
       const dx = e.clientX - g.x,
         dy = e.clientY - g.y;
-      if (Math.hypot(dx, dy) < 10) return;
+      if (Math.hypot(dx, dy) < 9 && !g.axis) return;
+      if (g.fill) {
+        g.axis ??= Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+        if (g.axis === (g.fill.vertical ? "y" : "x")) {
+          clearTimeout(this.hold);
+          if (!g.levelDrag) g.fill.face.setPointerCapture(g.id);
+          g.levelDrag = true;
+          if (g.fill.input) this.trackLevel(g.fill, e);
+          return;
+        }
+      }
       clearTimeout(this.hold);
       if (g.range) {
         if (Math.abs(dy) > Math.abs(dx)) this.canceledRange = g.range;
@@ -251,6 +267,7 @@ class Gestures {
             g.count++;
             this.block = Date.now() + 360;
             try {
+              this.feedback("", g.dir);
               await this.service("remote", { room: g.pad, player: g.player, command: g.dir });
             } catch {
               this.say("Check the player in Devices");
@@ -270,6 +287,10 @@ class Gestures {
       }
     });
     root.addEventListener("pointercancel", () => {
+      if (this.g?.levelDrag) {
+        this.touch = null;
+        this.queue();
+      }
       if (this.g?.range) this.canceledRange = this.g.range;
       this.g = null;
       clearTimeout(this.hold);
@@ -285,6 +306,14 @@ class Gestures {
         dy = e.clientY - g.y,
         h = Math.abs(dx) > Math.abs(dy) * 1.1;
       this.touch = null;
+      if (g.levelDrag) {
+        this.block = Date.now() + 300;
+        if (g.fill.input && g.fill.face.isConnected) {
+          const value = this.trackLevel(g.fill, e);
+          this.commitLevel(g.fill.input, value);
+        }
+        return;
+      }
       if (g.range) {
         if (h || Math.abs(dy) < 10) return;
         this.canceledRange = g.range;
@@ -312,12 +341,20 @@ class Gestures {
       (e) => {
         this.touch = null;
         if (e.touches.length !== 1) {
+          if (this.g?.levelDrag) {
+            this.touch = null;
+            this.queue();
+          }
           if (this.g?.range) this.canceledRange = this.g.range;
           this.g = null;
           clearTimeout(this.hold);
           return;
         }
-        if (!this.d || e.target.closest("input:not([data-range]),select,[data-pad],.chips")) return;
+        if (
+          !this.d ||
+          e.target.closest("input:not([data-range]),select,[data-pad],.chips,.chartArea")
+        )
+          return;
         const t = e.touches[0];
         this.touch = this.g || this.gesture(t.clientX, t.clientY, e.target);
       },

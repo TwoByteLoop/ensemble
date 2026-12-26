@@ -43,7 +43,8 @@ class Rooms:
                 "state": after,
                 "time": state.last_changed.isoformat(),
             }
-            rt.store.async_delay_save(lambda: dict(rt.contacts), 3)
+            if rt.config.get("schema_version") != 3:
+                rt.store.async_delay_save(lambda: dict(rt.contacts), 3)
         rt.changed()
 
     def add_to_snapshot(self, data, access, contacts: dict) -> None:

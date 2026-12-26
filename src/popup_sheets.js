@@ -46,6 +46,7 @@ class Sheets {
         return d.controls && !!this.review;
       case "via":
         return !!d.catalog[arg] && !!page?.av?.destinations?.[arg]?.length;
+      case "playingInfo":
       case "pick":
       case "sources":
       case "keyboard":
@@ -86,6 +87,23 @@ class Sheets {
     const [kind] = panel;
     if (["nav", "room", "destination", "lights", "readings"].includes(kind))
       return this.navigationPanelView(panel) ?? this.unavailable();
+    if (kind === "playingInfo") {
+      const m = this.media(panel[1]);
+      return [
+        "Now Playing",
+        '<div class="full-title">' +
+          (this.mark(m.active) || "") +
+          "<strong>" +
+          esc(m.title || m.app || m.name) +
+          "</strong>" +
+          esc(
+            [m.app, m.name, m.playing ? "Playing" : m.paused ? "Paused" : ""]
+              .filter(Boolean)
+              .join(" · "),
+          ) +
+          "</div>",
+      ];
+    }
     if (["pick", "via", "sources", "remote", "keyboard", "confirm", "recovery"].includes(kind))
       return this.entertainmentPanelView(panel) ?? this.unavailable();
     if (["review", "active", "recent", "security"].includes(kind))
@@ -223,7 +241,8 @@ class Sheets {
                   ),
               ),
             ) +
-            (this.media(k).dest ? this.footer(k, true) : ""),
+            (this.media(k).dest ? this.footer(k, true) : "") +
+            this.preferencesView(),
         ];
       case "remote":
         return [this.media(k).name || "Entertainment", this.remote(k)];
@@ -282,49 +301,10 @@ class Sheets {
       case "active":
         if (!d.showActive) break;
         return ["What’s On", this.active()];
-      case "recent": {
-        const recent = Object.entries(d.events)
-          .filter(([id, e]) => Date.now() - Date.parse(e.time) < sec.max_age_hours * 3600000)
-          .sort((a, b) => b[1].time.localeCompare(a[1].time));
-        return [
-          "Recent activity",
-          list(
-            join(recent, ([id, e]) =>
-              line(
-                "history",
-                sec.labels[id] || this.attr(id).friendly_name || cap(id.split(".")[1]),
-                this.statusLabel(
-                  sec.types[Object.keys(sec.groups).find((key) => sec.groups[key].includes(id))],
-                  e.state,
-                ) +
-                  " · " +
-                  formatTime(e.time),
-              ),
-            ),
-          ) || help("No confirmed changes in the past " + sec.max_age_hours + " hours."),
-        ];
-      }
+      case "recent":
+        return ["Recent activity", this.recentView(k || "all")];
       case "security":
-        return [
-          groups[k]?.[0] || cap(k),
-          list(
-            join(
-              [...sec.groups[k]].sort((a, b) => this.level(b) - this.level(a)),
-              (id) => {
-                const s = this.state(id),
-                  flag = s === "on",
-                  label = this.statusLabel(sec.types[k], s);
-                return line(
-                  groups[k]?.[1],
-                  sec.labels[id] || this.attr(id).friendly_name || cap(id.split(".")[1]),
-                  label + (d.events[id] ? " · " + formatTime(d.events[id].time) : ""),
-                  "",
-                  flag ? "peach" : "",
-                );
-              },
-            ),
-          ),
-        ];
+        return [groups[k]?.[0] || cap(k), this.sensorView(sec, k)];
     }
   }
 
@@ -520,6 +500,16 @@ class Sheets {
       kind = this.stack.at(-1),
       [title, content] = this.describe(kind);
     let y = preserve ? this.$(".body")?.scrollTop || 0 : kind.scroll || 0;
+    // Preserve the first in-view record when an alert is inserted above it.
+    const anchor =
+      preserve && y > 0 && ["security", "recent"].includes(kind[0])
+        ? [...dialog.querySelectorAll("[data-sensor]")].find(
+            (node) =>
+              node.getBoundingClientRect().bottom >
+              this.$(".body").getBoundingClientRect().top + 55,
+          )
+        : null;
+    const offset = anchor?.getBoundingClientRect().top;
     const opened = new Set([...dialog.querySelectorAll("details[open]")].map((x) => x.dataset.run));
     const back = this.stack.length > 1 ? B("back", I("back", 22), "round", "Back") : "";
     const handle = '<div class="grab"><i></i></div>',
@@ -549,6 +539,12 @@ class Sheets {
     if (kind[0] === "calendar" && !this.options?.preview) this.attachCalendar(body);
     body.classList.toggle("scrollable", body.scrollHeight > body.clientHeight + 1);
     body.scrollTop = y;
+    if (anchor) {
+      const current = body.querySelector(
+        '[data-sensor="' + CSS.escape(anchor.dataset.sensor) + '"]',
+      );
+      if (current) body.scrollTop += current.getBoundingClientRect().top - offset;
+    }
     if (this.$(".hourly")) {
       const el = this.$(".hourly");
       el.scrollLeft = scrollX || 0;
@@ -581,7 +577,17 @@ class Sheets {
   async open(parts) {
     if (Object.keys(this.starting).length) this.request++;
     if (this.stack.length) this.stack.at(-1).scroll = this.$(".body")?.scrollTop;
-    if (this.stack.at(-1)?.[0] === parts[0]) this.stack.pop();
+    const prior = this.stack.at(-1);
+    if (prior?.[0] === parts[0]) {
+      this.stack.pop();
+      if (["recent", "atmosphere"].includes(parts[0])) {
+        const first = parts[0] === "recent" ? "all" : "climate";
+        parts.positions = prior.positions || new Map();
+        parts.positions.set(prior[1] || first, prior.scroll);
+        parts.scroll = parts.positions.get(parts[1] || first) || 0;
+      }
+      if (prior[1] === parts[1]) parts.hours = prior.hours;
+    }
     if (["remote", "pick", "sources"].includes(parts[0])) {
       const at = this.stack.findIndex((x) => x[0] === parts[0] && x[1] === parts[1]);
       if (at !== -1) this.stack.splice(at);
@@ -604,6 +610,7 @@ class Sheets {
     this.$("#scene").inert = true;
     if (["climateRoom", "floorPlot"].includes(parts[0])) return this.loadOverlay(parts);
     this.draw();
+    if (parts[0] === "recent") this.loadActivity();
     if (parts[0] === "keyboard") this.$("#keys")?.focus({ preventScroll: true });
     if (parts[0] === "trend") return this.loadTrend(parts);
     if (parts[0] === "history") {

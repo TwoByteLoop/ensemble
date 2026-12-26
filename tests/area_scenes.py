@@ -88,7 +88,9 @@ async def check_area_scenes(hass, entry, path):
             "lab",
             obj,
             suggested_object_id=obj,
-            original_name=obj,
+            original_name="Occupancy"
+            if device and attrs.get("device_class") == "occupancy"
+            else attrs.get("friendly_name") or obj.replace("_", " ").title(),
             device_id=device,
         )
         assert e.entity_id == eid
@@ -130,7 +132,9 @@ async def check_area_scenes(hass, entry, path):
                 area,
                 {
                     "supported_color_modes": ["brightness"],
-                    "friendly_name": names[index][n],
+                    "friendly_name": names[index][n]
+                    if n < len(names[index])
+                    else scene["lighting"][eid]["name"],
                 },
             )
         if fan := scene.get("fan"):
@@ -221,6 +225,8 @@ async def check_area_scenes(hass, entry, path):
     if "controls" in extra_fixture:
         entities.async_remove(extra)
         for area, eid, title in extra_fixture["controls"]:
+            if eid in scenes[lounge]["lighting"]:
+                continue
             add(eid, area, {"friendly_name": title, "supported_color_modes": ["onoff"]})
     for i, area in enumerate(areas):
         if (
@@ -432,6 +438,26 @@ async def check_area_scenes(hass, entry, path):
     print(
         "PASS read-only registry audit and per-scene checklist", result.splitlines()[-1]
     )
+    # Entity names can be shorter than the descriptive parent device name.
+    sample = next(iter(scenes[_bed]["lighting"]))
+    prior_name = entities.async_get(sample).name
+    old_state = hass.states.get(sample)
+    entities.async_update_entity(sample, name="Ceiling Lights")
+    hass.states.async_set(
+        sample,
+        "off",
+        {**old_state.attributes, "friendly_name": "Scene Controller Ceiling Lights"},
+    )
+    refresh()
+    assert snap()["devices"][sample]["name"] == "Ceiling Lights"
+    assert (
+        snap()["devices"][sample]["original_name"] == "Scene Controller Ceiling Lights"
+    )
+    assert "original_name" not in snap(viewer)["devices"][sample]
+    entities.async_update_entity(sample, name=prior_name)
+    hass.states.async_set(sample, old_state.state, dict(old_state.attributes))
+    refresh()
+    print("PASS short name, original admin label and stable device ID")
     if output := os.getenv("SNAPSHOT"):
         d = snap()
         states = {
@@ -441,7 +467,17 @@ async def check_area_scenes(hass, entry, path):
         }
         Path(output).write_text(json.dumps({"d": d, "states": states}, default=str))
     if lab.BROWSER:
+        # Use the lab's actual SQLite database, including an unavailable gap.
+        # Query through both signed-in clients after Recorder commits.
         import aiohttp
+        from homeassistant.components.recorder import get_instance
+
+        contact = snap()["pages"]["security"]["groups"]["windows"][0]
+        attrs = dict(hass.states.get(contact).attributes)
+        for sample in ["off", "on", "off", "unavailable", "on", "off"]:
+            hass.states.async_set(contact, sample, attrs)
+            await asyncio.sleep(0.015)
+        await get_instance(hass).async_block_till_done()
 
         base = "http://127.0.0.1:18223"
 
@@ -513,6 +549,43 @@ async def check_area_scenes(hass, entry, path):
     await adjust("off")
     assert not lighting.level(rt, lamp)
     print("PASS native memory, minimum, maximum, zero and explicit off")
+    # A single circuit whose normal default is off must still count as on.
+    key = rt.config["navigation"]["home"]
+    group = scenes[key]["lighting"]
+    other = next(e for e, spec in group.items() if spec["starter"] == 0)
+    await adjust("device", device=other, level=100)
+    await hass.services.async_call(
+        "ensemble",
+        "set_lighting",
+        {"room": key, "operation": "toggle"},
+        blocking=True,
+        context=core.Context(user_id=owner.id),
+    )
+    assert not any(lighting.level(rt, e) for e in group)
+    print("PASS a lone non-default light toggles the entire scene off")
+
+    entry_ids = [
+        e for e, x in scenes[lounge]["lighting"].items() if x["zone"] == "Entry"
+    ]
+    if entry_ids:
+        assert len(entry_ids) == 2
+        await adjust("default", zone="Entry")
+        assert all(lighting.level(rt, e) for e in entry_ids)
+        await adjust("dim", zone="Entry", level=47)
+        levels = [lighting.level(rt, e) for e in entry_ids]
+        assert max(levels) == 47
+        for op in ["calm", "movie"]:
+            await adjust(op)
+            assert levels == [lighting.level(rt, e) for e in entry_ids]
+        await adjust("max")
+        assert all(lighting.level(rt, e) == 100 for e in entry_ids)
+        await adjust("off", zone="Entry")
+        assert all(not lighting.level(rt, e) for e in entry_ids)
+        assert lighting.level(rt, lamp) == 70
+        print(
+            "PASS Entry native on, relative dim, Calm/Movie isolation, Max and scoped off"
+        )
+
     backup = imported["backup"]
     review = await manager.change(rt, owner, b"", backup, None)
     await manager.change(rt, owner, b"", backup, review["token"])

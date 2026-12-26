@@ -29,35 +29,37 @@ class Controls {
               : "Group controls need every listed light labeled and assigned to the correct area."
             : "View only",
         );
-    const toggle = (title, items, z) => {
-      const on = z
-        ? items.some((id) => this.level(id))
-        : d.moods[k] || items.some((id) => this.level(id) && p.lighting[id].starter);
+    const toggle = (title, z) => {
+      const group = this.groupFill(k, z);
       const act =
         (z ? "zlight:" : "light:") +
         k +
         ":" +
-        (on ? "off" : "default") +
+        (group.on ? "off" : "default") +
         (z ? ":" + encodeURIComponent(z) : "");
+      const label = group.ready ? (group.on ? "Turn off" : "Turn on") : "";
       return (
-        section(
-          title,
-          p.complete
-            ? B(
-                act,
-                on ? "Turn off" : "Turn on",
-                "text-action",
-                title + " · " + (on ? "Turn off" : "Turn on"),
-              )
-            : "",
-        ) + this.groupMix(k, false, z)
+        this.fillFace("section", "ribbon", group.level) +
+        B(
+          act,
+          '<span class="group-label">' +
+            esc(title) +
+            '</span><span class="text-action">' +
+            label +
+            "</span>",
+          "group-toggle",
+          title + " " + label,
+          !group.ready,
+        ) +
+        group.slider +
+        "</div>"
       );
     };
-    let h = moods + toggle(zones.length > 1 ? "All lights" : "Lights", ids);
+    let h = moods + toggle(zones.length > 1 ? "All lights" : "Lights");
     if (zones.length <= 1 && !p.custom_zones) return h + this.devices(ids, names);
     for (const z of zones) {
       const items = ids.filter((id) => p.lighting[id].zone === z);
-      h += toggle(z, items, z) + this.devices(items, names);
+      h += toggle(z, z) + this.devices(items, names);
     }
     return h;
   }
@@ -122,7 +124,13 @@ class Controls {
       let status = row.status;
       if (status === "Assigned")
         status = offline(this.state(row.id)) ? "Check connection" : "Ready";
-      return line(row.id.startsWith("fan.") ? "fan" : "bulb", row.id, status + " · " + row.area);
+      const device = this.d.devices[row.id];
+      const original = device?.original_name;
+      const detail =
+        original && original !== device.name
+          ? status + " · " + row.area + " · " + original
+          : status + " · " + row.area;
+      return line(row.id.startsWith("fan.") ? "fan" : "bulb", row.id, detail);
     };
     let body =
       help(

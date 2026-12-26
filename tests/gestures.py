@@ -220,7 +220,7 @@ with sync_playwright() as p:
         js("ui.go(ui.d.home)")
         check(first)
     print("pass first tap after quick navigation, no duplicate actions")
-    group = f'#sheet input[data-range="mix:{first}"]'
+    group = f'#sheet .ribbon:has(input[data-range="mix:{first}"]) .group-toggle'
     at("#dock", -180)
     check(first, "destination")
     before = js("ui.level(Object.keys(ui.d.pages[ui.d.home].lighting)[0])")
@@ -241,7 +241,7 @@ with sync_playwright() as p:
         )
         == before
     )
-    at(f'#scene input[data-range="mix:{first}"]', -180)
+    at("#dock", -180)
     check(first, "destination")
     assert (
         js(

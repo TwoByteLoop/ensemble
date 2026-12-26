@@ -45,19 +45,21 @@ with sync_playwright() as pw:
     shot("humidity")
     panel("floorPlot:Main:dew")
     assert js(
-        "ui.stack.at(-1).data.length>=5 && ui.stack.at(-1).data.every(a=>a.length===72)"
+        "ui.stack.at(-1).data.length>=5 && ui.stack.at(-1).data.every(a=>a.length===168)"
     )
     shot("floor")
     tap("trace:1")
     assert js("ui.stack.at(-1).hidden.has(1)")
     panel("airRoom:kitchen")
-    panel("trend:compare")
-    assert js("ui.plot.length===2")
+    assert not js("ui.resolveTrend(['trend','compare'])")
+    panel("trend:air:0:0")
+    assert js("ui.plot[0].length===24")
     panel("calendar")
     shot("calendar")
     assert js("ui.$('.body').innerText.includes('Family dinner')")
     panel("setup")
-    assert js("ui.$('.body').textContent.includes('Available to add')")
+    assert js("""ui.$('.body').textContent.includes('Available to add')===
+      (Object.keys(d.pages.lounge.lighting).length===4)""")
     panel("active")
     shot("active")
     for n in js("Object.keys(d.pages.security.groups)"):
@@ -81,7 +83,8 @@ with sync_playwright() as pw:
         if key == "lounge":
             panel("lights:lounge")
             shot("zones")
-            assert js("!ui.$('.body').textContent.includes('Stairs')")
+            assert js("""ui.$('.body').textContent.includes('Stair Lights')===
+              (Object.keys(d.pages.lounge.lighting).length===6)""")
         for preset in js("k=>d.pages[k].presets", key):
             js("async ([k,p])=>{await ui.act('light:'+k+':'+p)}", [key, preset])
             assert js("([k,p])=>d.moods[k]===p", [key, preset])

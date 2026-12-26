@@ -117,7 +117,12 @@ def capabilities(a, catalog: dict, access, read) -> dict:
             else read(a.get("tv")) in AWAKE or a.get("wakeProxy", "manual") in players
         )
     ]
-    display_ok = not lg or (access.control(a["tv"]) and read(a["tv"]) in AWAKE | SLEEP)
+    recoverable = (
+        lg and a.get("wakeWhenUnavailable", False) and read(a["tv"]) == "unavailable"
+    )
+    display_ok = not lg or (
+        access.control(a["tv"]) and (read(a["tv"]) in AWAKE | SLEEP or recoverable)
+    )
     return {
         "sources": order,
         "supported": advertised,
@@ -201,10 +206,15 @@ async def start(run, a, item, dest: str, incoming: bool, check_game):
     player = dest if dest in ("apple", "google") else None
     cold = lg and run.read(tv) not in AWAKE
     require(not lg or run.read(tv) != "unknown", "TV unavailable")
+    if lg and run.read(tv) == "unavailable":
+        require(not incoming and a.get("wakeWhenUnavailable"), "TV unavailable")
+    run.stage = "Waking player and TV…" if lg else "Waking player…"
+    run.rt.changed()
     if not incoming and (cold or (player and run.read(a[player]) not in AWAKE)):
         require(lg or a.get("wakePlayers"), "Wake the player manually first")
         wake = player or a.get("wakeProxy", "manual")
         require(wake != "manual", "Wake the display manually")
+        run.waking = wake
         if wake == "google":
             await run.send(a["googleRemote"], "remote.turn_on")
         else:
@@ -228,7 +238,10 @@ async def start(run, a, item, dest: str, incoming: bool, check_game):
         ),
         22,
     )
+    run.waking = None
     if lg:
+        run.stage = "Switching input…"
+        run.rt.changed()
         if incoming:
             receivers.check(run)
         check_game()
@@ -250,6 +263,8 @@ async def start(run, a, item, dest: str, incoming: bool, check_game):
     check_game()
     cat = run.rt.config["catalog"]
     if item in cat:
+        run.stage = "Opening app…"
+        run.rt.changed()
         name, apple, google = cat[item]
         if dest == "apple":
             await run.send(a["apple"], "media_player.select_source", source=apple)
@@ -302,6 +317,8 @@ async def execute(
         require((prior[1], prior[2]) != (item, dest), "Already in progress")
         require(prior[1] != "off", "Power off in progress")
         prior[0].stale = True
+    if hasattr(rt, "launch_ids"):
+        rt.launch_ids.pop(key, None)
     rt.requests.pop(key, None)
     rt.pending[key] = (run, item, dest)
     rt.changed()
@@ -310,6 +327,24 @@ async def execute(
             run.check()
             check_game()
             if item == "off":
+                # A wake command may already be on the wire. Allow its targets
+                # to come online before shutdown, without touching a new game.
+                waking = getattr(prior[0], "waking", None) if prior else None
+                if waking:
+                    try:
+                        await run.wait(
+                            "Cancelled wake",
+                            lambda: (
+                                run.read(a[waking]) in AWAKE
+                                and (a["adapter"] != "lg" or run.read(a["tv"]) in AWAKE)
+                            ),
+                            "Ready for shutdown",
+                            lambda: run.read(a[waking]),
+                            22,
+                        )
+                    except TimeoutError:
+                        run.log("Wake did not fully confirm")
+                    check_game()
                 await shutdown(run, a)
                 rt.selected.pop(key, None)
             else:
@@ -323,7 +358,10 @@ async def execute(
                             else "Launch not confirmed · no further commands"
                         )
                     raise
+                run.check()
                 rt.selected[key] = dest
+                if getattr(run, "launch_id", None):
+                    rt.launch_ids[key] = run.launch_id
     finally:
         if rt.pending.get(key, (None,))[0] is run:
             rt.pending.pop(key)

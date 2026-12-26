@@ -22,8 +22,12 @@ class Scenes {
       this.h.config?.unit_system?.temperature ||
       "°";
     return [
-      !offline(temp) && "<span>" + I("temp", 18) + esc(temp) + esc(unit) + "</span>",
-      !offline(hum) && "<span>" + I("drop", 18) + esc(hum) + "%</span>",
+      temp != null &&
+        !offline(String(temp)) &&
+        "<span>" + I("temp", 18) + this.measurement(temp) + esc(unit) + "</span>",
+      hum != null &&
+        !offline(String(hum)) &&
+        "<span>" + I("drop", 18) + this.measurement(hum) + "%</span>",
     ]
       .filter(Boolean)
       .join("");
@@ -38,20 +42,21 @@ class Scenes {
       dim = d.kind === "light" && !d.on_off_only && (d.dim || this.attr(id).brightness != null);
     const icon =
       d.kind === "fan" ? "fan" : d.kind === "switch" ? "plug" : /lamp/i.test(n) ? "lamp" : "bulb";
+    const slider = dim && d.control && !offline(s);
+    const key = "device:" + id;
+    const position = this.requestedLevel(key, on);
     return (
-      '<div class="device row ' +
-      (on ? "enabled" : "") +
-      '">' +
+      this.fillFace("device row" + (on ? " enabled" : ""), slider ? "fill-row" : "", position) +
       B(
         "dev:" + id,
         disc(icon, on ? "gold" : "", 19) +
           txt(n, offline(s) ? "Unavailable" : d.special || "") +
-          '<span class="sw"></span>',
+          (dim ? "" : '<span class="sw"></span>'),
         "devbtn",
         n,
         offline(s) || !d.control,
       ) +
-      (dim && d.control && !offline(s) ? range("device:" + id, on, n + " brightness") : "") +
+      (slider ? range(key, position, n + " brightness") : "") +
       "</div>"
     );
   }
@@ -65,27 +70,29 @@ class Scenes {
         );
   }
 
-  /** Offer group dimming only for active dimmable circuits. */
-  groupMix(k, inline = false, zone = null) {
-    const p = this.d.pages[k],
-      level = Math.max(
-        0,
-        ...Object.keys(p.lighting)
-          .filter((id) => p.lighting[id].dim && (!zone || p.lighting[id].zone === zone))
-          .map((id) => this.level(id)),
-      );
-    return level && p.complete
-      ? '<div class="mix ' +
-          (inline ? "inline" : "") +
-          '">' +
-          range(
-            "mix:" + k + (zone ? ":" + encodeURIComponent(zone) : ""),
-            level,
-            zone ? zone + " brightness" : "Group brightness",
-            this.d.discovery ? 0 : 1,
-          ) +
-          "</div>"
-      : "";
+  /** Keep a native range for keyboard access. Pointer gestures use the whole face. */
+  groupFill(k, zone = null) {
+    const p = this.d.pages[k];
+    const ids = Object.keys(p.lighting).filter((id) => !zone || p.lighting[id].zone === zone);
+    const active = ids.filter((id) => p.lighting[id].dim && this.level(id));
+    const key = "mix:" + k + (zone ? ":" + encodeURIComponent(zone) : "");
+    const level = this.requestedLevel(key, Math.max(0, ...active.map((id) => this.level(id))));
+    const ready = p.complete && ids.every((id) => !offline(this.state(id)));
+    return {
+      ready,
+      on: ids.some((id) => this.level(id)),
+      level,
+      slider:
+        ready && active.length
+          ? range(key, level, (zone || "Group") + " brightness", this.d.discovery ? 0 : 1)
+          : "",
+    };
+  }
+
+  /** Only numeric percentages are interpolated into styles. */
+  fillFace(classes, kind, level) {
+    const base = kind ? classes + " fill " + kind + (level ? " engaged" : "") : classes;
+    return '<div class="' + base + '"' + (kind ? ' style="--v:' + Number(level) + '%"' : "") + ">";
   }
 
   /** Reflect current playback or a pending start on the main card. */
@@ -127,12 +134,11 @@ class Scenes {
       n = ids.filter((x) => this.level(x)).length;
     const top = (icon, sub, t) =>
       '<span class="utility-top">' + I(icon, 18) + esc(sub) + "</span><strong>" + t + "</strong>";
+    const group = this.groupFill(k);
     let lights =
-      '<div class="quick glass light ' +
-      (n ? "lit" : "") +
-      '">' +
+      this.fillFace("quick glass light" + (n ? " lit" : ""), "demo-fill", group.level) +
       B(
-        p.complete ? "light:" + k + ":toggle" : "lights:" + k,
+        group.ready ? "light:" + k + ":toggle" : "lights:" + k,
         top(
           "bulb",
           n
@@ -150,7 +156,7 @@ class Scenes {
         "lights:" + k,
       ) +
       B("lights:" + k, I("more", 19), "details", "Lighting controls") +
-      this.groupMix(k, true) +
+      group.slider +
       "</div>";
     const tiles = { lights };
     for (const control of p.controls.filter((t) => t !== "lights")) {
@@ -227,6 +233,10 @@ class Scenes {
   }
 
   /** Preserve the configured floor order when filtering. */
+  physicalFloors() {
+    return this.floors().filter((f) => !["Other", "Other areas"].includes(f)).length;
+  }
+
   floors() {
     if (this.d.directory) return this.d.floor_order;
     const present = [...new Set(Object.values(this.d.devices).map((x) => x.floor))];
@@ -298,7 +308,9 @@ class Scenes {
       esc(this.query) +
       '"></label>' +
       B("clear", I("close", 16), "clear", "Clear search") +
-      '</div><div class="chips">' +
+      '</div><div class="chips"' +
+      (this.physicalFloors() ? "" : " hidden") +
+      ">" +
       join(floors, (f, i) =>
         B(
           "zone:" + i,

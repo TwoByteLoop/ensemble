@@ -26,7 +26,11 @@ ensemble:
         admin: true
     atmosphere:
       history_hours: 72
-      comparison_days: 90
+      # Room history uses history_hours unless climate is set below.
+      # Choices are 24h, 72h, 7d and 30d.
+      chart_ranges:
+        comparison: 7d
+        air_quality: 24h
       outside: Outside
     calendar:
       initial_view: listWeek

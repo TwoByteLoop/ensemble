@@ -12,7 +12,7 @@ The self-contained demo uses fictional devices and simulated actions. It needs n
 
 ## Updating an existing installation
 
-Version 0.10.0 adds area discovery, Atmosphere and grouped apps. Existing indexed profiles retain their permissions and format. New profiles use schema 3. [Read the upgrade notes](CONFIGURATION.md#profile-management-and-updates) before moving to automatic discovery. Existing settings and backgrounds remain under `custom_components/ensemble/userdata/`. Keep an independent backup before updating. A normal update needs no profile import. Use **Replace profile** only when you intend to replace the existing files.
+Version 0.11.0 adds full-button dimming, page resume, Recorder-backed Recent Activity, interactive Atmosphere charts and remote feedback. It keeps schema 3 and your existing YAML. Existing indexed profiles retain their permissions and format. New profiles use schema 3. [Read the upgrade notes](CONFIGURATION.md#profile-management-and-updates) before moving to automatic discovery. Existing settings and backgrounds remain under `custom_components/ensemble/userdata/`. Keep an independent backup before updating. A normal update needs no profile import. Use **Replace profile** only when you intend to replace the existing files.
 
 [Quick start](QUICK_START.md) · [Prerequisites](PREREQUISITES.md) · [Prepare Home Assistant](HOME_ASSISTANT_SETUP.md) · [Icon reference](ICONS.md)
 
@@ -23,6 +23,9 @@ Version 0.10.0 adds area discovery, Atmosphere and grouped apps. Existing indexe
 | Swipe down from the top | Pick The Mainstay, The Retreat, The Study or The Lounge. Swipe up to close. |
 | Swipe up from the bottom | View the current scene’s lights, devices and entertainment. Swipe down to close. |
 | Swipe left or right | Move between pages. |
+| Tap or drag Lights | Tap to toggle. Drag vertically on a scene or horizontally across a dimmer or group row. The three dots open the lighting menu. |
+| Tap a chart | Inspect a recorded hour. Drag to compare another time. |
+| Swipe up on All Rooms or Security | Open What’s On or Recent Activity, respectively. |
 | Tap Now Playing | Open the active remote. Swipe on the pad for directions, tap the center to select. |
 | Use a mouse or keyboard | Use the page arrows, the dock and Remote. Down opens navigation, Up opens controls and Escape steps back. |
 

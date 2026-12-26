@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "Set up Ensemble",
-        "description": "Load userdata/config and register the card. On a new installation, continuing creates an admin-only starter profile with no device targets. Use the label configured in common.yaml for individual controls."
+        "description": "Load userdata/config and register the card. On a new installation, continuing creates an admin-only starter profile with no device targets. Import or configure a profile in Setup & Diagnostics. Review visible area controls before enabling access."
       }
     },
     "abort": {

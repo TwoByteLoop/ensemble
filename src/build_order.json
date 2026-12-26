@@ -14,6 +14,9 @@
   "controls.js",
   "popup_sheets.js",
   "actions.js",
+  "preferences.js",
+  "light_gestures.js",
+  "inspector.js",
   "gestures.js",
   "register_card.js"
 ]

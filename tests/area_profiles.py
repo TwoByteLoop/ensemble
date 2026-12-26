@@ -31,6 +31,20 @@ class AreaProfiles(unittest.TestCase):
         change(doc["ensemble"])
         path.write_text(yaml.safe_dump(doc, sort_keys=False))
 
+    def test_optional_controls(self):
+        """Old profiles inherit local defaults with no writeback."""
+        self.edit(
+            "common",
+            lambda c: (c.pop("feedback"), c["navigation"].pop("resume_minutes")),
+        )
+        self.edit("apps", lambda c: c["apps"]["atmosphere"].pop("chart_ranges"))
+        before = profile_files.snapshot(self.root)
+        data = migrations.prepare(self.root)
+        self.assertFalse(data["feedback"]["haptics"])
+        self.assertEqual(data["navigation"]["resume_minutes"], 30)
+        self.assertEqual(data["apps"]["atmosphere"]["chart_ranges"], {})
+        self.assertEqual(before, profile_files.snapshot(self.root))
+
     def test_first_run_after_overlay_update(self):
         """A stale installer index must never select an old permission model."""
         package = self.root.parent / "install"

@@ -15,13 +15,25 @@ class State {
     return this.h.states[id]?.attributes || {};
   }
 
+  /** Preserve raw values for math. Round at presentation time only. */
+  measurement(value, particles = false) {
+    if (value == null || value === "" || !Number.isFinite(+value)) return "—";
+    const text = Number(value).toFixed(particles ? 1 : 0);
+    return Number(text) === 0 ? text.replace("-", "") : text;
+  }
+
   /** Format a reading with its reported unit and unavailable-state fallback. */
   value(id) {
     const a = this.attr(id),
       s = id?.startsWith("climate.") ? a.current_temperature : this.state(id);
     if (id?.startsWith("@occupancy/"))
       return s === "on" ? "Occupied" : s === "off" ? "Clear" : "Unknown";
-    return offline(String(s ?? "")) ? "—" : s + (a.unit_of_measurement || "");
+    if (offline(String(s ?? ""))) return "—";
+    const pm =
+      a.device_class === "pm25" ||
+      (this.d.pages.apps?.air &&
+        Object.values(this.d.pages.apps.air).some((m) => m["PM2.5"] === id));
+    return (Number.isFinite(+s) ? this.measurement(s, pm) : s) + (a.unit_of_measurement || "");
   }
 
   /** Honor binary-only overrides even when the device advertises brightness. */
@@ -154,7 +166,9 @@ class State {
     const status = pending
       ? pending === "off"
         ? "Stopping…"
-        : "Starting " + (this.d.catalog[pending]?.[0] || this.source(k, pending) || pending) + "…"
+        : this.starting?.[k]?.details && a.stage
+          ? a.stage
+          : "Starting " + (this.d.catalog[pending]?.[0] || this.source(k, pending) || pending) + "…"
       : dest
         ? name
         : unavailable

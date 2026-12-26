@@ -126,11 +126,15 @@ class Entertainment {
       '<div class="remoteTop">' +
       B("pick:" + k, I("rooms", 17) + "Apps") +
       B("sources:" + k, I("layers", 18) + "Devices") +
-      '</div><div class="track">' +
+      '</div><button class="track" data-a="playingInfo:' +
+      esc(k) +
+      '" aria-label="Now Playing details">' +
       I(m.playing ? "wave" : "tv", 18) +
       "<span>" +
       esc(m.pending ? m.status : m.title || m.app || "Home") +
-      "</span></div>";
+      "</span>" +
+      I("next", 14) +
+      "</button>";
     let controls = "";
     if (m.pending || !p)
       controls = help(m.pending ? m.status : "Check the active input in Devices.");

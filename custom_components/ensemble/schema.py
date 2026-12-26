@@ -48,7 +48,9 @@ common = {
         R("title_size_px"): v.Any(0, v.All(integer, v.Range(min=18, max=68))),
         R("gap_px"): v.All(integer, v.Range(min=4, max=22)),
     },
+    O("feedback", default={}): {O("haptics", default=False): bool},
     R("navigation"): {
+        O("resume_minutes", default=30): v.All(integer, v.Range(min=-1)),
         O("dock", default=["home", "rooms", "apps", "security"]): [
             v.In(["home", "rooms", "apps", "security"])
         ],
@@ -101,6 +103,7 @@ av = {
     O("wakePlayers"): bool,
     O("ports", default={}): {slug: text},
     O("preferred"): [v.In(["apple", "google"])],
+    O("wakeWhenUnavailable", default=False): bool,
     O("wakeProxy"): v.In(["apple", "google", "manual"]),
     O("standbyOnDisconnect", default=False): bool,
     O("inputs", default={}): {
@@ -720,6 +723,11 @@ def grouped_apps(root):
             O("entities", default=[]): [entity("calendar")],
         },
         O("atmosphere", default={}): {
+            O("chart_ranges", default={}): {
+                O(key): v.In(["24h", "72h", "7d", "30d"])
+                for key in ("climate", "comparison", "air_quality")
+            },
+            # comparison_days remains readable for existing schema 3 profiles.
             O("history_hours", default=72): v.All(integer, v.Range(min=1, max=720)),
             O("comparison_days", default=90): v.All(integer, v.Range(min=1, max=365)),
             O("outside", default="Outside"): text,

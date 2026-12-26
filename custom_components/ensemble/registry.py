@@ -119,12 +119,15 @@ def area_inventory(hass, config: Profile) -> dict[str, Device]:
         state = hass.states.get(eid)
         attrs = state.attributes if state else {}
         # Scene display names never leak into All Rooms. Preserve HA's spelling.
-        name = attrs.get("friendly_name") or entry.name or entry.original_name or eid
+        friendly = attrs.get("friendly_name") or eid
+        device_name = (parent.name_by_user or parent.name) if parent else None
+        name = entry.name or entry.original_name or device_name or friendly
         found[eid] = {
             "kind": entry.domain,
             "area": aid,
             "room": area.name,
             "name": name,
+            "original_name": friendly,
             "icon": rooms["icons"].get(aid) or (area.icon or "").removeprefix("mdi:"),
             "floor": floor.name
             if floor
@@ -135,6 +138,14 @@ def area_inventory(hass, config: Profile) -> dict[str, Device]:
             "dim": entry.domain == "light" and eid not in binary and dimmable(attrs),
         }
 
+    # Prefer a longer label only where two sibling controls would look identical.
+    from collections import Counter
+
+    for field in ("original_name", "id"):
+        counts = Counter((d["area"], d["name"].casefold()) for d in found.values())
+        for eid, item in found.items():
+            if counts[item["area"], item["name"].casefold()] > 1:
+                item["name"] = item.get(field, eid)
     for page in config["scenes"].values():
         bind_scene(page, areas, floors, found)
     if config.get("schema_version") == 3:
