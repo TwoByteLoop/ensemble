@@ -44,7 +44,12 @@ class Transport extends HTMLElement {
     const prev = this.h;
     this.h = h;
     if (!this.isConnected) return;
-    if (!this.conn || prev?.connection !== h.connection || prev?.user?.id !== h.user?.id) {
+    if (
+      !this.conn ||
+      prev?.connection !== h.connection ||
+      prev?.user?.id !== h.user?.id ||
+      prev?.user?.is_admin !== h.user?.is_admin
+    ) {
       this.connect();
       return;
     }
@@ -54,12 +59,12 @@ class Transport extends HTMLElement {
   /** Track the height available below the host toolbar. */
   connectedCallback() {
     this.watchVisibility();
-    this.size = () => {
-      const top = Math.max(0, this.getBoundingClientRect().top);
-      this.style.setProperty("--available", Math.max(180, window.innerHeight - top) + "px");
-    };
-    this.size();
+    this.size = () => this.measureViewport();
+    this.measureViewport(true);
+    window.visualViewport?.addEventListener("resize", this.size);
+    window.visualViewport?.addEventListener("scroll", this.size);
     window.addEventListener("resize", this.size);
+    window.addEventListener("orientationchange", this.size);
     this.ro = new ResizeObserver(() => this.size());
     this.ro.observe(this.parentElement || this);
     if (this.h) this.connect();
@@ -71,17 +76,25 @@ class Transport extends HTMLElement {
     this.unwatchVisibility();
     this.cleanup();
     this.ro?.disconnect();
+    this.releaseFit();
+    window.visualViewport?.removeEventListener("resize", this.size);
+    window.visualViewport?.removeEventListener("scroll", this.size);
     window.removeEventListener("resize", this.size);
+    window.removeEventListener("orientationchange", this.size);
   }
 
   /** Invalidate asynchronous replies, resolve pending callers and forget the previous user. */
   cleanup() {
+    if (this.d) this.cancelInteraction();
+    this.localOnly?.clear();
+    this.lastToggle = null;
     this.epoch++;
     this.adjustments?.clear();
     this.activity = null;
     this.scope = null;
     this.leftAt = 0;
-    this.profileDraft = this.profileStatus = null;
+    this.studio = this.profileDraft = this.profileStatus = null;
+    this.profileBusy = false;
     this.request++;
     clearInterval(this.poll);
     clearTimeout(this.hold);
@@ -142,8 +155,12 @@ class Transport extends HTMLElement {
   /** Subscribe first and retain polling as a recovery path. */
   connect() {
     this.cleanup();
-    if (this.h.user?.id)
-      this.scope = "ensemble:" + this.h.user.id + ":" + location.pathname.split("/")[1] + ":";
+    if (this.h.user?.id) {
+      const dashboard = this.options?.preview
+        ? encodeURIComponent(location.pathname)
+        : location.pathname.split("/")[1];
+      this.scope = "ensemble:" + this.h.user.id + ":" + dashboard + ":";
+    }
     const e = this.epoch;
     this.conn = this.h.connection;
     this.ready = () => this.sync();
@@ -194,13 +211,25 @@ class Transport extends HTMLElement {
         return true;
       // Registry updates may change visible pages without a configuration reload.
       const fresh = this.rev !== d.revision || this.d?.order.join() !== d.order.join();
+      // Rights may change without changing the page order. Clear outstanding
+      // intents and private drafts while keeping the read-only remote in place.
+      if (this.d && (this.d.admin !== d.admin || this.d.controls !== d.controls)) {
+        this.cancelInteraction();
+        this.request++;
+        this.review = this.approval = null;
+        this.starting = {};
+        if (this.stack.some(([kind]) => ["confirm", "keyboard", "review"].includes(kind)))
+          this.hide();
+      }
       if (!d.admin) {
+        this.studio = null;
         this.profileDraft = this.profileStatus = null;
         this.history = null;
         this.approval = null;
       }
       if (!d.order.length) throw Error("No Ensemble pages are assigned to this account.");
       if (fresh) {
+        if (this.d) this.cancelInteraction();
         this.hide();
         this.releasePhotos();
         this.rev = d.revision;
@@ -217,7 +246,7 @@ class Transport extends HTMLElement {
         this.query = "";
         this.floor = "";
         this.style.setProperty("--gold", d.appearance.accent_color);
-        this.style.setProperty("--gap", d.appearance.gap_px + "px");
+        this.style.setProperty("--gap", "12px");
         if (d.appearance.font !== "system")
           this.style.setProperty(
             "--font",

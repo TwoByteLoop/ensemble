@@ -36,8 +36,21 @@ if (location.hash === "#idle") {
   for (const id of Object.keys(d.pages[d.home].lighting))
     if (id !== "light.demo_arch") light(id, 0);
 }
+// Relative preview times remain useful after the HTML has been downloaded.
+if (fixture.demo_environment) {
+  const stamp = (minutes) => new Date(Date.now() - minutes * 60000).toISOString();
+  states[d.weather].attributes.observation_time = stamp(5);
+  const windowId = d.pages.security.groups.windows.find((id) => states[id]?.state === "on");
+  if (windowId) {
+    d.events ??= {};
+    d.events[windowId] = { time: stamp(8), state: "on" };
+  }
+}
 const mock = {
-  config: { unit_system: { temperature: "°F" } },
+  config: {
+    unit_system: { temperature: "°F" },
+    time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+  },
   connection: {
     async subscribeMessage(fn) {
       return () => {};
@@ -66,7 +79,13 @@ const mock = {
     if (msg.type === "ensemble/history") return historyRows;
     if (["history/history_during_period", "recorder/statistics_during_period"].includes(msg.type)) {
       const count =
-        msg.period === "day" ? 90 : Math.round((Date.now() - Date.parse(msg.start_time)) / 3600000);
+        msg.period === "day"
+          ? 90
+          : Math.round(
+              ((msg.end_time ? Date.parse(msg.end_time) : Date.now()) -
+                Date.parse(msg.start_time)) /
+                3600000,
+            );
       return Object.fromEntries(
         (msg.statistic_ids || msg.entity_ids).map((id, j) => [
           id,
@@ -243,6 +262,9 @@ const mock = {
       }
       a.launchId = data.launch_id;
       d.selected[room] = dest;
+    } else if (action === "equipment") {
+      if (!a.equipment?.includes(data.player)) throw Error("Check the selected device");
+      item(a[data.player], data.command === "sleep" ? "off" : data.player === "tv" ? "on" : "idle");
     } else if (action === "power_off") {
       delete a.launchId;
       delete activeJobs[room];

@@ -56,17 +56,23 @@ def rebuild(hass, cfg, omit, excluded):
             "icon": a.icon or "",
         }
         readings[a.id] = {"area": a.id, "readings": {}}
-    scene_readings.resolve(hass, readings)
+    scene_readings.resolve(hass, readings, rooms["exclude"])
     groups = {key: [] for key in GROUPS}
     labels = {}
     locations = {}
+    classes = {}
+    native_icons = {}
     presence = {}
     air = defaultdict(dict)
     for e in er.async_get(hass).entities.values():
         if e.domain not in ("sensor", "binary_sensor"):
             continue
         parent = devices.async_get(e.device_id) if e.device_id else None
-        if excluded(e, parent, omit) or e.entity_category:
+        if (
+            excluded(e, parent, omit)
+            or e.entity_category
+            or e.entity_id in rooms["exclude"]
+        ):
             continue
         area = er.async_get_effective_area_id(hass, e)
         if area not in directory:
@@ -76,6 +82,23 @@ def rebuild(hass, cfg, omit, excluded):
         kind = e.device_class or e.original_device_class or attrs.get("device_class")
         if e.domain == "sensor":
             metric = AIR.get(kind)
+            unit = (
+                str(attrs.get("unit_of_measurement") or "")
+                .casefold()
+                .replace("µ", "μ")
+                .replace("³", "3")
+                .replace(" ", "")
+                .replace("^", "")
+            )
+            mass = unit in ("μg/m3", "ug/m3", "mg/m3", "ng/m3", "g/m3")
+            if kind == "pm25" and not mass:
+                continue
+            if (
+                not kind
+                and mass
+                and e.entity_id.endswith("_air_pm_2_5mm_weight_concentration")
+            ):
+                metric = "PM2.5"
             # Some air monitors report unitless indices with no HA class.
             if not metric and scene_readings.is_air_monitor(parent):
                 key = (e.translation_key or e.original_name or e.entity_id).lower()
@@ -102,13 +125,21 @@ def rebuild(hass, cfg, omit, excluded):
         elif group:
             locations[e.entity_id] = area
             groups[group].append(e.entity_id)
+            classes[e.entity_id] = kind
+            if icon := e.icon or attrs.get("icon") or e.original_icon:
+                native_icons[e.entity_id] = icon
             labels[e.entity_id] = (
-                attrs.get("friendly_name") or e.name or e.original_name or e.entity_id
+                attrs.get("friendly_name")
+                or e.name
+                or e.original_name
+                or directory[area]["name"] + " " + group
             )
     cfg["security"].update(
         groups=groups,
         labels=labels,
         locations=locations,
+        classes=classes,
+        native_icons=native_icons,
         types=GROUPS,
         occupancy_sources=presence,
     )

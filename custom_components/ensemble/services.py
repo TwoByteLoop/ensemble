@@ -10,15 +10,26 @@ from .registry import Access, require
 from .schema import entity, integer, slug
 
 R, O = v.Required, v.Optional
+SOURCE = v.Any(slug, "@idle", "@unmapped")
 SCHEMAS = {
     "start_activity": {
         R("room"): slug,
         R("activity"): slug,
         O("launch_id"): v.Match(r"^[a-f0-9]{24}$"),
+        O("expected_source"): SOURCE,
         O("confirm_game"): bool,
         O("via", default="auto"): v.In(["auto", "apple", "google"]),
     },
-    "power_off": {R("room"): slug, O("confirm_game"): bool},
+    "equipment": {
+        R("room"): slug,
+        R("player"): v.In(["tv", "apple", "google"]),
+        R("command"): v.In(["wake", "sleep"]),
+    },
+    "power_off": {
+        R("room"): slug,
+        O("confirm_game"): bool,
+        O("expected_source"): SOURCE,
+    },
     "set_lighting": {
         O("room"): slug,
         R("operation"): v.In(
@@ -117,9 +128,14 @@ async def call(
                 await lighting.execute(run, data)
             elif action == "remote":
                 await entertainment.remote(run, data)
+            elif action == "equipment":
+                await entertainment.equipment(run, data)
             elif action == "power_off":
                 await entertainment.execute(
-                    run, "off", confirm_game=data.get("confirm_game", False)
+                    run,
+                    "off",
+                    confirm_game=data.get("confirm_game", False),
+                    expected_source=data.get("expected_source"),
                 )
             else:
                 await entertainment.execute(
@@ -128,6 +144,7 @@ async def call(
                     data.get("via", "auto"),
                     incoming,
                     data.get("confirm_game", False),
+                    expected_source=data.get("expected_source"),
                 )
     except (HomeAssistantError, TimeoutError) as ex:
         # The run context has already recorded the cancellation. A normal

@@ -35,24 +35,23 @@ class Navigation {
       body = this.directory();
     } else {
       if (k === "security") {
-        const ids = Object.keys(p.groups)
-          .filter((g) => ["door", "window", "garage"].includes(p.types[g]))
-          .flatMap((g) => p.groups[g]);
-        meta = B(
-          "recent",
-          I(ids.some((id) => this.level(id)) ? "window" : "security", 19) +
-            esc(this.securitySummary(p)),
-          "note",
-          "Recent activity",
-        );
-        body = join(Object.entries(p.groups), ([g, ids]) =>
-          this.tile(
-            "security:" + g,
-            groups[g]?.[0] || cap(g),
-            groups[g]?.[1],
-            this.status(ids, g),
-            ids.some((x) => this.level(x)) ? "peach" : "",
-          ),
+        const order = ["smoke", "water", "occupancy", "garage", "doors", "windows"];
+        body = join(
+          Object.entries(p.groups).sort(([a], [b]) => order.indexOf(a) - order.indexOf(b)),
+          ([g, ids]) =>
+            this.tile(
+              "security:" + g,
+              groups[g]?.[0] || cap(g),
+              groups[g]?.[1],
+              this.status(ids, g),
+              ids.some((x) => this.level(x))
+                ? ["door", "garage", "window"].includes(p.types[g])
+                  ? "blue"
+                  : p.types[g] === "occupancy"
+                    ? "gold"
+                    : "peach"
+                : "",
+            ),
         );
       } else
         body = join(p.items, (x, i) =>
@@ -64,37 +63,85 @@ class Navigation {
             x.sheet === "active" ? "gold" : x.sheet === "climate" ? "blue" : "",
           ),
         );
-      if (k === "apps" && p.items.some((x) => x.group)) {
-        body = join([...new Set(p.items.map((x) => x.group))], (group) => {
-          const cards = join(p.items, (x, i) =>
-            x.group === group
-              ? this.tile(
-                  "app:" + i,
-                  x.name,
-                  x.icon,
-                  "",
-                  x.sheet === "active" ? "gold" : x.sheet === "atmosphere" ? "blue" : "",
-                )
-              : "",
-          );
-          return (
-            '<div class="app-group ' +
-            (group === "Management" ? "utilities" : "") +
-            '">' +
+      if (k === "apps") {
+        const menu = p.items
+          .map((x, i) => ({ ...x, i }))
+          .filter(
+            (x) =>
+              (!x.admin || d.admin) &&
+              x.sheet !== "setup" &&
+              x.group !== "Management" &&
+              !/^\/lovelace(?:\/|$)/.test(x.path),
+          )
+          .map((x) => ({
+            ...x,
+            group: ["active", "atmosphere"].includes(x.sheet)
+              ? "Residence"
+              : x.sheet === "calendar" || x.path
+                ? "Lifestyle"
+                : x.group || "Residence",
+          }))
+          .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+        body = join(
+          [...new Set(menu.map((x) => x.group))].sort(
+            (a, b) => Number(b === "Residence") - Number(a === "Residence"),
+          ),
+          (group) =>
+            '<div class="app-group">' +
             section(group) +
             '<div class="service-grid">' +
-            cards +
-            "</div></div>"
+            join(
+              menu.filter((x) => (x.group || "Residence") === group),
+              (x) =>
+                B(
+                  "app:" + x.i,
+                  disc(
+                    x.icon,
+                    x.sheet === "atmosphere"
+                      ? "blue"
+                      : x.sheet === "active" || x.icon === "star"
+                        ? "gold"
+                        : "",
+                    25,
+                  ) +
+                    txt(x.name) +
+                    I(x.path ? "beyond" : "next", 17),
+                  "entry glass app-entry" + (x.path ? " app-link" : ""),
+                  x.path ? x.name + " · Open dashboard" : x.name,
+                ),
+            ) +
+            "</div></div>",
+        );
+        if (d.admin)
+          body += B(
+            "setup",
+            I("backstage", 25) + "<b>Backstage</b>" + I("next", 17),
+            "wide backstage",
           );
-        });
-      } else body = '<div class="service-grid">' + body + "</div>";
+      } else {
+        body =
+          '<div class="service-grid security-grid">' +
+          body +
+          "</div>" +
+          B(
+            "recent",
+            I("activity", 22) + txt("Recent Activity", this.latestActivity(p)) + I("next", 17),
+            "recent-entry glass",
+          );
+      }
     }
     const nav =
       '<div class="pager">' +
       B("step:-1", I("back", 17), "", "Previous screen") +
-      join(d.order, (id) =>
-        B("go:" + id, "<i></i>", id === k ? "current" : "", d.pages[id].title),
-      ) +
+      '<span class="position" style="--page-count:' +
+      d.order.length +
+      '" role="img" aria-label="Page ' +
+      (d.order.indexOf(k) + 1) +
+      " of " +
+      d.order.length +
+      '">' +
+      join(d.order, (id) => '<i class="' + (id === k ? "current" : "") + '"></i>') +
+      "</span>" +
       B("step:1", I("next", 17), "", "Next screen") +
       "</div>";
     return (
@@ -132,9 +179,11 @@ class Navigation {
     if (this.d && ["keyboard", "remote"].includes(this.stack.at(-1)?.[0])) this.followSource();
     if (
       !this.d ||
+      performance.now() < this.restoreAfter ||
       this.g ||
       this.touch ||
-      (this.shadowRoot.activeElement?.matches("input:focus,select:focus") && !direction)
+      (this.shadowRoot.activeElement?.matches("input:focus:not([type=range]),select:focus") &&
+        !direction)
     ) {
       this.needsPaint = true;
       return;
@@ -145,25 +194,36 @@ class Navigation {
       scene = this.$("#scene"),
       w = this.weather(),
       warn = d.admin && (d.error || d.issues?.length);
+    const owner =
+      !direction && !this.stack.length
+        ? this.shadowRoot.activeElement?.closest("#head,#dock,#scene")
+        : null;
+    const focus = this.rememberControl(owner);
     this.$("#head").innerHTML =
       B(
         d.showActive ? "active" : "",
         I("mark", 26) + (warn ? '<i class="alert"></i>' : "") + "<span>Ensemble</span>",
         "brand",
         "Ensemble · What’s On",
-      ) + (d.weather ? B("weather", I(w.icon, 24) + esc(w.temp), "weather", "Weather") : "");
+      ) + (d.weather ? B("weather", esc(w.temp) + I(w.icon, 24), "weather", "Weather") : "");
     this.$("#dock").innerHTML = join(
-      d.dock.map((id) =>
-        id === "home"
-          ? [id, d.homeIcon, d.homeLabel]
-          : [id, d.pages[id].icon || id, d.pages[id].short || d.pages[id].title],
-      ),
+      d.dock
+        .filter((id) =>
+          id === "home"
+            ? this.last && d.order.includes(this.last)
+            : d.order.includes(id) && d.pages[id],
+        )
+        .map((id) =>
+          id === "home"
+            ? [id, d.homeIcon, d.homeLabel]
+            : [id, d.pages[id].icon || id, d.pages[id].short || d.pages[id].title],
+        ),
       ([id, g, title]) => {
         const home = id === "home";
         if (!(home ? this.last : d.pages[id])) return "";
         return B(
           home ? "home" : "go:" + id,
-          I(g, 21) + "<span>" + esc(title) + "</span>",
+          I(g, 22, Boolean(home ? d.pages[k].area : k === id)) + "<span>" + esc(title) + "</span>",
           (home ? d.pages[k].area : k === id) ? "chosen" : "",
           title,
           false,
@@ -171,26 +231,52 @@ class Navigation {
         );
       },
     );
-    const records = [".wrap", ".content", ".results"].map((c) => [c, this.$(c)?.scrollTop || 0]);
+    const records = [".wrap", "main", ".hero", ".content", ".results", ".chips"].map((c) => [
+      c,
+      this.$(c)?.scrollTop || 0,
+      this.$(c)?.scrollLeft || 0,
+    ]);
     const old = scene.lastElementChild;
     scene.innerHTML = this.stage(k);
     if (!direction) {
-      for (const [sel, y] of records) if (this.$(sel)) this.$(sel).scrollTop = y;
+      for (const [sel, y, x] of records) {
+        const el = this.$(sel);
+        if (el) {
+          el.scrollTop = y;
+          el.scrollLeft = x;
+        }
+      }
+      this.recallControl(owner, focus);
     }
     if (direction && old && !matchMedia("(prefers-reduced-motion:reduce)").matches) {
       const now = scene.lastElementChild;
       old.inert = true;
       scene.prepend(old);
-      const opts = { duration: 245, easing: "cubic-bezier(.22,.72,.29,1)" };
+      const drag = this.slideRelease;
+      this.slideRelease = null;
+      const opts = {
+        duration: drag?.duration || 245,
+        easing: "cubic-bezier(.22,.72,.29,1)",
+      };
       old.animate(
-        [{ transform: "translateX(0)" }, { transform: "translateX(" + -direction * 100 + "%)" }],
+        [
+          { transform: "translateX(" + (drag?.pct || 0) + "%)" },
+          { transform: "translateX(" + -direction * 100 + "%)" },
+        ],
         opts,
       ).onfinish = () => old.remove();
       now.animate(
-        [{ transform: "translateX(" + direction * 100 + "%)" }, { transform: "translateX(0)" }],
+        [
+          {
+            transform: "translateX(" + (direction * 100 + (drag?.pct || 0)) + "%)",
+          },
+          { transform: "translateX(0)" },
+        ],
         opts,
       );
     }
+    this.annotate(scene);
+    this.annotate(this.$("#dock"));
     if (this.stack.length) this.draw(true);
   }
 
@@ -228,7 +314,14 @@ class Navigation {
 
   /** Switch pages and keep the most recent room available to Home. */
   go(k, dir) {
-    if (!this.d.pages[k]) return;
+    if (!this.d?.order.includes(k) || !this.d.pages[k]) return;
+    const control = this.shadowRoot.activeElement;
+    const keyboard =
+      control &&
+      control.matches(":focus-visible") &&
+      control.closest("#dock,.pager,[data-panel=nav]");
+    const source = keyboard && control.dataset.a;
+    const dock = control?.closest("#dock");
     this.hide();
     this.query = "";
     this.floor = "";
@@ -238,6 +331,17 @@ class Navigation {
     if (this.d.pages[k].area) this.last = k;
     this.page = k;
     this.paint(i === j ? 0 : dir || Math.sign(j - i));
+    if (source) {
+      // Keyboard activation replaces the old DOM. Keep repeated arrow presses
+      // on the new pager. Announce the destination after leaving the jump list.
+      const target = dock
+        ? this.$('#dock [data-a="' + CSS.escape(source) + '"]')
+        : source.startsWith("step:")
+          ? this.$('#scene .slide:not([inert]) .pager [data-a="' + CSS.escape(source) + '"]')
+          : this.$("#scene .slide:not([inert]) h1");
+      if (target && target.tagName === "H1") target.tabIndex = -1;
+      target?.focus({ preventScroll: true });
+    }
     if (k === "security") this.loadActivity();
   }
 }

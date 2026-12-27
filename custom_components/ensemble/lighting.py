@@ -11,7 +11,7 @@ from .registry import dimmable, require
 def level(rt, eid: str) -> int | None:
     """Return a percentage or None for unknown feedback. Binary lights ignore brightness."""
     s = rt.hass.states.get(eid)
-    if not s or s.state not in ("on", "off"):
+    if not s or s.attributes.get("restored") or s.state not in ("on", "off"):
         return None
     if s.state == "off":
         return 0
@@ -56,7 +56,11 @@ def check_target(run, eid: str) -> dict:
     """Verify a labeled target is in scope, controllable and available."""
     d = run.rt.devices.get(eid)
     require(
-        d and run.access.eligible(d) and run.access.control(eid),
+        d
+        and not d.get("hidden")
+        and run.access.eligible(d)
+        and run.access.control(eid)
+        and run.access.current_target(eid, d),
         "Label, area or permission missing",
     )
     require(level(run.rt, eid) is not None, f"{eid} is unavailable")
@@ -98,7 +102,7 @@ async def execute(run, data: dict) -> None:
             await change_device(run, data, op)
             return
 
-        group = checked_group(run, data, op)
+        group = {eid: dict(item) for eid, item in checked_group(run, data, op).items()}
         original, targets, source = plan_levels(run, data, op, group)
         await apply_levels(run, op, group, original, targets, source)
 
@@ -158,8 +162,9 @@ def checked_group(run, data: dict, op: str) -> dict:
     if op == "restore":
         require(run.access.allowed("presets", rt.moods.get(room, {}).get("name")))
     for eid, x in group.items():
+        device = check_target(run, eid)
         require(
-            check_target(run, eid)["area"] == x["area"],
+            device["kind"] == "light" and device["area"] == x["area"],
             f"Check the assigned area for {eid}",
         )
     return group
@@ -244,6 +249,9 @@ async def apply_levels(
         invalidate(rt, eid)
     expected = {**original, **targets}
     for eid, n in targets.items():
+        # Do not reuse an earlier scene membership after a registry refresh.
+        device = check_target(run, eid)
+        require(device["kind"] == "light" and device["area"] == group[eid]["area"])
         if level(rt, eid) != original[eid]:
             raise HomeAssistantError("Manual change interrupted the group")
         if original[eid] == n:

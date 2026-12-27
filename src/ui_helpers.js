@@ -66,19 +66,34 @@ const glyphs = {
   cast: '<path d="M2 8V5a1 1 0 0 1 1-1h18a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6M2 11q8 0 9 9M2 15q4 0 5 5M2 19h.2"/>',
 };
 
-function icon(id, n = 24, cl = "", path = "") {
+// Interface geometry is on a 24-unit grid. A native or supplied vector keeps its own path.
+function icon(id, n = 24, active = false, path = "") {
+  const filled = !path && active && Object.hasOwn(selectedGlyphs, id);
   return (
-    '<svg class="icon ' +
-    cl +
+    '<svg class="icon' +
+    (path ? " vector" : "") +
+    '" data-glyph="' +
+    (path ? "vector" : esc(id)) +
     '" aria-hidden="true" width="' +
     n +
     '" height="' +
     n +
-    '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">' +
-    (path ? '<path stroke="none" fill="currentColor" d="' + esc(path) + '"/>' : glyphs[id]) +
+    '" viewBox="0 0 24 24" ' +
+    (filled || path ? 'fill="currentColor" stroke="none"' : 'fill="none" stroke="currentColor"') +
+    ' stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+    (path
+      ? '<path stroke="none" fill="currentColor" d="' + esc(path) + '"/>'
+      : filled
+        ? selectedGlyphs[id]
+        : glyphs[id]) +
     "</svg>"
   );
 }
+glyphs.backstage =
+  '<path d="M4.5 3v3.5m0 5.1V21M12 3v9.5m0 5V21m7.5-18v5m0 5v8"/><path d="M3.1 6.6h2.8l1.4 2.45-1.4 2.45H3.1l-1.4-2.45zm7.5 6h2.8l1.4 2.45-1.4 2.45h-2.8l-1.4-2.45zm7.5-4.5h2.8l1.4 2.45-1.4 2.45h-2.8l-1.4-2.45z" fill="currentColor" stroke-width=".7"/>';
+glyphs.edit =
+  '<path d="m15.5 4.5 4 4M3 21l5-1.3L21 6.6a1.6 1.6 0 0 0 0-2.2l-1.5-1.5a1.6 1.6 0 0 0-2.2 0L4.2 16Z"/>';
+glyphs.beyond = '<path d="M6 18 18 6M6.5 6H18v11.5"/>';
 glyphs.airplay =
   '<path d="M5 17H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-2"/><path d="m12 14 6 7H6z" fill="currentColor"/>';
 glyphs.broadcast =
@@ -89,6 +104,8 @@ glyphs.laptop =
 glyphs.zones =
   '<rect x="3" y="3" width="9" height="18" rx="2"/><circle cx="7.5" cy="14.8" r="2.35"/><path d="M7.5 7h.1M16 8q4 4 0 8M19 5q7 7 0 14"/>';
 Object.assign(glyphs, {
+  carbonMonoxide:
+    '<path d="M10 7a4.5 4.5 0 0 0-7 3.7v2.6a4.5 4.5 0 0 0 7 3.7"/><rect x="13" y="6" width="8.5" height="12" rx="4.25"/>',
   next: '<path d="m9 5 7 7-7 7"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/>',
   sofa: '<path d="M5 12V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v5M12 4v9M5 19v1.5m14-1.5v1.5M2 12a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v4a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3Z"/>',
@@ -98,19 +115,24 @@ Object.assign(glyphs, {
   door: '<path d="M5 21V3h14v18M3 21h18m-9-8h.1M9 3l6 2v16"/>',
   bed: '<path d="M2 5v15m20-7v7M2 17h20v-4a3 3 0 0 0-3-3h-7v7M2 13h10"/><circle cx="7" cy="10" r="2.5"/>',
   window: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 12h18"/>',
+  flame: '<path d="M12 2c1 6-7 7-7 13a7 7 0 0 0 14 0c0-4-2-6-4-8 0 3-2 4-2 4s2-4-1-9Z"/>',
   garage: '<path d="M2 21V8l10-5 10 5v13M6 21V10h12v11M6 14h12M6 18h12"/>',
   up: '<path d="m5 15 7-7 7 7"/>',
   menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
 });
-Object.assign(glyphs, {
-  apps:
+function appDots(radius) {
+  const centers = [4.5, 12, 19.5];
+  return (
     '<g fill="currentColor" stroke="none">' +
-    [4.5, 12, 19.5]
-      .map((x) =>
-        [4.5, 12, 19.5].map((y) => '<circle cx="' + x + '" cy="' + y + '" r="1.85"/>').join(""),
-      )
+    centers
+      .flatMap((x) => centers.map((y) => `<circle cx="${x}" cy="${y}" r="${radius}"/>`))
       .join("") +
-    "</g>",
+    "</g>"
+  );
+}
+
+Object.assign(glyphs, {
+  apps: appDots(1.92),
   star: '<path d="m12 2 3.1 6.5 7.1.9-5.1 5 1.2 7-6.3-3.3-6.3 3.3 1.2-7-5.1-5 7.1-.9z"/>',
   thermo:
     '<path d="M2 10 12 2l10 8M4 9v11a1 1 0 0 0 1 1h3m8 0h3a1 1 0 0 0 1-1V9M10.2 15V9a1.8 1.8 0 0 1 3.6 0v6a3.2 3.2 0 1 1-3.6 0Z"/>',
@@ -172,7 +194,7 @@ const groups = {
   windows: ["Windows", "window"],
   garage: ["Garage Doors", "garage"],
   occupancy: ["Occupancy", "person"],
-  smoke: ["Smoke & CO", "bell"],
+  smoke: ["Smoke & CO", "flame"],
   water: ["Water Leaks", "drop"],
 };
 // Escape labels at the HTML boundary. B receives pre-rendered, trusted markup.
@@ -189,16 +211,43 @@ const cap = (s) =>
     .replaceAll("_", " ")
     .replace(/\b\w/g, (c) => c.toUpperCase());
 
-const I = (g, n = 20) =>
-  typeof g === "string" && /^mdi:[a-z0-9-]+$/.test(g)
+// Material Design Icons, Pictogrammers. See credits/NOTICE.txt.
+const deviceFaces = {
+  foyer: "M8,3C6.89,3 6,3.89 6,5V21H18V5C18,3.89 17.11,3 16,3H8M8,5H16V19H8V5M13,11V13H15V11H13Z",
+  kitchen:
+    "M7,2H17A2,2 0 0,1 19,4V9H5V4A2,2 0 0,1 7,2M19,19A2,2 0 0,1 17,21V22H15V21H9V22H7V21A2,2 0 0,1 5,19V10H19V19M8,5V7H10V5H8M8,12V15H10V12H8Z",
+  dine: "M11,9H9V2H7V9H5V2H3V9C3,11.12 4.66,12.84 6.75,12.97V22H9.25V12.97C11.34,12.84 13,11.12 13,9V2H11V9M16,6V14H18.5V22H21V2C18.24,2 16,4.24 16,6Z",
+  tree: "M10,21V18H3L8,13H5L10,8H7L12,3L17,8H14L19,13H16L21,18H14V21H10Z",
+  sofa: "M12.5 7C12.5 5.89 13.39 5 14.5 5H18C19.1 5 20 5.9 20 7V9.16C18.84 9.57 18 10.67 18 11.97V14H12.5V7M6 11.96V14H11.5V7C11.5 5.89 10.61 5 9.5 5H6C4.9 5 4 5.9 4 7V9.15C5.16 9.56 6 10.67 6 11.96M20.66 10.03C19.68 10.19 19 11.12 19 12.12V15H5V12C5 10.9 4.11 10 3 10S1 10.9 1 12V17C1 18.1 1.9 19 3 19V21H5V19H19V21H21V19C22.1 19 23 18.1 23 17V12C23 10.79 21.91 9.82 20.66 10.03Z",
+  fan: "M8 3V5H11V10.27C10.38 10.63 10 11.29 10 12V13H14V12C14 11.29 13.62 10.63 13 10.27V5H16V3H8M6 12C3.79 12 2 12.67 2 13.5S3.79 15 6 15 10 14.33 10 13.5 8.21 12 6 12M18 12C15.79 12 14 12.67 14 13.5S15.79 15 18 15 22 14.33 22 13.5 20.21 12 18 12M10 14V15C10 15.72 10.38 16.38 11 16.73C11.62 17.09 12.38 17.09 13 16.73C13.62 16.38 14 15.71 14 15V14H10Z",
+  bulb: "M12,2A7,7 0 0,0 5,9C5,11.38 6.19,13.47 8,14.74V17A1,1 0 0,0 9,18H15A1,1 0 0,0 16,17V14.74C17.81,13.47 19,11.38 19,9A7,7 0 0,0 12,2M9,21A1,1 0 0,0 10,22H14A1,1 0 0,0 15,21V20H9V21Z",
+  lamp: "M8,2H16L20,14H4L8,2M11,15H13V20H18V22H6V20H11V15Z",
+  plug: "M16,7V3H14V7H10V3H8V7H8C7,7 6,8 6,9V14.5L9.5,18V21H14.5V18L18,14.5V9C18,8 17,7 16,7Z",
+  garage: "M22 9V20H20V11H4V20H2V9L12 5L22 9M19 12H5V14H19V12M19 18H5V20H19V18M19 15H5V17H19V15Z",
+};
+const localIcon = (g) => (Object.hasOwn(deviceFaces, g) ? { vector: deviceFaces[g] } : g);
+
+const selectedGlyphs = {
+  home: glyphs.home,
+  house: glyphs.home,
+  rooms: glyphs.rooms,
+  apps: appDots(2.26),
+  security:
+    '<path fill-rule="evenodd" d="M12 1.4c2 1.5 6.4 3.1 9 3.7v5.5c0 5.9-3.9 10.2-9 12.2-5.1-2-9-6.3-9-12.2V5.1c2.6-.6 7-2.2 9-3.7ZM7.3 11.9l3.5 3.6 6.1-6.4-1.5-1.4-4.6 4.9-2-2.1Z"/>',
+};
+
+const isNativeIcon = (g) => typeof g === "string" && /^[a-z][a-z0-9_-]*:[a-z0-9_-]+$/.test(g);
+
+const I = (g, n = 20, active = false) =>
+  isNativeIcon(g)
     ? '<ha-icon aria-hidden="true" icon="' +
       esc(g) +
       '" style="--mdc-icon-size:' +
       n +
       'px"></ha-icon>'
     : g?.vector
-      ? icon("tv", n, "", g.vector)
-      : icon(Object.hasOwn(glyphs, g) ? g : "layers", n);
+      ? icon("vector", n, false, g.vector)
+      : icon(Object.hasOwn(glyphs, g) ? g : "layers", n, active);
 
 const join = (arr, f) => arr.map(f).join("");
 
@@ -244,7 +293,9 @@ const range = (a, n, name, min = 0) =>
   esc(a) +
   '" min="' +
   min +
-  '" max="100" value="' +
+  '" max="100" aria-valuetext="' +
+  n +
+  '%" value="' +
   n +
   '" style="--pct:' +
   n +

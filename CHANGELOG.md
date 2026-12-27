@@ -1,5 +1,19 @@
 # Ensemble releases
 
+## 0.12.0b1
+
+**Opt-in beta.** Back up Home Assistant and save the original profile before updating. Keep your current profile for a code upgrade. Version 0.11.0 needs a compatible pre-beta profile for rollback. [Known limits, installation and rollback](RELEASE-v0.12.0b1.md).
+
+- Keep the existing dock, page arrows and swipe order. Read-only position dots and Quick Navigation show where you are, including All Rooms, Apps and Security.
+- Align menu titles, control icons and state labels. Improve contrast over bright photos and keep service names intact in narrow Apps panes. Use consistent insets and guides for expanded controls.
+- Hold Lights or use Shift+F10 for lighting controls. Expand a physical room to see its devices. Explain disabled lighting groups and retain keyboard focus when toggling and closing controls.
+- Keep the active lighting mix when dimming. Separate scene controls, physical areas and filtered activity counts.
+- Preserve the latest chart scroll position across a fold, including when the viewport changes before the browser reports the scroll. Keep Last Month at a rolling 30 days and interpret Custom dates in the Home Assistant time zone.
+- Group security status and occupancy by area. Distinguish uncertain timing from confirmed changes. Restore the common size for drawn category icons and retain native Home Assistant artwork.
+- Open Remote from Now Playing or the Remote shortcut. Confirm required player changes. Keep volume and mute in Entertainment and Remote when supported. Keep an unavailable keyboard disabled.
+- Consolidate administration in Backstage. Add Home Studio, a read-only Home Check, scene review and verified backup handling. Keep a fresh installation’s sidebar accessible after a profile import without duplicating an existing dedicated dashboard.
+- Validate beta and release-candidate versions. Expand tests for signed-in controls, profile recovery, adaptive layouts, lighting and chart interaction.
+
 ## 0.11.0
 
 - Dim directly on a light tile or row. Group dimming preserves the active mix and leaves binary controls alone. A single active light now makes the whole group eligible for Off.
@@ -9,7 +23,7 @@
 - Read longer titles, inspect Now Playing from the remote and enable optional haptic feedback. Off cancels a pending launch. Compatible displays can opt in to player-assisted wake.
 - Retain Home Assistant names and identifiers while using concise control labels. Unassigned rooms remain available without increasing the floor count.
 
-**Upgrade** — Keep your existing profile. The integration reads optional settings without rewriting schema 3 YAML. See [Configuration](CONFIGURATION.md#optional-settings-in-0110) for defaults and overrides.
+**Upgrade** — Keep your existing profile. The integration reads optional settings without rewriting schema 3 YAML. See [Configuration](CONFIGURATION.md#optional-settings-in-0120b1) for defaults and overrides.
 
 ## 0.10.0
 

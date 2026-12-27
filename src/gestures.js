@@ -5,7 +5,7 @@ class Gestures {
     const g = { x, y, page: this.page, sheet: this.stack.at(-1), up: true, down: true };
     for (let node = target; node && node !== this.shadowRoot; node = node.parentElement) {
       if (
-        !node.matches(".body,.results,.content,.wrap") ||
+        !node.matches("main,.body,.results,.content,.wrap,.companion,.hero,.chips") ||
         node.scrollHeight <= node.clientHeight + 2
       )
         continue;
@@ -13,7 +13,60 @@ class Gestures {
       if (node.scrollTop > 2) g.down = false;
       if (node.scrollTop + node.clientHeight < node.scrollHeight - 2) g.up = false;
     }
+    g.started = performance.now();
     return g;
+  }
+
+  // Preview the same panel that will open, without starting requests, adding
+  // history, moving focus or turning the pointer target inert during the drag.
+  revealPanel(g, dy) {
+    const down = dy > 0;
+    const parts = down
+      ? ["nav"]
+      : this.d.pages[g.page]?.area
+        ? ["destination", g.page]
+        : g.page === "security"
+          ? ["recent"]
+          : ["active"];
+    const veil = this.$("#veil");
+    if (
+      !(down ? g.down : g.up) ||
+      !this.panelAvailable(parts) ||
+      this.exit ||
+      this.stack.length ||
+      this.page !== g.page
+    ) {
+      this.clearReveal(g);
+      return;
+    }
+    if (g.preview !== parts[0]) {
+      veil.classList.add("revealing");
+      veil.inert = true;
+      veil.hidden = false;
+      g.preview = parts[0];
+      this.draw(false, parts);
+      const r = this.$("#sheet").getBoundingClientRect();
+      const box = this.getBoundingClientRect();
+      g.travel = down ? r.bottom - box.top : box.bottom - r.top;
+    }
+    const progress = Math.min(1, Math.abs(dy) / Math.max(1, g.travel));
+    g.offset = (down ? -1 : 1) * g.travel * (1 - progress);
+    this.$("#sheet").style.transform = "translateY(" + g.offset + "px)";
+    veil.style.opacity = String(Math.min(1, progress * 3));
+  }
+
+  clearReveal(g) {
+    if (!g?.preview) return;
+    const veil = this.$("#veil");
+    if (!this.stack.length) {
+      veil.hidden = true;
+      this.$("#sheet").textContent = "";
+    }
+    this.$("#sheet").style.transform = "";
+    veil.style.opacity = "";
+    veil.inert = false;
+    veil.classList.remove("revealing");
+    g.preview = null;
   }
 
   // Top navigation closes upward. Scene controls and other sheets close downward.
@@ -33,14 +86,24 @@ class Gestures {
       if (matchMedia("(prefers-reduced-motion:reduce)").matches) return this.hide();
       const anim = (this.exit = this.$("#sheet").animate(
         [
-          { transform: "translateY(0)", opacity: 1 },
+          { transform: g.closingFrom || "translateY(0)", opacity: 1 },
           { transform: "translateY(" + (top ? "-" : "") + "105%)", opacity: 0.15 },
         ],
         { duration: 180, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" },
       ));
-      anim.onfinish = () => {
+      // Use the animation promise and a bounded fallback. A WebView can
+      // postpone delivery of the finish event after the sheet has left.
+      const finish = () => {
         if (this.exit === anim) this.hide();
       };
+      const limit = setTimeout(finish, 210);
+      anim.finished.then(
+        () => {
+          clearTimeout(limit);
+          finish();
+        },
+        () => clearTimeout(limit),
+      );
       return;
     }
     if (down) return this.act("nav");
@@ -59,10 +122,20 @@ class Gestures {
     this.bindTouchFallback(this.shadowRoot);
   }
 
+  // Follow the pointer visually. The change event owns the single audio request.
+  paintRange(input) {
+    input.style.setProperty("--pct", input.value + "%");
+    input.setAttribute("aria-valuetext", input.value + "%");
+    if (input.dataset.range?.startsWith("volume:")) {
+      const readout = input.closest(".volume:not(.is-muted)")?.querySelector("output");
+      if (readout) readout.value = input.value + "%";
+    }
+  }
+
   /** Keep taps, edits and completed range changes distinct. */
   bindControls(root) {
     root.addEventListener("click", (e) => {
-      if (this.exit || Date.now() < (this.block || 0)) {
+      if (this.exit || (e.detail && Date.now() < (this.block || 0))) {
         e.preventDefault();
         return;
       }
@@ -79,22 +152,63 @@ class Gestures {
           return this.act("key:" + a.dataset.pad + ":" + a.dataset.player + ":" + key);
         }
       }
-      this.act(a.dataset.a);
+      const command = a.dataset.a;
+      if (/^(dev:|z?light:)/.test(command)) {
+        const now = performance.now();
+        // The group command alternates between "default" and "off" as
+        // soon as feedback arrives. Debounce the same switch across that flip.
+        const target = command.replace(/^(z?light:[^:]+):(?:toggle|default|off)(?=:|$)/, "$1");
+        if (this.lastToggle?.target === target && now - this.lastToggle.time < 280) return;
+        this.lastToggle = { target, time: now };
+      }
+      if (a.closest("#dock,.pager,[data-panel=nav]")) this.feedback("", "tap");
+      this.act(command);
     });
     root.addEventListener("input", (e) => {
       const x = e.target;
+      if (x.hasAttribute("data-bind")) this.studioChange(x);
       if (x.id === "q") {
         this.query = x.value;
+        this.$(".finder .clear").hidden = !x.value;
         this.$(".results").innerHTML = this.roomList();
       }
       if (x.id === "stationNumber") this.channelDraft = x.value;
       if (x.id === "stationName") this.nameDraft = x.value;
       if (x.id === "channel") this.digits = x.value;
       if (x.closest(".fill")) this.paintLevel(x, Number(x.value));
-      if (x.dataset.range) x.style.setProperty("--pct", x.value + "%");
+      if (x.dataset.range) {
+        if (this.canceledRange?.el === x) x.value = this.canceledRange.value;
+        this.paintRange(x);
+      }
     });
     root.addEventListener("change", (e) => {
       const x = e.target;
+      if (x.id === "studioPhoto" && x.files[0]) {
+        const s = this.studio,
+          f = x.files[0];
+        if (!s?.edit || !this.d?.admin || s.step !== 2) return;
+        const editor = s.edit;
+        const ext = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[f.type];
+        if (!ext || f.size > 12000000) return this.say("Use a JPG, PNG or WebP up to 12 MB.");
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (
+            this.studio !== s ||
+            !this.d?.admin ||
+            s.edit !== editor ||
+            s.step !== 2 ||
+            this.stack.at(-1)?.[0] !== "studio"
+          )
+            return;
+          const name = "scene_" + Date.now() + "." + ext;
+          s.pictures[name] = reader.result.split(",")[1];
+          s.photos.push(name);
+          s.edit.background = name;
+          this.draw(true);
+        };
+        reader.readAsDataURL(f);
+        return;
+      }
       if (x.id === "hapticChoice") {
         this.hapticChoice = x.value;
         this.preference("haptic", x.value === "default" ? null : x.value);
@@ -108,14 +222,14 @@ class Gestures {
         // Mobile browsers can emit change after a scroll canceled the pointer.
         if (this.canceledRange?.el === x) {
           x.value = this.canceledRange.value;
-          x.style.setProperty("--pct", x.value + "%");
+          this.paintRange(x);
           this.canceledRange = null;
           x.blur();
           return;
         }
         const [cmd, k, z] = x.dataset.range.split(":"),
           level = Number(x.value);
-        x.blur();
+        if (!x.matches(":focus-visible")) x.blur();
         if (cmd === "volume") {
           this.service("audio", { room: k, command: "set", level }).catch((err) => {
             this.say(err.message || "Could not adjust volume");
@@ -165,7 +279,7 @@ class Gestures {
         return this.act(e.target.dataset.hold);
       }
       if (e.target.closest(".hourly")) return;
-      if (e.target.matches("input,select")) {
+      if (e.target.matches("input,select,textarea,[contenteditable=true]")) {
         this.canceledRange = null;
         return;
       }
@@ -194,7 +308,7 @@ class Gestures {
         this.exit ||
         !e.isPrimary ||
         e.button !== 0 ||
-        e.target.closest("input:not([data-range]),select,.chips,.hourly,details,.chartArea")
+        e.target.closest("input:not([data-range]),select,textarea,.hourly,summary,.chartArea")
       )
         return;
       this.block = 0;
@@ -203,11 +317,29 @@ class Gestures {
       this.g = {
         ...this.gesture(e.clientX, e.clientY, e.target),
         id: e.pointerId,
+        width: Math.max(1, this.clientWidth),
+        downTime: e.timeStamp,
         pad: e.target.closest("[data-pad]")?.dataset.pad,
         el: e.target.closest("button") || e.target,
       };
+      // A touch browser may retarget a tap in the narrow outside margin to
+      // the nearest control. The press coordinates still identify the veil.
+      const sheet = this.g.sheet && e.target.closest("#sheet");
+      if (sheet && e.pointerType === "touch") {
+        const r = sheet.getBoundingClientRect();
+        if (
+          e.clientX < r.left ||
+          e.clientX >= r.right ||
+          e.clientY < r.top ||
+          e.clientY >= r.bottom
+        ) {
+          this.g.outsideSheet = true;
+          this.g.pad = null;
+          return;
+        }
+      }
       const face = e.target.closest(".fill");
-      if (face && !e.target.closest(".details")) {
+      if (face && !e.target.closest(".lighting-access")) {
         const input = face.querySelector("input[data-range]");
         // A dormant group has a toggle but cannot start a set of dimmers by dragging.
         this.g.fill = { face, input, vertical: face.classList.contains("demo-fill") };
@@ -222,12 +354,31 @@ class Gestures {
       if (e.target.dataset.range) this.g.range = { el: e.target, value: e.target.value };
       if (hold)
         this.hold = setTimeout(() => {
+          if (
+            !this.g ||
+            this.g.id !== e.pointerId ||
+            this.g.page !== this.page ||
+            this.g.sheet !== this.stack.at(-1) ||
+            !this.g.el?.isConnected ||
+            this.g.el.disabled
+          )
+            return;
           this.block = Date.now() + 600;
           this.g = null;
           this.touch = null;
+          this.feedback(hold, "hold");
           this.act(hold);
         }, 510);
     });
+  }
+
+  // Native ranges retain keyboard and track behavior. A vertical slip or
+  // system cancellation restores the starting value and never moves a sheet.
+  cancelRangeDrag(range) {
+    if (!range) return;
+    this.canceledRange = range;
+    range.el.value = range.value;
+    this.paintRange(range.el);
   }
 
   /** Complete one swipe or hold and prevent the corresponding synthetic click. */
@@ -237,30 +388,62 @@ class Gestures {
       if (!g || e.pointerId !== g.id) return;
       const dx = e.clientX - g.x,
         dy = e.clientY - g.y;
-      if (Math.hypot(dx, dy) < 9 && !g.axis) return;
+      if (!g.axis) {
+        const span = Math.max(Math.abs(dx), Math.abs(dy));
+        const fast =
+          e.timeStamp - g.downTime < 36 && Math.min(Math.abs(dx), Math.abs(dy)) < span * 0.6;
+        if (span < (fast ? 5 : 8)) return;
+        g.axis = Math.abs(dx) > Math.abs(dy) * 1.1 ? "x" : "y";
+        if (!g.pad && !g.range) this.feedback("", "drag");
+      }
       if (g.fill) {
-        g.axis ??= Math.abs(dx) > Math.abs(dy) ? "x" : "y";
         if (g.axis === (g.fill.vertical ? "y" : "x")) {
           clearTimeout(this.hold);
           if (!g.levelDrag) g.fill.face.setPointerCapture(g.id);
           g.levelDrag = true;
-          if (g.fill.input) this.trackLevel(g.fill, e);
+          if (g.fill.input) {
+            if (!g.fill.vertical) {
+              g.fill.face.classList.add("dragging");
+              this.$("#app").classList.add("adjusting");
+              const heading = this.$("#sheetTitle");
+              if (heading)
+                heading.textContent =
+                  g.fill.face.querySelector("strong,.group-label")?.textContent || "Brightness";
+            }
+            this.trackLevel(g.fill, e);
+          }
           return;
         }
       }
       clearTimeout(this.hold);
       if (g.range) {
-        if (Math.abs(dy) > Math.abs(dx)) this.canceledRange = g.range;
+        if (g.axis === "y") this.cancelRangeDrag(g.range);
         return;
       }
+      if (g.pad && Math.max(Math.abs(dx), Math.abs(dy)) <= 22) {
+        clearTimeout(g.timer);
+        g.timer = null;
+        g.dir = null;
+      }
       if (g.pad && Math.max(Math.abs(dx), Math.abs(dy)) > 22) {
-        g.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down";
+        const direction =
+          Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down";
+        // A long moving stroke is still one key. Start the initial repeat
+        // wait only once the finger settles, and stop on a return to center.
+        if (g.dir !== direction || (!g.count && Math.hypot(dx - g.anchorX, dy - g.anchorY) > 6)) {
+          clearTimeout(g.timer);
+          g.timer = null;
+          g.anchorX = dx;
+          g.anchorY = dy;
+        }
+        g.dir = direction;
         if (!g.timer) {
           const repeat = async () => {
             if (
               this.g !== g ||
               g.sheet !== this.stack.at(-1) ||
-              this.media(g.pad).dest !== g.player ||
+              g.dir !== direction ||
+              !this.canKey(g.pad, g.player, g.dir) ||
               g.count >= 12
             )
               return;
@@ -273,11 +456,31 @@ class Gestures {
               this.say("Check the player in Devices");
               return;
             }
-            if (this.g === g) g.timer = setTimeout(repeat, 215);
+            if (this.g === g && g.dir === direction) g.timer = setTimeout(repeat, 215);
           };
-          g.count = 0;
+          g.count ??= 0;
           g.timer = setTimeout(repeat, 480);
         }
+      }
+      if (!g.pad && !g.sheet && g.axis === "x") this.previewSlide(g, dx, e.timeStamp);
+      if (
+        !g.pad &&
+        !g.sheet &&
+        g.axis === "y" &&
+        !g.range &&
+        !matchMedia("(prefers-reduced-motion:reduce)").matches
+      )
+        this.revealPanel(g, dy);
+      if (g.sheetEl) g.sheetEl.style.transform = "";
+      if (
+        g.sheet &&
+        !g.pad &&
+        g.axis === "y" &&
+        (g.sheet[0] === "nav" ? dy < 0 && g.up : dy > 0 && g.down) &&
+        !matchMedia("(prefers-reduced-motion:reduce)").matches
+      ) {
+        g.sheetEl = this.$("#sheet");
+        g.sheetEl.style.transform = "translateY(" + dy + "px)";
       }
       if (!g.moved) {
         g.moved = true;
@@ -286,14 +489,21 @@ class Gestures {
         } catch {}
       }
     });
-    root.addEventListener("pointercancel", () => {
+    root.addEventListener("pointercancel", (event) => {
+      if (this.g && event.pointerId !== this.g.id) return;
+      const g = this.g;
+      this.stopDrag(this.g);
       if (this.g?.levelDrag) {
         this.touch = null;
         this.queue();
       }
-      if (this.g?.range) this.canceledRange = this.g.range;
+      if (this.g?.range) {
+        this.cancelRangeDrag(this.g.range);
+        this.touch = null;
+      }
       this.g = null;
       clearTimeout(this.hold);
+      clearTimeout(g?.timer);
       if (this.needsPaint) this.queue();
     });
     root.addEventListener("pointerup", (e) => {
@@ -301,12 +511,41 @@ class Gestures {
       if (!g || e.pointerId !== g.id) return;
       this.g = null;
       clearTimeout(this.hold);
+      clearTimeout(g.timer);
       if (this.needsPaint) this.queue();
       const dx = e.clientX - g.x,
         dy = e.clientY - g.y,
         h = Math.abs(dx) > Math.abs(dy) * 1.1;
       this.touch = null;
+      const offset = g.preview ? g.offset : null;
+      this.clearReveal(g);
+      if (g.sheetEl) {
+        g.closingFrom = g.sheetEl.style.transform;
+        g.sheetEl.style.transform = "";
+      }
+      if (g.outsideSheet && !g.axis && Math.hypot(dx, dy) < 8) {
+        this.block = Date.now() + 300;
+        if (g.sheet === this.stack.at(-1)) this.hide();
+        return;
+      }
+      if (g.range) {
+        if (g.axis === "y" || (!g.axis && !h && Math.abs(dy) >= 8)) this.cancelRangeDrag(g.range);
+        return;
+      }
+      if (g.slide || (g.axis === "x" && !g.sheet && !g.pad && !g.levelDrag)) {
+        this.block = Date.now() + 280;
+        return this.releaseSlide(g, dx, e.timeStamp);
+      }
       if (g.levelDrag) {
+        if (!g.fill.vertical) {
+          this.restoreAfter = performance.now() + 250;
+          setTimeout(() => {
+            if (!this.g?.levelDrag) {
+              this.$("#app").classList.remove("adjusting");
+              this.queue();
+            }
+          }, 250);
+        }
         this.block = Date.now() + 300;
         if (g.fill.input && g.fill.face.isConnected) {
           const value = this.trackLevel(g.fill, e);
@@ -314,10 +553,7 @@ class Gestures {
         }
         return;
       }
-      if (g.range) {
-        if (h || Math.abs(dy) < 10) return;
-        this.canceledRange = g.range;
-      }
+      if (g.moved) this.block = Date.now() + 280;
       if (Math.max(Math.abs(dx), Math.abs(dy)) < 15) return;
       this.block = Date.now() + 300;
       if (g.pad) {
@@ -327,8 +563,19 @@ class Gestures {
       }
       if (h && g.sheet && g.sheet[0] !== "nav" && dx > 66 && Math.abs(dy) < dx * 0.52)
         return this.hide();
-      if (h && !g.sheet && Math.abs(dx) > 48) this.act(dx < 0 ? "step:1" : "step:-1");
-      else if (Math.abs(dy) >= 48 && Math.abs(dx) < Math.abs(dy) * 0.8) this.vertical(g, dy > 0);
+      if (h && !g.sheet && !g.axis && Math.abs(dx) >= 5)
+        return this.releaseSlide(g, dx, e.timeStamp);
+      else if (Math.abs(dy) >= 48 && Math.abs(dx) < Math.abs(dy) * 0.8) {
+        this.vertical(g, dy > 0);
+        if (offset !== null && this.stack.length) {
+          const sheet = this.$("#sheet");
+          sheet.getAnimations().forEach((animation) => animation.cancel());
+          sheet.animate(
+            [{ transform: "translateY(" + offset + "px)" }, { transform: "translateY(0)" }],
+            { duration: 165, easing: "cubic-bezier(.22,.72,.29,1)" },
+          );
+        }
+      }
     });
   }
 
@@ -341,18 +588,22 @@ class Gestures {
       (e) => {
         this.touch = null;
         if (e.touches.length !== 1) {
+          this.stopDrag(this.g);
           if (this.g?.levelDrag) {
             this.touch = null;
             this.queue();
           }
-          if (this.g?.range) this.canceledRange = this.g.range;
+          if (this.g?.range) {
+            this.cancelRangeDrag(this.g.range);
+            this.touch = null;
+          }
           this.g = null;
           clearTimeout(this.hold);
           return;
         }
         if (
           !this.d ||
-          e.target.closest("input:not([data-range]),select,[data-pad],.chips,.chartArea")
+          e.target.closest("input:not([data-range]),select,textarea,[data-pad],.chartArea,.hourly")
         )
           return;
         const t = e.touches[0];
@@ -392,7 +643,7 @@ class Gestures {
         const dx = e.changedTouches[0].clientX - g.x,
           dy = e.changedTouches[0].clientY - g.y;
         if (Math.abs(dy) < 48 || Math.abs(dx) >= Math.abs(dy) * 0.8) return;
-        if (g.range) this.canceledRange = g.range;
+        if (g.range) return this.cancelRangeDrag(g.range);
         this.block = Date.now() + 300;
         this.vertical(g, dy > 0);
       },

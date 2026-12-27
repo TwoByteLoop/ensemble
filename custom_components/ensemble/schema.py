@@ -50,6 +50,7 @@ common = {
     },
     O("feedback", default={}): {O("haptics", default=False): bool},
     R("navigation"): {
+        O("sidebar"): bool,
         O("resume_minutes", default=30): v.All(integer, v.Range(min=-1)),
         O("dock", default=["home", "rooms", "apps", "security"]): [
             v.In(["home", "rooms", "apps", "security"])

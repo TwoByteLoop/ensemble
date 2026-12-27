@@ -9,6 +9,7 @@ from pathlib import Path
 from time import monotonic, time_ns
 from types import SimpleNamespace
 
+from homeassistant.auth import EVENT_USER_REMOVED, EVENT_USER_UPDATED
 from homeassistant.components import frontend, websocket_api
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.core import Context, callback
@@ -103,6 +104,41 @@ class Runtime:
         self.cancel_track = None
         self.timers = {}
         self.revision = ""
+        self.panel = None
+
+    @callback
+    def remove_panel(self) -> None:
+        """Only retire the sidebar panel this entry registered."""
+        if (
+            self.panel
+            and self.hass.data[frontend.DATA_PANELS].get(DOMAIN) is self.panel
+        ):
+            frontend.async_remove_panel(self.hass, DOMAIN)
+        self.panel = None
+
+    @callback
+    def refresh_panel(self) -> None:
+        """Keep a running starter panel's audience in sync with imports and restores."""
+        panel = self.panel
+        if not panel or self.hass.data[frontend.DATA_PANELS].get(DOMAIN) is not panel:
+            return
+        starter = bool(self.config.get("starter"))
+        if not starter and not self.config["navigation"].get(
+            "sidebar", self.entry.data.get("starter_sidebar", False)
+        ):
+            self.remove_panel()
+        elif panel.require_admin != starter:
+            frontend.async_register_built_in_panel(
+                self.hass,
+                component_name=panel.component_name,
+                frontend_url_path=DOMAIN,
+                sidebar_title=panel.sidebar_title,
+                sidebar_icon=panel.sidebar_icon,
+                config=panel.config,
+                require_admin=starter,
+                update=True,
+            )
+            self.panel = self.hass.data[frontend.DATA_PANELS][DOMAIN]
 
     @callback
     def changed(self) -> None:
@@ -137,6 +173,7 @@ class Runtime:
                 old = self.occupancy
                 self.devices = registry.inventory(self.hass, self.config)
                 self.occupancy = occupancy.Rooms(self.hass, self.config)
+                self.occupancy.inherit(old)
                 for area, group in old.groups.items():
                     if self.occupancy.groups.get(area) != group:
                         self.contacts.pop("@occupancy/" + area, None)
@@ -221,6 +258,18 @@ class Runtime:
                         event.context,
                         max(0.4, mood["settle"] - monotonic() + 0.1),
                     )
+            return
+        if k in self.contact_keys and (
+            not a
+            or not b
+            or any(
+                x.state not in ("on", "off") or x.attributes.get("restored")
+                for x in (a, b)
+            )
+        ):
+            if last := self.contacts.get(k):
+                last["uncertain"] = True
+                self.changed()
             return
         if (
             not a
@@ -350,11 +399,13 @@ class Runtime:
                 if old_cancel:
                     old_cancel()
                 if old_presence:
+                    presence.inherit(old_presence)
                     for area, old in old_presence.groups.items():
                         if presence.groups.get(area) != old:
                             self.contacts.pop("@occupancy/" + area, None)
                 self.prune(config, contacts)
                 repairs.invalid(self.hass)
+                self.refresh_panel()
             except Exception:
                 _LOGGER.exception("Profile activated but cleanup needs attention")
             self.changed()
@@ -368,7 +419,7 @@ class Runtime:
         return publish, cancel
 
     def prune(self, config, keys) -> None:
-        """Drop expired transitions and removed targets on reload and before saving."""
+        """Retain one active start per authorized source, never an unbounded event log."""
         cutoff = datetime.now(UTC) - timedelta(
             hours=config["security"]["max_age_hours"]
         )
@@ -377,7 +428,8 @@ class Runtime:
         self.contacts = {
             k: v
             for k, v in self.contacts.items()
-            if k in active and datetime.fromisoformat(v["time"]) >= cutoff
+            if k in active
+            and (v["state"] == "on" or datetime.fromisoformat(v["time"]) >= cutoff)
         }
         if before[0] != len(self.contacts) and config.get("schema_version") != 3:
             self.store.async_delay_save(lambda: dict(self.contacts), 3)
@@ -437,17 +489,43 @@ async def async_setup_entry(hass, entry) -> bool:
 
     @callback
     def issues_changed(event) -> None:
-        """Wake clients when the HA issue registry adds or removes a repair."""
+        """Refresh subscribed clients when repairs or access change."""
         rt.changed()
 
-    entry.async_on_unload(
-        hass.bus.async_listen("repairs_issue_registry_updated", issues_changed)
-    )
+    for event_name in (
+        "repairs_issue_registry_updated",
+        EVENT_USER_UPDATED,
+        EVENT_USER_REMOVED,
+    ):
+        entry.async_on_unload(hass.bus.async_listen(event_name, issues_changed))
     from homeassistant.helpers.event import async_track_time_interval
 
     entry.async_on_unload(
         async_track_time_interval(hass, rt.expire, timedelta(hours=1))
     )
+    # Keep the installation's initial entry point across profile replacements.
+    # This is local HA state. Never rewrite a profile or add a second route to
+    # an existing dashboard by default. Explicit profile settings take priority.
+    starter = bool(rt.config.get("starter"))
+    if "starter_sidebar" not in entry.data:
+        hass.config_entries.async_update_entry(
+            entry, data={**entry.data, "starter_sidebar": starter}
+        )
+    enabled = rt.config["navigation"].get("sidebar", entry.data["starter_sidebar"])
+    if (starter or enabled) and not frontend.async_panel_exists(hass, DOMAIN):
+        from homeassistant.components.panel_custom import async_register_panel
+
+        await async_register_panel(
+            hass,
+            "ensemble",
+            "ensemble-home",
+            sidebar_title="Ensemble",
+            sidebar_icon="mdi:home",
+            module_url=JS_URL,
+            require_admin=starter,
+        )
+        rt.panel = hass.data[frontend.DATA_PANELS][DOMAIN]
+        entry.async_on_unload(rt.remove_panel)
     frontend.add_extra_js_url(hass, JS_URL)
     return True
 

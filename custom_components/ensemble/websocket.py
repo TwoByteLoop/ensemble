@@ -7,6 +7,7 @@ from aiohttp import web
 from homeassistant.components import websocket_api
 from homeassistant.components.http import KEY_HASS_USER, HomeAssistantView
 from homeassistant.core import callback
+from homeassistant.helpers import entity_registry as er
 
 from . import entertainment, repairs, setup_tools, soundbar
 from .const import DOMAIN, VERSION
@@ -70,7 +71,9 @@ def scene_page(rt, access, key: str, data, missing) -> dict:
     s["lighting"] = {
         k: v
         for k, v in source["lighting"].items()
-        if k in devices and v["area"] == devices[k]["area"]
+        if k in devices
+        and devices[k]["kind"] == "light"
+        and v["area"] == devices[k]["area"]
     }
     if cfg.get("discovery"):
         s["lighting"] = {
@@ -103,6 +106,21 @@ def attach_av(rt, access, key: str, a, s, data):
         if k not in ("airplaySignal", "castSignal", "receiverApps", "soundbar")
     }
     av = s["av"]
+    av["equipment"] = [
+        player
+        for player in ("tv", "apple", "google")
+        if a.get(player)
+        and access.allowed("activities", player)
+        and access.control(a[player])
+        and (
+            (player == "tv" and a.get("adapter") == "lg")
+            or (
+                player != "tv"
+                and a.get(player + "Remote")
+                and access.control(a[player + "Remote"])
+            )
+        )
+    ]
     if access.allowed("activities", "live"):
         av["favorites"] = setup_tools.favorites(rt, key, a)
     else:
@@ -115,6 +133,16 @@ def attach_av(rt, access, key: str, a, s, data):
             "mute": bool(a["soundbar"].get("mute")),
         }
     if access.admin:
+        # A missing, configured player can be reassigned in Studio. Do not
+        # mistake an offline or sleeping player for a broken assignment.
+        player = a.get("soundbar", {}).get("player")
+        if (
+            player
+            and access.read(player)
+            and rt.hass.states.get(player) is None
+            and er.async_get(rt.hass).async_get(player) is None
+        ):
+            av["audioMappingMissing"] = True
         av["incoming"] = [
             x
             for x in ("cast", "airplay")
@@ -189,6 +217,8 @@ def add_security(src, s, data, access, rt) -> None:
     s["types"] = {k: src["types"].get(k, "activity") for k in s["groups"]}
     visible = {e for ids in s["groups"].values() for e in ids}
     s["labels"] = {k: v for k, v in src["labels"].items() if k in visible}
+    for field in ("classes", "native_icons"):
+        s[field] = {k: v for k, v in src.get(field, {}).items() if k in visible}
     s["max_age_hours"] = src["max_age_hours"]
     s["locations"] = {
         eid: area
@@ -210,6 +240,13 @@ def add_apps(src, s, data, access, rt) -> None:
     sheets = {i.get("sheet") for i in s["items"]}
     if "active" in sheets:
         data["running"] = running(rt, access)
+        from homeassistant.helpers import entity_registry as er
+
+        registry = er.async_get(rt.hass)
+        data["runningAreas"] = {
+            id: er.async_get_effective_area_id(rt.hass, registry.async_get(id))
+            for id in data["running"]
+        }
     if "calendar" in sheets:
         calendar = src.get("calendar", {})
         s["calendar"] = {
@@ -226,6 +263,8 @@ def add_apps(src, s, data, access, rt) -> None:
     for g in src["climate"] if "climate" in sheets else []:
         rows = []
         for row in g["rows"]:
+            if row.get("area") and not access.area(row["area"]):
+                continue
             stem = "sensor." + row.get("stem", "")
             temp = row.get("temperature") or row.get(
                 "thermostat", stem + "_temperature" if "stem" in row else ""
@@ -253,10 +292,18 @@ def add_apps(src, s, data, access, rt) -> None:
                 )
         if rows:
             s["climate"].append({"name": g["name"], "rows": rows})
+    blocked_air = {
+        row["name"]
+        for g in src["climate"]
+        for row in g["rows"]
+        if row.get("area") and not access.area(row["area"])
+    }
     s["air"] = {
         name: {k: v for k, v in vals.items() if access.read(v)}
         for name, vals in src["air"].items()
-        if "air" in sheets and any(access.read(v) for v in vals.values())
+        if "air" in sheets
+        and name not in blocked_air
+        and any(access.read(v) for v in vals.values())
     }
     if "comparison_title" in src and sum(
         r["compare"] and bool(r["temp"]) for g in s["climate"] for r in g["rows"]
@@ -305,6 +352,7 @@ def navigation_snapshot(rt, access: Access) -> Snapshot:
         "version": VERSION,
         "revision": rt.revision,
         "admin": access.admin,
+        "schema": cfg.get("schema_version", 2),
         "controls": access.controls,
         "order": access.pages,
         "home": nav["home"]
@@ -391,6 +439,31 @@ def populate_pages(rt, access: Access, data: Snapshot) -> None:
                 for key, page in data["pages"].items()
                 if page.get("custom_zones")
             }
+    if data.get("running"):
+        from homeassistant.helpers import entity_registry as er
+
+        registry = er.async_get(rt.hass)
+        appliances = {}
+        icons = data["runningIcons"] = {}
+        for eid in sorted(data["running"]):
+            if entry := registry.async_get(eid):
+                if entry.device_id:
+                    appliances.setdefault(entry.device_id, []).append(eid)
+                if icon := entry.icon or entry.original_icon:
+                    icons[eid] = icon
+        data["applianceSources"] = {
+            eid: appliances[e.device_id]
+            for eid, device in data["devices"].items()
+            if device["kind"] == "switch"
+            and (e := registry.async_get(eid))
+            and e.device_id in appliances
+        }
+        # Older frontends know only an unambiguous switch-to-source mapping.
+        data["applianceOutlets"] = {
+            eid: ids[0]
+            for eid, ids in data["applianceSources"].items()
+            if len(ids) == 1
+        }
     rt.occupancy.add_to_snapshot(data, access, rt.contacts)
     if (
         security_page := data["pages"].get("security")
@@ -409,14 +482,14 @@ def populate_pages(rt, access: Access, data: Snapshot) -> None:
 
 def finalize_snapshot(cfg: Profile, data: Snapshot) -> None:
     """Project only active history and artwork for visible app destinations."""
-    # Expired data is excluded even before the periodic storage cleanup.
+    # Preserve older active starts independently from the recent-event feed.
     from datetime import UTC, datetime, timedelta
 
     cutoff = datetime.now(UTC) - timedelta(hours=cfg["security"]["max_age_hours"])
     data["events"] = {
         k: v
         for k, v in data["events"].items()
-        if datetime.fromisoformat(v["time"]) >= cutoff
+        if v["state"] == "on" or datetime.fromisoformat(v["time"]) >= cutoff
     }
     data["playerPaths"] = {
         k: v

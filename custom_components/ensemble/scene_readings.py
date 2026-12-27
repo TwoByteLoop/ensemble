@@ -21,7 +21,7 @@ def is_air_monitor(device) -> bool:
     return False
 
 
-def resolve(hass, scenes: dict) -> None:
+def resolve(hass, scenes: dict, exclusions=()) -> None:
     """Prefer explicit YAML, then HA's selected area sensor, then a unique candidate.
 
     For a combined scene the first declared area owns the heading. Never average
@@ -32,7 +32,7 @@ def resolve(hass, scenes: dict) -> None:
     areas = ar.async_get(hass)
     devices = dr.async_get(hass)
     candidates = defaultdict(list)
-    blocked = set()
+    blocked = set(exclusions)
     omit = lr.async_get(hass).async_get_label_by_name("Ensemble Exclude")
     requested = {s["area"] for s in scenes.values()}
     for entry in er.async_get(hass).entities.values():
@@ -40,7 +40,9 @@ def resolve(hass, scenes: dict) -> None:
             continue
         device = devices.async_get(entry.device_id) if entry.device_id else None
         if (
-            is_air_monitor(device)
+            entry.entity_id in blocked
+            or entry.platform == "group"
+            or is_air_monitor(device)
             or entry.hidden_by
             or entry.disabled
             or (device and device.disabled_by)
@@ -78,7 +80,14 @@ def resolve(hass, scenes: dict) -> None:
                 if preferred in blocked:
                     continue
                 sensor = er.async_get(hass).async_get(preferred)
-                if sensor and not sensor.disabled and sensor.domain == "sensor":
+                if (
+                    sensor
+                    and not sensor.disabled
+                    and sensor.domain == "sensor"
+                    and not sensor.entity_category
+                    and er.async_get_effective_area_id(hass, sensor) == area.id
+                    and preferred in matches
+                ):
                     auto[kind] = preferred
             elif len(matches) == 1:
                 auto[kind] = matches[0]

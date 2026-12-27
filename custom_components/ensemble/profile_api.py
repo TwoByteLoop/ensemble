@@ -13,7 +13,7 @@ from homeassistant.components.http import KEY_HASS_USER, HomeAssistantView
 from homeassistant.core import Context
 from homeassistant.exceptions import HomeAssistantError
 
-from . import migrations, schema
+from . import migrations, schema, studio
 from . import profile_files as files
 from .const import DATA, DOMAIN, SCHEMA_VERSION
 from .execution_history import Run
@@ -85,9 +85,12 @@ def inspect_profile(
     backup: str,
     revision: str,
     token: str | None = None,
+    source_digest: str | None = None,
 ) -> dict | tuple[dict, str]:
     """Review twice. Only a confirmed review of the same files may replace anything."""
     original = files.snapshot(root)
+    if source_digest and files.digest(original) != source_digest:
+        raise ValueError("Profile changed during Home Studio review.")
     if backup:
         if upload or backup not in files.backups(folder):
             raise ValueError("Choose an available backup.")
@@ -110,9 +113,31 @@ def inspect_profile(
             ).encode()
         ).hexdigest()
         if token is None:
+            # Compare the migrated tree actually installed, not the uploaded
+            # ZIP. Return names only, never YAML, image data or credentials.
+            proposed = files.snapshot(staged)
             role = config["access"]["default"]
             return {
                 "token": key,
+                "files": {
+                    "Removed": sorted(original.keys() - proposed.keys()),
+                    "Added": sorted(proposed.keys() - original.keys()),
+                    "Replaced": sorted(
+                        k
+                        for k in original.keys() & proposed.keys()
+                        if original[k] != proposed[k]
+                    ),
+                },
+                "assignments": [
+                    {
+                        "name": p["title"],
+                        "areas": p.get("areas") or [p.get("area", "")],
+                        "lights": len(p.get("lighting", {})),
+                        "fan": bool(p.get("fan")),
+                        "media": bool(p.get("av")),
+                    }
+                    for p in config["scenes"].values()
+                ],
                 "source": source,
                 "schema": migrations.version(staged),
                 "scenes": [scene["title"] for scene in config["scenes"].values()],
@@ -169,6 +194,12 @@ class ProfileView(HomeAssistantView):
         rt = admin_runtime(self.hass, request)
         try:
             async with rt.file_lock:
+                if action == "studio":
+                    draft = await self.hass.async_add_executor_job(studio.load, DATA)
+                    return web.json_response(
+                        {**draft, **studio.inventory(rt, request[KEY_HASS_USER])},
+                        headers=HEADERS,
+                    )
                 if action == "status":
                     entries = await self.hass.async_add_executor_job(
                         files.backups, rt.backups
@@ -199,7 +230,7 @@ class ProfileView(HomeAssistantView):
     async def post(self, request: web.Request, action: str) -> web.Response:
         """Check the caller before accessing private profile contents."""
         rt = admin_runtime(self.hass, request)
-        if action not in ("review", "apply"):
+        if action not in ("review", "apply", "studio-review", "studio-apply"):
             raise web.HTTPNotFound
         data = bytearray()
         async for chunk in request.content.iter_chunked(65536):
@@ -210,13 +241,22 @@ class ProfileView(HomeAssistantView):
             data.extend(chunk)
         backup = request.query.get("backup", "")
         token = (
-            request.headers.get("X-Ensemble-Review", "") if action == "apply" else None
+            request.headers.get("X-Ensemble-Review", "")
+            if action in ("apply", "studio-apply")
+            else None
         )
         user = request[KEY_HASS_USER]
         try:
             # A disconnected browser must not interrupt the swap between renames.
             task = self.hass.async_create_task(
-                self.change(rt, user, data, backup, token)
+                self.change(
+                    rt,
+                    user,
+                    data,
+                    backup,
+                    token,
+                    is_studio=action.startswith("studio-"),
+                )
             )
             result = await asyncio.shield(task)
             return web.json_response(result, headers=HEADERS)
@@ -231,7 +271,14 @@ class ProfileView(HomeAssistantView):
             )
 
     async def change(
-        self, rt, user, upload: bytes | bytearray, backup: str, token: str | None
+        self,
+        rt,
+        user,
+        upload: bytes | bytearray,
+        backup: str,
+        token: str | None,
+        *,
+        is_studio=False,
     ) -> dict:
         """Serialize with reload and activate the validated candidate on the event loop."""
         async with AsyncExitStack() as locks:
@@ -247,6 +294,16 @@ class ProfileView(HomeAssistantView):
                 raise ValueError(
                     "Profile busy or unavailable. Retry after other actions finish."
                 )
+            scan = None
+            source_digest = None
+            if is_studio:
+                scan = studio.inventory(rt, user)
+                upload, changes, source_digest = await self.hass.async_add_executor_job(
+                    studio.build, DATA, upload, scan
+                )
+                if studio.inventory(rt, user) != scan:
+                    raise ValueError("Devices changed. Check again.")
+                backup = ""
             action = "review" if token is None else "restore" if backup else "import"
             with Run(
                 rt, None, Context(user_id=user.id), "home", "profile", action
@@ -259,8 +316,11 @@ class ProfileView(HomeAssistantView):
                     backup,
                     rt.revision,
                     token,
+                    source_digest,
                 )
                 if token is None:
+                    if is_studio:
+                        result["changes"] = changes
                     run.log("Validated YAML and images")
                     return result
                 config, saved = result
@@ -269,6 +329,10 @@ class ProfileView(HomeAssistantView):
                 try:
                     if not user.is_active or not user.is_admin:
                         raise ValueError("Administrator permission changed.")
+                    if is_studio and studio.inventory(rt, user) != scan:
+                        raise ValueError(
+                            "Device availability or access changed. Check again."
+                        )
                     publish, cancel = rt.prepare_activation(config, run)
                     await self.hass.async_add_executor_job(finish, DATA, False)
                 except Exception:

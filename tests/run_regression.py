@@ -43,6 +43,7 @@ def main() -> int:
     run("Profiles", HA, "profiles.py")
     run("Profile updates", HA, "profile_updates.py")
     run("Schema 3 profiles", HA, "area_profiles.py")
+    run("Studio transactions", HA, "studio_transactions.py")
     run("Starter", HA, "ha_integration_lab.py", ENSEMBLE_STARTER="1")
     run("HA integration", HA, "ha_integration_lab.py")
     run("Generate preview", BROWSER, "generate_preview.py", requires="HA integration")
@@ -58,6 +59,9 @@ def main() -> int:
 
     # This check uses the committed Pages demo, independent of the lab snapshot.
     run("Standalone demo", BROWSER, "preview_smoke.py")
+    standalone = str(HERE.parent / "docs/index.html")
+    run("Demo audio", BROWSER, "demo_audio.py", standalone)
+    run("Layout, spacing and target sizes", BROWSER, "layout_rules.py", standalone)
     # A private profile stays outside the repository. Never write its data to docs.
     snapshot = HERE / "evidence/area-snapshot.json"
     demo = HERE / "evidence/area-preview.html"
@@ -82,6 +86,7 @@ def main() -> int:
         "gestures",
         "configurable_ui",
         "household_ui",
+        "beta_ui",
         "release_ui",
     ):
         run(

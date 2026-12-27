@@ -84,8 +84,24 @@ class Household {
     const [kind, key] = parts;
     if (kind === "calendar") return ["Calendar", this.calendarView()];
     if (kind === "atmosphere") return ["Atmosphere", this.atmosphere(key)];
-    if (kind === "airRoom") return this.airDetails(this.atmoRow(key));
+    if (kind === "airRoom" || (kind === "climateRoom" && !parts[2])) return this.metricList(parts);
     return this.overlayView(parts);
+  }
+
+  // Open the first group and any further floor whose first measurement fits.
+  // A return visit restores the household member's own choices per tab.
+  fitFloors(dialog, panel, preserve) {
+    if (preserve) return;
+    const body = dialog.querySelector(".body");
+    const saved = panel.folds?.get(panel[1] || "climate");
+    for (const [i, floor] of [...body.querySelectorAll("details")].entries()) {
+      if (saved?.has(floor.dataset.run)) floor.open = saved.get(floor.dataset.run);
+      else if (i) {
+        const first = floor.querySelector("button.metric-grid");
+        if (first && first.getBoundingClientRect().bottom > body.getBoundingClientRect().bottom)
+          floor.open = false;
+      }
+    }
   }
 
   /** Omit missing sources, retain unavailable readings, and hide empty sections. */
@@ -110,8 +126,21 @@ class Household {
       return field === "dew" ? [row.temp, row.humidity] : [row[field]];
     };
     const metrics = air ? ["CO₂", "VOC", "PM2.5"] : ["temp", "humidity", "dew"];
-    const fields = metrics.filter((field) => rows.some((row) => idsFor(row, field).every(Boolean)));
+
     const labels = { temp: "Temp", humidity: "RH", dew: "Dew", "PM2.5": "PM₂.₅" };
+    const mixedUnits = new Set(
+      air
+        ? metrics.filter(
+            (field) =>
+              new Set(
+                rows
+                  .map((row) => idsFor(row, field)[0])
+                  .filter(Boolean)
+                  .map((id) => (this.attr(id).unit_of_measurement || "").trim()),
+              ).size > 1,
+          )
+        : [],
+    );
     const cell = (row, field) => {
       const ids = idsFor(row, field);
       let value = "—";
@@ -121,20 +150,42 @@ class Household {
         else if (air) value = this.measurement(raw[0], field === "PM2.5");
         else value = this.currentMetric(ids);
       }
-      const unit = air ? this.attr(ids[0]).unit_of_measurement || "" : "";
+      const unit = air ? (this.attr(ids[0]).unit_of_measurement || "").trim() : "";
+      const shown =
+        mixedUnits.has(field) && value !== "—" && value !== "N/A"
+          ? value + this.unitSuffix(unit)
+          : value;
       return (
-        '<span aria-label="' + esc(field + " " + value + " " + unit) + '">' + esc(value) + "</span>"
+        '<span aria-label="' + esc(field + " " + value + " " + unit) + '">' + esc(shown) + "</span>"
       );
     };
-    for (const g of app.climate) {
+    const floors = app.climate.map((g) => ({ ...g, rows: g.rows.filter((r) => !r.outside) }));
+    floors.push({ name: "Outside", rows: rows.filter((r) => r.outside) });
+
+    for (const g of floors) {
       const items = g.rows.filter((row) => (air ? app.air[row.name] : row.temp || row.humidity));
       if (!items.length) continue;
+      const fields = metrics.filter((field) =>
+        items.some((row) => idsFor(row, field).every(Boolean)),
+      );
       const compare =
-        !air && items.some((r) => !r.outside)
-          ? B("floorPlot:" + encodeURIComponent(g.name), "Compare", "text-action")
+        fields.length && items.some((r) => !r.outside)
+          ? B(
+              "floorPlot:" + encodeURIComponent(g.name) + (air ? ":air" : ""),
+              I("activity", 22),
+              "floor-compare",
+              "Compare " + g.name,
+            )
           : "";
       html +=
-        section(g.name, compare) +
+        '<div class="metric-floor">' +
+        compare +
+        '<details open data-run="floor-' +
+        esc(g.name) +
+        '"><summary>' +
+        I("down", 18) +
+        esc(g.name) +
+        "</summary>" +
         '<div class="metric-list" style="--cols:' +
         fields.length +
         '">' +
@@ -152,46 +203,178 @@ class Household {
             "metric-grid",
           ),
         ) +
-        "</div>";
+        "</div></details></div>";
     }
     return (
       html +
       help(
         air
-          ? "CO₂ in ppm · PM₂.₅ in µg/m³ · VOC in device units"
+          ? "Open a room to view units and additional readings."
           : "RH is relative humidity. Dew is the calculated dew point.",
       )
     );
   }
 
-  airDetails(row) {
-    const app = this.d.pages.apps,
-      sensors = app.air[row.name] || {};
-    const idx = Object.keys(app.air).indexOf(row.name);
+  airRoute(name, label, index) {
+    const app = this.d.pages.apps;
+    const row = app.climate.flatMap((g) => g.rows).find((r) => r.name === name);
+    const key = Object.keys(app.air).indexOf(name);
+    const metric = { "CO₂": "co2", "PM2.5": "pm25", VOC: "voc" }[label];
+    return row && typeof metric === "string"
+      ? "climateRoom:" + row.area + ":" + metric
+      : "trend:air:" + key + ":" + index;
+  }
+  metrics(parts) {
+    const row = this.atmoRow(parts[1]),
+      app = this.d.pages.apps;
+    const climate = [];
+    for (const [k, label] of [
+      ["temp", "Temperature"],
+      ["humidity", "Humidity"],
+      ["dew", "Dew point"],
+    ]) {
+      const ids = k === "dew" ? [row.temp, row.humidity] : [row[k]];
+      if (ids.every(Boolean))
+        climate.push({ label, ids, action: "climateRoom:" + row.area + ":" + k });
+    }
+    const air = Object.entries(app.air[row.name] || {}).map(([label, id], i) => ({
+      label,
+      ids: [id],
+      action: this.airRoute(row.name, label, i),
+    }));
+    const categories = [
+      ["Climate", climate],
+      ["Air Quality", air],
+    ];
+    return parts[0] === "airRoom" ? categories.reverse() : categories;
+  }
+  metricList(parts) {
+    const row = this.atmoRow(parts[1]),
+      groups = this.metrics(parts);
+    let html = "",
+      idx = 0;
+    for (const [title, items] of groups) {
+      if (!items.length) continue;
+      html += section(title);
+      for (const item of items) {
+        const i = idx++,
+          selected = parts.reading === JSON.stringify(item);
+        html += list(
+          line(
+            "wave",
+            item.label === "PM2.5" ? "PM₂.₅" : item.label,
+            this.currentMetric(item.ids),
+            "inspect:" + i,
+            selected ? "gold" : "",
+          ).replace("<button", '<button aria-expanded="' + selected + '"'),
+        );
+        if (!selected) continue;
+        const data = parts.samples;
+        html += '<section class="inline-reading">';
+        if (!data) html += help("Loading 24 hours…");
+        else if (!data.length) html += help("No history available.");
+        else {
+          const values = data.map((p) => p.y),
+            part = item.label.startsWith("PM");
+          const unit =
+            item.ids.length === 2
+              ? this.isFahrenheit(item.ids[0])
+                ? "°F"
+                : "°C"
+              : this.attr(item.ids[0]).unit_of_measurement || "";
+          html += this.historyChart(parts, [data], [{ names: [item.label] }], unit, 24, part);
+          html +=
+            '<div class="atmo-metrics">' +
+            join(
+              [
+                ["Low", Math.min(...values)],
+                ["Average", values.reduce((a, b) => a + b, 0) / values.length],
+                ["High", Math.max(...values)],
+              ],
+              ([label, val]) =>
+                txt((part ? val.toFixed(1) : this.measurement(val)) + this.unitSuffix(unit), label),
+            ) +
+            "</div>";
+        }
+        html += B(item.action, "Open full chart", "wide") + "</section>";
+      }
+    }
     return [
       row.name,
-      section("Air Quality") +
-        this.airCards(row.name) +
-        section("History") +
-        list(
-          join(Object.entries(sensors), ([name, id], i) =>
-            line("wave", name, this.value(id), "trend:air:" + idx + ":" + i),
-          ),
-        ) +
-        this.sourceDetails(Object.values(sensors)),
+      html + this.sourceDetails(groups.flatMap(([, items]) => items.flatMap((i) => i.ids))),
     ];
+  }
+  async inspectReading(index) {
+    const p = this.stack.at(-1);
+    if (!p || !["climateRoom", "airRoom"].includes(p[0])) return;
+    const item = this.metrics(p).flatMap(([, items]) => items)[index];
+    if (!item) return;
+    const id = JSON.stringify(item);
+    p.samples = p.chart = null;
+    if (id === p.reading) {
+      p.reading = null;
+      this.draw(true);
+      this.$(".body").scrollTop = p.readingY || 0;
+      return;
+    }
+    if (!p.reading) p.readingY = this.$(".body").scrollTop;
+    p.reading = id;
+    this.draw(true);
+    const end = Date.now(),
+      start = end - 86400000;
+    try {
+      const result = await this.h.callWS({
+        type: "recorder/statistics_during_period",
+        statistic_ids: item.ids,
+        period: "hour",
+        types: ["mean"],
+        start_time: new Date(start).toISOString(),
+        end_time: new Date(end).toISOString(),
+      });
+      if (p.reading !== id) return;
+      const [a, b] = item.ids,
+        humidity = new Map((result[b] || []).map((r) => [r.start, r.mean]));
+      p.samples = (result[a] || [])
+        .map((r) => ({
+          t: r.start,
+          y: b ? dewPoint(r.mean, humidity.get(r.start), this.isFahrenheit(a)) : r.mean,
+        }))
+        .filter((r) => r.t >= start && r.t < end && Number.isFinite(r.y));
+    } catch {
+      if (p.reading !== id) return;
+      p.samples = [];
+    }
+    if (this.stack.at(-1) !== p) return;
+    this.draw(true);
+    // Only move this sheet. Bring the expanded detail and its label into view
+    // together, keeping the label visible if the chart exceeds the viewport.
+    const body = this.$(".body"),
+      detail = this.$(".inline-reading");
+    if (detail) {
+      const bounds = body.getBoundingClientRect();
+      const start = detail.previousElementSibling.getBoundingClientRect().top - bounds.top;
+      const end = detail.getBoundingClientRect().bottom - bounds.bottom;
+      body.scrollTop += Math.min(start, Math.max(0, end));
+    }
   }
 
   airCards(name) {
     const app = this.d.pages.apps,
       readings = app.air[name];
-    const room = Object.keys(app.air).indexOf(name);
     if (!readings) return "";
+    const entries = Object.entries(readings);
     return (
       '<div class="atmo-metrics">' +
-      join(Object.entries(readings).slice(0, 3), ([label, id], index) =>
-        B("trend:air:" + room + ":" + index, txt(this.value(id), label), "reading"),
-      ) +
+      join([...new Set(["CO₂", "PM2.5", "VOC", ...Object.keys(readings)])], (label) => {
+        const id = readings[label];
+        if (!id) return "";
+        const index = entries.findIndex(([name]) => name === label);
+        return B(
+          this.airRoute(name, label, index),
+          txt(this.value(id), label === "PM2.5" ? "PM₂.₅" : label),
+          "reading",
+        );
+      }) +
       "</div>"
     );
   }
@@ -201,7 +384,11 @@ class Household {
       '<details class="sensor-details"><summary>Sensor details</summary>' +
       list(
         join([...new Set(ids.filter(Boolean))], (id) =>
-          line("activity", this.attr(id).friendly_name || id, id),
+          line(
+            "activity",
+            this.displayName(this.attr(id).friendly_name, "Room sensor"),
+            this.value(id),
+          ),
         ),
       ) +
       "</details>"
@@ -215,31 +402,68 @@ class Household {
       all = app.climate.flatMap((g) => g.rows);
     const floor = kind === "floorPlot";
     const group = floor ? app.climate.find((g) => g.name === decodeURIComponent(key)) : null;
-    const selected = floor ? group.rows : [this.atmoRow(key)];
-    const outside = all.find((r) => r.outside);
-    const rows = [...selected];
-    if (outside && !rows.includes(outside)) rows.push(outside);
-    const fields = { temp: "Temperature", humidity: "Humidity", dew: "Dew point" };
-    const allowed = (row, m) => (m === "dew" ? row.temp && row.humidity : row[m]);
+    const selected = floor ? group.rows.filter((x) => !x.outside) : [this.atmoRow(key)];
+    const outdoors = all.filter((r) => r.outside);
+
+    // Floor air comparisons use the three overview measurements. Additional
+    // measurements (AQI, NOx, etc.) remain available inside their own room.
+    const air = ["air", "co2", "pm25", "voc"].includes(parts[2]);
+    const sources = { co2: "CO₂", pm25: "PM2.5", voc: "VOC" };
+    const fields = air
+      ? { co2: "CO₂", pm25: "PM₂.₅", voc: "VOC" }
+      : { temp: "Temperature", humidity: "Humidity", dew: "Dew point" };
+    const getIds = (row, m) =>
+      air ? [app.air[row.name]?.[sources[m]]] : m === "dew" ? [row.temp, row.humidity] : [row[m]];
+    const allowed = (row, m) => getIds(row, m).every(Boolean);
     const metrics = Object.keys(fields).filter((m) => selected.some((row) => allowed(row, m)));
     const metric = metrics.includes(parts[2]) ? parts[2] : metrics[0];
+    const units = (row) => {
+      const id = getIds(row, metric)[0];
+      return air
+        ? (this.attr(id).unit_of_measurement || "").trim()
+        : metric === "humidity"
+          ? "%"
+          : this.isFahrenheit(id)
+            ? "°F"
+            : "°C";
+    };
+    const rows = selected.filter((row) => metric && allowed(row, metric));
+    const unit = rows.length ? units(rows[0]) : "";
+    const outside =
+      rows.length &&
+      unit &&
+      !rows.some((r) => r.outside) &&
+      outdoors.find(
+        (candidate) =>
+          !selected.includes(candidate) &&
+          allowed(candidate, metric) &&
+          units(candidate) === unit &&
+          !rows.some(
+            (row) => getIds(row, metric).join("|") === getIds(candidate, metric).join("|"),
+          ),
+      );
+    const available = !!outside;
+    if (available && parts.outside?.has(metric)) rows.push(outside);
     const series = new Map();
     for (const row of rows) {
-      if (!metric || !allowed(row, metric)) continue;
-      const ids = metric === "dew" ? [row.temp, row.humidity] : [row[metric]];
+      if (units(row) !== unit) continue;
+      const ids = getIds(row, metric);
       const id = ids.join("|");
-      if (!series.has(id)) series.set(id, { ids, names: [], outside: false });
+      if (!series.has(id))
+        series.set(id, { ids, names: [], outside: !!row.outside && !selected.includes(row) });
       const trace = series.get(id);
       trace.names.push(row.name);
-      trace.outside ||= row.outside;
     }
     return {
+      available,
+      unit,
+      mixedUnits: rows.some((r) => units(r) !== unit),
       title: floor ? group.name : selected[0].name,
       metric,
       metrics,
       fields,
       series: [...series.values()],
-      hours: this.rangeHours(parts, floor ? "comparison" : "climate"),
+      hours: this.rangeHours(parts, floor ? "comparison" : air ? "air_quality" : "climate"),
     };
   }
 
@@ -251,8 +475,8 @@ class Household {
     parts.identity = JSON.stringify(plan);
     const request = (parts.request = (parts.request || 0) + 1);
     parts.failed = false;
-    parts.until = Date.now();
-    parts.data = null;
+    parts.until = this.windowFor(parts, plan.hours).until;
+    parts.chart = parts.data = null;
     this.draw();
     if (!ids.length) return;
     try {
@@ -262,6 +486,7 @@ class Household {
         period: "hour",
         types: ["mean"],
         start_time: new Date(parts.until - plan.hours * 3600000).toISOString(),
+        end_time: new Date(parts.until).toISOString(),
       });
       if (!this.stack.includes(parts) || request !== parts.request) return;
       parts.data = plan.series.map(({ ids: [t, rh] }) => {
@@ -271,7 +496,13 @@ class Household {
             t: p.start,
             y: rh ? dewPoint(p.mean, humidity.get(p.start), this.isFahrenheit(t)) : p.mean,
           }))
-          .filter((p) => Number.isFinite(p.t) && Number.isFinite(p.y));
+          .filter(
+            (p) =>
+              Number.isFinite(p.t) &&
+              Number.isFinite(p.y) &&
+              p.t < parts.until &&
+              p.t >= parts.until - plan.hours * 3600000,
+          );
       });
     } catch {
       if (request !== parts.request) return;
@@ -284,9 +515,19 @@ class Household {
     return (this.attr(id).unit_of_measurement || this.h.config?.unit_system?.temperature) === "°F";
   }
   currentMetric([t, rh]) {
-    if (!rh) return this.value(t);
+    if (!rh) {
+      const unit = this.attr(t).unit_of_measurement;
+      const value = this.value(t);
+      return unit && value.endsWith(unit)
+        ? value.slice(0, -unit.length) + this.unitSuffix(unit)
+        : value;
+    }
     const f = this.isFahrenheit(t);
-    const dew = dewPoint(parseFloat(this.state(t)), parseFloat(this.state(rh)), f);
+    const numeric = (id) => {
+      const raw = this.state(id);
+      return raw == null || String(raw).trim() === "" ? NaN : Number(raw);
+    };
+    const dew = dewPoint(numeric(t), numeric(rh), f);
     return dew === null ? "—" : this.measurement(dew) + (f ? "°F" : "°C");
   }
 
@@ -299,6 +540,40 @@ class Household {
       B(kind + ":" + key + ":" + m, esc(plan.fields[m]), m === plan.metric ? "selected" : ""),
     );
     let html = '<div class="atmo-tabs">' + tabs + "</div>" + this.rangeButtons(plan.hours);
+    const indoor = plan.series.filter((s) => !s.outside);
+    const many = indoor.length >= 4;
+    const selected =
+      indoor[parts.selected] &&
+      !parts.hidden?.has(parts.selected) &&
+      parts.data?.[parts.selected]?.length
+        ? parts.selected
+        : indoor.findIndex((s, i) => !parts.hidden?.has(i) && parts.data?.[i]?.length);
+    if (plan.mixedUnits) html += help("Readings with different units are shown in their rooms.");
+    if (plan.available || many) html += '<div class="chart-options">';
+    if (plan.available)
+      html += B(
+        "outside:" + plan.metric,
+        (parts.outside?.has(plan.metric) ? "− " : "+ ") + "Outside",
+        "task outside" + (parts.outside?.has(plan.metric) ? " selected" : ""),
+      );
+    if (many) html += B("band", parts.allLines ? "Room range" : "All lines", "task");
+    if (plan.available || many) html += "</div>";
+    if (indoor.length >= 2)
+      html +=
+        '<div class="studyRange chart-rooms">' +
+        join(plan.series, (s, i) =>
+          s.outside
+            ? ""
+            : B(
+                "highlight:" + i,
+                esc(s.names.join(" · ")),
+                selected === i && !parts.allLines ? "selected" : "",
+              ).replace(
+                "<button",
+                '<button aria-pressed="' + (selected === i && !parts.allLines) + '"',
+              ),
+        ) +
+        "</div>";
     if (parts.identity !== JSON.stringify(plan))
       return [plan.title, help("Sources changed. Reopen this chart.")];
     if (!parts.data) html += help("Loading history…");
@@ -311,17 +586,17 @@ class Household {
           B(
             "trace:" + i,
             '<i style="background:' +
-              this.traceColor(s, i) +
+              (parts.chart?.colors?.[i] || this.traceColor(s, i)) +
               '"></i><strong>' +
               esc(s.names.join(" · ")) +
               "</strong><span>" +
               esc(this.currentMetric(s.ids)) +
               "</span>",
             "atmo-row" + (parts.hidden?.has(i) ? " muted" : ""),
-          ),
+          ).replace("<button", '<button aria-pressed="' + !parts.hidden?.has(i) + '"'),
         ),
       );
-    if (row && parts.data?.[0]?.length) {
+    if ((row || indoor.length === 1) && !parts.hidden?.has(0) && parts.data?.[0]?.length) {
       const y = parts.data[0].map((p) => p.y);
       const stats = [
         ["Low", Math.min(...y)],
@@ -330,15 +605,22 @@ class Household {
       ];
       html +=
         '<div class="atmo-metrics">' +
-        join(stats, ([label, value]) => txt(this.measurement(value), label)) +
+        join(stats, ([label, value]) =>
+          txt(this.measurement(value, plan.metric === "pm25") + this.unitSuffix(plan.unit), label),
+        ) +
         "</div>";
     }
-    if (row && this.d.pages.apps.air[row.name])
+    if (row && !["co2", "pm25", "voc"].includes(plan.metric) && this.d.pages.apps.air[row.name])
       html +=
         section("Air Quality") +
         this.airCards(row.name) +
         list(line("wave", "Air Quality", "View readings", "airRoom:" + key, "gold"));
-    if (row) html += this.sourceDetails([row.temp, row.humidity]);
+    if (row)
+      html += this.sourceDetails(
+        ["co2", "pm25", "voc"].includes(plan.metric)
+          ? plan.series.flatMap((x) => x.ids)
+          : [row.temp, row.humidity],
+      );
     return [plan.title, html];
   }
 
@@ -346,8 +628,13 @@ class Household {
     return series.outside ? "#88caff" : traceColors[index % traceColors.length];
   }
   overlayChart(plan, parts) {
-    const unit =
-      plan.metric === "humidity" ? "%" : this.isFahrenheit(plan.series[0].ids[0]) ? "°F" : "°C";
-    return this.historyChart(parts, parts.data, plan.series, unit, plan.hours);
+    return this.historyChart(
+      parts,
+      parts.data,
+      plan.series,
+      plan.unit,
+      plan.hours,
+      plan.metric === "pm25",
+    );
   }
 }

@@ -61,6 +61,25 @@ def active(run, a) -> str | None:
     return next((k for k in order if run.read(a[k]) in AWAKE), None)
 
 
+def available(read, endpoint) -> bool:
+    """An off remote may still wake a player. Missing or restored data cannot."""
+    return (
+        bool(endpoint)
+        and read(endpoint) in AWAKE | SLEEP
+        and read(endpoint, "restored") is not True
+    )
+
+
+def source_key(run, a) -> str:
+    """Compare the UI's projected source without exposing raw HDMI labels."""
+    current = active(run, a)
+    if current:
+        return current
+    if a["adapter"] == "lg" and run.read(a["tv"]) in AWAKE:
+        return "@unmapped"
+    return "@idle"
+
+
 def capabilities(a, catalog: dict, access, read) -> dict:
     """Project allowed destinations once for both the websocket and service commands."""
     lg = a["adapter"] == "lg"
@@ -79,7 +98,11 @@ def capabilities(a, catalog: dict, access, read) -> dict:
     players = [
         k
         for k in a["preferred"]
-        if allowed(k) and usable(k) and access.control(a[k + "Remote"])
+        if allowed(k)
+        and usable(k)
+        and access.control(a[k + "Remote"])
+        and available(read, a[k + "Remote"])
+        and available(read, a[k])
     ]
     choices = {}
     advertised = []
@@ -129,7 +152,11 @@ def capabilities(a, catalog: dict, access, read) -> dict:
         "commands": [
             k
             for k in a["preferred"]
-            if allowed(k) and access.control(a[k + "Remote"]) and access.control(a[k])
+            if allowed(k)
+            and access.control(a[k + "Remote"])
+            and access.control(a[k])
+            and available(read, a[k + "Remote"])
+            and available(read, a[k])
         ]
         + (["live"] if "live" in order and access.control(a["tv"]) else []),
         "ready": ready if display_ok else [],
@@ -157,17 +184,19 @@ def route(run, a, item, via: str) -> str:
     return {"cast": "google", "airplay": "apple"}.get(item, item)
 
 
-async def shutdown(run, a: dict) -> None:
+async def shutdown(run, a: dict) -> bool:
     """A disconnect is ambiguous unless explicitly declared as a standby transition."""
     lg = a["adapter"] == "lg"
     sent = lg and run.read(a["tv"]) in AWAKE
     if sent:
         await run.send(a["tv"], "media_player.turn_off")
     if "apple" in a and run.read(a["apple"]) in AWAKE:
+        require(available(run.read, a["appleRemote"]), "Apple TV remote unavailable")
         await run.send(a["appleRemote"], "remote.send_command", command="suspend")
     if "google" in a and (
         run.read(a["google"]) in AWAKE or run.read(a.get("cast")) in STREAM
     ):
+        require(available(run.read, a["googleRemote"]), "Google TV remote unavailable")
         await run.send(a["googleRemote"], "remote.turn_off")
 
     def done() -> bool:
@@ -197,6 +226,8 @@ async def shutdown(run, a: dict) -> None:
     )
     if lg and run.read(a["tv"]) == "unavailable":
         run.log("Standby inferred from configured disconnect policy")
+        return False
+    return True
 
 
 async def start(run, a, item, dest: str, incoming: bool, check_game):
@@ -214,6 +245,7 @@ async def start(run, a, item, dest: str, incoming: bool, check_game):
         require(lg or a.get("wakePlayers"), "Wake the player manually first")
         wake = player or a.get("wakeProxy", "manual")
         require(wake != "manual", "Wake the display manually")
+        require(available(run.read, a[wake + "Remote"]), "Wake remote unavailable")
         run.waking = wake
         if wake == "google":
             await run.send(a["googleRemote"], "remote.turn_on")
@@ -262,7 +294,14 @@ async def start(run, a, item, dest: str, incoming: bool, check_game):
         return
     check_game()
     cat = run.rt.config["catalog"]
+    if player:
+        require(available(run.read, a[player + "Remote"]), "Player remote unavailable")
     if item in cat:
+        require(
+            dest
+            in capabilities(a, cat, run.access, run.read)["destinations"].get(item, ()),
+            "The app route changed. Choose a player again.",
+        )
         run.stage = "Opening app…"
         run.rt.changed()
         name, apple, google = cat[item]
@@ -278,7 +317,12 @@ async def start(run, a, item, dest: str, incoming: bool, check_game):
 
 
 async def execute(
-    run, item, via: str = "auto", incoming: bool = False, confirm_game: bool = False
+    run,
+    item,
+    via: str = "auto",
+    incoming: bool = False,
+    confirm_game: bool = False,
+    expected_source: str | None = None,
 ) -> None:
     """Serialize work per scene and let a newer command supersede a pending start."""
     rt, key = run.rt, run.room
@@ -287,6 +331,14 @@ async def execute(
     require(readable(run.access, a), "Player access required")
     dest = "off" if item == "off" else route(run, a, item, via)
     original = active(run, a)
+
+    def check_origin() -> None:
+        """Reject stale UI consent before queuing or touching equipment."""
+        if expected_source is not None:
+            require(
+                source_key(run, a) == expected_source,
+                "The active input changed. Review the action again.",
+            )
 
     def check_game() -> None:
         """Require confirmation if a protected source appears while waking."""
@@ -298,6 +350,7 @@ async def execute(
             "Confirm before interrupting a game",
         )
 
+    check_origin()
     check_game()
     writable = []
     if a["adapter"] == "lg":
@@ -325,6 +378,7 @@ async def execute(
     try:
         async with rt.locks[key]:
             run.check()
+            check_origin()
             check_game()
             if item == "off":
                 # A wake command may already be on the wire. Allow its targets
@@ -345,8 +399,9 @@ async def execute(
                     except TimeoutError:
                         run.log("Wake did not fully confirm")
                     check_game()
-                await shutdown(run, a)
+                verified = await shutdown(run, a)
                 rt.selected.pop(key, None)
+                require(verified, "Power off unconfirmed. Check Devices.")
             else:
                 try:
                     await start(run, a, item, dest, incoming, check_game)
@@ -416,6 +471,7 @@ async def remote(run, data: dict) -> None:
     require(readable(run.access, a) and run.access.allowed("activities", dest))
     require(active(run, a) == dest, "Input changed. Check the source first.")
     if dest == "live":
+        require(run.access.control(a["tv"]) and available(run.read, a["tv"]))
         if cmd in ("channel_up", "channel_down"):
             await run.send(
                 a["tv"],
@@ -441,6 +497,10 @@ async def remote(run, data: dict) -> None:
             "Remote control unavailable",
         )
         require(run.read(a[dest]) in AWAKE, "Player is asleep")
+        require(
+            available(run.read, a[dest]) and available(run.read, a[dest + "Remote"]),
+            "Remote control unavailable",
+        )
         if cmd == "keyboard":
             await keyboard(run, a, dest, data.get("text", ""))
         elif cmd == "switcher":
@@ -461,3 +521,36 @@ async def remote(run, data: dict) -> None:
             )
     else:
         require(False, "Use the device remote")
+
+
+async def equipment(run, data):
+    """Power only the explicitly selected endpoint. No automatic source changes."""
+    room = run.room
+    av = run.access.scene(room).get("av")
+    player = data["player"]
+    require(
+        av and player in av and readable(run.access, av) and room not in run.rt.pending
+    )
+    require(run.access.allowed("activities", player))
+    wake = data["command"] == "wake"
+    async with run.rt.locks[room]:
+        run.check()
+        require(room not in run.rt.pending)
+        require(available(run.read, av[player]), "Equipment unavailable")
+        if player == "tv":
+            require(av["adapter"] == "lg" and run.access.control(av["tv"]))
+            await run.send(
+                av["tv"], "media_player.turn_on" if wake else "media_player.turn_off"
+            )
+        else:
+            target = av[player + "Remote"]
+            require(run.access.control(target) and run.access.control(av[player]))
+            require(available(run.read, target), "Player remote unavailable")
+            if player == "apple":
+                await run.send(
+                    target,
+                    "remote.send_command",
+                    command="wakeup" if wake else "suspend",
+                )
+            else:
+                await run.send(target, "remote.turn_on" if wake else "remote.turn_off")

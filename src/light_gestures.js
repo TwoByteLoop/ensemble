@@ -6,6 +6,7 @@ class LightGestures {
 
   paintLevel(input, value) {
     input.value = String(value);
+    input.setAttribute("aria-valuetext", input.value + "%");
     const face = input.closest(".fill");
     face.style.setProperty("--v", value + "%");
     face.classList.toggle("engaged", value > 0);

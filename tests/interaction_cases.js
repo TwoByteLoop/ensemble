@@ -24,7 +24,7 @@ async () => {
   const primary = d.pages[home],
     av = primary.av;
   const modern = d.discovery;
-  const setup = "app:" + d.pages.apps.items.findIndex((i) => i.sheet === "setup");
+  const setup = "setup";
   const studyName = modern && d.artwork.youtube ? d.pages[office].title : "The Study";
   const loungeName = modern && d.artwork.youtube ? d.pages[lounge].title : "The Lounge";
   const put = (id, state, props = {}) =>
@@ -55,10 +55,7 @@ async () => {
   );
   check("only one page at rest", all(".slide").length === 1);
   check("photos load for all seven pages", Object.keys(ui.urls).length === 7);
-  check(
-    "no simulated volume reading",
-    !!$(".ent .volume.locked input:disabled") && !$(".ent .volume input").hasAttribute("value"),
-  );
+  check("no simulated volume reading", !$(".ent .volume"));
   check(
     "floating Now Playing",
     !!$(".play-slot .playing .word :is(svg,.service-name)") &&
@@ -124,13 +121,29 @@ async () => {
     !$("#sheet .stream") && !$('#sheet [data-a*="skip"]'),
   );
   check(
-    "fixed five-action order",
+    "supported four-action order",
     all(".remoteBtns button")
       .map((x) => x.ariaLabel)
-      .join() === "Back,Home,Pause,Keyboard,Voice unavailable",
+      .join() === "Back,Home,Pause,Keyboard",
   );
-  check("voice is inert", !!$('.remoteBtns [aria-label="Voice unavailable"]:disabled'));
-  check("soundbar mute and volume locked", all("#sheet .volume :disabled").length === 3);
+  check("no placeholder for voice", !$('.remoteBtns [aria-label="Voice unavailable"]:disabled'));
+  // Review previews may include a supported synthetic soundbar. Exercise both
+  // the mapped player and absent mapping without sending a volume command.
+  if (av.audio) {
+    const priorAudio = av.audio;
+    const bar = states[priorAudio.entity];
+    check(
+      "mapped preview audio shows its own starting level",
+      !priorAudio.ir &&
+        !!bar &&
+        $("#sheet .volume input")?.value === String(Math.round(100 * bar.attributes.volume_level)),
+    );
+    delete av.audio;
+    await sync();
+    check("unsupported audio hidden", !$("#sheet .volume"));
+    av.audio = priorAudio;
+    await sync();
+  } else check("unsupported audio hidden", !$("#sheet .volume"));
   check("AV-only shutdown label", !!$(".link-off") && !$("#sheet").innerText.includes("Room Off"));
   await act(`pick:${home}`);
   check("remote Apps opens current room picker", panel() === "pick" && ui.stack.at(-1)[1] === home);
@@ -224,8 +237,15 @@ async () => {
   await act(`start:${home}:youtube`);
   check("compatible active Google player stays selected", destination() === "google");
   await act(`start:${home}:netflix`);
+  check("forced switch waits for consent", panel() === "confirm" && destination() === "google");
+  await act("back");
+  check("switch cancellation keeps current input", destination() === "google");
+  await act(`start:${home}:netflix`);
+  await act(`proceed:${home}:google`);
   check("Apple-only app changes input", destination() === "apple");
   await act(`start:${home}:youtube:google`);
+  check("override also checks for interruption", panel() === "confirm");
+  await act(`proceed:${home}:apple`);
   check("one-off player override honored", destination() === "google");
   await act(`start:${home}:airplay`);
   check("AirPlay selects Apple Home", destination() === "apple" && !ui.media(home).title);
@@ -336,12 +356,15 @@ async () => {
   check(
     "IR exposes only mapped commands and no invented volume",
     !$("#sheet .volume input") &&
-      !!$(`#sheet [data-a="audio:${home}:mute"]:disabled`) &&
+      !$(`#sheet [data-a="audio:${home}:mute"]`) &&
       !!$(`#sheet [data-a="audio:${home}:up"]:enabled`),
   );
   put(av.audio.entity, "unavailable");
   await sync();
-  check("offline speaker disabled", !!$("#sheet .volume.locked input:disabled"));
+  check(
+    "offline speaker explained",
+    !$("#sheet .volume") && $("#sheet").textContent.includes("temporarily unavailable"),
+  );
   delete av.audio;
   await sync();
   const delayed = ui.act(`start:${home}:apple`);
@@ -372,6 +395,7 @@ async () => {
   await act("dismiss");
   await act(`off:${home}`);
   await act(`lights:${home}`);
+  for (const btn of all("#sheet .disclose[aria-expanded=false]")) await act(btn.dataset.a);
   for (const n of [1, 2]) {
     const e = list[n + 5];
     check(
@@ -448,7 +472,11 @@ async () => {
   await act("clear");
   check("directory reset", all(".results .room-card").length > 3);
   await act("go:security");
-  check("security names open class", $(".note").textContent.includes("1 window open"));
+  check(
+    "security names open class",
+    ui.securitySummary(ui.d.pages.security).includes("1 window open") &&
+      $(".recent-entry").textContent.includes(ui.latestActivity(ui.d.pages.security)),
+  );
   await act("security:windows");
   check("security read-only", !$('#sheet [data-a^="dev:"]') && !$('#sheet [data-a^="light:"]'));
   await act("go:apps");
@@ -463,7 +491,10 @@ async () => {
   await act("weather");
   check(
     "hourly and daily forecasts",
-    all(".wx-hour").length === 24 && all(".day-row").length === 7,
+    all(".wx-hour").length > 0 &&
+      all(".wx-hour").length ===
+        ui.forecast.hourly.filter((x) => Date.parse(x.datetime) > Date.now()).length &&
+      all(".day-row").length === 7,
   );
   await act("forecastPage:1");
   check("hourly pane is navigable", $(".hourly").scrollLeft > 10);
@@ -487,6 +518,8 @@ async () => {
   await act("back");
   if (modern) {
     await act("floorPlot:Main:temp");
+    check("Outside defaults to off", !!$(".outside") && !$(".chartArea path[stroke-dasharray]"));
+    await act($(".outside").dataset.a);
     check(
       "Floor comparison replaces the fixed pairing",
       !!$(".chartArea") && !!$(".chartArea path[stroke-dasharray]"),
@@ -567,7 +600,7 @@ async () => {
   await act("dismiss");
   d.issues = [{ name: "Repair simulation", detail: "Synthetic issue" }];
   await sync();
-  await act("active");
+  await act("setup");
   check(
     "active repair visible without external links",
     !!$(".alert") && $("#sheet").textContent.includes("Repair simulation") && !$("#sheet a"),

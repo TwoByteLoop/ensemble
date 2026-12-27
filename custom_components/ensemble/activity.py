@@ -1,6 +1,7 @@
 """Read a permission-scoped timeline from Recorder without a second event database."""
 
 import logging
+from bisect import bisect_right
 from datetime import UTC, datetime, timedelta
 from itertools import groupby
 from operator import itemgetter
@@ -30,13 +31,16 @@ def sources(rt, user):
     return result
 
 
-def timeline(groups, states, start):
+def timeline(groups, states, start, *, history_start=None, restarts=()):
     """Fold concurrent changes together. The seed at the cutoff is never an event."""
+    boundary = history_start or start
     rows = []
+    latest = {}
     partial = False
     for key, ids in groups.items():
         last = dict.fromkeys(ids, "unknown")
         changes = []
+        epochs = {}
         for eid in ids:
             samples = states.get(eid, [])
             if not samples or samples[0].last_updated > start:
@@ -46,15 +50,30 @@ def timeline(groups, states, start):
         for when, batch in groupby(
             sorted(changes, key=itemgetter(0)), key=itemgetter(0)
         ):
+            epoch = bisect_right(restarts, when)
+            # State changes during a Recorder restart have no observed start.
+            # Compare each source with its own previous reading, even for rooms.
+            unobserved = False
             for _, eid, value in batch:
+                if eid in epochs and epochs[eid] != epoch and value != last[eid]:
+                    unobserved = True
+                epochs[eid] = epoch
                 last[eid] = value
             current = combine(last.values())
-            if when > start and {previous, current} == {"off", "on"}:
-                rows.append({"id": key, "state": current, "time": when.isoformat()})
+            if unobserved and current != previous:
+                latest.pop(key, None)
+            elif when > boundary and {previous, current} == {"off", "on"}:
+                record = {"id": key, "state": current, "time": when.isoformat()}
+                latest[key] = record
+                if when > start:
+                    rows.append(record)
+            if current == "unknown":
+                latest.pop(key, None)
             previous = current
     return {
         "rows": sorted(rows, key=itemgetter("time"), reverse=True),
         "partial": partial,
+        "latest": latest,
     }
 
 
@@ -65,10 +84,55 @@ def collect(hass, groups, start, end):
     ids = sorted({i for group in groups.values() for i in group})
     if not ids:
         return {"rows": [], "partial": False}
+    from homeassistant.components.recorder import get_instance
+
+    recorder = get_instance(hass)
+    # Keep the feed bounded. A second query is needed only for active groups
+    # whose start is older than the feed. Never turn a cutoff seed into an event.
+    oldest = min(start, end - timedelta(days=recorder.keep_days))
+    restarts = []
+    if getattr(recorder, "recorder_runs_manager", None) is not None:
+        from homeassistant.components.recorder.db_schema import RecorderRuns
+        from homeassistant.helpers.recorder import session_scope
+
+        with session_scope(hass=hass, read_only=True) as session:
+            starts = session.query(RecorderRuns.start).filter(
+                RecorderRuns.start >= oldest, RecorderRuns.start <= end
+            )
+            restarts = sorted(
+                stamp if stamp.tzinfo else stamp.replace(tzinfo=UTC)
+                for (stamp,) in starts
+            )
     states = get_significant_states(
-        hass, start, end, ids, include_start_time_state=True
+        hass,
+        start,
+        end,
+        ids,
+        include_start_time_state=True,
+        significant_changes_only=False,
     )
-    return timeline(groups, states, start)
+    result = timeline(groups, states, start, restarts=restarts)
+    unresolved = {
+        key: members
+        for key, members in groups.items()
+        if key not in result["latest"]
+        and any(states.get(eid) and reading(states[eid][-1]) == "on" for eid in members)
+    }
+    if unresolved and oldest < start:
+        needed = sorted({eid for members in unresolved.values() for eid in members})
+        retained = get_significant_states(
+            hass,
+            oldest,
+            end,
+            needed,
+            include_start_time_state=True,
+            significant_changes_only=False,
+        )
+        recovered = timeline(
+            unresolved, retained, start, history_start=oldest, restarts=restarts
+        )
+        result["latest"].update(recovered["latest"])
+    return result
 
 
 @websocket_api.websocket_command({v.Required("type"): "ensemble/activity"})

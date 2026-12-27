@@ -5,11 +5,20 @@ class Scenes {
     const areas = p.areas || [
       ...new Set([p.area, ...Object.values(p.lighting).map((l) => l.area)]),
     ];
-    const zones = [...new Set(Object.values(p.lighting).map((l) => l.zone))];
+    const zones = [
+      ...new Set(
+        Object.values(p.lighting)
+          .map((l) => l.zone)
+          .filter(Boolean),
+      ),
+    ];
     if (p.unresolved) return [p.unresolved];
     return (p.custom_zones && zones.length) || (areas.length === 1 && zones.length > 1)
       ? zones
-      : areas.map((a) => this.label(a));
+      : areas
+          .filter(Boolean)
+          .map((a) => this.label(a))
+          .filter(Boolean);
   }
 
   /** Omit unavailable readings from the heading. */
@@ -23,48 +32,106 @@ class Scenes {
       "°";
     return [
       temp != null &&
+        String(temp).trim() &&
+        Number.isFinite(+temp) &&
         !offline(String(temp)) &&
-        "<span>" + I("temp", 18) + this.measurement(temp) + esc(unit) + "</span>",
+        "<span>" + this.measurement(temp) + esc(unit) + I("temp", 18) + "</span>",
       hum != null &&
+        String(hum).trim() &&
+        Number.isFinite(+hum) &&
         !offline(String(hum)) &&
-        "<span>" + I("drop", 18) + this.measurement(hum) + "%</span>",
+        "<span>" + this.measurement(hum) + "%" + I("drop", 18) + "</span>",
     ]
       .filter(Boolean)
       .join("");
   }
 
+  dimmerDevice(id) {
+    const d = this.d.devices[id];
+    return d.kind === "light" && !d.on_off_only && (d.dim || this.attr(id).brightness != null);
+  }
+
   /** Render a control according to its device kind and effective permissions. */
-  device(id, prefix = "", localName = "") {
+  device(id, prefix = "", localName = "", offOnly = false) {
     const d = this.d.devices[id],
       on = this.level(id),
-      n = prefix + (localName || d.name),
+      n = prefix + this.displayName(localName || d.name, cap(d.kind)),
       s = this.state(id),
-      dim = d.kind === "light" && !d.on_off_only && (d.dim || this.attr(id).brightness != null);
+      dim = this.dimmerDevice(id);
     const icon =
-      d.kind === "fan" ? "fan" : d.kind === "switch" ? "plug" : /lamp/i.test(n) ? "lamp" : "bulb";
-    const slider = dim && d.control && !offline(s);
+      d.nativeIcon ||
+      this.attr(id).icon ||
+      (d.kind === "fan" ? "fan" : d.kind === "switch" ? "plug" : /lamp/i.test(n) ? "lamp" : "bulb");
+    const slider = dim && this.d.controls && d.control && !offline(s);
     const key = "device:" + id;
     const position = this.requestedLevel(key, on);
     return (
       this.fillFace("device row" + (on ? " enabled" : ""), slider ? "fill-row" : "", position) +
       B(
-        "dev:" + id,
-        disc(icon, on ? "gold" : "", 19) +
+        "dev:" + id + (offOnly ? ":off" : ""),
+        disc(localIcon(icon), on ? "gold" : "", 24) +
           txt(n, offline(s) ? "Unavailable" : d.special || "") +
-          (dim ? "" : '<span class="sw"></span>'),
+          (offline(s) ? "" : '<span class="state-label">' + (on ? "On" : "Off") + "</span>"),
         "devbtn",
-        n,
-        offline(s) || !d.control,
+        offOnly && d.control ? "Turn off " + n : n,
+        offline(s) || !this.d.controls || !d.control,
       ) +
       (slider ? range(key, position, n + " brightness") : "") +
       "</div>"
     );
   }
 
+  visibleLights(page) {
+    return Object.keys(page.lighting).filter((id) => {
+      const device = this.d.devices[id];
+      return device?.kind === "light" && !device.hidden;
+    });
+  }
+
+  visibleDevices(area) {
+    return this.ids(area).filter((id) => !this.d.devices[id].hidden);
+  }
+
+  /** Pair adjacent numbered switches only for room controls. Dimmers need
+   * a full-width drag surface even when their names suggest a pair. */
+  deviceRows(ids, names = null, pair = false, offOnly = false) {
+    const devices = this.d.devices;
+    const name = (id) => {
+      const d = devices[id];
+      const raw = names?.[id]?.name || d.name;
+      if (!raw || !offOnly || d.kind !== "fan") return raw;
+      const area = this.label(d.area);
+      const short = raw.slice(area.length).replace(/^[\s·–-]+/, "");
+      return raw.toLowerCase().startsWith(area.toLowerCase() + " ") && short ? short : raw;
+    };
+    const render = (id) => this.device(id, "", name(id), offOnly);
+    let rows = "";
+    for (let i = 0; i < ids.length; i++) {
+      const id = ids[i],
+        next = ids[i + 1];
+      const label = name(id);
+      if (
+        pair &&
+        next &&
+        !this.dimmerDevice(id) &&
+        !this.dimmerDevice(next) &&
+        label?.length <= 17 &&
+        / 1$/.test(label) &&
+        name(next) === label.slice(0, -1) + "2" &&
+        devices[id].kind === devices[next].kind &&
+        devices[id].area === devices[next].area
+      ) {
+        rows += '<div class="device-pair">' + render(id) + render(next) + "</div>";
+        i++;
+      } else rows += render(id);
+    }
+    return rows;
+  }
+
   /** Render a filtered collection in display order. */
-  devices(ids, names = null) {
+  devices(ids, names = null, pair = false, offOnly = false) {
     return ids.length
-      ? '<div class="list">' + join(ids, (k) => this.device(k, "", names?.[k]?.name)) + "</div>"
+      ? '<div class="list">' + this.deviceRows(ids, names, pair, offOnly) + "</div>"
       : help(
           this.d.discovery ? "No visible controls in this area." : "No labeled controls here yet.",
         );
@@ -74,13 +141,26 @@ class Scenes {
   groupFill(k, zone = null) {
     const p = this.d.pages[k];
     const ids = Object.keys(p.lighting).filter((id) => !zone || p.lighting[id].zone === zone);
-    const active = ids.filter((id) => p.lighting[id].dim && this.level(id));
+    const visible = ids.filter(
+      (id) => this.d.devices[id]?.kind === "light" && !this.d.devices[id].hidden,
+    );
+    const active = visible.filter(
+      (id) => p.lighting[id].dim && !this.d.devices[id].on_off_only && this.level(id),
+    );
     const key = "mix:" + k + (zone ? ":" + encodeURIComponent(zone) : "");
     const level = this.requestedLevel(key, Math.max(0, ...active.map((id) => this.level(id))));
-    const ready = p.complete && ids.every((id) => !offline(this.state(id)));
+    // Explain a disabled group without revealing details about hidden members.
+    let reason = "";
+    if (!this.d.controls) reason = "View only";
+    else if (visible.some((id) => offline(this.state(id)))) reason = "Unavailable";
+    else if (!p.complete || !ids.length || ids.length !== visible.length) reason = "Check setup";
+    else if (visible.some((id) => !this.d.devices[id].control)) reason = "View only";
+    const ready = !reason;
     return {
+      key,
+      reason,
       ready,
-      on: ids.some((id) => this.level(id)),
+      on: visible.some((id) => this.level(id)),
       level,
       slider:
         ready && active.length
@@ -103,25 +183,30 @@ class Scenes {
     if (p.av) {
       const m = this.media(k),
         on = m.dest && !m.pending;
-      let buttons = B("pick:" + k, I("rooms", 19) + "Apps", "", "Entertainment apps");
-      if (on) buttons += B("remote:" + k, I("remote", 20) + "Remote", "", "Open remote");
+      let buttons = B("pick:" + k, I("apps", 22) + "Apps", "", "Entertainment apps");
+      if (on) buttons += B("remote:" + k, I("remote", 22) + "Remote", "", "Open remote");
       if ((on || m.pending) && d.controls && p.av.canOff)
         buttons += B("off:" + k, I("power", 21) + "Off", "power", "Entertainment Off");
+      const label = on
+        ? txt("Entertainment", m.status)
+        : disc("tv", "gold", 22) +
+          txt("Entertainment", m.status === "Off" ? "Choose an app or input" : m.status) +
+          I("next", 17);
+      const heading = on
+        ? '<div class="ent-title">' + label + "</div>"
+        : B(
+            (m.pending ? "sources:" : "pick:") + k,
+            label,
+            "ent-title",
+            "Entertainment · " + m.status,
+          );
       ent =
         '<div class="ent glass ' +
-        (on ? "on" : "") +
+        (on ? "on" : "idle") +
         '"><div class="ent-row">' +
-        B(
-          (m.pending ? "sources:" : on ? "remote:" : "pick:") + k,
-          disc("tv") + txt("Entertainment", m.status),
-          "ent-title",
-          "Entertainment · " + m.status,
-        ) +
-        '<div class="tools">' +
-        buttons +
-        "</div></div>" +
-        (on ? this.volume(k) : "") +
-        "</div>";
+        heading +
+        (on || m.pending ? '<div class="tools">' + buttons + "</div>" : "") +
+        "</div></div>";
     }
     return ent;
   }
@@ -130,32 +215,47 @@ class Scenes {
   controls(k) {
     const p = this.d.pages[k],
       d = this.d,
-      ids = Object.keys(p.lighting),
+      ids = this.visibleLights(p),
       n = ids.filter((x) => this.level(x)).length;
-    const top = (icon, sub, t) =>
-      '<span class="utility-top">' + I(icon, 18) + esc(sub) + "</span><strong>" + t + "</strong>";
+    const top = (icon, sub, t, active) =>
+      disc(localIcon(icon), active ? "gold" : "", 24) +
+      '<span class="quick-text"><strong>' +
+      esc(t) +
+      "</strong><small>" +
+      esc(sub) +
+      "</small></span>";
     const group = this.groupFill(k);
     let lights =
-      this.fillFace("quick glass light" + (n ? " lit" : ""), "demo-fill", group.level) +
+      this.fillFace(
+        "quick glass light" +
+          (n ? " lit" : "") +
+          (group.ready && ids.some((id) => p.lighting[id].dim) ? " dimmable" : ""),
+        "demo-fill",
+        group.level,
+      ) +
       B(
         group.ready ? "light:" + k + ":toggle" : "lights:" + k,
         top(
           "bulb",
-          n
-            ? n + " on"
-            : !ids.length
-              ? "Set up"
-              : ids.some((x) => offline(this.state(x)))
-                ? "Check lights"
+          !ids.length
+            ? "Set up"
+            : ids.some((x) => offline(this.state(x)))
+              ? "Check lights"
+              : n
+                ? n + " on"
                 : "Off",
           "Lights",
+          n > 0,
         ),
         "big",
-        "Lights",
+        "",
         false,
         "lights:" + k,
+      ).replace(
+        "<button",
+        '<button aria-keyshortcuts="Shift+F10" aria-description="Hold for lighting controls"',
       ) +
-      B("lights:" + k, I("more", 19), "details", "Lighting controls") +
+      (group.ready ? B("lights:" + k, "", "lighting-access", "Lighting controls") : "") +
       group.slider +
       "</div>";
     const tiles = { lights };
@@ -163,7 +263,9 @@ class Scenes {
       const tools = control === "equipment";
       const fan = p.fan,
         active = tools
-          ? this.ids(p.area).filter((x) => d.devices[x].kind !== "light" && this.level(x)).length
+          ? this.visibleDevices(p.area).filter(
+              (x) => d.devices[x].kind !== "light" && this.level(x),
+            ).length
           : this.level(fan);
       const second =
         '<div class="quick glass ' +
@@ -173,7 +275,7 @@ class Scenes {
         B(
           tools || !fan ? "room:" + p.area : "dev:" + fan,
           top(
-            tools ? "plug" : "fan",
+            tools ? "plug" : (fan && (d.devices[fan]?.nativeIcon || this.attr(fan).icon)) || "fan",
             active
               ? tools
                 ? active + " on"
@@ -186,6 +288,7 @@ class Scenes {
                     ? "Unavailable"
                     : "Off",
             tools ? "Equipment" : "Ceiling Fan",
+            !!active,
           ),
           "big",
           "",
@@ -201,11 +304,11 @@ class Scenes {
       B(
         "room:" + a,
         '<span class="near-icon">' +
-          I(this.areaIcon(a), 22) +
+          I(localIcon(this.areaIcon(a)), 24) +
           "</span><span>" +
           esc(this.label(a)) +
           "</span>",
-        "near " + (this.ids(a).some((id) => this.level(id)) ? "active" : ""),
+        "near",
       ),
     );
     return (
@@ -226,10 +329,15 @@ class Scenes {
 
   /** Restrict the directory to visible areas. */
   areas() {
-    if (this.d.directory) return Object.keys(this.d.directory);
-    return [...new Set(Object.values(this.d.devices).map((x) => x.area))].sort((a, b) =>
-      this.label(a).localeCompare(this.label(b)),
-    );
+    if (this.d.directory)
+      return Object.keys(this.d.directory).filter((a) => !this.d.directory[a]?.hidden);
+    return [
+      ...new Set(
+        Object.values(this.d.devices)
+          .filter((x) => !x.hidden)
+          .map((x) => x.area),
+      ),
+    ].sort((a, b) => this.label(a).localeCompare(this.label(b)));
   }
 
   /** Preserve the configured floor order when filtering. */
@@ -245,7 +353,8 @@ class Scenes {
 
   /** Group visible controls by room for the directory. */
   roomList() {
-    const q = this.query.toLowerCase();
+    const q = this.query.toLowerCase(),
+      inventory = this.inventory();
     return (
       join(
         this.floors().filter((f) => !this.floor || this.floor === f),
@@ -254,7 +363,7 @@ class Scenes {
             (a) =>
               (this.d.directory?.[a]?.floor === f &&
                 (this.label(a) + " " + f).toLowerCase().includes(q)) ||
-              this.ids(a).some((k) => {
+              this.visibleDevices(a).some((k) => {
                 const d = this.d.devices[k];
                 return (
                   d.floor === f &&
@@ -266,23 +375,7 @@ class Scenes {
             ? section(f, "<span>" + items.length + "</span>") +
                 '<div class="room-grid">' +
                 join(items, (a) => {
-                  const ids = this.ids(a),
-                    n = ids.filter((x) => this.level(x)).length,
-                    missing = ids.filter((x) => offline(this.state(x))).length;
-                  return B(
-                    "room:" + a,
-                    disc(this.areaIcon(a), n ? "gold" : "", 19) +
-                      txt(
-                        this.label(a),
-                        [
-                          !ids.length ? this.roomSummary(a) : n ? n + " on" : missing ? "" : "Off",
-                          missing ? missing + " offline" : "",
-                        ]
-                          .filter(Boolean)
-                          .join(" · "),
-                      ),
-                    "room-card glass",
-                  );
+                  return this.roomCard(a, inventory);
                 }) +
                 "</div>"
             : "";
@@ -307,7 +400,10 @@ class Scenes {
       '<input id="q" placeholder="Find a room or device" aria-label="Find a room or device" autocomplete="off" value="' +
       esc(this.query) +
       '"></label>' +
-      B("clear", I("close", 16), "clear", "Clear search") +
+      B("clear", I("close", 16), "clear", "Clear search").replace(
+        "<button",
+        this.query ? "<button" : "<button hidden",
+      ) +
       '</div><div class="chips"' +
       (this.physicalFloors() ? "" : " hidden") +
       ">" +

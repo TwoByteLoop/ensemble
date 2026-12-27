@@ -23,23 +23,71 @@ class Weather {
         "</span>"
       );
     };
-    const fmt = (x, s = "°") =>
-      x == null || !Number.isFinite(Number(x)) ? "—" : Math.round(x) + s;
-    const days = this.forecast?.daily || [],
-      hours = this.forecast?.hourly || [],
-      first = days[0];
-    let result =
+    const fmt = (x, s = "°") => (Number.isFinite(x) ? Math.round(x) + s : "—");
+    const zone = this.h.config?.time_zone || "UTC";
+    const now = Date.now(),
+      localDay = this.dateKey(now);
+    const valid = (row) => Number.isFinite(Date.parse(row.datetime));
+    const dateOrdered = (a, b) => Date.parse(a.datetime) - Date.parse(b.datetime);
+    const days = (this.forecast?.daily || []).filter(valid).sort(dateOrdered).slice(0, 7);
+    const hours = (this.forecast?.hourly || [])
+      .filter((row) => Date.parse(row.datetime) > now)
+      .sort(dateOrdered);
+    const first = days.find((row) => this.dateKey(Date.parse(row.datetime)) === localDay);
+    const source = this.displayName(a.friendly_name, "");
+    const location = this.displayName(this.h.config?.location_name, source);
+    const observation = Date.parse(a.observation_time || a.observed_at);
+    const updated = Date.parse(this.h.states[this.d.weather]?.last_updated);
+    const stamp = (time) =>
+      new Date(time).toLocaleString(undefined, {
+        timeZone: zone,
+        dateStyle: "medium",
+        timeStyle: "short",
+      });
+    const time =
+      Number.isFinite(observation) && observation <= now && !offline(w.s)
+        ? "Observed " + stamp(observation)
+        : Number.isFinite(updated) && updated <= now
+          ? "Home Assistant updated " + stamp(updated)
+          : "";
+    const observations = offline(w.s)
+      ? ""
+      : (Number.isFinite(a.humidity) ? line("drop", fmt(a.humidity, "%"), "Humidity") : "") +
+        (Number.isFinite(a.wind_speed) && a.wind_speed_unit
+          ? line("wind", fmt(a.wind_speed, " " + a.wind_speed_unit), "Wind")
+          : "") +
+        (Number.isFinite(a.uv_index) ? line("sun", String(a.uv_index), "UV index") : "");
+    const details =
+      list(observations) + (source ? help("Source · " + source) : "") + (time ? help(time) : "");
+    const current =
       '<div class="wx-now"><div><div class="wx-temp">' +
       esc(w.temp) +
       '</div><div class="wx-range">' +
-      (first ? "High " + fmt(first.temperature) + " &nbsp; Low " + fmt(first.templow) : "") +
+      [
+        Number.isFinite(first?.temperature) ? "High " + fmt(first.temperature) : "",
+        Number.isFinite(first?.templow) ? "Low " + fmt(first.templow) : "",
+      ]
+        .filter(Boolean)
+        .join(" &nbsp; ") +
       "</div></div><div>" +
       icon(w.s, 40) +
       "<strong>" +
       esc(offline(w.s) ? "Unavailable" : cap(w.s)) +
       "</strong><small>" +
-      (a.apparent_temperature != null ? "Feels like " + fmt(a.apparent_temperature) : "") +
+      (!offline(w.s) && Number.isFinite(a.apparent_temperature)
+        ? "Feels like " + fmt(a.apparent_temperature)
+        : "") +
       "</small></div></div>";
+    let result =
+      (location ? help(location) : "") +
+      (details
+        ? '<details data-run="conditions"><summary>' +
+          current +
+          I("down", 17) +
+          "</summary>" +
+          details +
+          "</details>"
+        : current);
     if (this.forecast === null) return result + help("Loading forecast…");
     if (hours.length)
       result +=
@@ -53,10 +101,11 @@ class Weather {
         '<div class="hourly" role="region" aria-label="Hourly weather" tabindex="0">' +
         join(hours, (row, i) => {
           const when = new Date(row.datetime);
-          const label =
-            i === 0 && Math.abs(+when - Date.now()) < 3600000
-              ? "Now"
-              : when.toLocaleTimeString([], { hour: "numeric" });
+          const label = when.toLocaleTimeString([], {
+            hour: "numeric",
+            minute: "2-digit",
+            timeZone: zone,
+          });
           return (
             '<div class="wx-hour"><span>' +
             esc(label) +
@@ -65,7 +114,7 @@ class Weather {
             "<strong>" +
             fmt(row.temperature) +
             "</strong><small>" +
-            fmt(row.precipitation_probability, "%") +
+            (row.precipitation_probability == null ? "" : fmt(row.precipitation_probability, "%")) +
             "</small></div>"
           );
         }) +
@@ -73,7 +122,7 @@ class Weather {
     if (days.length) {
       const data = days
         .flatMap((x) => [x.temperature, x.templow])
-        .concat(a.temperature)
+        .concat(w.value)
         .filter(Number.isFinite);
       const min = Math.min(...data) - 1,
         max = Math.max(...data) + 1;
@@ -82,10 +131,10 @@ class Weather {
         section(days.length + "-day forecast") +
         '<div class="list">' +
         join(days, (row, i) => {
-          const today = new Date(row.datetime).toDateString() === new Date().toDateString();
+          const today = this.dateKey(Date.parse(row.datetime)) === localDay;
           const name = today
             ? "Today"
-            : new Date(row.datetime).toLocaleDateString([], { weekday: "short" });
+            : new Date(row.datetime).toLocaleDateString([], { weekday: "short", timeZone: zone });
           const bar =
             Number.isFinite(row.temperature) && Number.isFinite(row.templow)
               ? '<i style="left:' +
@@ -100,13 +149,13 @@ class Weather {
             "</strong>" +
             icon(row.condition, 22) +
             "<small>" +
-            fmt(row.precipitation_probability, "%") +
+            (row.precipitation_probability == null ? "" : fmt(row.precipitation_probability, "%")) +
             "</small><span>" +
             fmt(row.templow) +
             '</span><div class="scale">' +
             bar +
-            (today && Number.isFinite(a.temperature)
-              ? '<em style="left:' + pos(a.temperature) + '%"></em>'
+            (today && Number.isFinite(w.value)
+              ? '<em style="left:' + pos(w.value) + '%"></em>'
               : "") +
             "</div><b>" +
             fmt(row.temperature) +
@@ -116,15 +165,7 @@ class Weather {
         "</div>";
     }
     if (!days.length && !hours.length) result += help("Forecast unavailable.");
-    return (
-      result +
-      section("Conditions") +
-      list(
-        line("drop", "Humidity", fmt(a.humidity, "%")) +
-          line("wind", "Wind", fmt(a.wind_speed, " " + (a.wind_speed_unit || ""))) +
-          (a.uv_index != null ? line("sun", "UV index", String(a.uv_index)) : ""),
-      )
-    );
+    return result;
   }
 
   /** Update forecast paging controls after horizontal scrolling. */

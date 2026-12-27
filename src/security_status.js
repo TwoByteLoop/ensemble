@@ -2,15 +2,28 @@
 class Sensors {
   /** Prefer the user language and fall back to English for unsupported states. */
   statusLabel(type, state) {
+    if (state === "unavailable") return "Unavailable";
     const terms = words[this.h.language?.split("-")[0]] || words.en;
     const pair = terms[type] || terms.activity;
     return !["on", "off"].includes(state) ? terms.unknown : pair[state === "on" ? 1 : 0];
   }
 
+  sensorIcon(sec, key, id) {
+    const assigned = sec.native_icons?.[id] || this.attr(id).icon;
+    if (assigned) return assigned;
+    const kind = sec.classes?.[id] || this.attr(id).device_class;
+    return kind === "carbon_monoxide" ? "carbonMonoxide" : groups[key]?.[1];
+  }
+
   /** The HA entity's effective area also disambiguates identical contact names. */
   sensorName(sec, id, local = false) {
     const area = sec.areaInfo?.[sec.locations?.[id]]?.name;
-    const name = sec.labels[id] || this.attr(id).friendly_name || cap(id.split(".").at(-1));
+    let name = this.displayName(sec.labels[id] || this.attr(id).friendly_name, "Sensor");
+    if (
+      (sec.classes?.[id] || this.attr(id).device_class) === "carbon_monoxide" &&
+      /^co$/i.test(name)
+    )
+      name = "CO";
     if (local || !area || name.toLowerCase().includes(area.toLowerCase())) return name;
     return area + " · " + name;
   }
@@ -35,48 +48,134 @@ class Sensors {
       occupancy = type === "occupancy";
     const rooms = new Map(),
       active = [];
-    const row = (id, local) => {
+    const verified = (id) => {
       const state = this.state(id),
-        event = this.d.events[id];
-      const time = event?.state === state ? event.time : this.h.states[id]?.last_changed;
-      const duration = ["on", "off"].includes(state) ? this.elapsed(time) : "";
+        a = this.activity;
+      const live = this.d.events?.[id],
+        recorded = a?.latest?.[id];
+      const event = !live || Date.parse(recorded?.time) > Date.parse(live.time) ? recorded : live;
+      if (
+        !["on", "off"].includes(state) ||
+        event?.uncertain ||
+        event?.state !== state ||
+        Date.parse(event.time) > Date.now()
+      )
+        return;
+      return event.time;
+    };
+    const record = (name, icon, state, time, anchor) => {
+      const valid = state === "on" || state === "off";
+      const duration = valid && this.elapsed(time);
+      const start = duration && new Date(time);
+      const since =
+        start &&
+        start.toLocaleString(undefined, {
+          ...(start.toDateString() !== new Date().toDateString() ? { dateStyle: "medium" } : {}),
+          timeStyle: "short",
+        });
+      const tone =
+        state === "on"
+          ? occupancy
+            ? "gold"
+            : ["door", "window", "garage"].includes(type)
+              ? "blue"
+              : "peach"
+          : "";
       return (
-        '<div data-sensor="' +
-        esc((local ? "local/" : "summary/") + id) +
+        '<div class="sensor-record' +
+        (valid ? "" : " uncertain") +
+        '" data-sensor="' +
+        esc(anchor) +
         '">' +
-        line(
-          groups[key]?.[1],
-          this.sensorName(sec, id, local),
-          [state === "unavailable" ? "Unavailable" : this.statusLabel(type, state), duration]
-            .filter(Boolean)
-            .join(" · "),
-          "",
-          state === "on" ? (occupancy ? "gold" : "peach") : "",
-        ) +
+        '<div class="sensor-name">' +
+        disc(icon, tone, 19) +
+        txt(name, this.statusLabel(type, state)) +
+        "</div>" +
+        (duration
+          ? '<span class="duration">' +
+            esc(duration) +
+            '</span><time datetime="' +
+            esc(time) +
+            '">' +
+            esc(since) +
+            "</time>"
+          : '<span class="unknown-time">Time unknown</span>') +
         "</div>"
       );
     };
+    const row = (id, local) =>
+      record(
+        this.sensorName(sec, id, local),
+        this.sensorIcon(sec, key, id),
+        this.state(id),
+        verified(id),
+        (local ? "local/" : "summary/") + id,
+      );
+    const table = (items) =>
+      '<div class="sensor-table"><div class="sensor-head"><span>Sensor</span><span>Duration</span><span>Since</span></div>' +
+      items +
+      "</div>";
     const ids = [...sec.groups[key]].sort((a, b) =>
       this.sensorName(sec, a).localeCompare(this.sensorName(sec, b), undefined, { numeric: true }),
     );
     for (const id of ids) {
       const area = sec.areaInfo?.[sec.locations?.[id]];
-      const group = (occupancy ? area?.floor : area?.name) || "Other";
+      const group = sec.locations?.[id] || area?.name || "Other";
       if (!rooms.has(group)) rooms.set(group, []);
       rooms.get(group).push(id);
-      if (!occupancy && this.state(id) === "on") active.push(id);
+      if (this.state(id) === "on") active.push(id);
     }
+    const age = (id) => Date.parse(verified(id)) || Infinity;
+    active.sort((a, b) => age(a) - age(b));
+    const verb = occupancy
+      ? "Occupied"
+      : ["door", "window", "garage"].includes(type)
+        ? "Open"
+        : "Detected";
     let html = active.length
-      ? section(["door", "window", "garage"].includes(type) ? "Open" : "Detected") +
-        list(join(active, (id) => row(id, false)))
+      ? section(verb + " now", String(active.length)) + table(join(active, (id) => row(id, false)))
       : "";
-    const order = this.d.floor_order || [];
-    const rank = (name) => (order.includes(name) ? order.indexOf(name) : order.length);
-    const names = [...rooms.keys()].sort(
-      (a, b) => (occupancy ? rank(a) - rank(b) : 0) || a.localeCompare(b),
+    const ordered = [...rooms].sort(
+      (a, b) =>
+        Number(b[1].some((x) => active.includes(x))) -
+          Number(a[1].some((x) => active.includes(x))) || a[0].localeCompare(b[0]),
     );
-    for (const name of names)
-      html += section(name) + list(join(rooms.get(name), (id) => row(id, !occupancy)));
+    html += section("All rooms", String(rooms.size));
+    for (const [key, members] of ordered) {
+      const n = members.filter((id) => active.includes(id)).length;
+      const name = sec.areaInfo?.[key]?.name || key;
+      const contributors = members.flatMap((id) => sec.contributors?.[id] || []);
+      const count = contributors.length || members.length;
+      const activeCount = contributors.length
+        ? contributors.filter((x) => x.state === "on").length
+        : n;
+      html +=
+        '<details data-run="room-' +
+        esc(key) +
+        '" ' +
+        (n ? "open" : "") +
+        "><summary>" +
+        esc(name) +
+        " · " +
+        activeCount +
+        " of " +
+        count +
+        " active" +
+        "</summary>" +
+        table(
+          join(members, (id) => row(id, true)) +
+            join(contributors, (x, i) =>
+              record(
+                this.displayName(x.name, "Occupancy sensor"),
+                x.icon || "person",
+                x.state,
+                !x.uncertain && x.time,
+                "contributor/" + key + "/" + i,
+              ),
+            ),
+        ) +
+        "</details>";
+    }
     return html || help("No sensors available.");
   }
 
@@ -107,7 +206,13 @@ class Sensors {
     const cutoff = Date.now() - this.d.pages.security.max_age_hours * 3600000;
     for (const event of rows) {
       const t = Date.parse(event.time);
-      if (activity.categories.has(event.id) && t >= cutoff && ["on", "off"].includes(event.state))
+      if (
+        !event.uncertain &&
+        activity.categories.has(event.id) &&
+        t >= cutoff &&
+        t <= Date.now() &&
+        ["on", "off"].includes(event.state)
+      )
         activity.events.set(event.id + "|" + t + "|" + event.state, { ...event, t });
     }
     for (const [key, event] of activity.events) if (event.t < cutoff) activity.events.delete(key);
@@ -121,6 +226,7 @@ class Sensors {
       const reply = await this.h.callWS({ type: "ensemble/activity" });
       if (a !== this.activity) return;
       this.mergeEvents(a, reply.rows || []);
+      a.latest = reply.latest || {};
       a.notice = reply.unavailable
         ? "History unavailable. Showing confirmed live changes."
         : reply.partial
@@ -131,7 +237,11 @@ class Sensors {
     } finally {
       a.loaded = Date.now();
       a.busy = false;
-      if (a === this.activity && this.stack.at(-1)?.[0] === "recent") this.queue();
+      if (
+        a === this.activity &&
+        (this.page === "security" || ["security", "recent"].includes(this.stack.at(-1)?.[0]))
+      )
+        this.queue();
     }
   }
 
@@ -160,11 +270,15 @@ class Sensors {
       yesterday = new Date();
     yesterday.setDate(today.getDate() - 1);
     this.mergeEvents(a, []);
+    let previous;
     for (const e of [...a.events.values()].sort((x, y) => y.t - x.t)) {
       const key = a.categories.get(e.id),
         type = sec.types[key];
       const category = classify(type);
-      if (filter !== "all" && filter !== category) continue;
+      if (filter !== "all" && filter !== category) {
+        previous = null;
+        continue;
+      }
       const time = new Date(e.t),
         day = time.toDateString();
       const label =
@@ -174,26 +288,103 @@ class Sensors {
             ? "Yesterday"
             : day;
       if (!days.has(label)) days.set(label, []);
-      days
-        .get(label)
-        .push(
-          '<div data-sensor="' +
-            esc(e.id + "/" + e.t) +
-            '">' +
-            line(
-              groups[key]?.[1],
-              this.sensorName(sec, e.id),
-              this.statusLabel(type, e.state) + " · " + time.toLocaleTimeString(),
-              "",
-              e.state === "on" && category !== "occupancy" ? "peach" : "",
-            ) +
-            "</div>",
-        );
+      const rows = days.get(label),
+        last = rows.at(-1);
+      if (
+        category === "access" &&
+        last &&
+        previous === last &&
+        last.type === type &&
+        last.state === e.state &&
+        sec.locations?.[e.id] &&
+        sec.locations[e.id] === sec.locations[last.id] &&
+        !last.members.some((member) => member.id === e.id) &&
+        last.t - e.t <= 300000
+      )
+        last.members.push(e);
+      else rows.push({ ...e, key, type, category, members: [e] });
+      previous = rows.at(-1);
     }
-    for (const [title, rows] of days) html += section(title) + list(rows.join(""));
+    for (const [title, rows] of days)
+      html +=
+        section(title) +
+        '<div class="day-timeline">' +
+        join(rows, (entry) => {
+          const { id, state, t, type, members, key, category } = entry;
+          const grouped = members.length > 1;
+          const time = (m) => new Date(m.t).toLocaleTimeString();
+          const short = (m) =>
+            new Date(m.t).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+          const interval = grouped ? short(members.at(-1)) + " – " + short(entry) : short(entry);
+          const title = grouped
+            ? sec.areaInfo?.[sec.locations[id]]?.name || this.sensorName(sec, id)
+            : this.sensorName(sec, id);
+          const more = grouped
+            ? '<details data-run="event-' +
+              esc(id + t) +
+              '"><summary>' +
+              members.length +
+              " " +
+              esc(groups[key]?.[0] || "sensors") +
+              "</summary>" +
+              join(
+                members,
+                (m) =>
+                  "<div>" + esc(this.sensorName(sec, m.id, true)) + " · " + esc(time(m)) + "</div>",
+              ) +
+              "</details>"
+            : "";
+          return (
+            '<div data-sensor="' +
+            esc(id + "/" + t) +
+            '"><time title="' +
+            esc(time(entry)) +
+            '">' +
+            esc(interval) +
+            "</time>" +
+            line(
+              this.sensorIcon(sec, key, id),
+              title,
+              this.statusLabel(type, state),
+              "",
+              state === "on"
+                ? category === "occupancy"
+                  ? "gold"
+                  : category === "access"
+                    ? "blue"
+                    : "peach"
+                : "",
+            ) +
+            more +
+            "</div>"
+          );
+        }) +
+        "</div>";
     if (!days.size && a.loaded)
       html += help("No confirmed changes in the past " + sec.max_age_hours + " hours.");
     return html;
+  }
+
+  latestActivity(sec) {
+    const a = this.activity;
+    if (!a) return this.securitySummary(sec);
+    this.mergeEvents(a, []);
+    const e = [...a.events.values()].sort((x, y) => y.t - x.t)[0];
+    return e
+      ? [
+          this.sensorName(sec, e.id),
+          this.statusLabel(sec.types[a.categories.get(e.id)], e.state),
+          new Date(e.t)
+            .toLocaleString(undefined, {
+              ...(new Date(e.t).toDateString() === new Date().toDateString()
+                ? {}
+                : { month: "short", day: "numeric" }),
+              hour: "numeric",
+              minute: "2-digit",
+            })
+            .replaceAll(" ", "\u00a0"),
+        ].join(" · ")
+      : this.securitySummary(sec);
   }
 
   /** Count open and unknown contacts separately. */
@@ -223,25 +414,10 @@ class Sensors {
       .join(" · ");
   }
 
-  /** Only administrators receive active repair details. */
-  issues() {
-    const d = this.d;
-    if (!d.admin) return "";
-    const html =
-      join(d.issues || [], (x) => line("bell", x.name, x.detail, "", "peach")) +
-      (d.error ? help(d.error) : "");
-    return html ? section("Home Assistant · Needs attention") + list(html) : "";
-  }
-
   /** Sort visible, controllable targets for an exact comparison on confirmation. */
   listedLights() {
-    return Object.keys(this.d.devices)
-      .filter((id) => {
-        const control = this.d.devices[id];
-        return (
-          control.kind === "light" && control.control && !control.hidden && this.state(id) === "on"
-        );
-      })
+    return [...this.inventory(true).values()]
+      .flatMap((room) => [...(room.get("light") || [])])
       .sort();
   }
 

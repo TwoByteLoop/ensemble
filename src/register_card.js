@@ -12,6 +12,9 @@ for (const feature of [
   Charts,
   Household,
   Diagnostics,
+  Inventory,
+  Adaptive,
+  Studio,
   Profiles,
   Controls,
   Sheets,
@@ -38,3 +41,20 @@ window.customCards.push({
   description: "Your rooms, entertainment and household status",
   preview: false,
 });
+
+// Fresh installations can open the same card directly from the HA sidebar.
+if (!customElements.get("ensemble-home")) {
+  customElements.define(
+    "ensemble-home",
+    class extends HTMLElement {
+      set hass(value) {
+        if (!this.card) {
+          this.card = document.createElement("ensemble-card");
+          this.card.setConfig({ type: "custom:ensemble-card" });
+          this.appendChild(this.card);
+        }
+        this.card.hass = value;
+      }
+    },
+  );
+}

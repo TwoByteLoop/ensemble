@@ -18,5 +18,8 @@
   "light_gestures.js",
   "inspector.js",
   "gestures.js",
+  "inventory.js",
+  "adaptive.js",
+  "studio.js",
   "register_card.js"
 ]

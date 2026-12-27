@@ -1,4 +1,4 @@
-"""Exercise 0.11 controls with real browser input against the local example."""
+"""Exercise 0.12 controls with real browser input against the local example."""
 
 from browser_helpers import OUT, launch, make, sync_playwright
 
@@ -46,27 +46,30 @@ def exercise(browser):
     drag("#scene .demo-fill", "y", 0.85, 0.15)
     assert js("!ui.groupFill(d.home).on && historyRows.length===2")
     js("ui.act('lights:'+d.home)")
-    drag("#sheet .fill-row", "x", 0.13, 0.57)
-    assert js("Math.abs(ui.groupFill(d.home).level-57)<4 && historyRows.length===3")
+    assert not js("ui.$('.ribbon input')!==null")
+    js("ui.act('light:'+d.home+':default')")
+    js("ui.paint()")
+    drag("#sheet .ribbon", "x", 0.13, 0.57)
+    assert js("Math.abs(ui.groupFill(d.home).level-57)<4 && historyRows.length===4")
     assert js(
         """!d.pages[d.home].fan || !ui.$('#sheet input[data-range="device:'+d.pages[d.home].fan+'"]')"""
     )
     shot("lights")
     assert js("""async ()=>{
-        const input=ui.$('#sheet .fill-row input'),key=input.dataset.range;
+        const input=ui.$('#sheet .ribbon input'),key=input.dataset.range;
         const original=mock.callService;
         let finish;
         mock.callService=()=>new Promise(resolve=>finish=resolve);
         const job=ui.commitLevel(input,42);
         ui.paint();
-        const held=ui.requestedLevel(key,90)===42 && ui.$('#sheet .fill-row input').value==='42';
+        const held=ui.requestedLevel(key,90)===42 && ui.$('#sheet .ribbon input').value==='42';
         mock.callService=original;
         finish();
         await job;
         return held && !ui.adjustments.size;
     }""")
     print(
-        "PASS vertical scene dim, inactive group, horizontal drag from off, delayed feedback"
+        "PASS vertical scene dim, inactive group, horizontal group drag after recall, delayed feedback"
     )
 
     js("ui.go('security')")
@@ -138,7 +141,9 @@ def exercise(browser):
     js("""()=>{states[d.pages[d.home].av.apple].attributes.media_title='Long title '.repeat(18);
         return ui.act('remote:'+d.home)}""")
     js("ui.act('playingInfo:'+d.home)")
-    assert js("ui.$('.full-title').textContent.includes('Long title '.repeat(18))")
+    assert js(
+        "ui.$('.full-title').textContent.includes('Long title '.repeat(18).trim())"
+    )
     shot("full-title")
     js("ui.act('back')")
     assert js("!!ui.$('.pad')")

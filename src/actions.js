@@ -7,6 +7,123 @@ class Actions {
       d = this.d;
     if (kind === "retry") return this.sync();
     if (!d) return;
+    if (
+      !d.admin &&
+      [
+        "setup",
+        "openHA",
+        "report",
+        "assign",
+        "approve",
+        "apply",
+        "history",
+        "reload",
+        "studio",
+        "profile",
+        "profileReview",
+        "profiles",
+        "stations",
+        "station",
+        "editStation",
+        "saveStation",
+        "removeStation",
+      ].includes(kind)
+    )
+      return;
+    if (kind === "keyboard" && !this.canKey(k, arg, "keyboard")) return;
+    if (kind === "inspect") return this.inspectReading(+k);
+    if (["watchOptions", "appOptions", "appTarget"].includes(kind)) {
+      const panel = this.stack.at(-1);
+      if (panel?.[0] !== "pick" || panel?.[1] !== k) return;
+      if (kind === "watchOptions") panel.collapsed = !panel.collapsed;
+      else if (kind === "appOptions") panel.choosing = !panel.choosing;
+      else if (
+        ["apple", "google"].includes(arg) &&
+        Object.values(d.pages[k].av.destinations).some((x) => x.includes(arg))
+      ) {
+        panel.target = arg;
+        panel.choosing = false;
+      }
+      this.draw(true);
+      if (panel.choosing) this.$(".app-options")?.scrollIntoView({ block: "nearest" });
+      return;
+    }
+    if (kind === "activeRoom") {
+      const panel = this.stack.at(-1);
+      const button = this.$('[data-a="' + CSS.escape(a) + '"]');
+      if (!button || panel?.[0] !== "active") return;
+      panel.rooms.set(k, button.getAttribute("aria-expanded") !== "true");
+      this.draw(true);
+      return this.revealChildren(a, true);
+    }
+    if (kind === "openHA" && d.admin) {
+      if (this.options?.preview) return this.say("Local shortcut · /lovelace");
+      this.depart();
+      location.assign("/lovelace");
+      return;
+    }
+    if (kind === "report" && d.admin) {
+      const data = {
+        version: d.version,
+        scenes: Object.keys(d.review || {}).length,
+        issues: d.issues?.length,
+        controls: Object.keys(d.devices).length,
+        offline: Object.keys(d.devices).filter((id) => offline(this.state(id))).length,
+      };
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(
+        new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+      );
+      link.download = "ensemble-diagnostics.json";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 3000);
+      return;
+    }
+    let intent;
+    if (["start", "off", "hardware"].includes(kind)) {
+      intent = this.avIntent(a);
+      if (!intent) return this.say("That action is no longer available. Check Devices.");
+      if (intent.label && !confirmed) {
+        const panel = ["confirm", k, this.media(k).dest];
+        panel.intent = intent;
+        return this.open(panel);
+      }
+      if (kind === "hardware") {
+        this.hide();
+        return this.service("equipment", { room: k, player: arg, command: via }).catch((e) =>
+          this.say(e.message),
+        );
+      }
+    }
+    if (kind === "fold") {
+      const key = decodeURIComponent(k);
+      this.expanded ??= new Set();
+      if (!this.expanded.delete(key)) this.expanded.add(key);
+      this.draw(true);
+      return this.revealChildren(a, false);
+    }
+    if (kind === "studio") return this.studioAction(k, arg).catch((e) => this.say(e.message));
+    if (kind === "dates") return this.changeDates(k);
+    if (kind === "band" || kind === "highlight") {
+      const panel = this.stack.at(-1);
+      if (kind === "band") panel.allLines = !panel.allLines;
+      else {
+        panel.selected = +k;
+        panel.hidden?.delete(+k);
+        panel.allLines = false;
+      }
+      return this.draw(true);
+    }
+    if (kind === "outside") {
+      const panel = this.stack.at(-1);
+      panel.outside ??= new Set();
+      if (!panel.outside.delete(k)) {
+        panel.outside.add(k);
+        const i = this.overlayPlan(panel).series.findIndex((s) => s.outside);
+        if (i >= 0) panel.hidden?.delete(i);
+      }
+      return this.loadOverlay(panel);
+    }
     if (kind === "period") {
       const parts = this.stack.at(-1);
       if (
@@ -16,6 +133,8 @@ class Actions {
       )
         return;
       parts.hours = +k;
+      parts.editDate = false;
+      parts.dates = null;
       return parts[0] === "trend" ? this.loadTrend(parts) : this.loadOverlay(parts);
     }
     if (kind === "trace") {
@@ -25,16 +144,9 @@ class Actions {
       if (!panel.hidden.delete(+k)) panel.hidden.add(+k);
       return this.draw(true);
     }
-    if (["off", "start"].includes(kind) && !confirmed && d.pages[k]?.av) {
-      const current = this.media(k).dest;
-      if (d.pages[k].av.inputs[current]?.protect && arg !== current) {
-        this.interruption = a;
-        return this.open(["confirm", k, current]);
-      }
-    }
     try {
       // The action string stays intact for confirmation, interruption and retry.
-      const action = { kind, k, arg, via, d, a, confirmed };
+      const action = { kind, k, arg, via, d, a, confirmed, intent };
       if (["go", "step", "home", "dismiss", "back", "zone", "forecastPage"].includes(kind))
         return await this.navigationAction(action);
       if (
@@ -81,6 +193,7 @@ class Actions {
       case "go":
         return this.go(k);
       case "step":
+        if (d.order.length < 2 || !["1", "-1"].includes(k)) return;
         return this.go(
           d.order[(d.order.indexOf(this.page) + Number(k) + d.order.length) % d.order.length],
           Number(k),
@@ -88,11 +201,13 @@ class Actions {
       case "home":
         return this.go(this.last);
       case "dismiss":
-        return this.hide();
+        return this.hide(true);
       case "back":
+        if (this.stack.at(-1)?.[0] === "studio") this.rememberStudioEdit(this.studio);
         if (this.stack.at(-1)?.[0] === "profileReview") this.profileDraft = null;
+        if (this.stack.length <= 1) return this.hide(true);
         this.stack.pop();
-        return this.stack.length ? this.draw() : this.hide();
+        return this.draw();
       case "zone":
         this.floor = ["", ...this.floors()][+k];
         return this.paint();
@@ -104,6 +219,22 @@ class Actions {
         });
         return;
       }
+    }
+  }
+
+  /** Scroll only enough to show children while keeping their parent visible. */
+  revealChildren(a, direct) {
+    const btn = this.$('[data-a="' + CSS.escape(a) + '"]');
+    const list = (direct ? btn : btn?.parentElement)?.nextElementSibling;
+    if (list?.matches(".list")) {
+      const body = this.$(".body");
+      body.scrollTop += Math.max(
+        0,
+        Math.min(
+          list.getBoundingClientRect().bottom - body.getBoundingClientRect().bottom,
+          btn.getBoundingClientRect().top - body.getBoundingClientRect().top,
+        ),
+      );
     }
   }
 
@@ -121,9 +252,19 @@ class Actions {
         return this.loadTrend(this.stack.at(-1));
       case "clear":
         this.query = "";
-        this.floor = "";
         return this.paint();
       case "dev":
+        // A stale tap in What’s On must never switch an already-off device on.
+        if (arg === "off") {
+          if (
+            !this.d.controls ||
+            !this.d.devices[k]?.control ||
+            this.d.devices[k].hidden ||
+            !this.activeSource(k)
+          )
+            return;
+          return await this.service("set_lighting", { operation: "device", device: k, level: 0 });
+        }
         return await this.service("set_lighting", { operation: "toggle_device", device: k });
       case "zlight":
         return await this.service("set_lighting", {
@@ -204,23 +345,36 @@ class Actions {
   }
 
   /** Shutdown and recovery. */
-  async powerAction({ kind, k, arg, a, confirmed }) {
+  async powerAction({ kind, k, arg, a, confirmed, intent }) {
     switch (kind) {
       case "off": {
         const id = ++this.request;
+        const cancelling = this.media(k).pending;
         this.hide();
         this.starting[k] = { id, label: "off" };
         this.queue();
         try {
           await this.service("power_off", {
             room: k,
-            ...(confirmed ? { confirm_game: true } : {}),
+            ...(!cancelling ? { expected_source: intent.origin } : {}),
+            ...(confirmed && intent.protected ? { confirm_game: true } : {}),
           });
+          // A completed service call can land just before its state update.
+          for (let i = 0; i < 10 && this.request === id && !this.shutdownConfirmed(k); i++)
+            await new Promise((resolve) => setTimeout(resolve, 85));
+          if (this.request === id && !this.shutdownConfirmed(k))
+            throw Error("Power off unconfirmed");
         } catch (err) {
-          if (this.request === id && !this.stack.length) {
+          if (
+            this.request === id &&
+            !this.stack.length &&
+            this.page === k &&
+            this.d?.pages[k]?.av
+          ) {
             this.failed = a;
             this.open(["recovery", k]);
-          } else this.say("Check Devices before retrying.");
+          } else if (this.request === id && this.page === k)
+            this.say("Check Devices before retrying.");
         } finally {
           if (this.starting[k]?.id === id) delete this.starting[k];
           this.queue();
@@ -228,8 +382,20 @@ class Actions {
         return;
       }
       case "proceed": {
-        if (this.media(k).dest !== arg) return this.hide();
-        return this.act(this.interruption, true);
+        const panel = this.stack.at(-1);
+        if (panel?.[0] !== "confirm" || panel[1] !== k || !panel.intent) return;
+        const original = panel.intent;
+        const now = this.avIntent(original.action);
+        if (
+          !now ||
+          (this.media(k).dest || "") !== (arg || "") ||
+          JSON.stringify(now) !== JSON.stringify(original)
+        ) {
+          this.hide();
+          return this.say("Input or device changed. Review the action again.");
+        }
+        delete panel.intent;
+        return this.act(original.action, true);
       }
       case "again": {
         const failed = this.failed;
@@ -239,7 +405,7 @@ class Actions {
   }
 
   /** Source selection and requester-only remote opening. */
-  async launchAction({ kind, k, arg, via, d, a, confirmed }) {
+  async launchAction({ kind, k, arg, d, a, confirmed, intent }) {
     switch (kind) {
       case "start": {
         if (this.starting[k]?.action === a || this.starting[k]?.label === "off") return;
@@ -260,7 +426,8 @@ class Actions {
           this.request === request &&
           this.page === k &&
           !this.stack.length &&
-          this.d &&
+          this.d?.pages[k]?.av &&
+          this.starting[k] === job &&
           !this.g &&
           !this.touch;
         try {
@@ -268,8 +435,9 @@ class Actions {
             room: k,
             activity: arg,
             launch_id: launchId,
-            via: via || "auto",
-            ...(confirmed ? { confirm_game: true } : {}),
+            via: intent.app ? intent.target : "auto",
+            expected_source: intent.origin,
+            ...(confirmed && intent.protected ? { confirm_game: true } : {}),
           });
           if (
             eligible() &&
@@ -280,13 +448,18 @@ class Actions {
               let i = 0;
               i < 10 &&
               eligible() &&
-              (!this.media(k).dest ||
+              (this.media(k).dest !== intent.target ||
                 this.d.pending[k] ||
                 this.d.pages[k].av.launchId !== launchId);
               i++
             )
               await new Promise((r) => setTimeout(r, 85));
-            if (eligible() && this.media(k).dest && this.d.pages[k].av.launchId === launchId)
+            if (
+              eligible() &&
+              !this.d.pending[k] &&
+              this.media(k).dest === intent.target &&
+              this.d.pages[k].av.launchId === launchId
+            )
               this.open(["remote", k]);
           }
         } catch (err) {
@@ -311,7 +484,7 @@ class Actions {
         const input = this.$("#keys"),
           value = input?.value.trim();
         if (!value) return this.say("Type a search first.");
-        if (this.media(k).dest !== arg || !d.controls) return this.hide();
+        if (!this.canKey(k, arg, "keyboard")) return this.hide();
         const sheet = this.stack.at(-1);
         input.value = "";
         input.blur();
@@ -329,7 +502,7 @@ class Actions {
         return;
       }
       case "key": {
-        if (!d.controls || this.media(k).dest !== arg || this.media(k).pending) return;
+        if (via === "keyboard" || !this.canKey(k, arg, via)) return;
         this.feedback(a, via, via === "home" && this.homeKey?.room === k);
         if (arg === "apple" && via === "home") {
           if (this.homeKey?.room === k && this.homeKey.sheet === this.stack.at(-1)) {
@@ -341,7 +514,7 @@ class Actions {
           job.timer = setTimeout(() => {
             if (this.homeKey !== job) return;
             this.homeKey = null;
-            if (this.d && job.sheet === this.stack.at(-1) && this.media(k).dest === arg)
+            if (this.d && job.sheet === this.stack.at(-1) && this.canKey(k, arg, "home"))
               this.service("remote", { room: k, player: arg, command: "home" }).catch(() =>
                 this.say("Check Apple TV in Devices."),
               );
@@ -374,6 +547,7 @@ class Actions {
         return;
       case "tune":
       case "channel": {
+        if (!this.canRemote(k, "live")) return;
         const number = kind === "tune" ? this.$("#channel").value : arg;
         if (!/^\d{1,4}([.-]\d{1,3})?$/.test(number)) return this.say("Use a channel such as 2-1");
         this.feedback(a, "channel");
@@ -386,7 +560,16 @@ class Actions {
         return;
       }
       case "app": {
-        const x = d.pages.apps.items[+k];
+        const x = d.pages.apps?.items?.[+k];
+        if (
+          !x ||
+          (!d.admin &&
+            (x.admin ||
+              x.group === "Management" ||
+              x.sheet === "setup" ||
+              /^\/lovelace(?:\/|$)/.test(x.path)))
+        )
+          return;
         if (x.path) {
           if (this.options?.preview) return this.say("Local shortcut · " + x.path);
           if (/^\/[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*\/?$/.test(x.path)) {

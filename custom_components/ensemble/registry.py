@@ -38,11 +38,13 @@ def inventory(hass, config: Profile) -> dict[str, Device]:
         if not details["dim"]
     }
     entries = {}
+    devices = dr.async_get(hass)
+    omit = labels.async_get_label_by_name("Ensemble Exclude")
     for e in er.async_entries_for_label(er.async_get(hass), label.label_id):
         eid = e.entity_id
         kind = eid.partition(".")[0]
         if (
-            e.disabled
+            excluded(e, devices.async_get(e.device_id) if e.device_id else None, omit)
             or label.label_id not in e.labels
             or eid in rooms["exclude"]
             or kind not in ("light", "switch", "fan")
@@ -81,6 +83,7 @@ def excluded(entry, device, label) -> bool:
     """HA visibility and optional exclusions apply before creating a control."""
     return bool(
         entry.disabled
+        or entry.platform == "group"
         or entry.hidden_by
         or (device and device.disabled_by)
         or (
@@ -110,7 +113,11 @@ def area_inventory(hass, config: Profile) -> dict[str, Device]:
         ):
             continue
         parent = devices.async_get(entry.device_id) if entry.device_id else None
-        if excluded(entry, parent, omit) or eid in rooms["exclude"]:
+        if (
+            excluded(entry, parent, omit)
+            or eid in rooms["exclude"]
+            or entry.entity_category
+        ):
             continue
         aid = er.async_get_effective_area_id(hass, entry)
         if not aid or not (area := areas.async_get_area(aid)):
@@ -121,9 +128,15 @@ def area_inventory(hass, config: Profile) -> dict[str, Device]:
         # Scene display names never leak into All Rooms. Preserve HA's spelling.
         friendly = attrs.get("friendly_name") or eid
         device_name = (parent.name_by_user or parent.name) if parent else None
-        name = entry.name or entry.original_name or device_name or friendly
+        name = (
+            entry.name
+            or entry.original_name
+            or device_name
+            or (friendly if friendly != eid else entry.domain.capitalize())
+        )
         found[eid] = {
             "kind": entry.domain,
+            "nativeIcon": entry.icon or attrs.get("icon") or entry.original_icon or "",
             "area": aid,
             "room": area.name,
             "name": name,
@@ -146,11 +159,14 @@ def area_inventory(hass, config: Profile) -> dict[str, Device]:
         for eid, item in found.items():
             if counts[item["area"], item["name"].casefold()] > 1:
                 item["name"] = item.get(field, eid)
+    for pos, (eid, item) in enumerate(found.items(), 1):
+        if item["name"] == eid:
+            item["name"] = f"{item['kind'].capitalize()} {pos}"
     for page in config["scenes"].values():
         bind_scene(page, areas, floors, found)
     if config.get("schema_version") == 3:
         discovery.rebuild(hass, config, omit, excluded)
-    scene_readings.resolve(hass, config["scenes"])
+    scene_readings.resolve(hass, config["scenes"], config["rooms"]["exclude"])
     return found
 
 
@@ -230,6 +246,10 @@ class Access:
             and (x not in c["scenes"] or self.area(c["scenes"][x]["area"]))
         ]
         self.controls = self.role.get("controls", True)
+        if user is not None and not user.is_active:
+            self.pages = []
+            self.controls = self.admin = False
+            self.role = {"devices": [], "areas": []}
 
     def area(self, key: str | None) -> bool:
         """Use the area allow-list, including the explicit wildcard."""
@@ -242,6 +262,8 @@ class Access:
 
     def read(self, eid: str | None) -> bool:
         """Intersect HA read access with the effective area and device list."""
+        if self.user and not self.user.is_active:
+            return False
         if not eid or not self.allowed("devices", eid):
             return False
         if "*" not in self.role.get("areas", ["*"]):
@@ -277,6 +299,28 @@ class Access:
             )
             for k, s in self.cfg["scenes"].items()
         )
+
+    def current_target(self, eid: str, device: dict) -> bool:
+        """Check the real registry during the debounce gap before a command."""
+        entry = er.async_get(self.hass).async_get(eid)
+        if not entry or entry.domain != device["kind"] or entry.entity_category:
+            return False
+        labels = lr.async_get(self.hass)
+        parent = (
+            dr.async_get(self.hass).async_get(entry.device_id)
+            if entry.device_id
+            else None
+        )
+        if (
+            excluded(entry, parent, labels.async_get_label_by_name("Ensemble Exclude"))
+            or eid in self.cfg["rooms"]["exclude"]
+            or er.async_get_effective_area_id(self.hass, entry) != device["area"]
+        ):
+            return False
+        if not self.cfg.get("discovery") or entry.domain == "switch":
+            grant = labels.async_get_label_by_name(self.cfg["label"])
+            return bool(grant and grant.label_id in entry.labels)
+        return True
 
     def scene(self, key: str) -> dict:
         """Resolve only visible, configured scenes."""
@@ -322,7 +366,14 @@ def running(rt, access) -> dict:
             area
             and access.eligible({"area": area})
             and state
-            and state.attributes.get("device_class") == "running"
+            and (
+                entry.device_class
+                or entry.original_device_class
+                or state.attributes.get("device_class")
+            )
+            == "running"
+            and label.label_id in entry.labels
+            and not entry.entity_category
         ):
             result[eid] = state.name
     return result

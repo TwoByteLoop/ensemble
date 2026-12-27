@@ -1,0 +1,335 @@
+"""Offline regression cases for evidence, registry and permission boundaries."""
+
+import os
+import sys
+import unittest
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from types import SimpleNamespace as NS
+from unittest.mock import patch
+
+ROOT = Path(os.environ.get("ENSEMBLE_SOURCE", Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(ROOT))
+from custom_components.ensemble import (
+    Runtime,
+    activity,
+    discovery,
+    lighting,
+    occupancy,
+    registry,
+    scene_readings,
+    websocket,
+)
+
+NOW = datetime(2026, 12, 26, tzinfo=UTC)
+CUTOFF = NOW - timedelta(hours=48)
+
+
+def sample(age, value, **attrs):
+    return NS(last_updated=NOW - timedelta(hours=age), state=value, attributes=attrs)
+
+
+def db(rows):
+    def query(hass, start, end, ids, **kwargs):
+        result = {}
+        for source in ids:
+            series = rows.get(source, [])
+            earlier = [q for q in series if q.last_updated <= start]
+            seed = (
+                [
+                    NS(
+                        last_updated=start,
+                        state=earlier[-1].state,
+                        attributes=earlier[-1].attributes,
+                    )
+                ]
+                if earlier
+                else []
+            )
+            result[source] = seed + [q for q in series if start < q.last_updated < end]
+        return result
+
+    return query
+
+
+class Core(unittest.TestCase):
+    def query(self, rows):
+        with (
+            patch(
+                "homeassistant.components.recorder.history.get_significant_states",
+                db(rows),
+            ),
+            patch(
+                "homeassistant.components.recorder.get_instance",
+                return_value=NS(keep_days=10),
+            ),
+        ):
+            return activity.collect(NS(), {"target": list(rows)}, CUTOFF, NOW)
+
+    def test_H1_retained_start_outside_feed(self):
+        result = self.query(
+            {
+                "a": [
+                    sample(250, "off"),
+                    sample(75, "on"),
+                    sample(48, "on"),
+                    sample(1, "on"),
+                ]
+            }
+        )
+        self.assertEqual(result["rows"], [])
+        self.assertEqual(
+            result["latest"]["target"]["time"],
+            sample(75, "on").last_updated.isoformat(),
+        )
+
+    def test_H1_gap_not_duration(self):
+        for gap in [
+            sample(52, "unavailable"),
+            sample(52, "on", restored=True),
+            sample(52, "unknown"),
+        ]:
+            result = self.query(
+                {"a": [sample(250, "off"), sample(75, "on"), gap, sample(1, "on")]}
+            )
+            self.assertEqual(result["latest"], {})
+            self.assertEqual(result["rows"], [])
+
+    def test_H1_seed_is_not_an_event(self):
+        self.assertEqual(
+            self.query({"a": [sample(250, "on"), sample(4, "on")]})["latest"], {}
+        )
+
+    def test_H1_occupancy_handoff_outside_feed(self):
+        result = self.query(
+            {
+                "a": [sample(250, "off"), sample(80, "on"), sample(10, "off")],
+                "b": [sample(250, "off"), sample(11, "on")],
+            }
+        )
+        self.assertEqual(result["rows"], [])
+        self.assertEqual(
+            result["latest"]["target"]["time"],
+            sample(80, "on").last_updated.isoformat(),
+        )
+
+    def test_H1_resolved_old_transition_not_in_feed(self):
+        result = self.query(
+            {"a": [sample(250, "off"), sample(75, "on"), sample(3, "off")]}
+        )
+        self.assertEqual([r["state"] for r in result["rows"]], ["off"])
+
+    def test_H1_keep_last_confirmed_during_active_interval(self):
+        rt = NS(
+            contacts={
+                "a": {
+                    "state": "on",
+                    "time": (datetime.now(UTC) - timedelta(hours=84)).isoformat(),
+                }
+            },
+            favorites={},
+            occupancy=NS(groups={}),
+        )
+        Runtime.prune(
+            rt, {"security": {"max_age_hours": 48}, "schema_version": 3}, {"a"}
+        )
+        self.assertIn("a", rt.contacts)
+
+    def test_H1_restart_changed_state_never_gets_boot_time(self):
+        for final in ("on", "off"):
+            before = "off" if final == "on" else "on"
+            rows = {"a": [sample(53, before), sample(1, final)]}
+            response = activity.timeline(
+                {"window": ["a"]}, rows, CUTOFF, restarts=[NOW - timedelta(hours=2)]
+            )
+            self.assertEqual(response["rows"], [])
+            self.assertNotIn("window", response["latest"])
+
+    def test_H1_restart_same_observation_keeps_confirmed_start(self):
+        states = {"a": [sample(53, "off"), sample(30, "on"), sample(1, "on")]}
+        result = activity.timeline(
+            {"window": ["a"]}, states, CUTOFF, restarts=[NOW - timedelta(hours=2)]
+        )
+        self.assertEqual(
+            result["latest"]["window"]["time"],
+            sample(30, "on").last_updated.isoformat(),
+        )
+
+    def test_H3_room_handoff_preserves_activity_only(self):
+        data = {
+            "security": {"occupancy_sources": {"x": {"sensors": ["a", "b"]}}},
+            "schema_version": 3,
+        }
+        states = {"a": sample(1, "off"), "b": sample(1, "off")}
+        rooms = occupancy.Rooms(NS(states=states), data)
+        runtime = NS(contacts={}, config=data, changed=lambda: None)
+        for i, (eid, status) in enumerate([("a", "on"), ("b", "on"), ("a", "off")]):
+            record = sample(0, status)
+            record.last_changed = NOW + timedelta(seconds=i)
+            states[eid] = record
+            rooms.update(runtime, eid, record)
+        self.assertEqual(runtime.contacts["@occupancy/x"]["time"], NOW.isoformat())
+        self.assertEqual(rooms.confirmed["b"], (NOW + timedelta(seconds=1)).isoformat())
+        self.assertEqual(rooms.state("x"), "on")
+        rooms.update(runtime, "b", sample(0, "unavailable"))
+        self.assertEqual(rooms.state("x"), "unknown")
+        self.assertNotIn("b", rooms.confirmed)
+
+    def test_L1_revoked_during_registry_debounce(self):
+        entry = NS(
+            domain="light",
+            device_id=None,
+            entity_category=None,
+            disabled=False,
+            platform="demo",
+            hidden_by=None,
+            labels=set(),
+        )
+        labels = NS(async_get_label_by_name=lambda s: None)
+        access = NS(hass=NS(), cfg={"discovery": True, "rooms": {"exclude": []}})
+        with (
+            patch.object(
+                registry.er, "async_get", return_value=NS(async_get=lambda e: entry)
+            ),
+            patch.object(registry.lr, "async_get", return_value=labels),
+            patch.object(registry.er, "async_get_effective_area_id", return_value="x"),
+        ):
+            target = {"kind": "light", "area": "x"}
+            self.assertTrue(registry.Access.current_target(access, "light.a", target))
+            entry.hidden_by = "user"
+            self.assertFalse(registry.Access.current_target(access, "light.a", target))
+            entry.hidden_by = None
+            self.assertFalse(
+                registry.Access.current_target(
+                    access, "light.a", {**target, "area": "y"}
+                )
+            )
+
+    def test_H3_aggregate_truth(self):
+        for values, expected in [
+            (["on", "unknown"], "on"),
+            (["unknown", "off"], "unknown"),
+            (["off", "off"], "off"),
+            ([], "unknown"),
+        ]:
+            self.assertEqual(occupancy.combine(values), expected)
+
+    def test_H3_contact_subtypes_behind_read_check(self):
+        data = {"events": {}}
+        sec = {}
+        src = {
+            "groups": {"smoke": ["a", "b"]},
+            "types": {"smoke": "smoke"},
+            "labels": {"a": "Smoke", "b": "CO"},
+            "locations": {"a": "x", "b": "x"},
+            "classes": {"a": "smoke", "b": "carbon_monoxide"},
+            "max_age_hours": 48,
+        }
+        websocket.add_security(
+            src,
+            sec,
+            data,
+            NS(read=lambda e: e == "b", area=lambda a: True),
+            NS(contacts={}),
+        )
+        self.assertEqual(sec.get("classes"), {"b": "carbon_monoxide"})
+
+    def test_L1_restored_feedback_is_not_switchable(self):
+        rt = NS(
+            hass=NS(states={"lamp": sample(0, "on", restored=True)}),
+            devices={"lamp": {"kind": "light"}},
+        )
+        self.assertIsNone(lighting.level(rt, "lamp"))
+
+    def test_L1_reject_nonlight_in_group(self):
+        scene = {"lighting": {"fan.a": {"area": "x"}}}
+        run = NS(rt=NS(), room="home", access=NS(scene=lambda _: scene))
+        with (
+            patch.object(
+                lighting, "check_target", return_value={"area": "x", "kind": "fan"}
+            ),
+            self.assertRaises(registry.ServiceValidationError),
+        ):
+            lighting.checked_group(run, {}, "off")
+
+    def test_A1_room_and_mass_rules(self):
+        entities = {}
+        states = {}
+        for eid, kind, unit in [
+            ("sensor.bad", "pm25", "particles/m3"),
+            ("sensor.missing", "pm25", ""),
+            ("sensor.verified_air_pm_2_5mm_weight_concentration", None, "µg/m³"),
+        ]:
+            entities[eid] = NS(
+                domain="sensor",
+                entity_id=eid,
+                device_id=None,
+                entity_category=None,
+                device_class=kind,
+                original_device_class=None,
+            )
+            states[eid] = sample(0, "7.4", unit_of_measurement=unit)
+        hass = NS(states=states)
+        cfg = {"rooms": {"exclude": []}, "apps": {}, "security": {}}
+        area = NS(id="x", name="Room", icon=None, floor_id=None)
+
+        def resolve(hass, rooms, *args, **kwargs):
+            rooms["x"]["_resolved_readings"] = {}
+
+        with (
+            patch.object(
+                discovery.ar,
+                "async_get",
+                return_value=NS(async_list_areas=lambda: [area]),
+            ),
+            patch.object(
+                discovery.fr, "async_get", return_value=NS(async_list_floors=list)
+            ),
+            patch.object(discovery.er, "async_get", return_value=NS(entities=entities)),
+            patch.object(discovery.dr, "async_get"),
+            patch.object(discovery.er, "async_get_effective_area_id", return_value="x"),
+            patch.object(scene_readings, "resolve", resolve),
+        ):
+            discovery.rebuild(hass, cfg, None, lambda *args: False)
+        self.assertEqual(
+            cfg["apps"]["air"]["Room"]["PM2.5"],
+            "sensor.verified_air_pm_2_5mm_weight_concentration",
+        )
+
+    def test_A1_wrong_area_preferred_sensor(self):
+        scene = {"area": "kitchen", "readings": {}}
+        entry = NS(
+            entity_id="sensor.wrong",
+            domain="sensor",
+            device_id=None,
+            hidden_by=None,
+            disabled=False,
+            entity_category=None,
+            platform="demo",
+            device_class="temperature",
+        )
+        ar = NS(
+            async_get_area=lambda _: NS(
+                id="kitchen", temperature_entity_id=entry.entity_id
+            )
+        )
+        er = NS(entities={entry.entity_id: entry}, async_get=lambda _: entry)
+        with (
+            patch.object(scene_readings.ar, "async_get", return_value=ar),
+            patch.object(scene_readings.dr, "async_get"),
+            patch.object(scene_readings.er, "async_get", return_value=er),
+            patch.object(
+                scene_readings.lr,
+                "async_get",
+                return_value=NS(async_get_label_by_name=lambda _: None),
+            ),
+            patch.object(
+                scene_readings.er, "async_get_effective_area_id", return_value="other"
+            ),
+        ):
+            scene_readings.resolve(NS(), {"x": scene})
+        self.assertNotIn("temperature", scene["_resolved_readings"])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

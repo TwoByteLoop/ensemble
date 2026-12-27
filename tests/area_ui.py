@@ -48,11 +48,11 @@ with sync_playwright() as p:
         inspect("ui.go('mainstay')")
         card.locator(".playing").first.tap()
         card.locator(".pad").wait_for()
-        assert card.locator(".remoteBtns button").count() == 5
+        assert card.locator(".remoteBtns button").count() == 4
         inspect("ui.act('pick:mainstay')")
         assert card.locator(".stream button").count() == 11
         inspect("ui.go('apps')")
-        assert (card.locator(".utilities").count() == 1) is admin
+        assert (card.locator(".backstage").count() == 1) is admin
         assert inspect("ui.d.pages.apps.items.some(i=>i.sheet==='setup')") is admin
         assert inspect("ui.d.pages.apps.items.some(i=>i.path==='/lovelace')") is admin
         inspect("ui.act('atmosphere')")
@@ -68,6 +68,23 @@ with sync_playwright() as p:
         if admin:
             inspect("ui.act('setup')")
             assert "Reload configuration" in inspect("ui.$('.body').textContent")
+            inspect("ui.act('studio:open')")
+            assert inspect(
+                "ui.stack.at(-1)[0]==='studio' && ui.studio.order.length===4"
+            )
+            inspect("ui.act('studio:check')")
+            assert inspect("ui.studio.step===6 && !!ui.$('.studio-form')")
+            inspect("ui.act('studio:home')")
+            inspect("ui.act('studio:review')")
+            assert inspect("!!ui.studio.review?.token"), inspect("ui.studio.error")
+            print("PASS authenticated Home Studio scan and dry-run review")
+        else:
+            assert (
+                inspect(
+                    "ui.h.fetchWithAuth('/api/ensemble/profile/studio').then(r=>r.status)"
+                )
+                == 403
+            )
         assert not errors, errors
         print(
             "PASS signed-in HA seven pages, remote, apps, calendar and access",

@@ -151,6 +151,12 @@ class Charts {
     }));
   }
 
+  trendHours(parts, days) {
+    // The legacy paired comparison has its own configurable duration.
+    if (parts[1] === "compare") return parts.hours || days * 24;
+    return this.rangeHours(parts, parts[1] === "air" ? "air_quality" : "climate");
+  }
+
   /** Ignore late responses when a panel or its selected series has changed. */
   async loadTrend(parts) {
     const [, kind, key] = parts;
@@ -158,8 +164,9 @@ class Charts {
     const one = chart.series[this.chartIndex];
     const compare = kind === "compare",
       ids = compare ? chart.series.map((x) => x[1]) : [one[1]];
-    const hours = kind === "air" ? this.rangeHours(parts, "air_quality") : chart.days * 24;
-    const from = Date.now() - hours * 3600000;
+    const hours = this.trendHours(parts, chart.days);
+    const { from, until } = this.windowFor(parts, hours);
+    parts.plotWindow = { from, until };
     const seq = ++this.plotRequest;
     this.plot = null;
     this.draw(true);
@@ -180,14 +187,20 @@ class Charts {
               types: ["min", "mean", "max"],
             };
         try {
-          const out = await this.h.callWS({ ...request, start_time: new Date(from).toISOString() });
+          const out = await this.h.callWS({
+            ...request,
+            start_time: new Date(from).toISOString(),
+            end_time: new Date(until).toISOString(),
+          });
           const raw = (out[id] || []).map((x) => {
             const y = history ? x.a?.current_temperature : x.mean;
             return { t: history ? x.lu * 1000 : x.start, y, min: x.min ?? y, max: x.max ?? y };
           });
-          const points = raw.filter((x) => [x.t, x.y, x.min, x.max].every(Number.isFinite));
+          const points = raw.filter(
+            (x) => x.t >= from && x.t < until && [x.t, x.y, x.min, x.max].every(Number.isFinite),
+          );
           if (!history || !compare) return points;
-          return this.dailyTemperature(raw, this.h.config?.time_zone || "UTC", from, Date.now());
+          return this.dailyTemperature(raw, this.h.config?.time_zone || "UTC", from, until);
         } catch {
           // Keep other series visible even when one recorder request fails.
           return null;
@@ -207,11 +220,15 @@ class Charts {
     const compare = kind === "compare";
     const chips = compare
       ? ""
-      : grid(
-          join(series, ([name], i) =>
-            B("series:" + i, esc(name), "task" + (this.chartIndex === i ? " selected" : "")),
+      : '<div class="atmo-tabs air-series">' +
+        join(series, ([name], i) =>
+          B(
+            "series:" + i,
+            esc(name === "PM2.5" ? "PM₂.₅" : name),
+            "task" + (this.chartIndex === i ? " selected" : ""),
           ),
-        );
+        ) +
+        "</div>";
     const shown = compare ? series : [series[this.chartIndex]];
     if (kind === "air") {
       const parts = this.stack.at(-1),
@@ -240,26 +257,25 @@ class Charts {
                 ["Average", values.reduce((a, b) => a + b, 0) / values.length],
                 ["High", Math.max(...values)],
               ],
-              ([label, y]) => txt(this.measurement(y, metric === "PM2.5"), label),
+              ([label, y]) =>
+                txt(this.measurement(y, metric === "PM2.5") + this.unitSuffix(unit), label),
             ) +
             "</div>";
       }
       return [title, html];
     }
-    const summary = section(
-      compare ? days + " days · daily range and mean" : "Past " + days * 24 + " hours",
-    );
-    let contents = chips + summary;
+    const panel = this.stack.at(-1);
+    const hours = this.trendHours(panel, days);
+    const summary = section(compare ? "Daily range and mean" : hours + " hours");
+    let contents = chips + this.rangeButtons(hours) + summary;
     if (!this.plot) return [title, contents + help("Loading history…")];
     if (this.plotFailures) {
       contents += help("Some history could not be loaded. Try reopening the chart.");
-      if (this.plot.every((series) => series.length < 2)) return [title, contents];
+      if (this.plot.every((series) => !series.length)) return [title, contents];
     }
     const samples = this.plot.flat();
-    if (samples.length < 2 || !this.plot.some((x) => x.length > 1))
-      return [title, contents + help("No recorded history available.")];
-    const now = Date.now(),
-      from = now - days * 86400000;
+    if (!samples.length) return [title, contents + help("No recorded history available.")];
+    const { from, until: now } = panel.plotWindow || this.windowFor(panel, hours);
     const lo = Math.min(...samples.map((x) => x.min)),
       hi = Math.max(...samples.map((x) => x.max));
     const x = (t) => Math.max(0, Math.min(304, ((t - from) * 304) / (now - from))) + 8;
@@ -271,7 +287,16 @@ class Charts {
         color = [this.d.appearance.accent_color, "#8bd5ff", "#a0dfbb"][i % 3];
       const unit =
         this.attr(eid).unit_of_measurement || this.h.config?.unit_system?.temperature || "";
-      if (data.length > 1) {
+      if (data.length) {
+        if (data.length === 1)
+          shapes +=
+            '<circle cx="' +
+            x(data[0].t) +
+            '" cy="' +
+            y(data[0].y) +
+            '" r="3" fill="' +
+            color +
+            '"/>';
         const line = join(
           data,
           (a, index) =>

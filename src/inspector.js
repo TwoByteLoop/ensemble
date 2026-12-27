@@ -10,35 +10,111 @@ class Inspector {
     return parts.hours || hours[settings.chart_ranges?.[kind]] || fallback[kind];
   }
 
+  dateKey(t) {
+    const items = new Intl.DateTimeFormat("en-CA", {
+      timeZone: this.h.config?.time_zone || "UTC",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).formatToParts(t);
+    const p = Object.fromEntries(items.map((x) => [x.type, x.value]));
+    return p.year + "-" + p.month + "-" + p.day;
+  }
+  // Search actual local day boundaries, including midnight offset changes.
+  dayStart(key) {
+    let lo = Date.parse(key + "T00:00:00Z") - 86400000,
+      hi = lo + 172800000;
+    if (!Number.isFinite(lo)) throw Error("Select a date.");
+    while (hi - lo > 1) {
+      const mid = Math.floor((lo + hi) / 2);
+      if (this.dateKey(mid) < key) lo = mid;
+      else hi = mid;
+    }
+    return hi;
+  }
+  windowFor(panel, hours) {
+    const until = panel.dates?.end ?? Date.now(),
+      from = panel.dates?.start ?? until - hours * 3600000;
+    return { from, until };
+  }
+  changeDates(kind) {
+    const panel = this.stack.at(-1);
+    if (kind === "choose") {
+      panel.editDate = true;
+      return this.draw(true);
+    }
+    if (kind === "cancel") {
+      panel.editDate = false;
+      return this.draw(true);
+    }
+    const a = this.$("#fromDay").value,
+      b = this.$("#toDay").value;
+    if (!a || !b || b < a || b > this.dateKey(Date.now()))
+      return this.say("Choose dates in order through today.");
+    const next = new Date(Date.parse(b + "T00:00:00Z") + 86400000).toISOString().slice(0, 10);
+    panel.dates = { start: this.dayStart(a), end: this.dayStart(next) };
+    panel.hours = (panel.dates.end - panel.dates.start) / 3600000;
+    panel.editDate = false;
+    return panel[0] === "trend" ? this.loadTrend(panel) : this.loadOverlay(panel);
+  }
   rangeButtons(hours) {
-    const options = [24, 72, 168, 720];
-    if (!options.includes(hours)) options.push(hours);
+    const p = this.stack.at(-1);
+    const { from, until } = this.windowFor(p, hours);
+    const start = this.dateKey(from),
+      end = this.dateKey(until - 1),
+      today = this.dateKey(Date.now());
     return (
-      '<div class="studyRange">' +
+      '<div class="studyRange chart-period">' +
       join(
-        options.sort((a, b) => a - b),
-        (n) =>
-          B(
-            "period:" + n,
-            n >= 168 && n % 24 === 0 ? n / 24 + "D" : n + "H",
-            n === hours ? "selected" : "",
-          ),
+        [
+          [24, "24 Hours"],
+          [72, "3 Days"],
+          [168, "7 Days"],
+          [720, "Last Month"],
+        ],
+        ([n, title]) => B("period:" + n, title, !p.dates && n === hours ? "selected" : ""),
       ) +
-      "</div>"
+      B("dates:choose", "Custom", p.dates ? "selected" : "") +
+      "</div>" +
+      (p.editDate
+        ? '<div class="date-pair"><label>From<input type="date" id="fromDay" value="' +
+          start +
+          '" max="' +
+          today +
+          '"></label><label>Through<input type="date" id="toDay" value="' +
+          end +
+          '" max="' +
+          today +
+          '"></label>' +
+          B("dates:cancel", "Cancel", "task") +
+          B("dates:apply", "Apply", "task") +
+          "</div>"
+        : help(start + " – " + end))
     );
   }
 
+  unitSuffix(raw) {
+    const unit = (raw || "").trim();
+    return !unit || /^(°|%)/.test(unit) ? unit : " " + unit;
+  }
+
   historyChart(panel, rows, series, unit, hours, particles = false) {
+    panel.chart = null;
     const points = rows.map((line, i) => (panel.hidden?.has(i) ? [] : line));
     const all = points.flat();
-    if (!all.length) return help("No recorded history available for this selection.");
+    if (!all.length)
+      return help(
+        rows.length && rows.every((_, i) => panel.hidden?.has(i))
+          ? "Select a room below to show its history."
+          : "No recorded history available for this selection.",
+      );
     const hour = 3600000,
       times = [...new Set(all.map((p) => p.t))].sort((a, b) => a - b);
     const first = times[0],
       last = times.at(-1);
     const values = all.map((p) => p.y);
-    const min = Math.min(...values),
-      max = Math.max(...values);
+    const min = values.reduce((v, n) => Math.min(v, n), Infinity),
+      max = values.reduce((v, n) => Math.max(v, n), -Infinity);
     const step = Math.max(
       particles ? 0.1 : 1,
       Math.ceil(((max - min) / 4) * (particles ? 10 : 1)) / (particles ? 10 : 1),
@@ -65,17 +141,59 @@ class Inspector {
         );
     }
     const date = (t) =>
-      new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+      new Date(t).toLocaleDateString(undefined, {
+        timeZone: this.h.config?.time_zone,
+        month: "short",
+        day: "numeric",
+      });
     const ticks =
       first === last ? [first] : [0, 1, 2, 3].map((n) => first + ((last - first) * n) / 3);
     for (const [i, t] of ticks.entries()) {
       const text =
         last - first < 48 * hour
-          ? new Date(t).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })
+          ? new Date(t).toLocaleTimeString(undefined, {
+              timeZone: this.h.config?.time_zone,
+              hour: "numeric",
+              minute: "2-digit",
+            })
           : date(t);
       grid += label(x(t), 186, text, !i ? "start" : i === 3 ? "end" : "middle");
     }
+    const indoor = series
+      .map((s, i) => (s.outside ? -1 : i))
+      .filter((i) => i >= 0 && points[i]?.length);
+    const band =
+      series.filter((s) => !s.outside).length >= 4 && indoor.length > 1 && !panel.allLines;
+    const selected = indoor.includes(panel.selected) ? panel.selected : indoor[0];
+    if (band || (indoor.length === 1 && series.filter((s) => !s.outside).length === 1)) {
+      [colors[0], colors[selected]] = [colors[selected], "#ffdc9e"];
+    }
+    if (band) {
+      const columns = new Map();
+      for (const i of indoor)
+        for (const p of points[i]) {
+          if (!columns.has(p.t)) columns.set(p.t, []);
+          columns.get(p.t).push(p.y);
+        }
+      let prev;
+      for (const t of times) {
+        const sample = columns.get(t);
+        if (!sample) {
+          prev = null;
+          continue;
+        }
+        const top = x(t) + "," + y(Math.max(...sample)),
+          bottom = x(t) + "," + y(Math.min(...sample));
+        if (prev && t - prev.t <= hour * 1.1)
+          grid +=
+            '<polygon points="' +
+            [prev.top, top, bottom, prev.bottom].join(" ") +
+            '" fill="#FFE5AD33"/>';
+        prev = { t, top, bottom };
+      }
+    }
     const paths = join(points, (line, i) => {
+      if (band && !series[i].outside && i !== selected) return "";
       const chunks = [];
       for (const [j, p] of line.entries()) {
         if (!j || p.t - line[j - 1].t > hour * 1.5) chunks.push([]);
@@ -110,20 +228,22 @@ class Inspector {
           shade +
           '<path d="' +
           d +
-          '" stroke-width="2" stroke="' +
+          '" stroke-width="' +
+          (indoor.length >= 2 && !panel.allLines && selected === i ? 3 : 2) +
+          '" stroke="' +
           colors[i] +
           '" ' +
-          (series[i].outside ? 'stroke-dasharray="5 4"' : "") +
+          (series[i].outside ? 'stroke-linecap="round" stroke-dasharray="0.1 5"' : "") +
           "/>"
         );
       });
     });
     const coverage =
-      times.length < hours - 1
+      times.length < Math.floor(hours)
         ? times.length + " of " + hours + " hours"
-        : hours >= 168
-          ? "Past " + hours / 24 + " days"
-          : "Past " + hours + " hours";
+        : points.some((line, i) => !panel.hidden?.has(i) && line.length < Math.floor(hours))
+          ? hours + " hours · Partial"
+          : hours + " hours";
     const title = date(first) + (date(first) !== date(last) ? " – " + date(last) : "");
     panel.chart = { x, y, first, last, times, colors, points, series, particles, unit };
     return (
@@ -166,9 +286,9 @@ class Inspector {
         colors[i] +
         '">' +
         esc(
-          (points.length > 2 ? series[i].names.join(" / ") + " " : "") +
+          (points.length > 1 ? series[i].names.join(" / ") + " " : "") +
             this.measurement(point.y, particles) +
-            unit,
+            this.unitSuffix(unit),
         ) +
         "</span>";
     }
@@ -177,6 +297,7 @@ class Inspector {
       "<span>" +
       esc(
         new Date(time).toLocaleString(undefined, {
+          timeZone: this.h.config?.time_zone,
           month: "short",
           day: "numeric",
           hour: "numeric",

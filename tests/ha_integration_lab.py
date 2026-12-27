@@ -135,8 +135,12 @@ async def lab(path):
             assert not rt.devices
             print("pass clean admin starter, no user pages, devices or actions")
             # Exercise a real starter-to-household transition and return to the safe starter.
+            from homeassistant.components import frontend
+
             from custom_components.ensemble import profile_api, profile_files
 
+            panels = hass.data[frontend.DATA_PANELS]
+            assert panels["ensemble"].require_admin
             source = ROOT / "tests/fixtures/indexed"
             if not source.exists():
                 source = ROOT / "custom_components/ensemble/userdata"
@@ -146,10 +150,16 @@ async def lab(path):
             assert len(review["scenes"]) == 4 and not rt.config["scenes"]
             imported = await manager.change(rt, owner, payload, "", review["token"])
             assert len(rt.config["scenes"]) == 4
+            assert not panels["ensemble"].require_admin
+            assert await hass.config_entries.async_reload(entry.entry_id)
+            rt = entry.runtime_data
+            assert not panels["ensemble"].require_admin
             old = imported["backup"]
             review = await manager.change(rt, owner, b"", old, None)
             await manager.change(rt, owner, b"", old, review["token"])
             assert not rt.config["scenes"] and not rt.devices
+            assert panels["ensemble"].require_admin
+            print("pass sidebar access after import, reload and starter restoration")
             # Load an earlier index, then exercise a failed migration and a successful retry.
             shutil.copytree(
                 ROOT / "tests/fixtures/starter2",
@@ -549,6 +559,20 @@ async def verify_frontend(admin, aiohttp, auth, base, hass, json, normal, rt):
         er.async_get(hass).async_update_entity("light.demo_desk_lamp", labels=set())
         await asyncio.sleep(0.63)
         assert "light.demo_desk_lamp" not in rt.devices
+
+        # Only the indexed browser fixture starts without keyboard support.
+        # Let the test introduce that capability after checking the disabled key.
+        async def unexpected_text(call):
+            raise AssertionError("Opening the keyboard must not submit text")
+
+        async def enable_keyboard(call):
+            assert call.context.user_id == admin.id
+            assert not hass.services.has_service("apple_tv", "set_keyboard_text")
+            hass.services.async_register(
+                "apple_tv", "set_keyboard_text", unexpected_text
+            )
+
+        hass.services.async_register("ensemble", "lab_enable_keyboard", enable_keyboard)
     from homeassistant.components.lovelace import LOVELACE_DATA
 
     async with (
@@ -1021,7 +1045,7 @@ async def verify_occupancy(
     assert await occ(a3, "unavailable") == "on"
     assert await occ(a2, "off") == "unknown"
     assert await occ(a3, "off") == "off"
-    assert rt.contacts[key] is event
+    assert rt.contacts[key] is event and event["uncertain"]
     assert await occ(a3, None) == "unknown" and await occ(a3, "off") == "off"
     assert await occ(a1, "on") == "on" and await occ(a1, "off") == "off"
     assert rt.contacts[key]["state"] == "off"

@@ -83,6 +83,8 @@ The harness uses temporary HA storage and loopback with simulated entities. Leav
 | --- | --- |
 | `area_profiles.py` | Validate schema 3 filenames, options, bounds, imported artwork and legacy access. |
 | `area_scenes.py` and `area_ui.py` | Review and import a profile, resolve registries and use signed-in HA as an administrator and a household member. |
+| `studio_transactions.py` | Batch setup, fan-only scenes, stale changes, offline devices and rollback |
+| `beta_ui.py` | Responsive boundaries, administration, inline and detailed charts, date shifts and event grouping |
 | `release_ui.py` | Touch dimming, delayed reports, history filters, aligned cells, tab position, chart inspection, resume isolation, long titles and haptics. |
 | `household_ui.py` | Test climate overlays, calendar, app groups, every room and the six security categories. |
 | `profile_updates.py` | Schema upgrades, repeat startup, backup failure, malformed files, restore, interrupted imports and retention |
@@ -100,11 +102,32 @@ The frozen JSON measurements are from the approved prototype, the previous respo
 
 ## Reviewing a release
 
-The generated bundle and version module belong in the repository. When you change the frontend, increment the integration version for a release, run `python build.py`, then run the regression procedure. Inspect the fictional public `tests/evidence/area-preview.html` before copying it to `docs/index.html`. Never promote a private simulation, lab fixture or earlier indexed preview. Run `python tests/validate_release.py` again after copying. The public preview must contain only the simulated demo and the exact checked-in card. Never generate the public demo from an installed household.
+The generated bundle and version module belong in the repository. For a new release, update the manifest version, run `python build.py` and run the regression procedure. Use a clean public checkout with no custom test profile and both optional demo flags unset. This exercises the area profile without adding demonstration devices.
+
+The public demo includes optional simulated audio and environmental readings. To reproduce it, use only the fresh `area-snapshot.json` from the successful public run with `examples/demo`. Never use an installed household, private simulation or indexed fixture. Render an independent file first.
+
+```sh
+(
+  cd tests
+  unset TEST_PROFILE
+  ENSEMBLE_DEMO_AUDIO=1 ENSEMBLE_DEMO_ENVIRONMENT=1 \
+    SNAPSHOT=evidence/area-snapshot.json DEMO_OUTPUT=evidence/public-demo.html \
+    python render_demo.py
+)
+```
+
+Inspect the result before replacing `docs/index.html`. Keep the new demo, README illustration, change list, release notes and test record in sync. Rerun the full procedure on the final tree. These focused checks on the exact demo are additional to the main regression suite.
+
+```sh
+python tests/lighting_retest.py docs/index.html
+python tests/presentation_retest.py docs/index.html
+```
+
+For each authorized distribution, use a unique matching tag and GitHub Release. Mark beta and release-candidate builds as pre-releases. Never reuse an earlier tag. Confirm opt-in discovery and stable-channel isolation separately after publication.
 
 The **Validate Ensemble** workflow checks local package invariants, HACS and Hassfest. **Run full dashboard simulation** is manual. Both workflows are read-only. The HACS action skips the catalog license check for this custom repository. The local package check verifies the personal-use terms, the commercial reservation and the shipped notices. Never submit this edition for default catalog listing. GitHub supplies the public metadata for the HACS action, so local tests are only a preflight for a custom repository. This license excludes default catalog listing.
 
-Before publishing, inspect every tracked path, staged diff and release attachment. Review [privacy guidance](SECURITY.md) and the license. Test HACS install, upgrade and rollback on a disposable instance. Verify that a saved `userdata/` tree survives byte-for-byte and a new install remains admin-only. Do not use uninstall as a rollback procedure.
+Before publishing, inspect every tracked path, staged diff and release attachment. Review [privacy guidance](SECURITY.md) and the license. Test HACS install, upgrade and rollback on a disposable instance. Verify that a saved `userdata/` tree survives byte-for-byte. Check that the starter is administrator-only, the sidebar remains available after an ordinary first import and an existing dashboard does not gain a duplicate route. Test both accounts after a cold restart. Roll back by version with the matching profile, keeping the integration entry installed.
 
 ## Reading the source
 

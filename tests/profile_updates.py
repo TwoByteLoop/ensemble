@@ -323,7 +323,7 @@ class TransactionTests(unittest.IsolatedAsyncioTestCase):
         if fn is profile_api.inspect_profile:
             self.start.set()
             await self.release.wait()
-            return ({}, "backup") if args[-1] else {"token": "test"}
+            return ({}, "backup") if args[5] else {"token": "test"}
         self.operations.append("rollback" if args[-1] else "commit")
         if self.fail == "commit" and not args[-1]:
             raise OSError("commit")

@@ -14,6 +14,9 @@ COMPONENT = ROOT / "custom_components/ensemble"
 TITLES = ["The Mainstay", "The Retreat", "The Study", "The Lounge"]
 
 
+RELEASE = re.compile(r"[0-9]+[.][0-9]+[.][0-9]+(?:(?:b|rc)[1-9][0-9]*)?")
+
+
 def require(condition, reason):
     """Fail the release without logging values from the file that failed."""
     if not condition:
@@ -153,7 +156,22 @@ def check_metadata():
         folders == ["ensemble"] and manifest["domain"] == "ensemble",
         "Unexpected domain layout.",
     )
-    require(re.fullmatch(r"\d+\.\d+\.\d+", version), "Invalid release version.")
+    require(
+        RELEASE.fullmatch(version),
+        "Invalid release version.",
+    )
+    for label in ("0.12.0b1", "0.12.0rc1", "0.12.0", "0.12.1"):
+        require(RELEASE.fullmatch(label), "Supported version rejected")
+    for label in (
+        "v0.12.0b1",
+        "0.12.0b0",
+        "0.12.0rc",
+        "0.12.0b01",
+        "0.12.0-beta1",
+        "0.12b1",
+        "0.12.0rc1x",
+    ):
+        require(not RELEASE.fullmatch(label), "Malformed version accepted")
     hacs = json.loads((ROOT / "hacs.json").read_text(encoding="utf-8"))
     require(
         hacs["persistent_directory"] == "userdata" and hacs["name"] == manifest["name"],

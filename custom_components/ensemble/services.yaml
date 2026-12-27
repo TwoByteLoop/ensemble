@@ -14,6 +14,11 @@ start_activity:
       name: Interrupt a game
       selector:
         boolean: {}
+    expected_source: &expected_source
+      name: Expected current input
+      description: Optional. Require this input ID, @idle or @unmapped before acting.
+      selector:
+        text: {}
     activity:
       name: App or input ID
       required: true
@@ -31,6 +36,7 @@ power_off:
   fields:
     room: *room
     confirm_game: *confirm_game
+    expected_source: *expected_source
 set_lighting:
   name: Adjust lights or a labeled device
   description: Provide a room for groups or a device for individual changes.
@@ -147,3 +153,25 @@ assign_labels:
         entity:
           multiple: true
           domain: [light, fan]
+
+equipment:
+  name: Equipment power
+  description: Explicitly wake or sleep a configured device.
+  fields:
+    room:
+      name: Scene
+      required: true
+      selector:
+        text: {}
+    player:
+      name: Equipment
+      required: true
+      selector:
+        select:
+          options: [tv, apple, google]
+    command:
+      name: Command
+      required: true
+      selector:
+        select:
+          options: [wake, sleep]

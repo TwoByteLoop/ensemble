@@ -1,6 +1,6 @@
-# Configure Ensemble 0.11.0
+# Configure Ensemble 0.12.0b1
 
-**Edit your private copy in `/config/custom_components/ensemble/userdata/`.** Some editors call the same root `/homeassistant`. Changes inside `defaults/` are replaced on update. Export a backup before editing. Choose **Apps → Setup & Diagnostics → Reload configuration** when finished.
+**Edit your private copy in `/config/custom_components/ensemble/userdata/`.** Some editors call the same root `/homeassistant`. Changes inside `defaults/` are replaced on update. Export a backup before editing. Choose **Apps → Backstage → Reload configuration** when finished.
 
 ## Where each setting belongs
 
@@ -16,6 +16,22 @@
 | `config/marks.yaml` | Optional advanced local artwork overrides. Most users can omit this file. |
 
 [Complete fictional example](examples/demo/config/) · [Prepare Home Assistant](HOME_ASSISTANT_SETUP.md) · [Icons](ICONS.md)
+
+## Home Studio
+
+For a fresh home, open **Apps → Backstage → Home Studio**. Run Home Check first. Select one or several physical areas. Choose the primary area for readings and fans. Include individual lights or organize them by zone. Configure only the entertainment equipment you use. A named, protected HDMI input can represent a console without remote controls. Use the automatic adapter only when the TV can select inputs. When creating multiple scenes at once, add entertainment to each scene afterward.
+
+Review the household effect before saving. A stale review must be reopened. Edited YAML is serialized again, so keep an export if comments or formatting matter. Untouched files retain their original bytes. Removed scenes become inactive files. Reuse a different ID when adding a replacement. The first guided save from the starter enables `navigation.sidebar`. Indexed profiles continue to use Profile Management.
+
+All Rooms follows the actual area and user permissions. Hiding a scene shortcut does not revoke access. Assign the individual Ensemble label to an outlet or a dedicated running binary sensor before using it in the inventory. Use Ensemble Exclude to omit eligible devices. The dashboard never interprets power consumption as a running appliance.
+
+## Sidebar access
+
+A fresh installation starts with an administrator-only Ensemble sidebar entry. After setup, a profile with no explicit sidebar preference keeps that installation’s original route. This choice is stored in the Home Assistant integration entry. A profile import leaves the imported files unchanged. Restoring the starter restricts the panel to administrators again.
+
+An existing dedicated dashboard keeps its route. If Ensemble first sees a configured installation without a saved starter preference, it assumes the existing dashboard is in use. To add or recover a missing sidebar entry on a schema 3 installation, set `sidebar: true` in the existing `ensemble.navigation` block of `config/common.yaml`. If another panel already owns the route, Ensemble leaves that panel alone.
+
+Set `sidebar: false` only after verifying a separate dashboard works. After changing a sidebar setting, reload the integration entry in Home Assistant or restart Home Assistant, then refresh the client. Check the result with each account. **Reload configuration** in Backstage validates the profile, but registering a previously absent route requires integration setup. Version 0.11.0 rejects the sidebar key. Use the original profile when rolling back.
 
 ## Add a first scene to the neutral starter
 
@@ -64,7 +80,7 @@ List actual HA area names or IDs in `areas`. The first area supplies the floor a
 
 Use temperature and humidity sensor entities for thermostat readings. Scene overrides affect that scene. Atmosphere reads area assignments. AIR-1 devices supply air quality only. A room can have climate data without air quality, or vice versa. Dew point needs both readings. Graphs require recorder history. A room chart opens at 72 hours, a floor at 7 days and an air reading at 24 hours. Change the visible range temporarily using the chart buttons. Tap or drag to inspect the nearest recorded hour. The chart uses the dates with readings, leaves gaps where history is missing and shows the outdoor series as a dashed line when available. A reused sensor appears once per plot. Air quality summaries show CO₂, VOC and PM₂.₅ mass concentration. Additional readings, including AQI, are available in the room.
 
-## Optional settings in 0.11.0
+## Optional settings in 0.12.0b1
 
 Existing schema 3 profiles need no conversion. Merge individual settings into the indicated sections if you want to override the defaults. Each example shows part of an existing file. Preserve its other keys, including the page order and calendars.
 
@@ -91,9 +107,13 @@ In `config/apps.yaml`, adjust the existing `ensemble.apps.atmosphere` block.
       outside: Outside
 ```
 
+In Atmosphere, open a room and select a measurement for its 24-hour trend. Open the full chart for **24 Hours**, **3 Days**, **7 Days**, **Last Month** or **Custom**. Last Month rolls over 720 hours. Custom includes both dates in the Home Assistant time zone. Floor comparisons start indoors. Use **+ Outside** for a compatible trace. Gaps indicate absent data. Custom selections last for that open chart.
+
 Allowed range choices are `24h`, `72h`, `7d` and `30d`. If omitted, `climate` inherits `history_hours`. The other two use their own defaults. The legacy fixed comparison is retired in area profiles.
 
 ## Lighting and fans
+
+Hold the scene’s Lights tile or focus it and press Shift+F10 to open the lighting controls. **Unavailable** means a device is offline or has an unknown state. **View only** indicates a control restriction. **Check setup** means the group needs a configuration review. A disabled group can still have a working disclosure arrow. Open it to inspect individual devices. In the scene menu, a room heading expands its controls without sending a device command.
 
 Use one row per light. A scene can have an ordinary `lights` list or named `zones`. Use zones when several sections share one HA area. These snippets go inside `ensemble.scene`.
 
@@ -119,11 +139,11 @@ Use one row per light. A scene can have an ordinary `lights` list or named `zone
 - Tap a light to toggle it, or drag across its row to set brightness even when it starts off. Drag vertically on the scene tile. Drag horizontally on a group or zone row. Tap the group to turn all members off when any is on, or to apply defaults when all are off. Dragging an inactive group leaves it off.
 - The relative slider preserves the mix of active dimmers. A positive minimum keeps a light at that floor during group dimming. Explicit off still works. Use the same bounds everywhere the light appears. Native recall is controlled by the dimmer.
 - If a relay advertises brightness, list its entity ID in `ensemble.on_off_only` in common.yaml. Omit brightness limits and use only on/off, keep or full output. Fans use an on/off control. Set `fan: fan.ceiling` for a featured fan.
-- A zone's short `name` stays local to the scene. All Rooms uses the HA name in the room context. Unassigned lights stay out of custom zones and their group commands. Check **Available to add** in Setup & Diagnostics.
+- A zone's short `name` stays local to the scene. All Rooms uses the HA name in the room context. Unassigned lights stay out of custom zones and their group commands. Check **Available to add** in Backstage.
 
 ## Apps, permissions and security
 
-The three left-aligned groups are Residence, Lifestyle and Management. Entries are alphabetized within each group. Use one local `path` or a built-in `sheet` per entry. Home Assistant and Setup & Diagnostics require HA administrator status. Ensemble uses the signed-in HA identity. Hiding the header is cosmetic and grants no access.
+The household view shows populated Residence and Lifestyle sections. The existing Management configuration supplies administrator functions inside Backstage. Use one local `path` or a built-in `sheet` per entry. Only Home Assistant administrators see Backstage and its Home Assistant shortcut. Ensemble uses the signed-in Home Assistant identity. Hiding the header is cosmetic and grants no access.
 
 Add the calendars your household is intended to see under `ensemble.apps.calendar.entities`, for example `[calendar.household]`. The default view is `listWeek`. An empty list shares no events. The live dashboard uses the native calendar card. The offline demo uses sample events.
 
@@ -149,7 +169,7 @@ New profiles use schema 3. Existing indexed profiles retain schema 2, their expl
 
 Backups are private ZIPs in `/config/.storage/ensemble_profiles/`. Ensemble retains five pre-migration copies and five recent import or restore copies. They survive entry removal. Keep an independent copy away from the host. Never commit a profile or a backup to a repository.
 
-For a settings rollback, review a backup and select **Restore profile**. For an older integration release, first download the matching original backup. Stop HA before manually replacing files. Restore the prior code and matching `userdata/` together, restart HA and refresh the browser. If the UI is unavailable, restore a full HA backup or use your saved files. A forward migration will run again if this release loads a schema 1 profile.
+For a settings rollback, review a backup and select **Restore profile**. For an older integration release, first download the matching original backup. Version 0.11.0 cannot load a profile that contains `navigation.sidebar`. Keep the integration entry installed to retain its stores. Stop HA before manually replacing files. Restore the prior code and matching `userdata/` together, restart HA and refresh the browser. If the UI is unavailable, restore a full HA backup or use your saved files. A forward migration will run again if this release loads a schema 1 profile.
 
 For manual staging, run `python tools/stage_upgrade.py OLD_COMPONENT NEW_STAGING_DIRECTORY` on a copy with PyYAML installed. The script creates `backup/ensemble` and `candidate/custom_components/ensemble`. It leaves indexed data intact for migration at HA startup. Review the candidate before replacing any code.
 

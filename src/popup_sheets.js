@@ -60,6 +60,7 @@ class Sheets {
       case "assign":
       case "approve":
         return d.admin && !!page && !!d.review?.[key];
+      case "studio":
       case "profiles":
       case "history":
       case "setup":
@@ -85,6 +86,7 @@ class Sheets {
   /** @param {string[]} panel Ordered panel kind, page or group, and optional argument. */
   describe(panel) {
     const [kind] = panel;
+    if (kind === "studio" && this.d.admin) return this.studioView();
     if (["nav", "room", "destination", "lights", "readings"].includes(kind))
       return this.navigationPanelView(panel) ?? this.unavailable();
     if (kind === "playingInfo") {
@@ -97,7 +99,7 @@ class Sheets {
           esc(m.title || m.app || m.name) +
           "</strong>" +
           esc(
-            [m.app, m.name, m.playing ? "Playing" : m.paused ? "Paused" : ""]
+            [m.context, m.playing ? "Playing" : m.paused ? "Paused" : ""]
               .filter(Boolean)
               .join(" · "),
           ) +
@@ -136,7 +138,9 @@ class Sheets {
           "Quick Navigation",
           '<div class="jump-utilities">' +
             join(
-              d.order.filter((x) => !d.pages[x].area),
+              d.order.filter(
+                (x) => ["rooms", "apps", "security"].includes(x) && d.pages[x] && !d.pages[x].area,
+              ),
               (id) =>
                 B(
                   "go:" + id,
@@ -144,8 +148,9 @@ class Sheets {
                     txt(
                       d.pages[id].title,
                       { rooms: "Directory", apps: "Services", security: "Status" }[id],
-                    ),
-                  "jump-utility",
+                    ) +
+                    (this.page === id ? I("check", 19) : ""),
+                  "jump-utility" + (this.page === id ? " selected" : ""),
                 ),
             ) +
             '</div><hr class="jump-divider"><div class="jump-grid">' +
@@ -169,19 +174,7 @@ class Sheets {
             "</div>",
         ];
       case "room": {
-        let keys = d.order.filter((id) => d.pages[id].area === k);
-        return [
-          this.label(k),
-          (this.ids(k).length
-            ? this.devices(this.ids(k))
-            : this.atmoRow(k)
-              ? ""
-              : help("No visible controls or readings assigned to this area.")) +
-            this.roomReadings(k) +
-            list(
-              join(keys, (id) => line("house", d.pages[id].title, "Open destination", "go:" + id)),
-            ),
-        ];
+        return [this.label(k), this.roomPanel(k)];
       }
       case "destination":
         return [p.title, this.destination(k)];
@@ -222,28 +215,7 @@ class Sheets {
           ),
         ];
       case "sources":
-        return [
-          "Devices",
-          this.inputs(k, true) +
-            section("Status") +
-            list(
-              join(
-                ["tv", "apple", "google", "cast", "appleRemote", "googleRemote"].filter(
-                  (id) => p.av[id],
-                ),
-                (id) =>
-                  line(
-                    this.deviceGlyph(id),
-                    sources[id] || cap(id),
-                    [this.state(p.av[id]) || "Unavailable", this.attr(p.av[id]).source]
-                      .filter(Boolean)
-                      .join(" · "),
-                  ),
-              ),
-            ) +
-            (this.media(k).dest ? this.footer(k, true) : "") +
-            this.preferencesView(),
-        ];
+        return ["Devices", this.equipment(k) + this.preferencesView()];
       case "remote":
         return [this.media(k).name || "Entertainment", this.remote(k)];
       case "keyboard":
@@ -255,27 +227,29 @@ class Sheets {
               "Send to " + this.source(k, arg),
               "wide",
               "Send to " + this.source(k, arg),
-              !d.controls,
+              !this.canKey(k, arg, "keyboard"),
             ) +
             help("Focus a search field on the TV first. Use this for searches only."),
         ];
       case "confirm":
+        return this.confirmAV(this.stack.at(-1).intent);
+      case "recovery": {
+        const shutdown = this.failed === "off:" + k;
         return [
-          "Interrupt " + this.source(k, arg) + "?",
-          help("This will interrupt the game on this TV.") +
-            grid(B("back", "Cancel", "task") + B("proceed:" + k + ":" + arg, "Continue", "task")),
+          shutdown ? "Power off unconfirmed" : "Entertainment",
+          help(
+            shutdown
+              ? "Check the TV and players in Devices. The last playback title may be out of date."
+              : "The activity did not finish. Check the selected player and TV input.",
+          ) + grid(B("again:" + k, "Retry", "task") + B("sources:" + k, "Devices", "task")),
         ];
-      case "recovery":
-        return [
-          "Entertainment",
-          help("The activity did not finish. Check the selected player and TV input.") +
-            grid(B("again:" + k, "Retry", "task") + B("sources:" + k, "Devices", "task")),
-        ];
+      }
     }
   }
 
   /** Active devices, recent activity and security groups. */
-  householdPanelView([kind, k, arg]) {
+  householdPanelView(panel) {
+    const [kind, k, arg] = panel;
     const d = this.d;
     const sec = d.pages.security;
     switch (kind) {
@@ -300,7 +274,7 @@ class Sheets {
         ];
       case "active":
         if (!d.showActive) break;
-        return ["What’s On", this.active()];
+        return ["What’s On", this.active(panel)];
       case "recent":
         return ["Recent activity", this.recentView(k || "all")];
       case "security":
@@ -427,66 +401,7 @@ class Sheets {
     const d = this.d;
     switch (kind) {
       case "setup":
-        if (d.admin)
-          return [
-            "Setup & Diagnostics",
-            list(
-              line("history", "Execution History", "Recent actions and failures", "history") +
-                line("layers", "Profile Management", "Import, export and restore", "profile:open") +
-                line(
-                  "layers",
-                  "Reload configuration",
-                  "Validate and apply household files",
-                  "reload",
-                ) +
-                line(
-                  "check",
-                  "Ensemble " + d.version,
-                  Object.keys(d.devices).length +
-                    (d.discovery ? " visible controls" : " labeled controls"),
-                ),
-            ) +
-              this.issues() +
-              (d.inactive?.length
-                ? section("Inactive scenes") +
-                  help(d.inactive.join(" · ") + " — add the file ID to swipe_order to enable.")
-                : "") +
-              section("Scene setup") +
-              help(
-                Object.keys(d.review || {}).length
-                  ? d.discovery
-                    ? "Choose a scene to review areas, visibility and connections."
-                    : "Choose a scene to review labels, areas and connections. Group lighting needs every listed light."
-                  : "Welcome. Import a ZIP in Profile Management or edit common.yaml and your scene files in /config/custom_components/ensemble/userdata/config/. After manual edits, choose Reload configuration. See CONFIGURATION.md for an example.",
-              ) +
-              list(
-                join(Object.entries(d.review || {}), ([key, rows]) => {
-                  const ready = rows.filter(
-                    (x) => x.status === "Assigned" && !offline(this.state(x.id)),
-                  ).length;
-                  return line(
-                    d.pages[key].icon,
-                    d.pages[key].title,
-                    ready + " of " + rows.length + " ready",
-                    "assign:" + key,
-                  );
-                }),
-              ) +
-              join(Object.entries(d.unassigned || {}), ([key, ids]) =>
-                ids.length && d.pages[key]
-                  ? section(d.pages[key].title + " · Available to add") +
-                    help(
-                      "These controls are available in All Rooms. Add them to a zone only if wanted.",
-                    ) +
-                    list(
-                      join(ids, (id) =>
-                        line(d.devices[id].kind === "fan" ? "fan" : "bulb", d.devices[id].name, id),
-                      ),
-                    )
-                  : "",
-              ) +
-              help("Download redacted diagnostics from the Ensemble entry in Devices & services."),
-          ];
+        if (d.admin) return ["Backstage", this.backstage()];
         break;
       case "history":
         if (d.admin) return ["Execution History", this.historyView()];
@@ -495,71 +410,106 @@ class Sheets {
   }
 
   // Retain scroll position and expanded history rows during background updates.
-  draw(preserve = false) {
+  draw(preserve = false, preview = null) {
     const dialog = this.$("#sheet"),
-      kind = this.stack.at(-1),
+      kind = preview || this.stack.at(-1),
       [title, content] = this.describe(kind);
     let y = preserve ? this.$(".body")?.scrollTop || 0 : kind.scroll || 0;
     // Preserve the first in-view record when an alert is inserted above it.
+    const roomAnchor = kind[0] === "active";
     const anchor =
-      preserve && y > 0 && ["security", "recent"].includes(kind[0])
-        ? [...dialog.querySelectorAll("[data-sensor]")].find(
+      preserve && y > 0 && (roomAnchor || ["security", "recent"].includes(kind[0]))
+        ? [...dialog.querySelectorAll(roomAnchor ? ".active-heading" : "[data-sensor]")].find(
             (node) =>
               node.getBoundingClientRect().bottom >
               this.$(".body").getBoundingClientRect().top + 55,
           )
         : null;
     const offset = anchor?.getBoundingClientRect().top;
+    const known = new Set([...dialog.querySelectorAll("details")].map((x) => x.dataset.run));
     const opened = new Set([...dialog.querySelectorAll("details[open]")].map((x) => x.dataset.run));
     const back = this.stack.length > 1 ? B("back", I("back", 22), "round", "Back") : "";
     const handle = '<div class="grab"><i></i></div>',
       nav = kind[0] === "nav";
+    const room = this.d.pages[kind[1]];
+    const avContext = ["pick", "sources", "remote", "confirm"].includes(kind[0]) && room?.av;
+    const status = avContext && kind[0] === "pick" ? this.media(kind[1]) : null;
+    const subtitle = avContext
+      ? [room.title, status?.dest && !status.pending && status.name + " active"]
+          .filter(Boolean)
+          .join(" · ")
+      : "";
     this.$("#veil").classList.toggle("from-top", nav);
     const scrollX = preserve ? this.$(".hourly")?.scrollLeft : 0;
     // Refreshing the sheet replaces its buttons. Keep keyboard events inside the
     // card when the focused action survives, even after an asynchronous HA reply.
-    const active = this.shadowRoot.activeElement;
-    const restore = preserve && dialog.contains(active) && active !== dialog;
-    const action = restore ? active.dataset.a : null;
+    const focus = preserve ? this.rememberControl(dialog) : kind.returnFocus;
+    const sideY = (preserve ? this.$(".companion")?.scrollTop : null) ?? kind.sideY ?? 0;
     dialog.dataset.panel = kind[0];
+    this.$(".companion")?.remove();
     dialog.innerHTML =
       (nav ? "" : handle) +
       '<div class="sheetTop">' +
       back +
+      (subtitle ? '<div class="av-heading">' : "") +
       '<h2 id="sheetTitle">' +
       esc(title) +
       "</h2>" +
+      (subtitle ? "<small>" + esc(subtitle) + "</small></div>" : "") +
       B("dismiss", I("close", 22), "round", "Close") +
       '</div><div class="body">' +
       content +
       "</div>" +
       (nav ? handle : "");
-    for (const x of dialog.querySelectorAll("details")) x.open = opened.has(x.dataset.run);
+    // A Back action restores both explicitly opened and explicitly closed groups
+    // before the scroll target is measured. Do not share state across panels.
+    for (const x of dialog.querySelectorAll("details[data-run]")) {
+      if (preserve && known.has(x.dataset.run)) x.open = opened.has(x.dataset.run);
+      else if (!preserve && !preview && kind.disclosures?.has(x.dataset.run))
+        x.open = kind.disclosures.get(x.dataset.run);
+    }
+    // A fixed sibling keeps the last visible app separate from the action row.
+    if (kind[0] === "pick" || kind[0] === "remote") {
+      const footer = dialog.querySelector(".body > .av-controls");
+      if (footer) dialog.append(footer);
+    }
+    // Keep filters outside the scrollport. A sticky transparent filter would
+    // overlap timeline events and readings as they scroll toward the header.
+    if (["atmosphere", "recent"].includes(kind[0])) {
+      const tabs = dialog.querySelector(".body > .atmo-tabs");
+      if (tabs) dialog.querySelector(".body").before(tabs);
+      if (kind[0] === "atmosphere") this.fitFloors(dialog, kind, preserve);
+    }
+    this.annotate(dialog, kind);
+    this.placeComparison();
     const body = this.$(".body");
     if (kind[0] === "calendar" && !this.options?.preview) this.attachCalendar(body);
     body.classList.toggle("scrollable", body.scrollHeight > body.clientHeight + 1);
+    if (this.$(".companion")) this.$(".companion").scrollTop = sideY;
     body.scrollTop = y;
     if (anchor) {
       const current = body.querySelector(
-        '[data-sensor="' + CSS.escape(anchor.dataset.sensor) + '"]',
+        roomAnchor
+          ? '[data-a="' + CSS.escape(anchor.dataset.a) + '"]'
+          : '[data-sensor="' + CSS.escape(anchor.dataset.sensor) + '"]',
       );
       if (current) body.scrollTop += current.getBoundingClientRect().top - offset;
     }
     if (this.$(".hourly")) {
       const el = this.$(".hourly");
+      // Fit a whole number of forecast columns using the real, localized time
+      // labels. A larger system font can require fewer columns.
+      const labels = [...el.querySelectorAll(".wx-hour > :first-child")];
+      const widest = Math.max(62, ...labels.map((node) => node.getBoundingClientRect().width + 9));
+      const count = Math.max(1, Math.min(5, Math.floor(el.clientWidth / widest)));
+      el.style.setProperty("--hour-columns", count);
       el.scrollLeft = scrollX || 0;
       el.addEventListener("scroll", () => this.weatherScroll(), { passive: true });
       this.weatherScroll();
     }
-    if (!preserve) dialog.focus({ preventScroll: true });
-    else if (restore) {
-      const target =
-        action &&
-        Array.from(dialog.querySelectorAll("button:not(:disabled)")).find(
-          (button) => button.dataset.a === action,
-        );
-      (target || dialog).focus({ preventScroll: true });
-    }
+    if (preview) return;
+    if (focus) this.recallControl(dialog, focus);
+    else if (!preserve) dialog.focus({ preventScroll: true });
   }
 
   /** Accept administrative history only from the current connection. */
@@ -567,7 +517,7 @@ class Sheets {
     const e = this.epoch;
     try {
       const history = await this.h.callWS({ type: "ensemble/history" });
-      if (this.epoch === e) this.history = history;
+      if (this.epoch === e && this.d?.admin) this.history = history;
     } catch {
       this.say("Could not read history.");
     }
@@ -576,9 +526,30 @@ class Sheets {
   /** Push a panel and start any panel-specific data request after first paint. */
   async open(parts) {
     if (Object.keys(this.starting).length) this.request++;
-    if (this.stack.length) this.stack.at(-1).scroll = this.$(".body")?.scrollTop;
+    if (this.stack.length) {
+      const parent = this.stack.at(-1);
+      parent.scroll = this.$(".body")?.scrollTop;
+      parent.sideY = this.$(".companion")?.scrollTop ?? parent.sideY;
+      parent.returnFocus = this.rememberControl(this.$("#sheet"));
+      parent.disclosures = new Map(
+        [...this.$("#sheet").querySelectorAll("details[data-run]")].map((x) => [
+          x.dataset.run,
+          x.open,
+        ]),
+      );
+    }
     const prior = this.stack.at(-1);
-    if (prior?.[0] === parts[0]) {
+    if (prior?.[0] === "atmosphere") {
+      prior.folds ??= new Map();
+      prior.folds.set(
+        prior[1] || "climate",
+        new Map(
+          [...this.$(".body").querySelectorAll("details")].map((x) => [x.dataset.run, x.open]),
+        ),
+      );
+      if (parts[0] === "atmosphere") parts.folds = prior.folds;
+    }
+    if (prior?.[0] === parts[0] && !(parts[0] === "climateRoom" && !prior[2] && parts[2])) {
       this.stack.pop();
       if (["recent", "atmosphere"].includes(parts[0])) {
         const first = parts[0] === "recent" ? "all" : "climate";
@@ -586,7 +557,11 @@ class Sheets {
         parts.positions.set(prior[1] || first, prior.scroll);
         parts.scroll = parts.positions.get(parts[1] || first) || 0;
       }
-      if (prior[1] === parts[1]) parts.hours = prior.hours;
+      if (prior[1] === parts[1]) {
+        parts.hours = prior.hours;
+        parts.dates = prior.dates;
+        parts.outside = prior.outside;
+      }
     }
     if (["remote", "pick", "sources"].includes(parts[0])) {
       const at = this.stack.findIndex((x) => x[0] === parts[0] && x[1] === parts[1]);
@@ -604,13 +579,26 @@ class Sheets {
       if (!this.resolveTrend(parts)) return;
     }
     if (!this.panelAvailable(parts)) return;
+    if (!this.stack.length) {
+      // Save a logical trigger, not a DOM node that HA updates can replace.
+      const active = this.shadowRoot.activeElement;
+      const owner = active?.matches(":focus-visible") && active.closest("#scene,#head,#dock");
+      parts.origin =
+        prior?.origin ||
+        (owner && {
+          owner: owner.id,
+          page: this.page,
+          control: this.rememberControl(owner),
+        });
+    }
     this.stack.push(parts);
 
     this.$("#veil").hidden = false;
     this.$("#scene").inert = true;
-    if (["climateRoom", "floorPlot"].includes(parts[0])) return this.loadOverlay(parts);
+    if (parts[0] === "floorPlot" || (parts[0] === "climateRoom" && parts[2]))
+      return this.loadOverlay(parts);
     this.draw();
-    if (parts[0] === "recent") this.loadActivity();
+    if (["recent", "security"].includes(parts[0])) this.loadActivity();
     if (parts[0] === "keyboard") this.$("#keys")?.focus({ preventScroll: true });
     if (parts[0] === "trend") return this.loadTrend(parts);
     if (parts[0] === "history") {
@@ -644,19 +632,27 @@ class Sheets {
   }
 
   /** Cancel dismissal animation and clear ephemeral confirmation state. */
-  hide() {
+  hide(restoreFocus = false) {
+    const origin = restoreFocus && this.stack[0]?.origin;
+    this.studio = null;
+    this.expanded = new Set();
     this.profileDraft = this.profileStatus = null;
     this.exit?.cancel();
     this.exit = null;
     this.stack = [];
     this.$("#scene").inert = false;
     this.$("#veil").hidden = true;
+    this.$(".companion")?.remove();
+    this.graphAnchor = null;
+    this.$("#sheet").classList.remove("comparison");
     this.$("#sheet").textContent = "";
     this.digits = "";
     this.keypad = false;
     this.failed = null;
     this.review = null;
     this.interruption = null;
+    if (origin && origin.page === this.page)
+      this.recallControl(this.$("#" + origin.owner), origin.control);
   }
 
   /** HA actions always run as the caller. Refresh once after completion. */

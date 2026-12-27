@@ -62,7 +62,7 @@ def exercise(browser, width, height, touch):
     verify_configuration(tab.evaluate("ui.d"))
     card.locator(".playing").first.click()
     card.locator(".pad").wait_for()
-    assert card.locator(".remoteBtns button").count() == 5
+    assert card.locator(".remoteBtns button").count() == 4
     card.locator(".pad").click()
     tab.wait_for_function("() => historyRows[0]?.item === 'ok'")
     tab.keyboard.press("Escape")
@@ -71,6 +71,7 @@ def exercise(browser, width, height, touch):
         card.locator('button[aria-label="Next screen"]').last.click()
         tab.wait_for_function("title => ui.$('h1')?.textContent === title", arg=title)
     card.locator('#dock [data-a="go:apps"]').click()
+    card.locator(".backstage").click()
     card.get_by_text("Home Assistant", exact=True).first.click()
     tab.wait_for_function("() => ui.$('#toast').textContent.includes('Local shortcut')")
     assert tab.url == DEMO_URL

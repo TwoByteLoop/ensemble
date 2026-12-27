@@ -1,67 +1,97 @@
 /** Scene controls and setup approval summaries. */
 class Controls {
   /** Render only eligible light groups and approved presets. */
-  lightingGroups(k) {
+  lightingGroups(k, rooms = null) {
     if (
       !this.d.pages[k].controls.includes("lights") &&
       !Object.keys(this.d.pages[k].lighting).length
     )
-      return "";
+      return rooms ? this.sceneRooms(k, rooms) : "";
     const p = this.d.pages[k],
       d = this.d,
-      ids = Object.keys(p.lighting);
+      ids = this.visibleLights(p);
     const zones = [...new Set(ids.map((id) => p.lighting[id].zone))];
     const names = d.discovery ? p.lighting : null;
-    const moods = p.complete
-      ? '<div class="moods">' +
-        join(p.presets, (id) =>
-          B(
-            "light:" + k + ":" + id,
-            I({ calm: "moon", movie: "clapper", focus: "focus", max: "sun" }[id], 19) + cap(id),
-            d.moods[k] === id ? "selected" : "",
-          ),
-        ) +
-        "</div>"
-      : help(
-          d.controls
-            ? d.discovery
-              ? "Check group membership, area assignments and visibility in Home Assistant."
-              : "Group controls need every listed light labeled and assigned to the correct area."
-            : "View only",
-        );
-    const toggle = (title, z) => {
-      const group = this.groupFill(k, z);
-      const act =
-        (z ? "zlight:" : "light:") +
-        k +
-        ":" +
-        (group.on ? "off" : "default") +
-        (z ? ":" + encodeURIComponent(z) : "");
-      const label = group.ready ? (group.on ? "Turn off" : "Turn on") : "";
-      return (
-        this.fillFace("section", "ribbon", group.level) +
-        B(
-          act,
-          '<span class="group-label">' +
-            esc(title) +
-            '</span><span class="text-action">' +
-            label +
-            "</span>",
-          "group-toggle",
-          title + " " + label,
-          !group.ready,
-        ) +
-        group.slider +
-        "</div>"
-      );
-    };
-    let h = moods + toggle(zones.length > 1 ? "All lights" : "Lights");
+    const { ready, reason } = this.groupFill(k);
+    const moods =
+      p.complete && p.presets?.length
+        ? '<div class="moods">' +
+          join(p.presets, (id) =>
+            B(
+              "light:" + k + ":" + id,
+              I({ calm: "moon", movie: "clapper", focus: "focus", max: "sun" }[id], 19) + cap(id),
+              d.moods[k] === id ? "selected" : "",
+              ready ? "" : cap(id) + " · " + reason,
+              !ready,
+            ),
+          ) +
+          "</div>"
+        : p.complete
+          ? ""
+          : help(
+              d.controls
+                ? d.discovery
+                  ? "Check group membership, area assignments and visibility in Home Assistant."
+                  : "Group controls need every listed light labeled and assigned to the correct area."
+                : "View only",
+            );
+    if (!ids.length && rooms) return this.sceneRooms(k, rooms);
+    let h = moods + (ids.length > 1 ? this.lightingToggle(k, "All lights") : "");
+    if (rooms) return h + this.sceneRooms(k, rooms);
     if (zones.length <= 1 && !p.custom_zones) return h + this.devices(ids, names);
     for (const z of zones) {
       const items = ids.filter((id) => p.lighting[id].zone === z);
-      h += toggle(z, z) + this.devices(items, names);
+      if (items.length === 1) {
+        h += this.device(
+          items[0],
+          "",
+          [z, names?.[items[0]]?.name || d.devices[items[0]].name]
+            .filter((name, i) => name && (!i || (name !== z && !/^lights?$/i.test(name))))
+            .join(" · "),
+        );
+        continue;
+      }
+      const key = "zone-" + k + "-" + encodeURIComponent(z);
+      const expanded = this.expanded?.has(key);
+      h +=
+        '<div class="zone-row">' +
+        this.lightingToggle(k, z, z) +
+        this.disclose(key, z, expanded) +
+        "</div>" +
+        (expanded ? this.devices(items, names) : "");
     }
     return h;
+  }
+
+  lightingToggle(k, title, z, inRoom = false) {
+    const group = this.groupFill(k, z);
+    const act =
+      (z ? "zlight:" : "light:") +
+      k +
+      ":" +
+      (group.on ? "off" : "default") +
+      (z ? ":" + encodeURIComponent(z) : "");
+    const label = group.reason || (group.on ? "Turn off" : "Turn on");
+    const lit = group.ready && group.on;
+    // A room and the full scene can expose the same set of lights in one sheet.
+    const focusKey = (inRoom ? "room:" : "scene:") + group.key;
+    return (
+      this.fillFace("section" + (lit ? " group-on" : ""), "ribbon", group.ready ? group.level : 0) +
+      B(
+        act,
+        disc(localIcon("bulb"), lit ? "gold" : "", 24) +
+          '<span class="group-label">' +
+          esc(title) +
+          '</span><span class="text-action">' +
+          label +
+          "</span>",
+        "group-toggle",
+        (z && title !== z ? z + " · " : "") + title + " " + label,
+        !group.ready,
+      ).replace("<button", '<button data-group="' + esc(focusKey) + '"') +
+      group.slider +
+      "</div>"
+    );
   }
 
   /** Present the readings available for the selected scene. */
@@ -82,18 +112,53 @@ class Controls {
     return this.sceneInfo(k, true) + this.lightingGroups(k);
   }
 
+  /** A scene-room header only reveals controls. Commands stay on the
+   * individual devices or an explicitly authorized, exact light group. */
+  sceneRooms(k, areas) {
+    const activity = this.inventory();
+    return join(areas, (area) => {
+      const ids = this.visibleDevices(area);
+      if (!ids.length) return "";
+      const key = "scene-" + k + "-" + area;
+      const expanded = !!this.expanded?.has(key);
+      const title = this.label(area);
+      const trigger = B(
+        "fold:" + encodeURIComponent(key),
+        disc(localIcon(this.areaIcon(area)), "", 24) +
+          "<strong>" +
+          esc(title) +
+          "</strong>" +
+          this.badges(activity.get(area), true) +
+          I(expanded ? "down" : "next", 18),
+        "area-lighting disclose room-trigger",
+      ).replace("<button", '<button aria-expanded="' + expanded + '"');
+      const header = '<div class="zone-row scene-room">' + trigger + "</div>";
+      if (!expanded) return header;
+      const byKind = (kind) => ids.filter((id) => this.d.devices[id].kind === kind);
+      const lights = byKind("light");
+      const group = lights.length > 1 ? this.physicalLighting(lights, "All lights", k) : "";
+      return (
+        header +
+        '<div class="list room-children">' +
+        group +
+        this.deviceRows(lights, this.d.discovery ? this.d.pages[k].lighting : null, true) +
+        this.deviceRows(byKind("fan")) +
+        this.deviceRows(byKind("switch"), null, true) +
+        "</div>"
+      );
+    });
+  }
+
   /** Collect controls for the active scene without changing its page. */
   destination(k) {
     const p = this.d.pages[k],
       devices = this.d.devices;
-    const areas = p.areas || [
-      ...new Set([p.area, ...Object.values(p.lighting).map((l) => l.area)]),
-    ];
+    const areas = [
+      ...new Set(p.areas || [p.area, ...Object.values(p.lighting).map((l) => l.area)]),
+    ].filter(Boolean);
+    const grouped = areas.length > 1 && !p.custom_zones;
     // An explicit zone list is curated. Additional room controls stay in All Rooms.
-    const other = areas
-      .flatMap((a) => this.ids(a))
-      .filter((id) => !Object.hasOwn(p.lighting, id) && (!p.custom_zones || id === p.fan));
-    let html = this.sceneInfo(k, false) + this.lightingGroups(k);
+    let html = this.sceneInfo(k, false) + this.lightingGroups(k, grouped ? areas : null);
     if (p.av) {
       const m = this.media(k);
       html += list(
@@ -105,6 +170,10 @@ class Controls {
         ),
       );
     }
+    if (grouped) return html;
+    const other = areas
+      .flatMap((a) => this.visibleDevices(a))
+      .filter((id) => !Object.hasOwn(p.lighting, id) && (!p.custom_zones || id === p.fan));
     for (const kind of ["fan", "switch", "light"]) {
       const ids = other.filter((id) => devices[id].kind === kind);
       if (ids.length)

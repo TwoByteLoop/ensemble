@@ -54,7 +54,7 @@ class Profiles {
     return [
       backup ? "Review restore" : "Review import",
       help(
-        "All YAML, access settings, logos and backgrounds will be replaced. Ensemble saves a backup first.",
+        "This replaces the entire profile for everyone. Settings, assignments, access, dashboards within Ensemble, logos and backgrounds absent from the new profile will be removed. Ensemble verifies a backup first.",
       ) +
         list(
           line(
@@ -75,7 +75,36 @@ class Profiles {
                 : review.role + " " + access + " · " + review.accounts + " account overrides",
             ),
         ) +
-        help("Review device assignments in Setup & Diagnostics after applying.") +
+        join(review.assignments || [], (x) =>
+          list(
+            line(
+              "house",
+              x.name,
+              x.areas.join(" · ") +
+                " · " +
+                x.lights +
+                " lights" +
+                (x.fan ? " · Fan" : "") +
+                (x.media ? " · Entertainment" : ""),
+            ),
+          ),
+        ) +
+        join(Object.entries(review.files || {}), ([action, files]) =>
+          files.length
+            ? '<details data-run="scope-' +
+              esc(action) +
+              '"><summary>' +
+              esc(action) +
+              " · " +
+              files.length +
+              "</summary>" +
+              join(files, (name) => help(name)) +
+              "</details>"
+            : "",
+        ) +
+        help(
+          "Check scene assignments in Backstage after applying. Your other Home Assistant dashboards are unchanged.",
+        ) +
         B("profile:apply", backup ? "Restore profile" : "Replace profile", "wide") +
         (backup ? B("profile:original", "Download original ZIP", "wide") : "") +
         B("back", "Cancel", "wide"),
@@ -133,7 +162,7 @@ class Profiles {
       } else if (action === "download" || action === "original") {
         const backup = action === "original" ? id || this.profileDraft?.backup : "";
         const blob = await this.profileRequest("export", backup);
-        if (this.stack.at(-1) !== panel) return;
+        if (this.stack.at(-1) !== panel || !this.d?.admin) return;
         const link = document.createElement("a");
         link.href = URL.createObjectURL(blob);
         link.download = "ensemble-" + (backup || "profile") + "-private.zip";

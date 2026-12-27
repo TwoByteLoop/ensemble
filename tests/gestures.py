@@ -129,6 +129,9 @@ with sync_playwright() as p:
     def list_check(k):
         assert js("ui.stack[0][1]") == k
         assert js('ui.$("#sheetTitle").innerText===ui.d.pages[ui.page].title')
+        js(
+            "(async ui=>{for(const b of ui.shadowRoot.querySelectorAll('#sheet .disclose[aria-expanded=false]'))await ui.act(b.dataset.a)})(ui)"
+        )
         assert js("""()=>{let p=ui.d.pages[ui.page],areas=[p.area,...Object.values(p.lighting).map(x=>x.area)];
    let targets=Object.keys(ui.d.devices).filter(id=>areas.includes(ui.d.devices[id].area)&&(!p.custom_zones||p.lighting[id]||p.fan===id));
    let actual=Array.from(ui.$('#sheet').querySelectorAll('button[data-a^="dev:"]'),x=>x.dataset.a.slice(4));
@@ -194,7 +197,7 @@ with sync_playwright() as p:
         check(k, kind)
         at("#sheet .grab", 115)
         check(k)
-        swipe(323, 245, -212, 5)
+        swipe(323, 112, -212, 5)
     check(first)
     for w, h in [(320, 568), (844, 390), (768, 1024), (390, 844)]:
         page.set_viewport_size({"width": w, "height": h})
@@ -224,6 +227,10 @@ with sync_playwright() as p:
     at("#dock", -180)
     check(first, "destination")
     before = js("ui.level(Object.keys(ui.d.pages[ui.d.home].lighting)[0])")
+    # Expanded zones provide real content below the fold even on short lists.
+    js("""async()=>{for(const b of ui.shadowRoot.querySelectorAll('#sheet .disclose[aria-expanded=false]'))await ui.act(b.dataset.a);
+        ui.$('.body').scrollTop=0}""")
+    wait(350)
     # Momentum can move the slider offscreen again if we reset mid-scroll.
     watch_sheet_scroll()
     at(group, -152, verify_target=True)

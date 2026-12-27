@@ -35,12 +35,15 @@ with sync_playwright() as pw:
     shot("apps")
     assert js(
         "Array.from(ui.shadowRoot.querySelectorAll('.app-group h3'),x=>x.textContent)"
-    ) == ["Residence", "Lifestyle", "Management"]
+    ) == ["Residence", "Lifestyle"]
+    assert js("!!ui.$('.backstage')")
     panel("atmosphere")
     shot("climate")
     panel("atmosphere:air")
     shot("air")
     panel("climateRoom:kitchen:humidity")
+    assert not js("!!ui.$('.atmo-chart path[stroke-dasharray]')")
+    js("ui.act(ui.$('.outside').dataset.a)")
     assert js("!!ui.$('.atmo-chart path[stroke-dasharray]')")
     shot("humidity")
     panel("floorPlot:Main:dew")
@@ -58,8 +61,11 @@ with sync_playwright() as pw:
     shot("calendar")
     assert js("ui.$('.body').innerText.includes('Family dinner')")
     panel("setup")
-    assert js("""ui.$('.body').textContent.includes('Available to add')===
-      (Object.keys(d.pages.lounge.lighting).length===4)""")
+    # The lab intentionally assigns one extra physical light in either profile.
+    assert js("""()=>{const extra=d.unassigned.lounge;
+      return extra.length===1 && extra[0]==='light.demo_extra_control' &&
+      !d.pages.lounge.lighting[extra[0]] && ui.$('.body').textContent.includes('Available to add') &&
+      ui.$('.body').textContent.includes(extra[0])}""")
     panel("active")
     shot("active")
     for n in js("Object.keys(d.pages.security.groups)"):
@@ -82,6 +88,9 @@ with sync_playwright() as pw:
                 )
         if key == "lounge":
             panel("lights:lounge")
+            js(
+                "(async ui=>{for(const b of ui.shadowRoot.querySelectorAll('#sheet .disclose[aria-expanded=false]'))await ui.act(b.dataset.a)})(ui)"
+            )
             shot("zones")
             assert js("""ui.$('.body').textContent.includes('Stair Lights')===
               (Object.keys(d.pages.lounge.lighting).length===6)""")
