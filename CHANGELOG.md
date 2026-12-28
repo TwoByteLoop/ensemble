@@ -1,5 +1,14 @@
 # Ensemble releases
 
+## 0.12.2
+
+**Stable release.** [Installation, update and rollback](RELEASE-v0.12.2.md).
+
+- Keep Atmosphere chart headings, measurements and time controls in place while loading history. Preserve the highlighted room when its readings are available.
+- Keep the scene and open controls in place when only playback position changes.
+- Skip dashboard requests and redraws for Apple TV source-list changes that leave the available apps unchanged.
+- Add automated performance checks and coverage for delayed and out-of-order chart replies.
+
 ## 0.12.2b2
 
 **Opt-in Atmosphere beta.** [Installation, test steps and rollback](RELEASE-v0.12.2b2.md).

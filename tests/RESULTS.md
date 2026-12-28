@@ -1,5 +1,9 @@
 # Ensemble regression results
 
+## Version 0.12.2
+
+The dashboard bundle and integration logic match [v0.12.2b2](https://github.com/TwoByteLoop/ensemble/releases/tag/v0.12.2b2). This release updates version metadata, the offline demo version and documentation. The [dashboard simulation](https://github.com/TwoByteLoop/ensemble/actions/runs/52378218803) and [extended benchmarks](https://github.com/TwoByteLoop/ensemble/actions/runs/52377784834) cover that beta build. The [benchmark guide](PERFORMANCE.md) explains the browser measurements and their limits. Phone battery life and network usage require separate device measurements.
+
 ## Version 0.12.2b2
 
 The [Atmosphere test](atmosphere_phase4.py) holds Recorder replies while checking the panel, heading, tabs, time selection, graph area and selected room. All 24 changes passed across four viewport sizes in local Chromium. Shared sensors, late replies, empty history, a failed request and closing during a request also passed. The [Android checklist](../RELEASE-v0.12.2b2.md#android-checklist) covers physical-device testing.
