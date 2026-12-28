@@ -119,7 +119,9 @@ def exercise(browser, path):
             btn.length===4&&btn.every(b=>Math.min(b.offsetWidth,b.offsetHeight)>=48&&
             b.getBoundingClientRect().top>=dock.y&&b.innerText)&&
             Math.round(pill.width)===24&&Math.round(pill.height)===7&&
-            rect('.pager').bottom<=dock.top&&rect('.readings').bottom<=rect('.pager').top+.5}""")
+            rect('.pager').bottom<=dock.top&&Math.max(
+              rect('.pager').top-rect('.readings').bottom,
+              rect('.pager').left-rect('.readings').right)>=7.95}""")
         check("N2 · dock and marker at " + str(w), val)
     p.set_viewport_size({"width": 320, "height": 650})
     wait(130)
@@ -222,13 +224,13 @@ def exercise(browser, path):
     ev("ui.go('mainstay');ui.options.preview=true;ui.act('remote:mainstay')")
     wait(250)
     check(
-        "N3 · haptic preference, visual fallback",
+        "N3 · visual feedback with a legacy preference",
         ev("""()=>{
        const signals=[];ui.addEventListener('haptic',e=>signals.push(e.detail));ui.options.preview=false;
-       ui.hapticChoice='off';ui.feedback('','up');
+       ui.d.haptics=true;ui.feedback('','up');
        if(!ui.$('.pad .pulse')||signals.length)return false;
-       ui.hapticChoice='on';ui.feedback('','ok');ui.options.preview=true;ui.feedback('','up');
-       return signals.join()==='light'}"""),
+       ui.feedback('','ok');ui.options.preview=true;ui.feedback('','up');
+       return signals.length===0 && !!ui.$('.pad .pulse')}"""),
     )
     ev("ui.act('key:mainstay:apple:home');ui.depart();ui.resume(ui.d,true)")
     wait(400)

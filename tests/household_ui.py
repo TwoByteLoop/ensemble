@@ -51,6 +51,10 @@ with sync_playwright() as pw:
         "ui.stack.at(-1).data.length>=5 && ui.stack.at(-1).data.every(a=>a.length===168)"
     )
     shot("floor")
+    tap("highlight:1")
+    assert js("ui.stack.at(-1).selected===1")
+    tap("band")
+    assert js("ui.stack.at(-1).allLines")
     tap("trace:1")
     assert js("ui.stack.at(-1).hidden.has(1)")
     panel("airRoom:kitchen")

@@ -95,12 +95,12 @@ remote:
       selector:
         text: {}
 audio:
-  name: Soundbar control
-  description: Use the separate soundbar mapped to this scene.
+  name: Volume and mute
+  description: Control the scene's audio device. When none is assigned, use the mapped TV if supported.
   fields:
     room: *room
     command:
-      name: Soundbar command
+      name: Audio command
       required: true
       selector:
         select:
@@ -111,6 +111,14 @@ audio:
         number:
           min: 0
           max: 100
+          step: 1
+    steps:
+      name: Volume steps for up or down
+      description: One to five presses on the same device. Defaults to one.
+      selector:
+        number:
+          min: 1
+          max: 5
           step: 1
 favorite:
   name: Edit a Live TV favorite

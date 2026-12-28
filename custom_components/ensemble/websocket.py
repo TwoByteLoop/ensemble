@@ -7,13 +7,15 @@ from aiohttp import web
 from homeassistant.components import websocket_api
 from homeassistant.components.http import KEY_HASS_USER, HomeAssistantView
 from homeassistant.core import callback
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import label_registry as lr
 
 from . import entertainment, repairs, setup_tools, soundbar
 from .const import DOMAIN, VERSION
 from .contracts import Profile, Snapshot
 from .registry import Access, running
-from .schema import photo
+from .schema import photo, weather_area
 
 
 def watch_ids(data) -> list[str]:
@@ -26,7 +28,15 @@ def watch_ids(data) -> list[str]:
         av = page.get("av", {})
         ids.update(
             av[k]
-            for k in ("tv", "apple", "google", "cast", "appleRemote", "googleRemote")
+            for k in (
+                "tv",
+                "apple",
+                "google",
+                "cast",
+                "appleRemote",
+                "googleRemote",
+                "appleKeyboardFocus",
+            )
             if k in av
         )
         if "audio" in av:
@@ -97,6 +107,45 @@ def scene_page(rt, access, key: str, data, missing) -> dict:
     return s
 
 
+def apple_keyboard_focus(rt, access, player: str) -> str | None:
+    """Match HA's Apple TV keyboard sensor even after either entity is renamed."""
+    registry = er.async_get(rt.hass)
+    source = registry.async_get(player)
+    if (
+        not source
+        or source.platform != "apple_tv"
+        or not source.config_entry_id
+        or not source.device_id
+        or source.disabled
+        or player in rt.config["rooms"]["exclude"]
+    ):
+        return None
+    device = dr.async_get(rt.hass).async_get(source.device_id)
+    omit = lr.async_get(rt.hass).async_get_label_by_name("Ensemble Exclude")
+    if (
+        not device
+        or device.disabled_by
+        or (omit and (omit.label_id in device.labels or omit.label_id in source.labels))
+    ):
+        return None
+    # HA hides some keyboard sensors in dashboards. This passive signal is
+    # never a control. Enforce HA permissions and explicit exclusions below.
+    fields = [
+        e.entity_id
+        for e in er.async_entries_for_device(registry, source.device_id)
+        if e.device_id == source.device_id
+        and e.domain == "binary_sensor"
+        and e.platform == "apple_tv"
+        and e.translation_key == "keyboard_focused"
+        and e.config_entry_id == source.config_entry_id
+        and not e.disabled
+        and not (omit and omit.label_id in e.labels)
+        and e.entity_id not in rt.config["rooms"]["exclude"]
+        and access.read(e.entity_id)
+    ]
+    return fields[0] if len(fields) == 1 else None
+
+
 def attach_av(rt, access, key: str, a, s, data):
     """Expose AV display data, omitting receiver signals and hardware command strings."""
     cfg = rt.config
@@ -127,10 +176,12 @@ def attach_av(rt, access, key: str, a, s, data):
         av["channels"] = []
     target = soundbar.endpoint(a)
     if target and access.allowed("activities", "audio") and access.control(target):
+        mapping = a.get("soundbar", {})
         av["audio"] = {
             "entity": target,
-            "ir": "remote" in a["soundbar"],
-            "mute": bool(a["soundbar"].get("mute")),
+            "fallback": "soundbar" not in a,
+            "ir": "remote" in mapping,
+            "mute": bool(mapping.get("mute")),
         }
     if access.admin:
         # A missing, configured player can be reassigned in Studio. Do not
@@ -157,6 +208,10 @@ def attach_av(rt, access, key: str, a, s, data):
         return state.attributes.get(attr) if attr else state.state
 
     av.update(entertainment.capabilities(a, cfg["catalog"], access, read))
+    if "apple" in av["commands"] and (
+        focus := apple_keyboard_focus(rt, access, a["apple"])
+    ):
+        av["appleKeyboardFocus"] = focus
     av["inputs"] = {k: v for k, v in a["inputs"].items() if k in av["sources"]}
     av["ports"] = {k: v for k, v in a["ports"].items() if k in av["sources"]}
     av["googleApps"] = [k for k in a["googleApps"] if access.allowed("activities", k)]
@@ -323,6 +378,9 @@ def navigation_snapshot(rt, access: Access) -> Snapshot:
     """Build the smallest payload allowed for this signed-in user."""
     cfg = rt.config
     devices = access.devices(rt)
+    for eid, device in devices.items():
+        if device.get("dim"):
+            device["min"], device["max"] = cfg.get("limits", {}).get(eid, (0, 100))
     visible_areas = {v["area"] for v in devices.values()}
     for k, scene in cfg["scenes"].items():
         if k in access.pages:
@@ -360,7 +418,6 @@ def navigation_snapshot(rt, access: Access) -> Snapshot:
         else next(iter(access.pages), None),
         "dock": [k for k in nav["dock"] if k == "home" or k in access.pages],
         "resumeMinutes": nav.get("resume_minutes", 30),
-        "haptics": cfg.get("feedback", {}).get("haptics", False),
         "homeLabel": nav["home_label"],
         "homeIcon": nav["home_icon"],
         "icons": {a: i for a, i in cfg["rooms"]["icons"].items() if a in visible_areas},
@@ -382,6 +439,12 @@ def navigation_snapshot(rt, access: Access) -> Snapshot:
         ],
         "names": {a: n for a, n in cfg["rooms"]["names"].items() if a in visible_areas},
     }
+    if data["weather"]:
+        weather_state = rt.hass.states.get(data["weather"])
+        data["weatherLocation"] = cfg.get("weather_location", "")
+        data["weatherArea"] = (
+            weather_area(weather_state.attributes) if weather_state else ""
+        )
     if cfg.get("discovery"):
         from homeassistant.helpers import area_registry as ar
 
@@ -427,6 +490,8 @@ def populate_pages(rt, access: Access, data: Snapshot) -> None:
         data["review"] = {k: setup_tools.review(rt, access, k) for k in cfg["scenes"]}
         data.update(missing=missing, label=cfg["label"], error=rt.error)
         if cfg.get("discovery"):
+            # The same eligible extras appear under Other Lights and in the
+            # administrator inventory, including scenes without custom zones.
             data["unassigned"] = {
                 key: [
                     eid
@@ -437,7 +502,7 @@ def populate_pages(rt, access: Access, data: Snapshot) -> None:
                     and eid != page.get("fan")
                 ]
                 for key, page in data["pages"].items()
-                if page.get("custom_zones")
+                if key in cfg["scenes"]
             }
     if data.get("running"):
         from homeassistant.helpers import entity_registry as er
@@ -486,10 +551,14 @@ def finalize_snapshot(cfg: Profile, data: Snapshot) -> None:
     from datetime import UTC, datetime, timedelta
 
     cutoff = datetime.now(UTC) - timedelta(hours=cfg["security"]["max_age_hours"])
+    # Keep the current clear interval independent of Recent Activity's window.
+    rooms = data["pages"].get("security", {}).get("groups", {}).get("occupancy", [])
     data["events"] = {
         k: v
         for k, v in data["events"].items()
-        if v["state"] == "on" or datetime.fromisoformat(v["time"]) >= cutoff
+        if v["state"] == "on"
+        or k in rooms
+        or datetime.fromisoformat(v["time"]) >= cutoff
     }
     data["playerPaths"] = {
         k: v
@@ -500,6 +569,11 @@ def finalize_snapshot(cfg: Profile, data: Snapshot) -> None:
         )
     }
     data["artwork"] = {k: v for k, v in cfg["artwork"].items() if k in data["catalog"]}
+    icons = {
+        k: v for k, v in cfg.get("playback_art", {}).items() if k in data["catalog"]
+    }
+    if icons:
+        data["playbackArt"] = icons
     data["tileColors"] = {
         k: v for k, v in cfg["tile_colors"].items() if k in data["catalog"]
     }

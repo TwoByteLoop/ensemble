@@ -217,9 +217,7 @@ header {
 }
 
 .weather {
-  font-size: 21px;
   letter-spacing: -0.035em;
-  font-weight: 600;
 }
 
 .weather svg {
@@ -227,8 +225,6 @@ header {
 }
 
 .brand {
-  font-size: 11px;
-  font-weight: 650;
   letter-spacing: 0.24em;
   text-transform: uppercase;
 }
@@ -259,8 +255,6 @@ main {
 .eyebrow,
 h3,
 .section > span {
-  font-size: 11px;
-  font-weight: 650;
   text-transform: uppercase;
   letter-spacing: 0.165em;
 }
@@ -271,23 +265,15 @@ h3,
 }
 
 h1 {
-  font-size: clamp(40px, 12.7vw, 62px);
-  font-weight: 600;
   line-height: 1.04;
   letter-spacing: -0.057em;
   margin-left: -1px;
-}
-
-.layout-standard h1 {
-  font-size: clamp(32px, 10.55vw, 53px);
 }
 
 .note,
 .readings {
   margin-top: 7px;
   min-height: 36px;
-  font-size: 16px;
-  font-weight: 550;
   text-shadow: inherit;
 }
 
@@ -372,16 +358,12 @@ strong {
 }
 
 strong {
-  font-size: 16px;
-  font-weight: 600;
   line-height: 1.24;
   letter-spacing: -0.027em;
 }
 
 small {
-  font-size: 13px;
   line-height: 1.3;
-  font-weight: 450;
   color: var(--muted);
   letter-spacing: -0.008em;
 }
@@ -419,7 +401,6 @@ strong + small {
 
 .playing strong {
   color: white;
-  font-size: 17px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -489,10 +470,6 @@ strong + small {
 
 .quick .label {
   padding-top: 2px;
-}
-
-.quick strong {
-  font-size: 15px;
 }
 
 .details {
@@ -568,10 +545,6 @@ strong + small {
   margin: 0 auto 9px;
 }
 
-.zone strong {
-  font-size: 14px;
-}
-
 .ent {
   min-height: 81px;
   padding: 7px 8px 7px 0;
@@ -599,9 +572,7 @@ strong + small {
   min-width: 53px;
   justify-content: center;
   border-radius: 13px;
-  font-size: 11.5px;
   line-height: 1.3;
-  font-weight: 550;
 }
 
 .tools svg {
@@ -621,7 +592,6 @@ strong + small {
 }
 
 .section > span {
-  font-size: 10px;
   color: #b5b1af;
 }
 
@@ -637,8 +607,6 @@ strong + small {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
-  font-weight: 500;
   letter-spacing: -0.01em;
   padding: 14px 0 15px;
   position: relative;
@@ -724,8 +692,6 @@ strong + small {
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  font-size: 12px;
-  font-weight: 520;
   color: #d0cdcb;
   line-height: 1.25;
   border-radius: 32px;
@@ -793,12 +759,7 @@ strong + small {
   padding: 14px 1px 8px;
 }
 
-.overview .hero h1 {
-  font-size: 38px;
-}
-
 .overview .hero .note {
-  font-size: 13px;
   min-height: 26px;
   color: #ece4db;
   margin: 3px 0;
@@ -839,12 +800,10 @@ strong + small {
   height: 40px;
   outline: none;
   user-select: text;
-  font-size: 16px;
 }
 
 .finder input::placeholder {
   color: #c9c4c0;
-  font-size: 14px;
 }
 
 .clear {
@@ -864,7 +823,6 @@ strong + small {
 }
 
 .chips button {
-  font-size: 12px;
   line-height: 1.2;
   padding: 11px 5px;
   border-radius: 18px;
@@ -924,14 +882,6 @@ strong + small {
   width: 33px;
   height: 33px;
   margin-right: 8px;
-}
-
-.room-card strong {
-  font-size: 14px;
-}
-
-.room-card small {
-  font-size: 12px;
 }
 
 .empty {
@@ -1005,8 +955,6 @@ strong + small {
 
 .sheetTop h2 {
   flex: 1;
-  font-size: 26px;
-  font-weight: 600;
   letter-spacing: -0.04em;
 }
 
@@ -1024,7 +972,6 @@ strong + small {
 
 .mini {
   color: #d1d0d0;
-  font-size: 14px;
   margin: 0 2px 14px;
 }
 
@@ -1058,8 +1005,6 @@ strong + small {
   border-radius: 15px;
   background: var(--faint);
   min-height: 46px;
-  font-size: 14px;
-  font-weight: 550;
   text-align: center;
 }
 
@@ -1079,7 +1024,6 @@ strong + small {
 .text-action {
   min-height: 35px;
   margin: -9px 0;
-  font-size: 13px;
   padding: 0 4px;
   border-radius: 10px;
 }
@@ -1116,11 +1060,6 @@ strong + small {
   min-height: 56px;
   padding: 10px 13px;
   width: 100%;
-}
-
-.row strong,
-.devbtn strong {
-  font-size: 15px;
 }
 
 .row.entry .label {
@@ -1213,7 +1152,6 @@ input[type="range"]::-moz-range-thumb {
 .metric {
   min-height: 53px;
   padding: 10px 13px;
-  font-size: 15px;
 }
 
 .metric svg {
@@ -1227,8 +1165,6 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .metric b {
-  font-size: 13px;
-  font-weight: 500;
   color: #cfcbca;
   white-space: nowrap;
   margin-left: 4px;
@@ -1240,13 +1176,8 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .compact {
-  font-size: clamp(12px, 3.6vw, 15px);
   white-space: nowrap;
   padding: 11px;
-}
-
-.compact b {
-  font-size: clamp(11px, 3.27vw, 13px);
 }
 
 .compact.alert b,
@@ -1265,7 +1196,6 @@ input[type="range"]::-moz-range-thumb {
 
 .fine,
 .slate p {
-  font-size: 13px;
   line-height: 1.5;
   color: #c2c1c1;
   margin: 14px 5px 1px;
@@ -1316,14 +1246,6 @@ input[type="range"]::-moz-range-thumb {
 .air {
   text-align: center;
   padding: 14px 4px;
-}
-
-.air strong {
-  font-size: 20px;
-}
-
-.air small {
-  font-size: 11px;
 }
 
 .energy {
@@ -1424,12 +1346,10 @@ input[type="range"]::-moz-range-thumb {
 
 .volume.dim {
   color: #aaa7a9;
-  font-size: 12px;
 }
 
 .track {
   justify-content: center;
-  font-size: 14px;
   color: var(--gold);
   margin: 16px 0;
   min-height: 22px;
@@ -1482,7 +1402,6 @@ input[type="range"]::-moz-range-thumb {
   width: 50px;
   height: 50px;
   border-radius: 50%;
-  font-size: 14px;
   background: #39393b;
 }
 
@@ -1511,7 +1430,6 @@ input[type="range"]::-moz-range-thumb {
   transform: translateX(-50%);
   width: max-content;
   padding: 11px 19px;
-  font-size: 14px;
   border: 1px solid var(--line);
   pointer-events: none;
 }
@@ -1536,21 +1454,11 @@ input[type="range"]::-moz-range-thumb {
   .ent-title {
     padding-left: 9px;
   }
-  .quick strong,
-  .ent-title strong,
-  .zone strong,
-  .room-card strong {
-    font-size: 13px;
-  }
   .tools button {
     min-width: 44px;
   }
   .chips button {
-    font-size: 11px;
     padding: 10px 3px;
-  }
-  .overview .note {
-    font-size: 12px;
   }
   .overview .pager button {
     padding: 0 3px;
@@ -1563,14 +1471,8 @@ input[type="range"]::-moz-range-thumb {
   .compact {
     padding: 11px 8px;
   }
-  .moods button {
-    font-size: 12px;
-  }
   .body {
     padding: 0 13px 15px;
-  }
-  .near {
-    font-size: 12px;
   }
 }
 
@@ -1640,15 +1542,9 @@ input[type="range"]::-moz-range-thumb {
   .wrap {
     width: min(88%, 1240px);
   }
-  .brand {
-    font-size: 13px;
-  }
   .brand svg {
     width: 29px;
     height: 29px;
-  }
-  .weather {
-    font-size: 24px;
   }
   main {
     display: grid;
@@ -1660,19 +1556,11 @@ input[type="range"]::-moz-range-thumb {
   .hero {
     align-self: center;
   }
-  h1 {
-    font-size: clamp(55px, 5.8vw, 86px);
-  }
-  .layout-standard h1 {
-    font-size: clamp(40px, 4.65vw, 72px);
-  }
   .eyebrow {
-    font-size: 13px;
     margin-bottom: 14px;
   }
   .readings,
   .note {
-    font-size: 19px;
     margin-top: 16px;
   }
   .pager {
@@ -1693,11 +1581,7 @@ input[type="range"]::-moz-range-thumb {
       linear-gradient(90deg, #100e0ccc 0%, #0b0a0840 45%, #08070640 80%, #08080677),
       linear-gradient(0deg, #0a090af7, #14120f16 45%, #0b0a093d 100%);
   }
-  .overview .hero h1 {
-    font-size: clamp(55px, 5.7vw, 80px);
-  }
   .overview .hero .note {
-    font-size: 18px;
     margin-top: 14px;
   }
   .overview .pager {
@@ -1715,7 +1599,6 @@ input[type="range"]::-moz-range-thumb {
   }
   .chips button {
     padding: 11px 9px;
-    font-size: 13px;
   }
   .locals,
   .service-grid,
@@ -1731,10 +1614,6 @@ input[type="range"]::-moz-range-thumb {
     height: 39px;
     width: 39px;
   }
-  .quick strong,
-  .ent-title strong {
-    font-size: 17px;
-  }
   .quick,
   .ent {
     min-height: 86px;
@@ -1744,7 +1623,6 @@ input[type="range"]::-moz-range-thumb {
   }
   .near {
     padding: 17px 0;
-    font-size: 14px;
   }
   #sheet {
     width: 486px;
@@ -1785,13 +1663,6 @@ input[type="range"]::-moz-range-thumb {
   }
   .slide:not(.overview) main {
     flex: 0 0 auto;
-  }
-  h1,
-  .layout-standard h1 {
-    font-size: 33px;
-  }
-  .overview .hero h1 {
-    font-size: 27px;
   }
   .overview .note,
   .eyebrow {
@@ -1839,9 +1710,6 @@ input[type="range"]::-moz-range-thumb {
   .playing {
     padding: 7px 4px;
   }
-  .playing strong {
-    font-size: 15px;
-  }
   .quick,
   .ent {
     min-height: 65px;
@@ -1885,12 +1753,6 @@ input[type="range"]::-moz-range-thumb {
   .hero {
     padding: 3px 0;
   }
-  .eyebrow {
-    font-size: 10px;
-  }
-  h1 {
-    font-size: 36px;
-  }
   .readings,
   .note {
     min-height: 28px;
@@ -1911,18 +1773,12 @@ input[type="range"]::-moz-range-thumb {
 }
 
 @media (max-width: 349px) {
-  .overview .hero .note {
-    font-size: 11px;
-  }
   .overview .pager button {
     padding: 0 2px;
     min-width: 12px;
   }
   .overview .pager .current i {
     width: 15px;
-  }
-  .compact {
-    font-size: 11.5px;
   }
 }
 
@@ -1955,13 +1811,7 @@ input[type="range"]::-moz-range-thumb {
 }
 
 #head .brand {
-  font-size: 12px;
-  font-weight: 700;
   letter-spacing: 0.21em;
-}
-
-#head .weather {
-  font-size: 22px;
 }
 
 #head .weather svg {
@@ -2036,34 +1886,23 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .hero h1 {
-  font-weight: 630;
   letter-spacing: -0.056em;
   line-height: 1.06;
-  font-size: clamp(39px, 11.75vw, 62px);
   text-wrap: balance;
 }
 
 .eyebrow {
-  font-weight: 680;
-  font-size: 12px;
   color: #fff2e3;
 }
 
-.layout-compact .hero h1 {
-  font-size: clamp(31px, 9.5vw, 53px);
-}
-
 .layout-cinema .hero h1 {
-  font-size: clamp(33px, 10.6vw, 56px);
   max-width: 100%;
 }
 
 .roomline {
-  font-size: clamp(15px, 4.2vw, 19px);
   margin: 9px 0 0 1px;
   line-height: 1.22;
   color: #f3ebe5;
-  font-weight: 500;
   letter-spacing: -0.018em;
 }
 
@@ -2076,7 +1915,6 @@ input[type="range"]::-moz-range-thumb {
 .readings,
 .note {
   margin-top: 5px;
-  font-size: 17px;
   min-height: 38px;
   border-radius: 13px;
 }
@@ -2129,8 +1967,6 @@ input[type="range"]::-moz-range-thumb {
   flex: 0 1 auto;
   padding: 1px 6px;
   border-radius: 16px;
-  font-size: 13px;
-  font-weight: 520;
   text-shadow: 0 1px 7px #000e;
 }
 
@@ -2187,7 +2023,6 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .playing strong {
-  font-size: 16px;
   line-height: 1.28;
   letter-spacing: -0.018em;
 }
@@ -2197,7 +2032,6 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .playing small {
-  font-size: 13px;
   color: #f2e9df;
 }
 
@@ -2226,7 +2060,6 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .quick strong {
-  font-size: 16px;
   letter-spacing: -0.023em;
   line-height: 1.25;
 }
@@ -2236,8 +2069,6 @@ input[type="range"]::-moz-range-thumb {
   align-items: center;
   line-height: 1;
   color: #d8d3cf;
-  font-size: 13px;
-  font-weight: 520;
   margin: 0 0 6px;
 }
 
@@ -2337,10 +2168,6 @@ input[type="range"]::-moz-range-thumb {
   overflow: hidden;
 }
 
-.ent-title strong {
-  font-size: 16px;
-}
-
 .ent-title .disc {
   width: 34px;
   height: 34px;
@@ -2353,7 +2180,6 @@ input[type="range"]::-moz-range-thumb {
 
 .tools button {
   min-width: 46px;
-  font-size: 12px;
   padding: 6px 4px;
 }
 
@@ -2403,7 +2229,6 @@ input[type="range"]::-moz-range-thumb {
 }
 
 #dock button {
-  font-size: 13px;
   letter-spacing: -0.01em;
 }
 
@@ -2419,12 +2244,7 @@ input[type="range"]::-moz-range-thumb {
   padding: 18px 1px 9px;
 }
 
-.layout-directory .hero h1 {
-  font-size: 39px;
-}
-
 .layout-directory .hero .note {
-  font-size: 14px;
   min-height: 30px;
   margin: 3px 0;
 }
@@ -2438,7 +2258,6 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .layout-directory .chips button {
-  font-size: 13px;
   padding: 10px 8px;
   text-shadow: 0 1px 8px #000b;
 }
@@ -2478,7 +2297,6 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .room-card strong {
-  font-size: 14px;
   line-height: 1.16;
 }
 
@@ -2488,7 +2306,6 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .room-card small {
-  font-size: 12px;
   line-height: 1.18;
   margin-top: 5px;
 }
@@ -2497,8 +2314,6 @@ input[type="range"]::-moz-range-thumb {
   flex: none;
   align-self: center;
   margin-left: 5px;
-  font-size: 13px;
-  font-weight: 540;
   text-align: right;
   font-variant-numeric: tabular-nums;
   line-height: 1.38;
@@ -2570,14 +2385,6 @@ input[type="range"]::-moz-range-thumb {
   margin-left: auto;
 }
 
-.jump-card strong {
-  font-size: 15px;
-}
-
-.jump-card small {
-  font-size: 12px;
-}
-
 .jump-card .label {
   margin-right: 4px;
 }
@@ -2591,10 +2398,6 @@ input[type="range"]::-moz-range-thumb {
   min-height: 66px;
   justify-content: space-between;
   padding: 10px 16px;
-}
-
-.aqrow strong {
-  font-size: 14px;
 }
 
 .aqrow small {
@@ -2623,7 +2426,6 @@ input[type="range"]::-moz-range-thumb {
   align-items: center;
   margin: 12px 0 0;
   color: #dfdcd7;
-  font-size: 12px;
 }
 
 .aqrow .dot,
@@ -2672,10 +2474,6 @@ input[type="range"]::-moz-range-thumb {
   padding-right: 14px;
 }
 
-#sheet[data-panel="destination"] .sheetTop h2 {
-  font-size: clamp(20px, 6vw, 26px);
-}
-
 /* Destination breakpoints */
 @media (min-width: 850px) {
   :host {
@@ -2689,45 +2487,26 @@ input[type="range"]::-moz-range-thumb {
   #head {
     width: min(88%, 1320px);
   }
-  #head .brand {
-    font-size: 14px;
-  }
   #head .brand svg {
     height: 31px;
     width: 31px;
     margin-right: 11px;
-  }
-  #head .weather {
-    font-size: 25px;
   }
   main {
     grid-template-columns: minmax(0, 1fr) min(46%, 488px);
     gap: 4%;
     align-items: center;
   }
-  .hero h1,
-  .layout-directory .hero h1 {
-    font-size: clamp(49px, 5.8vw, 88px);
-  }
-  .layout-compact .hero h1 {
-    font-size: clamp(39px, 4.8vw, 73px);
-  }
-  .layout-cinema .hero h1 {
-    font-size: clamp(44px, 5.25vw, 78px);
-  }
   .layout-cinema .hero h1 {
     text-wrap: balance;
   }
   .layout-directory .hero .note {
     margin-top: 14px;
-    font-size: 18px;
   }
   .roomline {
-    font-size: clamp(18px, 1.55vw, 24px);
     margin-top: 15px;
   }
   .readings {
-    font-size: 20px;
     margin-top: 13px;
   }
   .pager {
@@ -2736,9 +2515,6 @@ input[type="range"]::-moz-range-thumb {
   .pager button,
   .layout-directory .pager button {
     min-width: 23px;
-  }
-  .eyebrow {
-    font-size: 14px;
   }
   .wash {
     background:
@@ -2769,13 +2545,6 @@ input[type="range"]::-moz-range-thumb {
   .directory {
     max-width: none;
   }
-  .room-card strong {
-    font-size: 15px;
-  }
-  .room-card small,
-  .tile-climate {
-    font-size: 13px;
-  }
   .glass.quick,
   .ent-row {
     min-height: 84px;
@@ -2783,17 +2552,8 @@ input[type="range"]::-moz-range-thumb {
   .quick .big {
     padding-left: 18px;
   }
-  .quick strong,
-  .ent-title strong {
-    font-size: 18px;
-  }
-  .utility-top,
-  .ent-title small {
-    font-size: 14px;
-  }
   .tools button {
     min-width: 56px;
-    font-size: 13px;
   }
   .tools .power {
     min-width: 43px;
@@ -2805,29 +2565,17 @@ input[type="range"]::-moz-range-thumb {
     height: 48px;
     width: 48px;
   }
-  .near {
-    font-size: 14px;
-  }
   .nearby .section {
     margin-bottom: 10px;
   }
   .playing {
     padding: 0 0 24px;
   }
-  .playing strong {
-    font-size: 18px;
-  }
-  .playing small {
-    font-size: 14px;
-  }
   .playing .word {
     width: 75px;
   }
   #sheet {
     width: min(556px, 88%);
-  }
-  #dock button {
-    font-size: 14px;
   }
 }
 
@@ -2848,33 +2596,17 @@ input[type="range"]::-moz-range-thumb {
     width: 16px;
     height: 16px;
   }
-  .room-card strong {
-    font-size: 13px;
-  }
-  .room-card small {
-    font-size: 12px;
-  }
   .tile-climate {
-    font-size: 12px;
     margin-left: 3px;
-  }
-  .tile-climate span + span {
-    font-size: 12px;
   }
   .layout-directory .chips button {
     padding: 10px 6px;
-  }
-  .layout-directory .hero .note {
-    font-size: 13px;
   }
 }
 
 @media (max-width: 400px), (min-width: 850px) and (max-width: 925px) {
   .ent-row .ent-title {
     padding-left: 12px;
-  }
-  .ent-title strong {
-    font-size: 15px;
   }
   .tools button {
     min-width: 44px;
@@ -2891,9 +2623,6 @@ input[type="range"]::-moz-range-thumb {
   .ent-title .disc svg {
     width: 18px;
   }
-  .quick strong {
-    font-size: 15px;
-  }
   .layout-directory .pager button {
     padding: 0 4px;
     min-width: 14px;
@@ -2904,15 +2633,11 @@ input[type="range"]::-moz-range-thumb {
 }
 
 @media (max-width: 354px) {
-  .overview .hero .note {
-    font-size: 12px;
-  }
   .layout-directory .pager button {
     padding: 0 3px;
     min-width: 12px;
   }
   .layout-directory .chips button {
-    font-size: 12px;
     padding: 10px 4px;
   }
   .room-card {
@@ -2932,17 +2657,8 @@ input[type="range"]::-moz-range-thumb {
   .room-card .label {
     margin-top: 24px;
   }
-  .room-card strong {
-    font-size: 13px;
-  }
-  .room-card small {
-    font-size: 11px;
-  }
   .ent-title .disc {
     display: none;
-  }
-  .tools button {
-    font-size: 11.5px;
   }
 }
 
@@ -2957,27 +2673,15 @@ input[type="range"]::-moz-range-thumb {
   .wrap {
     padding-top: calc(var(--top) + 41px);
   }
-  .hero h1 {
-    font-size: clamp(36px, 10.8vw, 48px);
-  }
-  .layout-compact .hero h1 {
-    font-size: clamp(31px, 9vw, 46px);
-  }
-  .layout-cinema .hero h1 {
-    font-size: clamp(30px, 9.9vw, 46px);
-  }
   .hero .eyebrow {
-    font-size: 11px;
     margin-bottom: 7px;
   }
   .roomline {
     margin-top: 6px;
-    font-size: 15px;
   }
   .readings {
     min-height: 30px;
     margin-top: 5px;
-    font-size: 16px;
   }
   .pager {
     height: 33px;
@@ -2985,9 +2689,6 @@ input[type="range"]::-moz-range-thumb {
   }
   .layout-directory .hero {
     padding: 7px 0;
-  }
-  .layout-directory .hero h1 {
-    font-size: 32px;
   }
   .layout-directory .hero .note {
     min-height: 25px;
@@ -3030,7 +2731,6 @@ input[type="range"]::-moz-range-thumb {
     padding: 1px 5px;
   }
   .playing strong {
-    font-size: 15px;
     white-space: nowrap;
     text-overflow: ellipsis;
     display: block;
@@ -3047,10 +2747,6 @@ input[type="range"]::-moz-range-thumb {
     --safe: 7px;
     --top: 4px;
   }
-  .hero h1,
-  .layout-cinema .hero h1 {
-    font-size: 32px;
-  }
   .hero .eyebrow {
     display: block;
     margin-bottom: 4px;
@@ -3059,11 +2755,9 @@ input[type="range"]::-moz-range-thumb {
     display: flex;
   }
   .hero .roomline {
-    font-size: 14px;
     margin-top: 3px;
   }
   .hero .readings {
-    font-size: 14px;
     min-height: 25px;
     margin-top: 2px;
   }
@@ -3087,9 +2781,6 @@ input[type="range"]::-moz-range-thumb {
   .playing .word {
     width: 58px;
   }
-  .playing small {
-    font-size: 12px;
-  }
   .quick .big {
     min-height: 60px;
   }
@@ -3103,9 +2794,6 @@ input[type="range"]::-moz-range-thumb {
   }
   .layout-directory .hero {
     padding: 4px 0 5px;
-  }
-  .layout-directory .hero h1 {
-    font-size: 28px;
   }
   .layout-directory .chips {
     margin-top: 4px;
@@ -3132,11 +2820,6 @@ input[type="range"]::-moz-range-thumb {
   }
   .hero .eyebrow {
     display: block;
-  }
-  .hero h1,
-  .layout-cinema .hero h1,
-  .layout-compact .hero h1 {
-    font-size: clamp(29px, 4.3vw, 42px);
   }
   .layout-directory .hero .note {
     display: flex;
@@ -3166,9 +2849,6 @@ input[type="range"]::-moz-range-thumb {
   }
   .near-icon svg {
     width: 18px;
-  }
-  .near {
-    font-size: 12px;
   }
   .neighbors {
     gap: 9px;
@@ -3219,12 +2899,6 @@ input[type="range"]::-moz-range-thumb {
 
 .room-card .label small {
   overflow-wrap: normal;
-}
-
-@media (min-width: 355px) and (max-width: 381px) {
-  .room-card .label small {
-    font-size: 11px;
-  }
 }
 
 @media (max-width: 654px) and (max-height: 590px) {
@@ -3317,9 +2991,6 @@ input[type="range"]::-moz-range-thumb {
 }
 
 #sheet .sheetTop h2 {
-  --menu-title-size: clamp(25px, 6.6vw, 29px);
-  font-size: var(--menu-title-size);
-  font-weight: 660;
   line-height: 1.16;
 }
 
@@ -3332,21 +3003,11 @@ input[type="range"]::-moz-range-thumb {
   padding-bottom: 14px;
 }
 
-#sheet[data-panel="destination"] .sheetTop h2 {
-  font-size: clamp(21px, 5.65vw, 28px);
-}
-
 #sheet .section > span {
   color: #ccc9c8;
-  font-size: 12px;
-}
-
-#sheet :is(.mini, .text-action, .jump-card small, .track, .aqrow small, .slate p, .fine, .legend) {
-  font-size: 15px;
 }
 
 #sheet .mini {
-  font-size: 16px;
   color: #e0dedd;
 }
 
@@ -3358,13 +3019,7 @@ input[type="range"]::-moz-range-thumb {
   padding: 10px 15px;
 }
 
-#sheet
-  :is(.aqrow strong, .moods button, .sources button, .remoteTop button, .wide, .numpad button) {
-  font-size: 16px;
-}
-
 #sheet :is(.row strong, .metric, .jump-card strong, .devbtn strong) {
-  font-size: 17px;
   line-height: 1.25;
 }
 
@@ -3372,7 +3027,6 @@ input[type="range"]::-moz-range-thumb {
 #sheet .entry small,
 #sheet .ends small,
 #sheet .climate-top small {
-  font-size: 15px;
   color: #dbd7d6;
 }
 
@@ -3412,12 +3066,7 @@ input[type="range"]::-moz-range-thumb {
   padding-block: 9px;
 }
 
-#sheet .jump-card small {
-  font-size: 14px;
-}
-
 #sheet .fine {
-  font-size: 14.5px;
   color: #cecbca;
 }
 
@@ -3449,32 +3098,9 @@ input[type="range"]::-moz-range-thumb {
   background-color: #e3b971;
 }
 
-#head .brand {
-  font-size: 13.5px;
-}
-
-#head .weather {
-  font-size: 25px;
-}
-
-.hero .eyebrow {
-  font-size: 13.5px;
-}
-
 .section h3,
 .section > span {
-  font-size: 13px;
   letter-spacing: 0.14em;
-}
-
-.roomline {
-  font-size: clamp(17px, 4.85vw, 22px);
-  font-weight: 520;
-}
-
-.hero .note,
-.hero .readings {
-  font-size: 20px;
 }
 
 .hero .readings svg {
@@ -3483,8 +3109,6 @@ input[type="range"]::-moz-range-thumb {
 }
 
 #dock button {
-  font-size: 15px;
-  font-weight: 560;
   color: #e0dcdb;
 }
 
@@ -3495,14 +3119,6 @@ input[type="range"]::-moz-range-thumb {
 #dock button svg {
   width: 22px;
   height: 22px;
-}
-
-.service-grid .entry strong {
-  font-size: 18px;
-}
-
-.service-grid .entry small {
-  font-size: 15px;
 }
 
 .play-slot {
@@ -3558,13 +3174,7 @@ input[type="range"]::-moz-range-thumb {
   text-overflow: ellipsis;
 }
 
-.hero .playing strong {
-  font-size: 18px;
-  font-weight: 630;
-}
-
 .hero .playing small {
-  font-size: 15px;
   color: #f4efed;
 }
 
@@ -3596,19 +3206,13 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .utility-top {
-  font-size: 15px;
   letter-spacing: -0.01em;
   color: #e2dfde;
 }
 
 .quick strong,
 .ent-title strong {
-  font-size: 18px;
   white-space: nowrap;
-}
-
-.ent-title small {
-  font-size: 15px;
 }
 
 .ent-title .label {
@@ -3633,7 +3237,6 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .tools button {
-  font-size: 14px;
   padding: 6px 2px;
   min-width: 46px;
 }
@@ -3651,7 +3254,6 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .nearby .section h3 {
-  font-size: 13px;
   letter-spacing: 0.15em;
 }
 
@@ -3663,8 +3265,6 @@ input[type="range"]::-moz-range-thumb {
 .nearby .near {
   padding: 1px 4px;
   min-width: 60px;
-  font-size: 15px;
-  font-weight: 550;
   line-height: 1.2;
   white-space: nowrap;
   flex: 0 0 auto;
@@ -3690,16 +3290,11 @@ input[type="range"]::-moz-range-thumb {
     linear-gradient(90deg, #0b080864, transparent 89%);
 }
 
-.layout-directory .hero .note {
-  font-size: 15px;
-}
-
 .layout-directory .chips {
   margin: 14px 0 0;
 }
 
 .layout-directory .chips button {
-  font-size: 15px;
   padding: 10px clamp(5px, 1.45vw, 10px);
   text-shadow: 0 1px 7px #090706f0;
   white-space: nowrap;
@@ -3717,11 +3312,9 @@ input[type="range"]::-moz-range-thumb {
 .layout-directory .finder input,
 .layout-directory .finder input::placeholder {
   color: #e9e5e2;
-  font-size: 16px;
 }
 
 .layout-directory .finder input {
-  font-size: 17px;
   color: #fff;
 }
 
@@ -3730,13 +3323,7 @@ input[type="range"]::-moz-range-thumb {
   min-height: 88px;
 }
 
-.room-card strong {
-  font-size: 15px;
-  font-weight: 630;
-}
-
 .room-card small {
-  font-size: 14px;
   line-height: 1.22;
   color: #e0dcda;
   letter-spacing: -0.014em;
@@ -3753,13 +3340,10 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .room-card .tile-climate {
-  font-size: 15px;
-  font-weight: 560;
   margin-left: 4px;
 }
 
 .room-card .tile-climate span + span {
-  font-size: 14px;
   color: #dbd8d6;
 }
 
@@ -3767,52 +3351,16 @@ input[type="range"]::-moz-range-thumb {
   background: linear-gradient(108deg, #373435bf, #242327c9);
 }
 
-.results .section span {
-  font-size: 13px;
-}
-
 @media (min-width: 850px) {
   :host {
     --near-gap: 24px;
     --playing-h: 76px;
-  }
-  #head .brand {
-    font-size: 16px;
-  }
-  #head .weather {
-    font-size: 28px;
-  }
-  .hero .eyebrow {
-    font-size: 16px;
-  }
-  .hero .roomline {
-    font-size: clamp(21px, 1.78vw, 27px);
-  }
-  .hero .readings,
-  .hero .note,
-  .layout-directory .hero .note {
-    font-size: 22px;
-  }
-  .hero .playing strong {
-    font-size: 21px;
-  }
-  .hero .playing small {
-    font-size: 16px;
   }
   .hero .playing .word {
     width: 86px;
   }
   .hero .playing {
     gap: 17px;
-  }
-  .quick strong,
-  .ent-title strong {
-    font-size: 20px;
-  }
-  .utility-top,
-  .ent-title small,
-  .tools button {
-    font-size: 16px;
   }
   .tools button {
     min-width: 55px;
@@ -3824,33 +3372,13 @@ input[type="range"]::-moz-range-thumb {
   .glass.quick .big {
     min-height: 84px;
   }
-  .nearby .near {
-    font-size: 16px;
-  }
-  .room-card strong {
-    font-size: 17px;
-  }
   .room-card .disc {
     width: 33px;
     height: 33px;
   }
-  .room-card small,
-  .room-card .tile-climate span + span {
-    font-size: 15px;
-  }
-  .room-card .tile-climate {
-    font-size: 16px;
-  }
   .room-card {
     padding-inline: 13px;
     min-height: 94px;
-  }
-  .layout-directory .chips button,
-  #dock button {
-    font-size: 16px;
-  }
-  .service-grid .entry strong {
-    font-size: 19px;
   }
   .primary .wash {
     background:
@@ -3863,13 +3391,8 @@ input[type="range"]::-moz-range-thumb {
 }
 
 @media (min-width: 850px) and (max-width: 1050px) {
-  .ent-title strong,
-  .quick strong {
-    font-size: 18px;
-  }
   .tools button {
     min-width: 44px;
-    font-size: 14px;
   }
   .tools .power {
     min-width: 37px;
@@ -3879,15 +3402,8 @@ input[type="range"]::-moz-range-thumb {
     height: 30px;
     margin-right: 7px;
   }
-  .room-card strong {
-    font-size: 15px;
-  }
   .room-card {
     padding-inline: 9px;
-  }
-  .room-card small,
-  .room-card .tile-climate span + span {
-    font-size: 14px;
   }
   .room-card .disc {
     width: 26px;
@@ -3909,9 +3425,6 @@ input[type="range"]::-moz-range-thumb {
     height: 28px;
     margin-right: 6px;
   }
-  .ent-title strong {
-    font-size: 17px;
-  }
   .ent-title {
     padding-left: 10px;
   }
@@ -3920,7 +3433,6 @@ input[type="range"]::-moz-range-thumb {
   }
   .tools button {
     min-width: 43px;
-    font-size: 13.5px;
   }
   .tools .power {
     min-width: 36px;
@@ -3928,20 +3440,11 @@ input[type="range"]::-moz-range-thumb {
   .layout-directory .chips button {
     padding-inline: 6px;
   }
-  .layout-directory .hero .note {
-    font-size: 14px;
-  }
   .overview .pager button {
     padding-inline: 4px;
   }
   .room-card .tile-climate {
     margin-left: 3px;
-  }
-  .room-card .tile-climate span:first-child {
-    font-size: 14.5px;
-  }
-  .room-card small {
-    font-size: 13.5px;
   }
   #sheet .metric span {
     min-width: 0;
@@ -3968,23 +3471,13 @@ input[type="range"]::-moz-range-thumb {
   .room-card .label {
     margin-top: 24px;
   }
-  .room-card strong {
-    font-size: 14.5px;
-  }
-  .room-card small {
-    font-size: 13px;
-  }
   .room-card .tile-climate {
     align-self: flex-start;
     margin-top: -1px;
     line-height: 1.25;
   }
-  .room-card .tile-climate span + span {
-    font-size: 13.5px;
-  }
   .layout-directory .chips button {
     padding-inline: 5px;
-    font-size: 14px;
   }
   .ent-title .disc {
     display: none;
@@ -4001,12 +3494,6 @@ input[type="range"]::-moz-range-thumb {
   .nearby .neighbors {
     gap: 18px;
   }
-  .quick strong {
-    font-size: 17px;
-  }
-  #dock button {
-    font-size: 14px;
-  }
 }
 
 @media (max-width: 350px) {
@@ -4022,33 +3509,16 @@ input[type="range"]::-moz-range-thumb {
   }
   .room-card .tile-climate span:first-child,
   .room-card .tile-climate span + span {
-    font-size: 13px;
     margin: 0;
   }
   .room-card .label {
     margin-top: 26px;
   }
-  .room-card strong {
-    font-size: 14px;
-  }
   .layout-directory .chips button {
     padding-inline: 4px;
-    font-size: 13.5px;
-  }
-  .tools button {
-    font-size: 13px;
-  }
-  .ent-title strong {
-    font-size: 16px;
   }
   .nearby .neighbors {
     gap: 14px;
-  }
-  .nearby .near {
-    font-size: 14px;
-  }
-  .layout-directory .hero .note {
-    font-size: 12px;
   }
   .layout-directory .pager button {
     padding: 0 2px;
@@ -4060,15 +3530,6 @@ input[type="range"]::-moz-range-thumb {
   :host {
     --near-gap: 12px;
     --playing-h: 63px;
-  }
-  .hero .eyebrow {
-    font-size: 13px;
-  }
-  .hero .roomline {
-    font-size: 17px;
-  }
-  .hero .readings {
-    font-size: 18px;
   }
   .ent-row,
   .glass.quick {
@@ -4107,21 +3568,8 @@ input[type="range"]::-moz-range-thumb {
     flex: 1 0 auto;
     padding: 2px 0;
   }
-  .hero .eyebrow {
-    font-size: 12px;
-  }
-  .hero .readings,
-  .hero .roomline {
-    font-size: 16px;
-  }
   .hero .playing {
     gap: 10px;
-  }
-  .hero .playing strong {
-    font-size: 16px;
-  }
-  .hero .playing small {
-    font-size: 14px;
   }
   .hero .playing .word {
     width: 64px;
@@ -4136,9 +3584,6 @@ input[type="range"]::-moz-range-thumb {
   }
   .nearby .section {
     margin-bottom: 5px;
-  }
-  .nearby .section h3 {
-    font-size: 12px;
   }
   .glass.quick,
   .ent-row,
@@ -4172,9 +3617,6 @@ input[type="range"]::-moz-range-thumb {
   .nearby .section {
     margin: 0;
   }
-  .nearby .near {
-    font-size: 14px;
-  }
   .nearby .near-icon {
     height: 33px;
     width: 33px;
@@ -4185,12 +3627,6 @@ input[type="range"]::-moz-range-thumb {
   }
   .hero .playing .word {
     width: 62px;
-  }
-  .hero .playing strong {
-    font-size: 16px;
-  }
-  .hero .playing small {
-    font-size: 14px;
   }
   .ent-row,
   .glass.quick,
@@ -4203,13 +3639,8 @@ input[type="range"]::-moz-range-thumb {
   .ent .volume {
     margin: -6px 0 0 9px;
   }
-  .quick strong,
-  .ent-title strong {
-    font-size: 16px;
-  }
   .tools button {
     min-width: 39px;
-    font-size: 13px;
   }
   .ent-title .disc {
     display: none;
@@ -4219,12 +3650,6 @@ input[type="range"]::-moz-range-thumb {
   }
   .nearby {
     margin-top: 7px;
-  }
-  .hero h1 {
-    font-size: clamp(28px, 4.3vw, 41px);
-  }
-  .layout-directory .hero .note {
-    font-size: 15px;
   }
   .layout-directory .hero .pager {
     margin-top: 4px;
@@ -4251,9 +3676,6 @@ input[type="range"]::-moz-range-thumb {
 }
 
 @media (max-width: 849px) and (min-height: 591px) and (max-height: 810px) {
-  .layout-cinema .hero h1 {
-    font-size: clamp(31px, 10vw, 41px);
-  }
   .layout-cinema .play-slot {
     height: 57px;
     padding-top: 6px;
@@ -4261,9 +3683,6 @@ input[type="range"]::-moz-range-thumb {
 }
 
 @media (max-width: 849px) and (max-height: 675px) {
-  .layout-cinema .hero h1 {
-    font-size: 30px;
-  }
   .layout-cinema .hero .readings {
     margin-top: 2px;
     min-height: 26px;
@@ -4277,9 +3696,6 @@ input[type="range"]::-moz-range-thumb {
   .hero .play-slot {
     height: 52px;
     padding-top: 4px;
-  }
-  .hero .playing .label strong {
-    font-size: 16px;
   }
 }
 
@@ -4354,8 +3770,6 @@ input[type="range"]::-moz-range-thumb {
   align-items: center;
   justify-content: center;
   color: var(--gold);
-  font-size: 16px;
-  font-weight: 550;
   line-height: 1.2;
   letter-spacing: -0.02em;
   white-space: nowrap;
@@ -4395,29 +3809,18 @@ input[type="range"]::-moz-range-thumb {
   max-height: 100%;
 }
 
-#sheet[data-panel="remote"] .track {
-  font-size: 16px;
-}
-
 #sheet[data-panel="remote"] .pad {
   height: clamp(137px, 25vh, 246px);
 }
 
-#sheet[data-panel="remote"] .pad span {
-  font-size: 16px;
-}
-
 /* Keep names, state and last change on a single line. */
 #sheet .metric.compact {
-  font-size: 16px;
   min-height: 52px;
   padding-inline: 12px;
   line-height: 1.3;
 }
 
 #sheet .metric.compact b {
-  font-weight: 510;
-  font-size: 14.5px;
   margin-left: 6px;
   letter-spacing: -0.025em;
 }
@@ -4456,12 +3859,7 @@ input[type="range"]::-moz-range-thumb {
   box-shadow: inset 0 -106px 70px -46px #000e;
 }
 
-#sheet .camera strong {
-  font-size: 18px;
-}
-
 #sheet .camera small {
-  font-size: 15px;
   color: #eee8e5;
 }
 
@@ -4507,21 +3905,17 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .wx-temp {
-  font-size: clamp(52px, 14vw, 68px);
-  font-weight: 450;
   letter-spacing: -0.055em;
   line-height: 1.08;
 }
 
 .wx-range,
 .wx-now small {
-  font-size: 15px;
   color: #e7ebf3;
   margin-top: 5px;
 }
 
 .wx-now strong {
-  font-size: 19px;
   margin-top: 3px;
 }
 
@@ -4591,19 +3985,8 @@ input[type="range"]::-moz-range-thumb {
   background: color-mix(in srgb, var(--gold) 4.3%, transparent);
 }
 
-.wx-hour > span:first-child {
-  font-size: 14px;
-  font-weight: 520;
-}
-
-.wx-hour strong {
-  font-size: 18px;
-}
-
 .wx-hour small,
 .day-row small {
-  font-size: 14px;
-  font-weight: 500;
   color: #a7d7f6;
 }
 
@@ -4620,8 +4003,6 @@ input[type="range"]::-moz-range-thumb {
 
 .day-row strong {
   width: 52px;
-  font-size: 16px;
-  font-weight: 530;
 }
 
 .day-row small {
@@ -4632,7 +4013,6 @@ input[type="range"]::-moz-range-thumb {
 
 .day-row > span:not(.wx-symbol),
 .day-row b {
-  font-size: 15px;
   width: 28px;
   text-align: right;
   color: #cccbd0;
@@ -4640,7 +4020,6 @@ input[type="range"]::-moz-range-thumb {
 
 .day-row b {
   color: #f7f3ee;
-  font-weight: 560;
 }
 
 .day-row .scale {
@@ -4674,15 +4053,10 @@ input[type="range"]::-moz-range-thumb {
     padding-inline: 12px;
   }
   .av-actions button {
-    font-size: 17px;
     gap: 9px;
   }
   #sheet .metric.compact {
-    font-size: 17px;
     min-height: 57px;
-  }
-  #sheet .metric.compact b {
-    font-size: 15.5px;
   }
   .day-row {
     gap: 14px;
@@ -4691,31 +4065,24 @@ input[type="range"]::-moz-range-thumb {
 
 @media (max-width: 396px) {
   #sheet .metric.compact {
-    font-size: 15.5px;
     padding-inline: 10px;
   }
   #sheet .metric.compact b {
-    font-size: 14px;
     margin-left: 4px;
   }
   #sheet .metric.compact svg {
     margin-right: 7px;
   }
   .av-actions button {
-    font-size: 15.5px;
     gap: 6px;
   }
   .av-actions {
     padding: 0;
   }
-  #sheet .mini span.floor-name {
-    font-size: 14px;
-  }
   .day-row {
     gap: 7px;
   }
   #sheet .metric {
-    font-size: 16px;
     padding: 9px 11px;
   }
   #sheet .metric svg {
@@ -4731,7 +4098,6 @@ input[type="range"]::-moz-range-thumb {
     gap: 5px;
   }
   .av-actions button {
-    font-size: 14.5px;
     gap: 4px;
   }
   .av-actions button svg {
@@ -4740,10 +4106,6 @@ input[type="range"]::-moz-range-thumb {
   }
   #sheet .metric.compact {
     padding-inline: 8px;
-    font-size: 15px;
-  }
-  #sheet .metric.compact b {
-    font-size: 13.5px;
   }
   #sheet .metric.compact svg {
     height: 16px;
@@ -4757,19 +4119,11 @@ input[type="range"]::-moz-range-thumb {
   .wx-now {
     padding: 15px;
   }
-  .wx-range,
-  .wx-now small {
-    font-size: 14px;
-  }
-  #sheet .mini {
-    font-size: 15px;
-  }
   #sheet .mini span {
     margin-right: 9px;
   }
   #sheet .mini .floor-name {
     margin-right: 0;
-    font-size: 13px;
   }
   #sheet .row .disc {
     width: 29px;
@@ -4779,12 +4133,6 @@ input[type="range"]::-moz-range-thumb {
     width: 18px;
     height: 18px;
   }
-  #sheet :is(.row strong, .devbtn strong) {
-    font-size: 16px;
-  }
-  #sheet :is(.sources button, .moods button) {
-    font-size: 15px;
-  }
   .sources svg,
   .moods svg {
     margin-right: 5px;
@@ -4793,14 +4141,9 @@ input[type="range"]::-moz-range-thumb {
 
 @media (max-width: 339px) {
   .av-actions button {
-    font-size: 13.5px;
     gap: 3px;
   }
-  #sheet .metric.compact {
-    font-size: 14px;
-  }
   #sheet .metric.compact b {
-    font-size: 13px;
     letter-spacing: -0.037em;
   }
   #sheet .mini span.floor-name {
@@ -4812,20 +4155,13 @@ input[type="range"]::-moz-range-thumb {
     margin-right: 3px;
   }
   #sheet .metric {
-    font-size: 15px;
     padding-inline: 9px;
-  }
-  #sheet .metric b {
-    font-size: 14px;
   }
   .day-row {
     gap: 3px;
   }
   .day-row strong {
     width: 46px;
-  }
-  #sheet .day-row strong {
-    font-size: 15px;
   }
 }
 
@@ -4904,14 +4240,12 @@ input[type="range"]::-moz-range-thumb {
 
 @media (max-width: 393px), (min-width: 850px) and (max-width: 939px) {
   .nearby .near {
-    font-size: 14.5px;
     letter-spacing: -0.025em;
   }
 }
 
 @media (max-width: 348px) {
   .nearby .near {
-    font-size: 14px;
     letter-spacing: -0.035em;
   }
 }
@@ -4923,9 +4257,6 @@ input[type="range"]::-moz-range-thumb {
   }
   .nearby .section {
     margin: 0 0 5px 2px;
-  }
-  .nearby .near {
-    font-size: 14px;
   }
   .nearby .near-icon {
     height: 33px;
@@ -4942,12 +4273,6 @@ input[type="range"]::-moz-range-thumb {
   .nearby .near-icon {
     height: 30px;
     width: 30px;
-  }
-  .nearby .near {
-    font-size: 13.5px;
-  }
-  .nearby .section h3 {
-    font-size: 12px;
   }
   .primary .group {
     gap: 6px;
@@ -5028,10 +4353,6 @@ input[type="range"]::-moz-range-thumb {
   padding: 17px 18px 15px 20px;
 }
 
-#sheet[data-panel="nav"] .sheetTop h2 {
-  font-size: clamp(24px, 6.55vw, 29px);
-}
-
 #sheet[data-panel="nav"] .body {
   padding-bottom: 1px;
   touch-action: none;
@@ -5076,14 +4397,11 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .jump-utility strong {
-  font-size: 16.5px;
-  font-weight: 610;
   letter-spacing: -0.023em;
   white-space: nowrap;
 }
 
 .jump-utility small {
-  font-size: 14px;
   line-height: 1.23;
   letter-spacing: -0.012em;
   color: #d6d3d2;
@@ -5114,13 +4432,7 @@ input[type="range"]::-moz-range-thumb {
   border-color: #ffffff0b;
 }
 
-#sheet[data-panel="nav"] .jump-card strong {
-  font-size: 17.5px;
-  font-weight: 620;
-}
-
 #sheet[data-panel="nav"] .jump-card small {
-  font-size: 14.5px;
   line-height: 1.22;
   letter-spacing: -0.014em;
 }
@@ -5175,16 +4487,6 @@ input[type="range"]::-moz-range-thumb {
     height: 52px;
     margin-right: 15px;
   }
-  #sheet[data-panel="nav"] .jump-card strong {
-    font-size: 18px;
-  }
-  #sheet[data-panel="nav"] .jump-card small,
-  .jump-utility small {
-    font-size: 15px;
-  }
-  .jump-utility strong {
-    font-size: 17px;
-  }
   .jump-utility {
     min-height: 104px;
   }
@@ -5194,20 +4496,8 @@ input[type="range"]::-moz-range-thumb {
   .jump-utilities {
     gap: 6px;
   }
-  .jump-utility strong {
-    font-size: 15.5px;
-  }
-  .jump-utility small {
-    font-size: 13.5px;
-  }
   #sheet[data-panel="nav"] .jump-card {
     padding-inline: 7px 9px;
-  }
-  #sheet[data-panel="nav"] .jump-card strong {
-    font-size: 16.5px;
-  }
-  #sheet[data-panel="nav"] .jump-card small {
-    font-size: 14px;
   }
   #sheet[data-panel="nav"] .jump-thumb {
     width: 44px;
@@ -5222,12 +4512,6 @@ input[type="range"]::-moz-range-thumb {
   }
   #sheet[data-panel="nav"] .body {
     padding-inline: 12px;
-  }
-  .jump-utility strong {
-    font-size: 15px;
-  }
-  #sheet[data-panel="nav"] .jump-card strong {
-    font-size: 16px;
   }
   #sheet[data-panel="nav"] .jump-thumb {
     width: 39px;
@@ -5273,9 +4557,6 @@ input[type="range"]::-moz-range-thumb {
   #sheet[data-panel="nav"] .sheetTop {
     padding-block: 7px;
   }
-  #sheet[data-panel="nav"] .sheetTop h2 {
-    font-size: 23px;
-  }
   .jump-utility {
     display: flex;
     flex-direction: row;
@@ -5289,18 +4570,12 @@ input[type="range"]::-moz-range-thumb {
 }
 
 /* Fit the longest title above the active player on short phones. */
-@media (max-width: 375px) and (max-height: 675px) {
-  .layout-cinema .hero h1 {
-    font-size: 8.04vw;
-  }
-}
 
 :host {
   display: block;
   width: 100%;
   height: var(--available, 100dvh);
   line-height: 1.3;
-  font-size: 16px;
   background: #191716;
   --primary-text-color: #fff;
 }
@@ -5347,7 +4622,6 @@ button {
 
 #sheet .help,
 .help {
-  font-size: 15px;
   color: #e0d9d0;
   line-height: 1.48;
   white-space: normal;
@@ -5356,7 +4630,6 @@ button {
 }
 
 .subtle {
-  font-size: 14px;
   color: var(--muted);
 }
 
@@ -5387,7 +4660,6 @@ button {
 }
 
 .line small {
-  font-size: 14px;
   color: var(--muted);
   margin-top: 3px;
 }
@@ -5398,7 +4670,6 @@ button {
 }
 
 .line .value {
-  font-size: 15px;
   text-align: right;
   margin-left: auto;
 }
@@ -5453,13 +4724,11 @@ button {
   border-radius: 14px;
   padding: 12px;
   text-align: center;
-  font-size: 15px;
   min-width: 0;
   border: 1px solid #ffffff12;
 }
 
 #sheet select {
-  font-size: 13px;
   padding: 10px 4px;
 }
 
@@ -5476,7 +4745,6 @@ button {
   border-bottom: 1px solid var(--line);
   padding: 14px 3px;
   line-height: 1.5;
-  font-size: 15px;
   overflow-wrap: anywhere;
 }
 
@@ -5499,7 +4767,6 @@ button {
 }
 
 #sheet .trace {
-  font-size: 13px;
   color: var(--muted);
   user-select: text;
 }
@@ -5601,14 +4868,8 @@ button {
   #scene .ent .tools button {
     padding-inline: 6px;
   }
-  #scene .ent .ent-title strong {
-    font-size: 16px;
-  }
   #scene .ent .tools {
     gap: 3px;
-  }
-  #scene .quick strong {
-    font-size: 16px;
   }
 }
 
@@ -5679,11 +4940,7 @@ button {
   #scene :is(.layout-tools, .layout-status) .service-grid .entry > svg {
     top: 13px;
   }
-  #scene :is(.layout-tools, .layout-status) .service-grid .entry strong {
-    font-size: 15px;
-  }
   #scene :is(.layout-tools, .layout-status) .service-grid .entry small {
-    font-size: 13px;
     margin-top: 2px;
   }
 }
@@ -5696,12 +4953,6 @@ button {
   #scene :is(.layout-tools, .layout-status) .service-grid .entry {
     min-height: 69px;
     padding: 8px;
-  }
-  #scene :is(.layout-tools, .layout-status) .service-grid .entry strong {
-    font-size: 14px;
-  }
-  #scene :is(.layout-tools, .layout-status) .service-grid .entry small {
-    font-size: 12px;
   }
   #scene :is(.layout-tools, .layout-status) .service-grid .disc {
     width: 24px;
@@ -5755,33 +5006,17 @@ button.mini {
   opacity: 0;
 }
 
-.volume .step {
-  font-size: 22px;
-  min-width: 44px;
-}
 
 .volume .muted {
   color: var(--gold);
 }
 
-.volume .relative {
-  display: flex;
-  align-items: center;
-  justify-content: space-evenly;
-  flex: 1;
-  color: #ded8d0;
-  font-size: 13px;
-}
 
 #sheet .assignments .label strong,
 #sheet .assignments .label small {
   overflow-wrap: anywhere;
   white-space: normal;
   line-height: 1.45;
-}
-
-#sheet .assignments .label strong {
-  font-size: 14px;
 }
 
 #sheet .favForm {
@@ -5872,10 +5107,6 @@ button.mini {
   margin-top: 12px;
 }
 
-#sheet .numpad button {
-  font-size: 17px;
-}
-
 #sheet .body {
   overflow-anchor: none;
 }
@@ -5902,7 +5133,6 @@ button.mini {
     gap: 3px;
   }
   #sheet .av-actions button {
-    font-size: 14px;
     gap: 4px;
     white-space: normal;
   }
@@ -5910,14 +5140,8 @@ button.mini {
     width: 16px;
     flex: none;
   }
-  #sheet .sources button {
-    font-size: 14px;
-  }
   #sheet .remoteBtns {
     gap: 6px;
-  }
-  #sheet[data-panel="nav"] .sheetTop h2 {
-    font-size: 22px;
   }
 }
 
@@ -6048,13 +5272,10 @@ button.mini {
 /* Text identities use the same space as user-supplied artwork. */
 .service-name {
   display: block;
-  font-weight: 650;
-  font-size: clamp(11px, 3.1vw, 15px);
   letter-spacing: -0.035em;
   white-space: nowrap;
 }
 .playing .service-name {
-  font-size: 10px;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -6085,8 +5306,6 @@ button.mini {
   min-height: 43px;
   border-radius: 14px;
   background: #ffffff0d;
-  font-size: clamp(11px, 3.2vw, 14px);
-  font-weight: 550;
 }
 .atmo-tabs button.selected {
   background: #ffdc9d19;
@@ -6098,13 +5317,11 @@ button.mini {
   border-bottom: 1px solid #ffffff12;
   padding: 10px 4px;
   text-align: left;
-  font-size: 14px;
 }
 .atmo-row strong {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
-  font-weight: 530;
 }
 .atmo-row strong svg {
   margin-left: 6px;
@@ -6112,7 +5329,6 @@ button.mini {
   vertical-align: middle;
 }
 .atmo-row span {
-  font-size: 13px;
   max-width: 60%;
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -6141,14 +5357,12 @@ button.mini {
   max-height: 270px;
 }
 .atmo-chart div {
-  font-size: 11px;
   opacity: 0.75;
 }
 .atmo-chart span {
   float: right;
 }
 .sensor-details summary {
-  font-size: 14px;
   cursor: pointer;
 }
 .native-calendar {
@@ -6186,13 +5400,8 @@ button.mini {
 }
 .atmo-metrics .label small {
   color: #e7ded5;
-  font-size: 11px;
-}
-.atmo-metrics .label strong {
-  font-size: clamp(12px, 3.4vw, 16px);
 }
 #sheet .section small {
-  font-size: 11px;
   text-transform: none;
   letter-spacing: 0;
   opacity: 0.76;
@@ -6221,12 +5430,10 @@ button.mini {
   margin-top: 21px;
 }
 #sheet .body .ribbon h3 {
-  font-size: 14px;
   margin: 0;
   letter-spacing: 1.4px;
 }
 #sheet .body .ribbon .text-action {
-  font-size: 14px;
   padding: 0;
 }
 #sheet .body .ribbon + .list {
@@ -6288,9 +5495,7 @@ button.mini {
 }
 #sheet .group-label {
   text-transform: uppercase;
-  font-weight: 700;
   letter-spacing: 1.4px;
-  font-size: 14px;
 }
 #sheet .ribbon .text-action {
   white-space: nowrap;
@@ -6327,8 +5532,6 @@ button.mini {
   text-align: center;
   flex: 1;
   line-height: 32px;
-  font-weight: 550;
-  font-size: 13px;
   color: #eeece9;
   border-radius: 11px;
   letter-spacing: 0.1px;
@@ -6357,12 +5560,6 @@ button.mini {
   font-variant-numeric: tabular-nums;
 }
 .studyGraph .chartArea text {
-  font:
-    500 11.6px -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Arial,
-    sans-serif;
   letter-spacing: -0.15px;
   fill: #d9d6d3;
 }
@@ -6373,26 +5570,19 @@ button.mini {
   line-height: 19px;
   margin: 0 4px 14px;
   color: #f6f4f0;
-  font-size: 14px;
-  font-weight: 550;
   letter-spacing: -0.15px;
   white-space: nowrap;
 }
 .studyHead .muted {
   color: #c9c7c3;
-  font-size: 12px;
-  font-weight: 450;
 }
 .studyHead .coverage {
   color: #ffda93;
-  font-size: 12.5px;
-  font-weight: 450;
 }
 .studyHead .points {
   display: flex;
   gap: 14px;
   align-items: center;
-  font-size: 14px;
 }
 .studyHead .points span {
   display: flex;
@@ -6413,7 +5603,6 @@ button.mini {
   padding: 12px 0 1px;
   color: #e1ded7;
   line-height: 18px;
-  font-size: 12.5px;
 }
 .studyKey span {
   display: flex;
@@ -6452,7 +5641,6 @@ button.mini {
   gap: 3px;
 }
 #sheet[data-panel="recent"] .atmo-tabs button {
-  font-size: clamp(10px, 3vw, 14px);
   padding: 3px;
   min-width: 0;
 }
@@ -6474,13 +5662,11 @@ button.mini {
   min-height: 44px;
   padding: 5px 0;
   font-variant-numeric: tabular-nums;
-  font-size: clamp(12px, 3.4vw, 15px);
   border-top: 1px solid #ffffff12;
 }
 .metric-grid strong {
   text-align: left;
   overflow-wrap: anywhere;
-  font-weight: 530;
 }
 .metric-grid svg {
   margin-left: 4px;
@@ -6489,7 +5675,6 @@ button.mini {
 }
 .metrics-head {
   color: var(--gold);
-  font-size: 12px;
   min-height: 30px;
   border: none;
 }
@@ -6506,28 +5691,13 @@ button.mini {
 .studyGraph .studyHead .points {
   flex-wrap: wrap;
   gap: 6px;
-  font-size: 13px;
   opacity: 1;
 }
 .studyGraph .studyHead span {
   float: none;
 }
-.studyGraph .studyHead .points {
-  font-size: 12px;
-}
 .studyRange button {
   min-height: 36px;
-}
-#sheet .preference {
-  justify-content: space-between;
-  gap: 8px;
-}
-#sheet .preference select {
-  color: var(--gold);
-  background: #383838;
-  border: 0;
-  border-radius: 12px;
-  padding: 10px;
 }
 #sheet .full-title {
   overflow-wrap: anywhere;
@@ -6542,7 +5712,7 @@ button.mini {
   display: flex;
   align-items: center;
 }
-#sheet .track svg:last-child {
+#sheet .track > svg:last-child {
   margin: 0 0 0 6px;
 }
 @media (min-height: 690px) {
@@ -6601,7 +5771,7 @@ button.mini {
   line-height: normal;
   max-width: calc(100% - 64px);
 }
-#sheet .track svg:last-child {
+#sheet .track > svg:last-child {
   position: absolute;
   right: 3px;
   opacity: 0.78;
@@ -6611,14 +5781,10 @@ button.mini {
   display: grid;
   gap: 14px;
   padding: 14px 4px;
-  font-size: 15px;
 }
 #sheet .full-title .wordmark {
   width: 96px;
   max-height: 40px;
-}
-#sheet .full-title strong {
-  font-size: 21px;
 }
 
 #sheet [data-sensor]:not(:last-child) .line {
@@ -7014,7 +6180,6 @@ button.mini {
 }
 #app #sheet .logo small {
   color: inherit;
-  font-size: 11px;
 }
 #app #sheet :is(.logo, .sources button).selected {
   box-shadow: inset 0 0 0 1px #ffdc9eb0;
@@ -7080,7 +6245,6 @@ button.mini {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 13px;
 }
 #app .count:is(.door, .garage, .window),
 #app .blue {
@@ -7148,21 +6312,8 @@ button.mini {
 #app #sheet .body .devbtn::after {
   display: none;
 }
-#app #sheet .body .dragging > * {
-  opacity: 0;
-}
-#app #sheet .body .dragging::before {
-  display: block;
-  position: absolute;
-  content: "";
-  inset: calc(50% - 4px) 12px auto;
-  height: 8px;
-  width: auto;
-  background: linear-gradient(90deg, var(--gold) var(--v), #fff3 var(--v));
-  border-radius: 9px;
-}
-#app.adjusting #sheet .body .fill:not(.dragging) {
-  opacity: 0.45;
+#app.adjusting #sheet .body .fill:not(.adjusting) {
+  opacity: 0.55;
 }
 #app .unavailable {
   opacity: 0.55;
@@ -7185,7 +6336,6 @@ button.mini {
   cursor: pointer;
   padding: 12px 2px;
   color: var(--ink);
-  font-weight: 600;
 }
 #app #head {
   width: var(--pageW);
@@ -7293,7 +6443,6 @@ button.mini {
 }
 #app .studio-form label,
 #app .date-pair label {
-  font-size: 14px;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -7302,7 +6451,6 @@ button.mini {
   color: #fff;
 }
 #app .studio-form p {
-  font-size: 14px;
   line-height: 1.4;
   color: #e2deda;
 }
@@ -7336,7 +6484,6 @@ button.mini {
 #app #sheet .studio-primary {
   background: var(--gold);
   color: #231a15;
-  font-weight: 700;
 }
 #app .studio-preview {
   background: #ffffff12;
@@ -7415,29 +6562,6 @@ button.mini {
 }
 #app.short #sheet .av-actions button {
   flex: 1;
-}
-.day-timeline {
-  margin: 12px;
-  border-inline-start: 1px solid #ffffff47;
-  padding-inline-start: 14px;
-}
-.day-timeline time {
-  display: block;
-  font-weight: 600;
-}
-.day-timeline [data-sensor] {
-  position: relative;
-  margin-bottom: 14px;
-}
-.day-timeline [data-sensor]::before {
-  position: absolute;
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #cdcad0;
-  left: -18px;
-  top: 7px;
 }
 #app #sheet [data-sensor] :is(small, strong) {
   height: auto;
@@ -7566,12 +6690,10 @@ button.mini {
 }
 #app #scene .primary .roomline {
   color: var(--secondary);
-  font-weight: 400;
 }
 #app #scene .primary .readings {
   /* The entire rectangular Climate hit area belongs to the readings. */
   border-radius: 0;
-  font-weight: 400;
 }
 #app #scene button.playing {
   padding: 6px 4px;
@@ -7598,7 +6720,6 @@ button.mini {
 #app #scene .ent-title small {
   color: var(--secondary);
   margin-top: 4px;
-  font-weight: 400;
 }
 #app #scene .playing > svg {
   color: #ede6df;
@@ -7653,7 +6774,6 @@ button.mini {
   align-items: center;
   margin: 0;
   line-height: 1.15;
-  font-weight: 400;
   color: var(--secondary);
   text-shadow: var(--shadow);
 }
@@ -7779,7 +6899,6 @@ button.mini {
   box-shadow: none;
   letter-spacing: -0.018em;
   color: var(--gold);
-  font-weight: 700;
   margin: 0;
   border-radius: 12px;
 }
@@ -7832,7 +6951,6 @@ button.mini {
 }
 #app #scene .nearby .near span:last-child {
   width: 100%;
-  font-weight: 400;
   line-height: 1.14;
   min-height: 2.28em;
 }
@@ -7850,7 +6968,6 @@ button.mini {
 #app #dock button {
   position: relative;
   gap: 3px;
-  font-weight: 400;
   color: #eee9e3;
   letter-spacing: -0.027em;
 }
@@ -7859,7 +6976,6 @@ button.mini {
 }
 #app #dock button.chosen {
   color: var(--gold);
-  font-weight: 700;
 }
 #app #dock button.chosen::before {
   content: "";
@@ -7992,7 +7108,7 @@ button.mini {
   box-shadow: var(--lit-edge);
   background: linear-gradient(115deg, #cd883c3b, #d8893515);
 }
-#app #sheet .body .engaged:not(.dragging)::before {
+#app #sheet .body .engaged:not(.adjusting)::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -8027,12 +7143,8 @@ button.mini {
   align-self: center;
   letter-spacing: -0.018em;
   text-transform: none;
-  font-weight: 400;
   color: #d5cfca;
   line-height: 1.3;
-}
-#app #sheet .body .devbtn .state-label {
-  font-size: 13px;
 }
 #app #sheet .body .ribbon .text-action,
 #app #sheet .body .enabled .state-label {
@@ -8083,8 +7195,6 @@ button.mini {
   color: var(--secondary);
 }
 #app #sheet .body .stream .logo {
-  font-weight: 700;
-  font-size: 15px;
   line-height: 1.16;
   min-height: 48px;
   padding: 6px 4px;
@@ -8092,7 +7202,6 @@ button.mini {
   border-radius: 15px;
 }
 #app #sheet .body .stream .logo small {
-  font-weight: 400;
   color: inherit;
   opacity: 0.9;
 }
@@ -8288,7 +7397,6 @@ button.mini {
 #app #scene .note .label small {
   color: var(--secondary);
   margin-top: 4px;
-  font-weight: 400;
 }
 #app #sheet .body .line .disc:not(.gold, .blue, .peach) {
   background: none;
@@ -8399,7 +7507,6 @@ button.mini {
 #app #sheet > .av-controls .av-actions button {
   flex: 1 1 0;
   min-height: 46px;
-  font-weight: 600;
 }
 #app #sheet .body .watch-options,
 #app #sheet .body .app-caption {
@@ -8408,8 +7515,6 @@ button.mini {
   justify-content: space-between;
   min-height: 44px;
   gap: 7px;
-  font-size: 12.5px;
-  font-weight: 700;
   color: #eee6db;
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -8426,18 +7531,14 @@ button.mini {
 }
 #app #sheet .body .app-caption h3 {
   margin: 0 auto 0 0;
-  font-size: inherit;
   letter-spacing: inherit;
 }
 #app #sheet .body .app-caption span {
-  font-size: 13px;
-  font-weight: 400;
   letter-spacing: -0.02em;
   text-transform: none;
 }
 #app #sheet .body .app-caption button {
   color: var(--gold);
-  font-size: 14px;
   letter-spacing: -0.02em;
   min-height: 44px;
   padding: 0 2px;
@@ -8548,7 +7649,6 @@ button.mini {
 #app #sheet .body > .ribbon .group-label {
   text-transform: none;
   letter-spacing: -0.021em;
-  font-size: 16px;
 }
 #app #sheet .body .ribbon + .zone-row {
   margin-top: 20px;
@@ -8564,9 +7664,6 @@ button.mini {
 }
 #app #scene .quick.light .details {
   touch-action: manipulation;
-}
-#app #scene .ent-title .label small {
-  font-weight: 400;
 }
 #app #scene .entry .disc.blue,
 #app #scene .entry .disc.peach,
@@ -8953,7 +8050,6 @@ button.mini {
   flex-shrink: 0;
   min-height: 16px;
   margin: 0;
-  font-size: 12px;
 }
 #app #sheet[data-panel="pick"] .body .stream .logo.branded.tablo small {
   color: #143459;
@@ -9010,10 +8106,6 @@ button.mini {
   border-radius: 14px;
   color: var(--gold);
 }
-#app #sheet > .av-controls .volume .relative {
-  gap: var(--av-gap);
-  justify-content: space-between;
-}
 #app #sheet > .av-controls .volume button svg {
   width: 22px;
   height: 22px;
@@ -9022,9 +8114,7 @@ button.mini {
   min-width: 49px;
   flex: none;
   text-align: right;
-  font-size: 15px;
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
   color: var(--ink);
 }
 #app #sheet > .av-controls .volume.is-muted :is(output, button) {
@@ -9044,6 +8134,18 @@ button.mini {
   margin: 0;
   padding: 0;
   touch-action: pan-y;
+}
+/* Step-only hardware has no absolute position. Fill only the distance
+   from the center and reserve the longest readout so a drag cannot shift it. */
+#app #sheet .av-controls .volume input.volume-steps {
+  --track: linear-gradient(to right,
+    #ffffff40 0 min(50%, var(--pct)),
+    var(--gold) min(50%, var(--pct)) max(50%, var(--pct)),
+    #ffffff40 max(50%, var(--pct)) 100%);
+}
+#app #sheet > .av-controls .volume .volume-steps + output {
+  min-width: 5.2em;
+  white-space: nowrap;
 }
 #app #sheet .av-controls .volume input::-webkit-slider-runnable-track {
   background: var(--track);
@@ -9122,6 +8224,11 @@ button.mini {
   #app.short #sheet[data-panel="remote"] > .av-controls .av-actions {
     flex: 0 0 160px;
   }
+  /* A signed step count takes more room than a percentage. Only the
+     single Off button shares this row in a short landscape Remote. */
+  #app.short #sheet[data-panel="remote"] > .av-controls:has(.volume-steps) .av-actions {
+    flex-basis: 80px;
+  }
 }
 /* Equipment and app routes are individual actions, distinct from read-only status. */
 #app #sheet:is([data-panel="sources"], [data-panel="via"]) .body .lines:has(> button.line) {
@@ -9145,15 +8252,6 @@ button.mini {
 #app #sheet:is([data-panel="sources"], [data-panel="via"]) .body button.line .disc {
   flex: 0 0 32px;
   margin: 0;
-}
-#app #sheet[data-panel="sources"] .body label.preference {
-  gap: 10px;
-  padding: 4px 2px;
-  flex-wrap: wrap;
-}
-#app #sheet[data-panel="sources"] .body #hapticChoice {
-  min-height: 44px;
-  max-width: 100%;
 }
 #app #sheet:is([data-panel="keyboard"], [data-panel="remote"]) .body .finder input {
   min-height: 44px;
@@ -9285,7 +8383,6 @@ button.mini {
 #app #scene .directory .room-grid .room-card .room-label small {
   display: block;
   white-space: normal;
-  font-size: 12px;
 }
 #app #scene .directory .room-grid .room-card.oversize {
   grid-column: 1 / -1;
@@ -9523,7 +8620,6 @@ button.mini {
 }
 #app #sheet .body .room-readings .quick-values small {
   color: var(--secondary);
-  font-size: 13px;
 }
 #app #sheet .body .room-readings > svg {
   color: var(--gold);
@@ -9600,7 +8696,6 @@ button.mini {
   margin-left: auto;
   text-align: right;
   color: var(--tint);
-  font-weight: 400;
   flex: none;
 }
 #app #sheet[data-panel="active"] .body .activity-category summary strong {
@@ -9625,36 +8720,6 @@ button.mini {
   #app #sheet .body .zone-row .ribbon .group-label {
     letter-spacing: 0.055em;
   }
-}
-/* On short single-column windows one scroll surface carries the directory
-   from heading to last room. There is never a clipped second scrollport. */
-#app.short:is([data-size="compact"], [data-size="phone"], [data-size="medium"])
-  #scene
-  .overview
-  .content,
-#app.short:is([data-size="compact"], [data-size="phone"], [data-size="medium"])
-  #scene
-  .overview
-  .directory,
-#app.short:is([data-size="compact"], [data-size="phone"], [data-size="medium"])
-  #scene
-  .overview
-  .directory
-  .results {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  max-height: none;
-  flex: 0 0 auto;
-  overflow: visible;
-  height: auto;
-}
-#app.short:is([data-size="compact"], [data-size="phone"], [data-size="medium"])
-  #scene
-  .overview
-  .directory
-  .results {
-  display: block;
 }
 #app #sheet[data-panel="active"] .body > details.activity-category {
   padding: 0;
@@ -9759,7 +8824,6 @@ button.mini {
   display: flex;
   flex-wrap: wrap;
   align-content: end;
-  font-size: 13px;
   font-variant-numeric: tabular-nums;
   /* Each column has a 17px icon, a digit and two gaps of 1px and 3px. */
   width: min(100%, calc((21px + 1ch) * var(--cols)));
@@ -9805,8 +8869,6 @@ button.mini {
   height: auto;
   padding: 7px 9px;
   margin: 0;
-  font-weight: 550;
-  font-size: clamp(12px, 3.2vw, 14px);
   letter-spacing: 0;
   line-height: 1.22;
   text-align: center;
@@ -9839,7 +8901,6 @@ button.mini {
 #app #sheet .body .chart-rooms > button {
   flex: 1 0 57px;
   padding-inline: 4px;
-  font-size: clamp(12px, 3vw, 13px);
 }
 #app[data-size="compact"] #sheet[data-panel="recent"] > .atmo-tabs {
   padding-inline: 15px;
@@ -9873,7 +8934,6 @@ button.mini {
 #app #sheet .body .studyRange + p.help {
   text-align: center;
   font-variant-numeric: tabular-nums;
-  font-size: 13px;
   color: var(--secondary);
   padding: 0 4px;
   margin: 0 0 12px;
@@ -9910,7 +8970,6 @@ button.mini {
   gap: 8px;
   min-height: 44px;
   padding: 6px 0;
-  font-size: 17px;
   list-style: none;
 }
 #app #sheet .metric-floor summary::-webkit-details-marker {
@@ -9964,7 +9023,6 @@ button.mini {
   box-shadow: none;
   min-height: 20px;
   padding-block: 0;
-  font-size: 12px;
 }
 #app #sheet .body .lines:has(> .atmo-row) {
   display: grid;
@@ -10006,9 +9064,6 @@ button.mini {
   text-overflow: clip;
   overflow-wrap: anywhere;
   line-height: 1.25;
-}
-#app #sheet .body .atmo-metrics .label strong {
-  font-size: clamp(13px, 3.45vw, 16px);
 }
 #app #sheet .body .sensor-details {
   margin: 12px 0;
@@ -10056,21 +9111,6 @@ button.mini {
 }
 #app #sheet[data-panel="recent"] .body > .section:first-child {
   margin-top: 4px;
-}
-#app #sheet .body .day-timeline {
-  margin-block: 14px 20px;
-}
-#app #sheet .day-timeline [data-sensor] {
-  margin-bottom: 16px;
-}
-#app #sheet .day-timeline .line {
-  height: auto;
-  min-height: 48px;
-  padding-block: 6px;
-  margin-top: 4px;
-}
-#app #sheet .day-timeline details {
-  padding-block: 0;
 }
 /* Home Studio remains read-only through preview. Independent choices keep
    the same target sizes when sections expand and labels wrap. */
@@ -10221,7 +9261,6 @@ button.mini {
 #app #sheet .body .studio-name h3 {
   margin: 0;
   line-height: 1.2;
-  font-size: 1.3em;
 }
 #app #sheet .body .studio-name svg,
 #app #sheet .body .studio-tile svg {
@@ -10283,10 +9322,8 @@ button.mini {
 #app #sheet .body .studio-form p[role="status"] {
   color: var(--gold);
 }
-/* V1 and 12E. The two embedded Inter faces share the existing responsive sizes. */
+/* Shared V1 icons. */
 #app {
-  --type-bold: 700;
-  --type-regular: 400;
   --icon-primary: 24px;
   --icon-action: 22px;
   --icon-supporting: 18px;
@@ -10300,22 +9337,6 @@ button.mini {
   --device-off: #cfccca;
   --device-on: #ffcd7025;
   --room-symbol: #fffcf7;
-}
-#app #head :is(.brand, .weather),
-#app #scene .hero h1,
-#app #scene .hero .playing .label strong,
-#app #scene .quick .big strong,
-#app #scene .ent-title .label strong,
-#app #scene .room-grid .room-card strong,
-#app #scene .nearby h3,
-#app #sheet .sheetTop h2,
-#app #sheet .body :is(.devbtn .label strong, .group-label, h3) {
-  font-weight: var(--type-bold);
-}
-#app #scene .primary .hero :is(.roomline, .readings),
-#app #scene :is(.quick .big, .ent-title, .hero .playing) small,
-#app #scene .nearby .near span:last-child {
-  font-weight: var(--type-regular);
 }
 #app #head .brand {
   letter-spacing: 0.2em;
@@ -10482,7 +9503,6 @@ button.mini {
   line-height: 1.2;
 }
 #app #scene .quick .big .quick-text small {
-  font-size: 15px;
   letter-spacing: -0.01em;
   color: var(--secondary);
 }
@@ -10827,7 +9847,6 @@ button.mini {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 14px;
   line-height: 1.2;
   color: var(--tint);
 }
@@ -10843,11 +9862,9 @@ button.mini {
 }
 /* Binary siblings need the same visual de-emphasis as adjacent dimmers. */
 #app.adjusting #sheet .body :is(.device.row:not(.fill), .room-trigger, .active-heading, .moods) {
-  opacity: 0.45;
+  opacity: 0.55;
 }
 #app #sheet[data-panel="destination"] .body .room-children .ribbon .group-label {
-  font-size: 16px;
-  font-weight: 700;
   letter-spacing: -0.022em;
   text-transform: none;
 }
@@ -10865,7 +9882,6 @@ button.mini {
 }
 #app #sheet .sheetTop .av-heading small {
   display: block;
-  font-size: 14.5px;
   margin-top: 3px;
   color: #f7f1e7d9;
   line-height: 1.3;
@@ -10873,8 +9889,6 @@ button.mini {
 }
 #app #sheet[data-panel="pick"] .body .sources button {
   min-height: 48px;
-  font-size: clamp(15.4px, 4.5vw, 17.5px);
-  font-weight: 690;
   line-height: 1.15;
   letter-spacing: -0.03em;
   border-radius: 14px;
@@ -10908,7 +9922,6 @@ button.mini {
 }
 #app #sheet[data-panel="pick"] .body .app-caption :is(span, button) {
   margin: 0;
-  font-size: 14px;
 }
 #app #sheet[data-panel="pick"] .body .app-caption button {
   padding: 0 4px;
@@ -10944,9 +9957,7 @@ button.mini {
   border-radius: 14px;
   box-shadow: inset 0 0 0 1px #ffffff12;
   overflow: hidden;
-  font-size: clamp(12.7px, 4.04vw, 15.8px);
   line-height: 1.15;
-  font-weight: 670;
   letter-spacing: -0.03em;
   text-wrap: balance;
   overflow-wrap: break-word;
@@ -10963,15 +9974,11 @@ button.mini {
 #app #sheet[data-panel="pick"] .body .stream button.logo.branded.tablo small {
   color: #e5dfd6;
   line-height: 15px;
-  font-size: 12px;
   letter-spacing: -0.3px;
-  font-weight: 500;
   min-height: 15px;
 }
 #app #sheet[data-panel="pick"] > .av-controls .av-actions button {
   min-height: 48px;
-  font-size: clamp(13.5px, 3.98vw, 15.5px);
-  font-weight: 600;
 }
 /* Playback occupies two fixed lines. Keep a stable, left-aligned action
    above the single dotted gesture surface, with four equal transport keys. */
@@ -10993,8 +10000,6 @@ button.mini {
   flex: 1;
   text-align: left;
   text-wrap: pretty;
-  font-size: 15.8px;
-  font-weight: 570;
   line-height: 1.24;
   color: #fffaf4;
   min-width: 0;
@@ -11044,13 +10049,10 @@ button.mini {
   overflow-wrap: break-word;
 }
 #app #sheet[data-panel="sources"] .device-head strong {
-  font-weight: 670;
-  font-size: 17px;
   letter-spacing: -0.55px;
 }
 #app #sheet[data-panel="sources"] .device-head small {
   display: block;
-  font-size: 13.6px;
   letter-spacing: -0.2px;
   margin-top: 4px;
   color: #d6d0cc;
@@ -11061,8 +10063,6 @@ button.mini {
   min-height: 49px;
   color: var(--gold);
   padding: 0;
-  font-size: 15px;
-  font-weight: 580;
   align-items: center;
   justify-content: center;
   gap: 5px;
@@ -11093,7 +10093,6 @@ button.mini {
   grid-template-columns: minmax(0, 1fr);
 }
 #app #sheet .av-review .help {
-  font-size: 16px;
   margin: 0 0 6px;
   padding-inline: 2px;
 }
@@ -11125,19 +10124,15 @@ button.mini {
   gap: 5px;
   margin-top: 4px;
   color: #e6dfda;
-  font-size: 13.5px;
 }
 #app #sheet .av-review button.task {
   min-height: 51px;
   margin: 0;
-  font-size: 16px;
-  font-weight: 620;
   border-radius: 15px;
 }
 #app #sheet .av-review button.av-approve {
   color: #241e15;
   background: var(--gold);
-  font-weight: 700;
 }
 @media (min-height: 730px) {
   #app #sheet[data-panel="remote"] .body .remoteBtns button {
@@ -11161,9 +10156,6 @@ button.mini {
     width: 32px;
     height: 32px;
   }
-  #app #sheet[data-panel="sources"] .equipment-item button {
-    font-size: 14px;
-  }
   #app #sheet[data-panel="sources"] .device-actions button {
     flex-direction: column;
     min-height: 55px;
@@ -11172,7 +10164,6 @@ button.mini {
 @media (max-height: 625px) {
   #app #sheet .sheetTop .av-heading small {
     margin-top: 1px;
-    font-size: 13px;
   }
 }
 
@@ -11185,16 +10176,9 @@ button.mini {
 #app #sheet[data-panel="remote"] .body .track {
   justify-content: flex-start;
 }
-/* Keep the title intact while scaling the available text area locally.
-   Measure the sheet between its back and close buttons, including on fold covers. */
+/* Allow the Entertainment title to wrap between visible actions. */
 #app #scene .ent.on .ent-title {
   min-width: min-content;
-}
-#app #sheet[data-panel="pick"] .sheetTop:has([data-a="back"]) {
-  container-type: inline-size;
-}
-#app #sheet[data-panel="pick"] .sheetTop:has([data-a="back"]) .av-heading h2 {
-  font-size: clamp(21px, calc((100cqi - 106px) * 0.125), var(--menu-title-size));
 }
 #app #sheet[data-panel="pick"] .body .stream button.logo:not(.branded) {
   container-type: inline-size;
@@ -11202,7 +10186,6 @@ button.mini {
 #app #sheet[data-panel="pick"] .body .stream button.logo:not(.branded) .app-mark {
   padding: 0;
   letter-spacing: -0.039em;
-  font-size: clamp(12px, 14.45cqi, 15.8px);
 }
 /* Security B3. The six overview shortcuts keep the 3 x 2 arrangement at 390px. */
 #app :is(#scene .layout-status .content, #veil .companion) .service-grid.security-grid {
@@ -11256,12 +10239,10 @@ button.mini {
   overflow: visible;
 }
 #app :is(#scene .layout-status, #veil .companion) .security-grid .entry .label strong {
-  font-size: 14.6px;
   letter-spacing: -0.53px;
   margin-top: 4px;
 }
 #app :is(#scene .layout-status, #veil .companion) .security-grid .entry .label small {
-  font-size: 13px;
   margin-top: 3px;
 }
 #app #scene .layout-status .recent-entry {
@@ -11297,13 +10278,11 @@ button.mini {
 }
 #app #sheet[data-panel="security"] .body .sensor-table :is(.sensor-head, .sensor-record) {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(59px, 18vw, 79px) clamp(60px, 18vw, 79px);
   align-items: center;
   text-align: end;
   gap: 6px;
   min-height: 50px;
   line-height: 1.3;
-  font-size: 13.3px;
   letter-spacing: -0.16px;
   padding-block: 8px;
   overflow-wrap: anywhere;
@@ -11311,7 +10290,6 @@ button.mini {
 #app #sheet[data-panel="security"] .body .sensor-table .sensor-head {
   min-height: 32px;
   color: #d6d0cb;
-  font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.75px;
 }
@@ -11335,12 +10313,7 @@ button.mini {
   display: grid;
   place-items: center;
 }
-#app #sheet[data-panel="security"] .sensor-name .label strong {
-  font-size: 14px;
-  font-weight: 610;
-}
 #app #sheet[data-panel="security"] .sensor-name .label small {
-  font-size: 13px;
   color: #ded9d6;
 }
 #app #sheet[data-panel="security"] .unknown-time {
@@ -11360,51 +10333,198 @@ button.mini {
 #app #sheet[data-panel="security"] .body details[open] .sensor-table {
   margin-block: 8px 2px;
 }
-/* H4. Each day owns its own guide. The first column carries time or the span. */
+/* The two date columns share the intrinsic width of their headings.
+   Long values can wrap without moving a column or splitting a heading. */
+#app #sheet[data-panel="security"] .body .sensor-table {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(max-content, 25%) minmax(max-content, 31%);
+  column-gap: 8px;
+  container: contacts / inline-size;
+}
+#app #sheet[data-panel="security"] .body .sensor-table :is(.sensor-head, .sensor-record) {
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  column-gap: inherit;
+}
+#app #sheet[data-panel="security"] .body .sensor-table .sensor-head span {
+  white-space: nowrap;
+}
+#app #sheet[data-panel="security"] .body .sensor-table .sensor-record > :is(.duration, time) {
+  min-width: 0;
+  width: 100%;
+  contain: inline-size;
+  text-wrap: balance;
+}
+#app #sheet[data-panel="security"] .body .sensor-name .label :is(strong, small) {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.28;
+}
+@container contacts (width < 18.5rem) {
+  #app #sheet[data-panel="security"] .body .sensor-table .sensor-head {
+    letter-spacing: 0.025em;
+  }
+  #app #sheet[data-panel="security"] .body .sensor-table .sensor-name .disc {
+    display: none;
+  }
+}
+@container contacts (width < 14rem) {
+  #app #sheet[data-panel="security"] .body .sensor-table .sensor-head {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  #app #sheet[data-panel="security"] .body .sensor-table :is(.sensor-head, .sensor-record) {
+    grid-template-columns: 46% minmax(0,1fr);
+  }
+  #app #sheet[data-panel="security"] .body .sensor-table .sensor-head span:first-child {
+    display: none;
+  }
+  #app #sheet[data-panel="security"] .body .sensor-record .sensor-name {
+    grid-column: 1 / -1;
+  }
+  #app #sheet[data-panel="security"] .body .sensor-table .sensor-record > .duration {
+    grid-column-start: 1;
+  }
+}
+#app #sheet[data-panel="security"] {
+  container: security-sheet / inline-size;
+}
+@container security-sheet (width < 16rem) {
+  #app #sheet[data-panel="security"] .sheetTop h2 {
+    font-size: min(var(--type-menu), 9cqi);
+  }
+}
+/* H4. One guide per day. An expanded group keeps its place on the line. */
+#app #sheet[data-panel="recent"] > .atmo-tabs.recent-tabs {
+  display: grid;
+  grid-template-columns: minmax(44px,.71fr) 1fr 1.45fr .92fr;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding-inline: 15px;
+}
+#app #sheet[data-panel="recent"] > .recent-tabs:not(:has(button:nth-child(4))) {
+  grid-template-columns: repeat(3,1fr);
+}
+#app #sheet[data-panel="recent"] > .atmo-tabs.recent-tabs > button {
+  min-width: 44px;
+  padding: 5px 2px;
+  position: relative;
+  isolation: isolate;
+  color: inherit;
+  background: transparent;
+  border-radius: 26px;
+  box-shadow: none;
+  font-weight: var(--type-regular);
+  letter-spacing: -.015em;
+}
+#app #sheet[data-panel="recent"] > .recent-tabs > button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 3px 0;
+  border-radius: inherit;
+  background: #ffffff08;
+  border: 1px solid #ffffff22;
+}
+#app #sheet[data-panel="recent"] > .atmo-tabs.recent-tabs > .selected {
+  color: #2e2314;
+  font-weight: var(--type-bold);
+}
+#app #sheet[data-panel="recent"] .recent-tabs .selected::before {
+  background: var(--gold);
+}
+#app #sheet[data-panel="recent"] .recent-tabs [data-a="recent:access"].selected::before {
+  background: #9dcfff;
+}
+#app #sheet[data-panel="recent"] .recent-tabs [data-a="recent:safety"].selected::before {
+  background: #ff9b8e;
+}
+#app #sheet[data-panel="recent"] {
+  container: activity / inline-size;
+}
+@container activity (width < 19.75rem) {
+  #app #sheet[data-panel="recent"] > .atmo-tabs.recent-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #app #sheet[data-panel="recent"] .sheetTop .av-heading h2 {
+    overflow-wrap: anywhere;
+  }
+}
+#app #sheet[data-panel="recent"] .body {
+  overflow-anchor: none;
+}
 #app #sheet[data-panel="recent"] .body .day-timeline {
-  --time-width: clamp(64px, 18vw, 82px);
-  margin: 6px 0 20px;
-  border: 0;
-  padding: 0;
+  --time-width: 4.7rem;
+  --trail-gap: 11px;
+  --axis: calc(var(--time-width) + var(--trail-gap) + 15px);
+  margin: 6px 0 18px;
   position: relative;
 }
 #app #sheet[data-panel="recent"] .body .day-timeline::before {
   position: absolute;
   content: "";
-  left: calc(var(--time-width) + 23px);
-  top: 27px;
-  bottom: 27px;
+  left: var(--axis);
+  top: 25px;
+  bottom: 25px;
   width: 1px;
-  background: #ffffff36;
+  background: #ffffff27;
+}
+/* If the last event opens, end at its summary, above the detail list. */
+#app #sheet[data-panel="recent"] .body .day-timeline:has(> details[open]:last-child)::before {
+  content: none;
+}
+#app #sheet[data-panel="recent"] .day-timeline > details {
+  position: relative;
+}
+#app #sheet[data-panel="recent"] .day-timeline:has(> details[open]:last-child) > :not(:last-child)::before,
+#app #sheet[data-panel="recent"] .day-timeline > details[open]:last-child:not(:first-child) summary::before {
+  content: "";
+  position: absolute;
+  left: var(--axis);
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #ffffff27;
+}
+#app #sheet[data-panel="recent"] .day-timeline:has(> details[open]:last-child) > :first-child::before {
+  top: 25px;
+}
+#app #sheet[data-panel="recent"] .day-timeline > details[open]:last-child summary::before {
+  bottom: 50%;
 }
 #app #sheet[data-panel="recent"] .body .day-timeline [data-sensor] {
   display: grid;
   grid-template-columns: var(--time-width) minmax(0, 1fr);
-  gap: 0 8px;
+  gap: 0 var(--trail-gap);
   padding: 0;
-  margin-block: 0;
-  min-height: 54px;
+  margin: 0;
+  min-height: 50px;
   align-items: center;
-}
-#app #sheet[data-panel="recent"] .body .day-timeline [data-sensor]::before {
-  display: none;
+  position: relative;
 }
 #app #sheet[data-panel="recent"] .body .day-timeline time {
-  text-align: right;
-  font-size: 12.5px;
-  line-height: 1.27;
-  font-weight: 520;
+  display: block;
+  text-align: end;
+  line-height: 1.3;
+  font-weight: var(--type-regular);
+  font-size: var(--type-section);
   font-variant-numeric: tabular-nums;
-  color: #ded8d3;
+  color: #ebe4dc;
   overflow-wrap: anywhere;
+}
+#app #sheet[data-panel="recent"] .day-timeline time span {
+  display: block;
 }
 #app #sheet[data-panel="recent"] .body .day-timeline .line {
   display: flex;
+  align-items: center;
   border: 0;
   box-shadow: none;
-  padding: 6px 0;
-  gap: 10px;
-  min-height: 54px;
+  background: none;
+  padding: 5px 0;
+  gap: var(--trail-gap);
+  min-height: 50px;
   margin: 0;
 }
 #app #sheet[data-panel="recent"] .body .day-timeline .line .disc {
@@ -11413,30 +10533,92 @@ button.mini {
   flex: 0 0 31px;
   display: grid;
   place-items: center;
-  background: #333136;
+  background: color-mix(in srgb, currentColor 12%, #2c2c30);
   border-radius: 50%;
   position: relative;
-  box-shadow: 0 0 0 3px #242326;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb,currentColor 16%,transparent);
 }
-#app #sheet[data-panel="recent"] .body .day-timeline .line .label strong {
-  font-size: 14px;
-  line-height: 1.25;
+#app #sheet[data-panel="recent"] .day-timeline .line .disc.muted {
+  color: #cac6c1;
 }
-#app #sheet[data-panel="recent"] .body .day-timeline .line .label small {
-  font-size: 13px;
-  line-height: 1.3;
+#app #sheet[data-panel="recent"] .day-timeline .line .disc.gold {
+  color: var(--gold);
 }
-#app #sheet[data-panel="recent"] .body .day-timeline details {
-  margin: 0 0 8px 41px;
-  grid-column: 2;
+#app #sheet[data-panel="recent"] .day-timeline .line .disc.blue,
+#app #sheet[data-panel="recent"] .day-timeline summary .label small,
+#app #sheet[data-panel="recent"] .day-timeline summary .line > svg {
+  color: #9dcfff;
+}
+#app #sheet[data-panel="recent"] .day-timeline .line .disc.peach,
+#app #sheet[data-panel="recent"] .day-timeline .disc.peach + .label small {
+  color: #ff9b8e;
+}
+#app #sheet[data-panel="recent"] .day-timeline .line .label {
+  flex: 1;
+  min-width: 0;
+  text-align: start;
+  gap: 1px;
+}
+#app #sheet[data-panel="recent"] .day-timeline .line .label :is(strong,small) {
+  display: block;
+  margin: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.24;
+  letter-spacing: -.015em;
+}
+#app #sheet[data-panel="recent"] .day-timeline details {
+  margin: 0;
+  padding: 0;
   border: 0;
   background: none;
 }
-#app #sheet[data-panel="recent"] .body .day-timeline details div {
-  padding: 4px 0;
-  font-size: 13px;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
+#app #sheet[data-panel="recent"] .body .day-timeline details[open]::details-content {
+  background: none;
+  padding: 0;
+}
+#app #sheet[data-panel="recent"] .day-timeline summary {
+  list-style: none;
+}
+#app #sheet[data-panel="recent"] .day-timeline summary::-webkit-details-marker {
+  display: none;
+}
+#app #sheet[data-panel="recent"] .day-timeline summary:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+  border-radius: 9px;
+}
+#app #sheet[data-panel="recent"] .day-timeline details[open] .line > svg {
+  transform: rotate(90deg);
+}
+#app #sheet[data-panel="recent"] .day-timeline .trail-detail {
+  margin: 4px 0 5px calc(var(--axis) + 18px);
+  padding-inline: 10px;
+  background: #ffffff0a;
+  border-radius: 13px;
+}
+#app #sheet[data-panel="recent"] .day-timeline .trail-detail > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  font-size: var(--type-support);
+  line-height: 1.3;
+  min-height: 42px;
+  padding-block: 6px;
+}
+#app #sheet[data-panel="recent"] .day-timeline .trail-detail time {
+  flex: none;
+}
+@container activity (width < 21rem) {
+  #app #sheet[data-panel="recent"] .body .day-timeline {
+    --time-width: 4.2rem;
+    --trail-gap: 7px;
+  }
+  #app #sheet[data-panel="recent"] .day-timeline .trail-detail > div {
+    align-items: start;
+    flex-direction: column;
+    gap: 2px;
+  }
 }
 /* A1. Separate floor groupings, continuous columns and subtle hairlines between rows. */
 #app #sheet[data-panel="atmosphere"] .body .metric-floor .metric-list {
@@ -11451,15 +10633,9 @@ button.mini {
   position: relative;
   padding: 5px 0;
   grid-template-columns: minmax(0, 1fr) repeat(var(--cols), clamp(42px, 13vw, 64px));
-  font-size: 14px;
   letter-spacing: -0.2px;
-  font-weight: 480;
-}
-#app #sheet[data-panel="atmosphere"] .body .metric-floor .metric-grid strong {
-  font-weight: 590;
 }
 #app #sheet[data-panel="atmosphere"] .body .metric-floor .metrics-head {
-  font-size: 11.5px;
   color: #dad1cb;
   letter-spacing: 0.3px;
 }
@@ -11477,12 +10653,6 @@ button.mini {
 }
 #app #sheet[data-panel="atmosphere"] .body .metric-floor .floor-compare {
   color: var(--gold);
-}
-#app[data-size="compact"] #sheet[data-panel="atmosphere"] .body .metric-floor .metric-grid {
-  font-size: 13px;
-}
-#app[data-size="compact"] #sheet[data-panel="atmosphere"] .body .metric-floor .metrics-head {
-  font-size: 11px;
 }
 /* A4. Current conditions are the disclosure. The forecast remains independent. */
 #app #sheet[data-panel="weather"] .body details[data-run="conditions"] {
@@ -11527,19 +10697,13 @@ button.mini {
 #app #sheet[data-panel="weather"] .body .wx-now > div + div {
   text-align: end;
 }
-#app #sheet[data-panel="weather"] .body .wx-now .wx-temp {
-  font-size: clamp(40px, 13vw, 62px);
-}
 #app #sheet[data-panel="weather"] .body .wx-now :is(small, .wx-range) {
-  font-weight: 450;
-  font-size: 14px;
   line-height: 1.25;
 }
 #app #sheet[data-panel="weather"] .body details[data-run="conditions"][open] .lines {
   margin-top: 12px;
 }
 #app #sheet[data-panel="atmosphere"] .body .metric-floor .metric-grid strong {
-  font-size: inherit;
   line-height: 1.25;
 }
 #app #sheet[data-panel="atmosphere"] .body .metric-floor .metric-grid strong svg {
@@ -11623,7 +10787,6 @@ button.mini {
   min-width: 0;
 }
 #app #scene .layout-tools .app-group .entry strong {
-  font-size: 1.08125rem;
   letter-spacing: -0.0335em;
   white-space: normal;
   text-align: left;
@@ -11637,7 +10800,6 @@ button.mini {
   padding: 10px 15px;
   min-height: 58px;
   gap: 13px;
-  font-size: 1.05rem;
   letter-spacing: -0.03em;
 }
 #app #scene .layout-tools .backstage > svg:first-child {
@@ -11758,5 +10920,1842 @@ button.mini {
     margin: 0;
     justify-content: flex-start;
     text-align: left;
+  }
+}
+/* V1 · Balanced. The reference viewport is 390 × 844 with a 16px root.
+   Sizes follow one hierarchy, including in secondary screens and dialogs.
+   Keep the root size under the browser's control for accessible scaling. */
+#app {
+  --type-scene: 2.4375rem;
+  --type-menu: 1.9375rem;
+  --type-weather: 1.625rem;
+  --type-primary: 1.0625rem;
+  --type-support: 0.875rem;
+  --type-dock: 0.8125rem;
+  --type-section: 0.78125rem;
+  --type-regular: 400;
+  --type-bold: 700;
+  font-size: var(--type-primary);
+  font-weight: var(--type-regular);
+  font-synthesis: none;
+}
+/* Use the study's common scene-title scale at phone and tablet widths. */
+@media (max-width: 389px) {
+  #app {
+    --type-scene: 2.25rem;
+  }
+}
+@media (min-width: 430px) {
+  #app {
+    --type-scene: 2.6875rem;
+  }
+}
+@media (min-width: 760px) and (min-height: 760px) {
+  #app {
+    --type-scene: 2.75rem;
+    --type-menu: 2.125rem;
+    --type-weather: 1.75rem;
+    --type-primary: 1.125rem;
+    --type-support: 0.9375rem;
+    --type-dock: 0.875rem;
+    --type-section: 0.8125rem;
+  }
+}
+@media (min-width: 1000px) and (min-height: 760px) {
+  #app {
+    --type-scene: 3.1875rem;
+  }
+}
+@media (min-width: 1200px) and (min-height: 760px) {
+  #app {
+    --type-scene: 3.75rem;
+  }
+}
+@media (max-width: 359px), (max-height: 699px) {
+  #app {
+    --type-scene: 2rem;
+    --type-menu: 1.6875rem;
+    --type-weather: 1.4375rem;
+    --type-primary: 1rem;
+    --type-support: 0.8125rem;
+    --type-dock: 0.75rem;
+    --type-section: 0.75rem;
+  }
+}
+@media (max-height: 449px) {
+  #app {
+    --type-scene: 1.75rem;
+    --type-menu: 1.5625rem;
+    --type-weather: 1.375rem;
+  }
+}
+#app h1 {
+  font-size: var(--type-scene);
+  font-weight: var(--type-bold);
+}
+#app h2 {
+  font-size: var(--type-menu);
+  font-weight: var(--type-bold);
+}
+#app #head .weather {
+  font-size: var(--type-weather);
+  font-weight: var(--type-bold);
+}
+#app :is(.brand, .eyebrow, h3, .section > span, .watch-options, .app-caption) {
+  font-size: var(--type-section);
+  font-weight: var(--type-bold);
+  text-transform: uppercase;
+}
+#app #dock button {
+  font-size: var(--type-dock);
+  font-weight: var(--type-regular);
+}
+#app #dock button.chosen {
+  font-weight: var(--type-bold);
+}
+
+/* The same primary and supporting roles apply to scenes, lists, Remote,
+   Home Studio and Backstage. Native form widgets must inherit the card font. */
+#app :is(input, select, textarea) {
+  font-family: inherit;
+  font-size: var(--type-primary);
+  font-weight: var(--type-regular);
+}
+#app :is(strong, b, summary, .backstage, .sources button, .remoteTop button, .group-label,
+    .studio-primary, .studio-name h3, .track > span, .full-title, .numpad button) {
+  font-size: var(--type-primary);
+  font-weight: var(--type-bold);
+}
+#app :is(.roomline, .readings, .studio-climate, .note, .metric, .task) {
+  font-size: var(--type-primary);
+  font-weight: var(--type-regular);
+}
+#app :is(small, .utility-top, .near, .text-action, .state-label, .help, .fine, .subtle,
+    .trace, .mini, .count, .counts, .line .value, .studio-form label, .studio-form p,
+    .date-pair label, .tile-climate, .app-caption span, .app-caption button, .legend,
+    .slate p, .pad span, .volume.dim, .metric b, .wx-range,
+    .wx-hour > span:first-child, .day-row > span:not(.wx-symbol), .day-row b) {
+  font-size: var(--type-support);
+  font-weight: var(--type-regular);
+}
+#app :is(.tools, .av-actions, .chips, .moods, .equipment-item, .atmo-tabs, .studyRange,
+    .chart-options, .chart-rooms) button,
+#app :is(.volume output, .studyHead, .day-timeline time) {
+  font-size: var(--type-support);
+  font-weight: var(--type-bold);
+}
+
+/* Dense data tables and chart annotations use the smaller text roles.
+   Keep service artwork and forecast numerals distinct from ordinary labels. */
+#app :is(.sensor-table, .metric-grid, .studyKey, .studyHead .points, .atmo-row) {
+  font-size: var(--type-support);
+}
+#app :is(.sensor-table, .metric-grid, .atmo-row) strong {
+  font-size: inherit;
+}
+#app :is(.metrics-head, .sensor-head, .studyHead .muted, .studyHead .coverage, .atmo-chart div,
+    .logo small, .atmo-metrics .label small, .studyGraph text) {
+  font-size: var(--type-section);
+  font-weight: var(--type-regular);
+}
+#app .wx-temp {
+  font-size: clamp(2.5rem, 13vw, 3.875rem);
+}
+#app .service-name {
+  font-size: var(--type-section);
+  font-weight: var(--type-bold);
+}
+#app .stream button.logo .app-mark {
+  font-size: var(--type-support);
+  font-weight: var(--type-bold);
+}
+#app .stream button.logo:not(.branded) .app-mark {
+  font-size: min(var(--type-support), 14.45cqi);
+}
+/* A narrow, nested Entertainment header may need a second row for its
+   controls. Reserve 104px for two 44px buttons plus the two 8px gaps.
+   Measure in title ems so enlarged type changes the breakpoint as well. */
+#app #sheet[data-panel="pick"] .sheetTop:has([data-a="back"]) {
+  container: av-header / inline-size;
+  flex-wrap: wrap;
+  font-size: var(--type-menu);
+}
+@container av-header (width < calc(104px + 6.65em)) {
+  #app #sheet .sheetTop .av-heading {
+    display: contents;
+  }
+  #app #sheet .sheetTop .av-heading h2 {
+    order: -1;
+    flex: 0 0 100%;
+    text-align: center;
+  }
+  #app #sheet .sheetTop .av-heading small {
+    margin: 0;
+    min-width: 0;
+    flex: 1;
+    text-align: center;
+  }
+}
+/* Fit the actual space between header and dock, after WebView insets.
+   Keep natural overflow as a last resort for custom content or large text. */
+#app #scene .wrap {
+  container: scene / size;
+}
+#app #scene .primary .hero .play-slot {
+  padding: 0;
+}
+#app #scene .primary .hero .playing .label small {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  max-width: 100%;
+}
+#app #scene .nearby .near span:last-child {
+  min-height: 1lh;
+}
+#app #scene .nearby .near {
+  min-height: 44px;
+}
+#app #scene .primary .ent.on .ent-row {
+  display: grid;
+  grid-template-columns: minmax(min-content, 1fr) minmax(148px, auto);
+  column-gap: 4px;
+}
+#app #scene .primary .ent.on .tools {
+  width: clamp(148px, 48cqw, 216px);
+  max-width: 100%;
+  min-width: 0;
+  justify-self: end;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+}
+#app #scene .primary .ent.on .tools:has(> :nth-child(3)) {
+  grid-template-columns: minmax(44px, 1fr) minmax(max-content, 1.12fr) minmax(44px, 1fr);
+}
+#app #scene .primary .ent .tools button {
+  min-width: 44px;
+  width: 100%;
+}
+#app #scene .primary .ent.on .ent-title {
+  min-width: min-content;
+}
+
+/* Leave the standard 20px between control groups until the screen is short. */
+@container scene (height < 42rem) {
+  #app #scene .primary main .hero {
+    padding-block: 6px 8px;
+  }
+  #app #scene .primary .hero .eyebrow {
+    margin-block: 0 2px;
+  }
+  #app #scene .primary .hero h1 {
+    margin-block: 3px 0;
+  }
+  #app #scene .primary .hero .roomline {
+    margin-block: 3px 0;
+  }
+  #app #scene .primary .locals {
+    --quick-size: 72px;
+    --tile-space: 11px;
+  }
+  #app #scene .primary .ent {
+    padding-block: 5px;
+  }
+  #app #scene .primary .ent .ent-row {
+    min-height: 52px;
+  }
+  #app #scene .primary .nearby .near {
+    gap: 4px;
+  }
+  #app #scene .primary .nearby .near-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 13px;
+  }
+  #app #scene .primary .nearby .section {
+    margin-bottom: 6px;
+  }
+}
+/* Use the two already independent panes on a landscape phone, including
+   devices narrower than the general-purpose 760px tablet breakpoint. */
+@media (min-width: 540px) and (max-width: 759px) and (max-height: 530px) {
+  #app #scene .slide .wrap {
+    width: calc(100% - 24px);
+  }
+  #app #scene .slide main {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) max(286px, 48%);
+    gap: 12px;
+    align-items: start;
+    padding: 0;
+  }
+  #app #scene .slide .content {
+    align-self: safe end;
+    max-height: 100%;
+    overflow-y: auto;
+  }
+  #app #scene .slide main .hero {
+    align-items: flex-start;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+}
+/* On short screens share a row between the climate button and pager.
+   Both retain their own 44px hit areas. */
+@container scene (height < 35rem) or (height < 592px) {
+  #app #scene .primary main .hero {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    align-items: center;
+    justify-items: start;
+    column-gap: 8px;
+    padding-block: 3px 8px;
+  }
+  #app #scene .primary main .hero > :is(.eyebrow, h1, .roomline, .play-slot) {
+    grid-column: 1 / -1;
+    min-width: 0;
+    width: auto;
+  }
+  #app #scene .primary main .hero > .readings {
+    grid-area: 4 / 1;
+    gap: 6px;
+    width: auto;
+  }
+  #app #scene .primary main .hero > .pager {
+    grid-area: 4 / 2;
+    margin: 0;
+    min-width: 0;
+    width: 100%;
+    justify-content: flex-end;
+    gap: 2px;
+  }
+  #app #scene .primary .pager .position {
+    max-width: calc(100% - 92px);
+    --dot-space: 6px;
+  }
+  #app #scene .primary main .hero > .play-slot:not(:empty) {
+    grid-row: 5;
+    margin: 8px 0 0;
+    width: 100%;
+    min-height: 44px;
+  }
+  #app #scene .primary .hero .playing {
+    padding-block: 0;
+    min-height: 46px;
+  }
+  #app #scene .primary .locals,
+  #app #scene .primary .locals .group {
+    gap: 12px;
+    --quick-size: 60px;
+    --tile-space: 8px;
+  }
+  #app #scene .primary .quick .big {
+    padding-block: 6px;
+  }
+  #app #scene .primary .ent {
+    padding: 4px 6px 4px 10px;
+  }
+  #app #scene .primary .ent :is(.ent-title, .ent-row),
+  #app #scene .primary .ent .tools button {
+    min-height: 46px;
+  }
+  #app #scene .primary .nearby .near-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 11px;
+  }
+  #app #scene .primary .nearby .section {
+    margin-bottom: 4px;
+  }
+  #app #scene .primary .nearby .near {
+    gap: 2px;
+  }
+}
+/* Preserve readable labels when the OS enlarges text. Allow the dock's
+   longest label to borrow the unused space of shorter siblings. */
+#app #dock {
+  grid-auto-columns: minmax(max-content, 1fr);
+}
+#app #scene .primary .pager .position i:not(.current) {
+  width: clamp(3px, 8%, 7px);
+  flex: 0 1 auto;
+}
+#app #scene .primary .pager .position i.current {
+  flex: 0 0 24px;
+}
+#app #scene .primary .quick.tools .big {
+  gap: 5px;
+  padding-inline: 6px;
+}
+@container scene (width < 21rem) or ((width < 710px) and (height < 350px)) {
+  #app #scene .primary .quick .big > .disc {
+    flex-basis: 24px;
+    width: 24px;
+  }
+  #app #scene .primary .quick .big {
+    gap: 4px;
+    padding-inline: 6px;
+  }
+  #app #scene .primary .quick.light.dimmable .big {
+    padding-right: 16px;
+  }
+  #app #scene .primary .quick.tools .big {
+    flex-direction: column;
+    gap: 2px;
+    padding-block: 4px;
+    align-items: center;
+  }
+  #app #scene .primary .quick.tools .big .quick-text {
+    align-items: center;
+  }
+  #app #scene .primary .ent.on {
+    padding-inline: 8px 4px;
+  }
+  #app #scene .primary .ent.on .tools {
+    width: auto;
+    min-width: 148px;
+  }
+  #app #scene .primary .ent.on .tools button {
+    font-size: var(--type-dock);
+  }
+  #app #scene .primary .ent.on .ent-title strong {
+    letter-spacing: -.045em;
+  }
+}
+/* The short phone still has a 44px touch surface for each shortcut. */
+@container scene (height < 29rem) {
+  #app[data-size] #scene .primary main .hero {
+    padding-block: 0 8px;
+  }
+  #app #scene .primary .hero > :is(h1, .eyebrow, .roomline) {
+    margin-block: 0;
+  }
+  #app #scene .primary .hero h1 {
+    line-height: 1.02;
+  }
+  #app #scene .primary .hero .roomline {
+    line-height: 1.1;
+  }
+  #app #scene .primary .hero .playing strong {
+    line-height: 1.12;
+  }
+  #app #scene .primary .hero .playing .label small {
+    line-height: 1.1;
+    margin-top: 2px;
+  }
+  #app #scene .primary .locals,
+  #app #scene .primary .locals .group {
+    --quick-size: 46px;
+    gap: 8px;
+  }
+  #app #scene .primary .quick .big {
+    padding-block: 3px;
+  }
+  #app #scene .primary .quick .big .quick-text {
+    gap: 1px;
+  }
+  #app #scene .primary .ent {
+    padding-block: 1px;
+  }
+  #app #scene .primary .ent .ent-row,
+  #app #scene .primary .ent .ent-title,
+  #app #scene .primary .ent .tools button {
+    min-height: 44px;
+    gap: 2px;
+  }
+  #app #scene .primary .nearby:has(.near:nth-child(2):last-child) {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  #app #scene .primary .nearby .neighbors:has(.near:nth-child(2):last-child) {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #app #scene .primary .nearby .near-icon {
+    height: 26px;
+    width: 30px;
+    border-radius: 9px;
+  }
+  #app #scene .primary .nearby .near {
+    min-height: 44px;
+    gap: 1px;
+  }
+  #app #scene .primary .nearby .section {
+    margin-bottom: 2px;
+  }
+}
+@container scene (height < 33rem) {
+  #app #scene .layout-tools .app-group .entry {
+    min-height: 64px;
+    padding-block: 7px;
+    gap: 5px;
+  }
+  #app #scene .layout-tools .app-group .entry > svg {
+    top: 10px;
+  }
+  #app #scene .layout-tools .app-group + .app-group {
+    margin-block-start: 12px;
+  }
+  #app #scene .layout-tools .backstage {
+    min-height: 48px;
+    padding-block: 7px;
+  }
+  #app[data-size] #scene .layout-status .service-grid.security-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #app #scene .layout-status .security-grid .entry:nth-child(n) {
+    min-height: 86px;
+    gap: 2px;
+    padding: 5px 2px;
+  }
+  #app #scene .layout-status .security-grid .entry .disc {
+    height: 24px;
+    flex-basis: 24px;
+  }
+  #app #scene .layout-status .security-grid .entry .label :is(strong, small) {
+    margin-top: 1px;
+    line-height: 1.15;
+  }
+  #app #scene .layout-status .recent-entry .label small {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  #app #scene .layout-status .recent-entry {
+    padding: 6px 10px;
+    min-height: 48px;
+    margin-block-start: 8px;
+  }
+}
+/* Short landscape. Place the extra action under the page title so the grid
+   has the full height on the right. Keep directory results independently scrollable. */
+@container scene (width >= 500px) and (height < 330px) {
+  #app[data-size] #scene :is(.layout-status, .layout-tools) main {
+    display: grid;
+    grid-template-rows: minmax(min-content, 1fr) auto;
+    row-gap: 8px;
+    align-items: start;
+  }
+  #app[data-size] #scene :is(.layout-tools, .layout-status) main .hero {
+    padding: 0;
+  }
+  #app[data-size] #scene :is(.layout-tools, .layout-status) main .content {
+    display: contents;
+  }
+  #app #scene :is(.layout-status, .layout-tools) :is(.backstage, .recent-entry) {
+    grid-area: 2 / 1;
+    margin: 0;
+    padding: 4px 8px;
+    min-height: 44px;
+    height: auto;
+    align-self: end;
+  }
+  #app #scene .layout-status .service-grid.security-grid {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: center;
+  }
+  #app #scene .layout-tools .app-group {
+    grid-column: 2;
+    margin: 0;
+    align-self: end;
+  }
+  #app #scene .layout-tools .app-group + .app-group {
+    margin: 0;
+  }
+  #app #scene .layout-tools .app-group .service-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #app #scene .layout-tools .app-group .entry {
+    min-height: 52px;
+    padding: 6px;
+    gap: 3px;
+  }
+  #app #scene .layout-tools .app-group .entry > svg {
+    top: 9px;
+  }
+  #app #scene .layout-tools .app-group .section {
+    margin: 0 2px 6px;
+  }
+  #app #scene .overview main .content {
+    align-self: stretch;
+    min-height: 0;
+    height: 100%;
+  }
+  #app #scene .overview .directory .results {
+    min-height: 44px;
+    flex: 1 1 0;
+  }
+  #app #scene .overview .directory .chips {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    flex-shrink: 0;
+  }
+  #app #scene .overview .chips button {
+    flex-shrink: 0;
+  }
+}
+/* Use the width of the Security pane itself, including in a split view.
+   In the short landscape layout, this wrapper uses display:contents. */
+#app #scene .layout-status .content {
+  container: status / inline-size;
+}
+@container status (width < 20rem) {
+  #app[data-size] #scene .layout-status .content .service-grid.security-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container scene (height < 29rem) and (width < 500px) {
+  #app #scene .layout-status main .hero {
+    padding-block: 0 6px;
+  }
+}
+@container scene (height < 29rem) {
+  #app #scene .layout-status .security-grid .entry:nth-child(n) {
+    min-height: 64px;
+    padding-block: 2px;
+  }
+}
+@container scene (width >= 500px) and (height < 250px) {
+  #app[data-size] #scene .primary main .hero {
+    padding-block: 0;
+  }
+  #app.short #scene .primary main .hero .play-slot:not(:empty) {
+    margin-bottom: 0;
+  }
+  #app[data-size] #scene .layout-status main {
+    grid-template-columns: minmax(0, 1fr) max(56%, 320px);
+  }
+  #app #scene .layout-status .security-grid .entry:nth-child(n) {
+    padding-block: 2px;
+    min-height: 72px;
+  }
+}
+/* A shallow phone in landscape has room between the fixed branding and
+   weather. Move climate and page navigation together into that space. */
+@media (min-width: 540px) and (max-height: 360px) {
+  #app {
+    --type-scene: 1.5rem;
+    --type-primary: .875rem;
+    --type-support: .75rem;
+    --type-section: .6875rem;
+  }
+  #app #head {
+    width: calc(100% - 24px);
+    pointer-events: none;
+  }
+  #app #head button {
+    pointer-events: auto;
+  }
+  #app[data-size] #scene .primary main,
+  #app[data-size] #scene .primary main .hero {
+    position: static;
+  }
+  #app #scene .primary main .hero > :is(.readings, .pager) {
+    grid-area: auto;
+    position: absolute;
+    top: var(--top);
+  }
+  #app #scene .primary main .hero > .readings {
+    left: calc(50% - 121px);
+  }
+  #app #scene .primary main .hero > .pager {
+    width: min(184px, 26vw);
+    left: calc(50% + 10px);
+  }
+  #app[data-size] #scene .layout-status main {
+    grid-template-columns: minmax(0, 1fr) max(60%, 326px);
+  }
+  #app #scene .layout-status .service-grid.security-grid .entry:nth-child(n) {
+    min-height: 68px;
+    padding: 2px;
+    gap: 0;
+  }
+  #app #scene .layout-status .service-grid.security-grid .entry .disc {
+    flex-basis: 21px;
+    height: 21px;
+  }
+  #app #scene .layout-tools .app-group .entry {
+    padding-block: 4px;
+    gap: 0;
+    min-height: 48px;
+  }
+  #app #scene .layout-tools main .hero :is(.eyebrow, h1) {
+    margin-block: 0;
+  }
+  #app #scene .layout-tools .app-group .section {
+    margin-bottom: 3px;
+  }
+  #app #scene .primary .nearby .near-icon {
+    height: 21px;
+  }
+}
+
+/* Focused dimmers. The native range remains accessible, and the overlay
+   never becomes an input target or changes the dimensions of the row. */
+#app .fill :is(.dim-tile, .dim-scale) {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  overflow: hidden;
+  container-type: inline-size;
+  visibility: hidden;
+}
+#app .fill.adjusting :is(.dim-tile, .dim-scale) {
+  visibility: visible;
+}
+#app .fill .dim-percent {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--type-bold);
+  letter-spacing: -.03em;
+  white-space: nowrap;
+  line-height: 1;
+}
+#app #scene .quick.light.adjusting::after {
+  display: none;
+}
+#app #scene .dim-tile .dim-line {
+  display: flex;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  padding-inline: clamp(6px, 5.5cqi, 14px);
+  gap: min(3.5cqi, 8px);
+  color: #ffdfa9;
+  background: linear-gradient(148deg, #4c392a, #31241b);
+  text-shadow: none;
+}
+#app #scene .dim-tile .dim-line + .dim-line {
+  clip-path: inset(calc(100% - var(--v)) 0 0);
+  color: #412911;
+  background: linear-gradient(157deg, #fff0bf, #ffdc9d 42%, #e8b36e);
+}
+#app #scene .dim-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1.3px #ffdb9c93;
+}
+#app #scene .dim-line .disc {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: min(32px, 17.8cqi);
+  height: min(32px, 17.8cqi);
+  border-radius: 50%;
+  color: inherit;
+  margin: 0;
+  background: color-mix(in srgb, currentColor 13%, transparent);
+}
+#app #scene .dim-line .disc svg {
+  width: min(24px, 13.4cqi);
+  height: min(24px, 13.4cqi);
+}
+#app #scene .dim-caption {
+  font-size: min(var(--type-primary), 12cqi);
+  font-weight: var(--type-bold);
+  letter-spacing: -.03em;
+  line-height: 1.18;
+  white-space: nowrap;
+}
+#app #scene .dim-caption .dim-count {
+  display: block;
+  margin-top: 3px;
+  font-size: min(var(--type-support), 10cqi);
+  font-weight: var(--type-regular);
+  letter-spacing: -.01em;
+  line-height: 1.18;
+  color: inherit;
+}
+#app #scene .dim-line .dim-percent {
+  margin-inline-start: auto;
+  font-size: min(calc(var(--type-primary) * 1.18), 11.25cqi);
+}
+#app #sheet .body .fill.adjusting {
+  background: #42362c;
+}
+#app #sheet .dim-scale::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1.5px #ddbb80;
+}
+#app #sheet .body .fill.adjusting > button {
+  opacity: 0;
+  transition: none;
+}
+#app #sheet .body .fill.adjusting::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #694321, #886039);
+  clip-path: inset(0 calc(100% - var(--v)) 0 0);
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+}
+#app #sheet .dim-scale {
+  --dim-pad: clamp(7px, 3.5cqi, 14px);
+  --dim-icon: clamp(24px, 10cqi, 32px);
+  --dim-label: min(1.125rem, 6.6cqi);
+  --dim-left: calc(var(--dim-pad) + var(--dim-icon) + min(3cqi, 11px));
+}
+#app #sheet .dim-scale :is(.dim-bulb, .dim-track, .dim-percent) {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+#app #sheet .dim-bulb {
+  display: grid;
+  place-items: center;
+  width: var(--dim-icon);
+  height: var(--dim-icon);
+  left: var(--dim-pad);
+  color: #513219;
+  background: linear-gradient(140deg, #fff1bf, #ffda8a);
+  border-radius: 50%;
+  box-shadow: 0 1px 4px #26140020;
+}
+#app #sheet .dim-bulb svg {
+  width: 68%;
+  height: 68%;
+}
+#app #sheet .dim-track {
+  /* Reserve both percentage slots. Crossing the middle must never move
+     the track or change the travel distance of the current gesture. */
+  left: calc(var(--dim-left) + 3.85 * var(--dim-label));
+  right: calc(var(--dim-pad) + 3.85 * var(--dim-label));
+  height: 7px;
+  border-radius: 8px;
+  background: #978472;
+}
+#app #sheet .dim-track i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--v);
+  background: #ffdb99;
+  border-radius: inherit;
+}
+#app #sheet .dim-track i::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translate(50%, -50%);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #fffbe5, #ffe4a7);
+  box-shadow: 0 1px 4px #1c120855;
+}
+#app #sheet .dim-scale .dim-percent {
+  color: #ffdfa9;
+  font-size: var(--dim-label);
+  right: var(--dim-pad);
+  text-shadow: 0 1px 3px #29190960;
+}
+#app #sheet .fill[data-label="left"] .dim-percent {
+  left: var(--dim-left);
+  right: auto;
+}
+/* Retain the original heading's measured height while the light name
+   occupies the space between Back and Close. */
+#app #sheet .sheetTop .dim-name {
+  display: none;
+}
+#app #sheet.dimming .sheetTop {
+  position: relative;
+}
+#app #sheet.dimming .sheetTop h2 {
+  opacity: 0;
+}
+#app #sheet.dimming .sheetTop .dim-name {
+  position: absolute;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  inset-inline: 19px 73px;
+  top: calc(50% - 5px);
+  transform: translateY(-50%);
+  font-size: var(--type-primary);
+  font-weight: var(--type-bold);
+  line-height: 1.1;
+  color: var(--gold);
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  pointer-events: none;
+}
+#app #sheet.dimming .sheetTop:has([data-a="back"]) .dim-name {
+  inset-inline-start: 73px;
+}
+#app #sheet[data-panel="lamp"] .body .lamp-adjust {
+  display: flex;
+  gap: 12px;
+  margin-block-start: 16px;
+}
+#app #sheet[data-panel="lamp"] .lamp-adjust button {
+  flex: 1 1 0;
+  min-width: 44px;
+}
+#app #sheet[data-panel="lamp"] .lamp-adjust [data-a^="dev:"] {
+  flex-grow: 2;
+  color: var(--gold);
+}
+
+/* Keep app identities square even when the title spans two lines. */
+#app #scene button.playing .word.media-icon,
+#app #sheet .media-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 13px;
+  background: #191921;
+  overflow: hidden;
+  color: white;
+  position: relative;
+  margin: 0;
+}
+#app #sheet .track .media-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+}
+#app #scene button.playing .word.media-icon svg,
+#app #sheet .media-icon svg {
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 1;
+  position: static;
+}
+#app #scene button.playing .word.media-icon .icon,
+#app #sheet .media-icon .icon {
+  width: 68%;
+  height: 68%;
+}
+#app #scene .playing:disabled:has(.media-icon) {
+  opacity: 1;
+}
+#app #sheet .track .media-icon.paused::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 15px;
+  height: 15px;
+  background: linear-gradient(to right, white 2px, transparent 2px 5px, white 5px)
+    center / 7px 8px no-repeat #171721;
+  border-radius: 6px 0 0;
+}
+#app #sheet[data-panel="remote"] .body .track > svg:last-child {
+  position: static;
+}
+#app #sheet .equipment-warning {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+  color: #ffbdab;
+  font-size: var(--type-support);
+  line-height: 1.3;
+}
+#app #sheet .equipment-warning svg {
+  flex: none;
+}
+/* Keep the volume row stable while its endpoint is reconnecting. */
+#app #sheet > .av-controls .audio-status,
+#app #sheet > .av-controls .volume > button:only-child {
+  display: flex;
+  gap: var(--av-gap);
+  min-height: 44px;
+  width: 100%;
+  align-items: center;
+  font-size: var(--type-support);
+  line-height: 1.2;
+}
+#app #sheet > .av-controls .volume > button:only-child {
+  justify-content: center;
+}
+#app #sheet > .av-controls .audio-status {
+  color: var(--muted);
+}
+#app #sheet > .av-controls .audio-status svg {
+  flex: none;
+}
+
+/* Phase 4 · Weather and Atmosphere */
+/* Weather E. Keep location visible while the forecasts scroll underneath. */
+#app #sheet[data-panel="weather"] .sheetTop {
+  align-items: flex-start;
+  padding-bottom: 8px;
+}
+#app #sheet .sheetTop .wx-heading {
+  flex: 1;
+  min-width: 0;
+}
+#app #sheet .sheetTop .wx-location {
+  display: flex;
+  align-items: center;
+  text-align: start;
+  gap: 4px;
+  max-width: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  margin-top: -5px;
+  padding: 0;
+  font-size: var(--type-support);
+  font-weight: var(--type-regular);
+  color: #e3deda;
+  overflow-wrap: anywhere;
+}
+#app #sheet .wx-location > svg,
+#app #sheet .wx-facts svg {
+  color: var(--gold);
+  flex-shrink: 0;
+}
+#app #sheet[data-panel="weather"] .body {
+  container-type: inline-size;
+  padding-bottom: 14px;
+}
+#app #sheet[data-panel="weather"] .body details[data-run="conditions"] {
+  background: linear-gradient(115deg, #80603c6b, #63483036);
+  box-shadow: inset 0 0 0 1px #ffdc9e22;
+  border-radius: 18px;
+}
+#app #sheet[data-panel="weather"] .body details[open]::details-content {
+  padding-inline-start: 0;
+  background: none;
+}
+#app #sheet[data-panel="weather"] .body .wx-now {
+  justify-content: flex-start;
+  min-height: 70px;
+  padding: 12px 13px;
+  gap: 10px;
+  background: none;
+  box-shadow: none;
+}
+#app #sheet[data-panel="weather"] .wx-temp {
+  font-size: min(var(--type-scene), 2.4375rem);
+  white-space: nowrap;
+  flex-shrink: 0;
+  letter-spacing: -0.05em;
+  font-weight: var(--type-regular);
+  line-height: 1;
+}
+#app #sheet .wx-now .wx-symbol {
+  margin-inline-end: 2px;
+}
+#app #sheet .wx-now .wx-symbol svg {
+  stroke-width: 1.5;
+}
+#app #sheet .wx-now .wx-quality {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  margin-inline-end: auto;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+#app #sheet .wx-quality :is(strong, small) {
+  margin: 0;
+  white-space: normal;
+}
+#app #sheet .wx-quality small {
+  color: #e4dfdb;
+}
+#app #sheet .wx-now .wx-range,
+#app #sheet .wx-range > span {
+  display: flex;
+  align-items: center;
+  margin: 0;
+}
+#app #sheet .wx-now .wx-range {
+  flex-wrap: wrap;
+  font-weight: var(--type-bold);
+  gap: 4px;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+#app #sheet .wx-range > span + span {
+  color: #d5d2cf;
+}
+#app #sheet .wx-now > svg {
+  color: #d7cbb8;
+}
+#app #sheet details[open] .wx-now > svg {
+  transform: rotate(180deg);
+}
+#app #sheet :is(.wx-facts, .wx-source) {
+  display: flex;
+  margin: 0 13px;
+  border-top: 1px solid #ffffff19;
+  padding: 12px 0;
+}
+#app #sheet .wx-facts .line {
+  flex: 1;
+  text-align: center;
+  border-top: 0;
+  padding: 0 4px;
+  min-width: 0;
+}
+#app #sheet .wx-facts .line + .line {
+  border-inline-start: 1px solid #ffffff19;
+}
+#app #sheet .wx-facts strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  letter-spacing: -0.02em;
+}
+#app #sheet .wx-source {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: var(--type-section);
+  color: #d4d0ce;
+  overflow-wrap: anywhere;
+}
+#app #sheet .wx-source > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#app #sheet[data-panel="weather"] .body .section {
+  margin: 0;
+  padding: 0 0 0 4px;
+  min-height: 42px;
+}
+#app #sheet[data-panel="weather"] .body .section:has(.hour-nav) {
+  margin-block: 8px 0;
+}
+#app #sheet[data-panel="weather"] .body :is(.hourly, .list) {
+  border-radius: 18px;
+  box-shadow: none;
+  background: #ffffff08;
+}
+#app #sheet[data-panel="weather"] .body .hourly .wx-hour {
+  gap: 4px;
+  padding-block: 10px;
+  background: none;
+  color: #eeeae4;
+  line-height: 1.15;
+}
+#app #sheet[data-panel="weather"] .wx-hour :is(strong, small) {
+  line-height: 1;
+  margin: 0;
+}
+#app #sheet[data-panel="weather"] :is(.wx-hour, .day-row) small {
+  color: #a7daff;
+}
+#app #sheet[data-panel="weather"] .body .list {
+  display: grid;
+  grid-template-columns: max-content 24px max-content max-content 1fr max-content;
+  gap: 0 6px;
+  padding-inline: 12px;
+}
+#app #sheet[data-panel="weather"] .body .day-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  gap: inherit;
+  min-height: 44px;
+  padding: 0;
+  letter-spacing: -0.02em;
+}
+#app #sheet[data-panel="weather"] .day-row + .day-row::before {
+  inset-inline: 0;
+}
+#app #sheet[data-panel="weather"] .body .day-row strong {
+  min-width: 51px;
+  font-size: var(--type-support);
+  font-weight: var(--type-regular);
+}
+#app #sheet[data-panel="weather"] .body .day-row > :is(span:not(.wx-symbol), b) {
+  min-width: 33px;
+}
+#app #sheet[data-panel="weather"] .day-row small {
+  margin: 0;
+  min-width: 39px;
+  text-align: center;
+}
+#app #sheet[data-panel="weather"] .day-row b {
+  font-weight: var(--type-bold);
+}
+#app #sheet[data-panel="weather"] .day-row i {
+  background: linear-gradient(90deg, #a6d2ed, #b8d3dd 31%, #f9d092);
+  min-width: 3px;
+}
+@container (max-width: 20.5rem) {
+  #app #sheet .wx-now .wx-range {
+    flex-direction: column;
+    gap: 2px;
+  }
+  #app #sheet[data-panel="weather"] .body .wx-now {
+    gap: 6px;
+    padding-inline: 10px;
+  }
+  #app #sheet[data-panel="weather"] .body .list {
+    column-gap: 5px;
+    padding-inline: 8px;
+  }
+  #app #sheet .wx-facts strong {
+    font-size: var(--type-support);
+  }
+}
+@container (max-width: 18rem) {
+  #app #sheet[data-panel="weather"] .body .day-row > :is(span:not(.wx-symbol), small, strong, b) {
+    min-width: max-content;
+  }
+  #app #sheet .wx-now .wx-symbol svg {
+    width: 25px;
+  }
+  #app #sheet[data-panel="weather"] .wx-temp {
+    font-size: 2rem;
+  }
+  #app #sheet .wx-quality strong {
+    font-size: var(--type-support);
+  }
+}
+/* Keep signed temperatures intact at enlarged text sizes on small phones. */
+@container (max-width: 15rem) {
+  #app #sheet[data-panel="weather"] .body .wx-now {
+    display: grid;
+    grid-template-columns: max-content max-content 1fr auto;
+  }
+  #app #sheet .wx-now .wx-quality {
+    grid-row: 2;
+    grid-column: 1 / 4;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+  }
+  #app #sheet .wx-now .wx-range {
+    grid-column: 3;
+    align-items: flex-end;
+  }
+  #app #sheet .wx-now > svg {
+    grid-column: 4;
+    grid-row: 1 / 3;
+  }
+}
+
+/* Atmosphere E. Shared segmented controls and a compact, aligned room table. */
+#app #sheet[data-panel="atmosphere"] > .atmo-tabs,
+#app #sheet .body .atmo-tabs:is(.chart-fields, .air-series) {
+  background: #10101455;
+  border-radius: 17px;
+  box-shadow: var(--hairline);
+  padding: 3px;
+  margin-bottom: 8px;
+}
+#app #sheet[data-panel="atmosphere"] > .atmo-tabs {
+  margin-inline: 18px;
+  width: auto;
+}
+#app #sheet[data-panel="atmosphere"] > .atmo-tabs > button,
+#app #sheet .body .atmo-tabs:is(.chart-fields, .air-series) > button {
+  background: none;
+  box-shadow: none;
+  padding-inline: 5px;
+  font-size: var(--type-support);
+}
+#app #sheet[data-panel="atmosphere"] > .atmo-tabs > button.selected,
+#app #sheet .body .atmo-tabs:is(.chart-fields, .air-series) > button.selected {
+  background: #ffdc9e1b;
+  box-shadow: inset 0 0 0 1px #ffdc9e4a;
+  color: var(--gold);
+}
+#app #sheet[data-panel="atmosphere"] .body .metric-floor {
+  margin: 0 0 8px;
+  border-bottom: 1px solid #ffffff15;
+}
+#app #sheet[data-panel="atmosphere"] .body .metric-floor:has(details[open]),
+#app #sheet[data-panel="atmosphere"] .body .metric-floor.outdoors {
+  border-bottom: none;
+}
+#app #sheet[data-panel="atmosphere"] .metric-floor details[open]::details-content {
+  padding-inline-start: 0;
+  background: none;
+}
+#app #sheet[data-panel="atmosphere"] .metric-floor summary b,
+#app #sheet[data-panel="atmosphere"] .metric-floor summary small {
+  font-size: var(--type-section);
+  overflow-wrap: anywhere;
+}
+#app #sheet[data-panel="atmosphere"] .metric-floor summary b {
+  text-transform: uppercase;
+  letter-spacing: .13em;
+}
+#app #sheet[data-panel="atmosphere"] .metric-floor summary small {
+  color: #d7cfca;
+}
+#app #sheet[data-panel="atmosphere"] .metric-floor .floor-compare {
+  background: none;
+  box-shadow: none;
+}
+#app #sheet[data-panel="atmosphere"] .body .metric-floor .metric-list {
+  margin-top: 0;
+  background: #ffffff0d;
+}
+#app #sheet[data-panel="atmosphere"] .body .metric-floor .metric-grid {
+  grid-template-columns: minmax(0, 1fr) repeat(3, clamp(2.7rem, 14%, 4rem));
+}
+#app #sheet[data-panel="atmosphere"] .body .metric-floor .metric-grid strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  font-size: inherit;
+}
+#app #sheet[data-panel="atmosphere"] .body .metric-floor .metric-grid strong :is(svg, ha-icon) {
+  margin: 0;
+  flex: none;
+  color: #e6ded5;
+}
+#app #sheet[data-panel="atmosphere"] .body .metric-floor .metrics-head {
+  color: var(--gold);
+  font-size: var(--type-section);
+  font-weight: var(--type-bold);
+}
+#app #sheet[data-panel="atmosphere"] .help,
+#app #sheet .chart-rooms + .help {
+  text-align: center;
+  font-size: var(--type-section);
+  margin: 9px 0;
+}
+
+/* Room details. The entire sparkline opens the full chart. */
+#app #sheet .room-metrics {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  background: #ffffff0c;
+  border-radius: 16px;
+  box-shadow: var(--hairline);
+  padding: 2px 11px;
+}
+#app #sheet .room-metrics .room-reading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  text-align: left;
+  position: relative;
+  background: none;
+  font-size: var(--type-support);
+  font-weight: var(--type-bold);
+  overflow-wrap: anywhere;
+}
+#app #sheet .room-metrics .room-reading:not(:first-child)::before,
+#app #sheet .body .chart-rooms:not(.many) .atmo-row:not(:first-child)::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: #ffffff17;
+}
+#app #sheet .room-reading strong {
+  margin-left: auto;
+  font-size: inherit;
+  text-align: right;
+}
+#app #sheet .room-reading small {
+  display: inline;
+  font-size: var(--type-section);
+}
+#app #sheet .room-reading:not(.selected) svg {
+  transform: rotate(-90deg);
+  color: #d7cfca;
+}
+#app #sheet .room-reading.selected {
+  color: var(--gold);
+}
+#app #sheet .room-metrics .inline-reading {
+  margin: 0 0 4px var(--child-inset);
+  position: relative;
+}
+#app #sheet .room-metrics .inline-reading::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--child-inset) / -2);
+  width: 1px;
+  background: var(--child-guide);
+  pointer-events: none;
+}
+#app #sheet .room-metrics .inline-reading > button.wide {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  background: none;
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+  font-size: var(--type-section);
+  font-weight: var(--type-regular);
+}
+#app #sheet .inline-reading .spark-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #ded7d3;
+}
+#app #sheet .room-metrics .inline-reading svg {
+  display: block;
+  color: var(--gold);
+  pointer-events: none;
+}
+#app #sheet .room-metrics .inline-reading svg.chartArea {
+  width: 100%;
+  height: auto;
+  max-height: 90px;
+}
+#app #sheet .body .inline-reading .atmo-metrics {
+  padding: 0;
+  margin: 4px 0;
+  background: none;
+}
+#app #sheet .body .inline-reading .atmo-metrics .label {
+  flex-direction: row-reverse;
+  flex-wrap: wrap;
+  border: 0;
+  padding: 0;
+  justify-content: center;
+  gap: 4px;
+  align-items: baseline;
+}
+#app #sheet .body .inline-reading .atmo-metrics .label strong {
+  font-size: var(--type-section);
+}
+
+/* The selector, a single formatted range, and the synchronized readout. */
+#app #sheet .body .chart-period {
+  display: grid;
+  grid-template-columns: 1.08fr .95fr 1.28fr 1fr;
+  gap: 8px;
+}
+#app #sheet .body .chart-period > button {
+  border-radius: 22px;
+  font-size: var(--type-support);
+  min-height: 44px;
+  min-width: 44px;
+  padding: 3px;
+  overflow-wrap: anywhere;
+  text-align: center;
+  background: none;
+}
+#app #sheet .body .chart-period > button.selected,
+#app #sheet .chart-calendar :is(.month-grid button.selected, .date-apply button) {
+  background: var(--gold);
+  color: #282018;
+  font-weight: var(--type-bold);
+}
+#app #sheet :is(.chart-date, .history-readout, .band-bar, .single-reading) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--type-support);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+#app #sheet :is(.chart-date, .history-readout, .band-bar) button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  min-width: 44px;
+  font-size: inherit;
+  background: none;
+  color: var(--gold);
+}
+#app #sheet .chart-date {
+  margin: 8px 0 0;
+  padding-inline: 3px;
+  color: #ded7d3;
+}
+#app #sheet .chart-date button {
+  color: inherit;
+  text-align: left;
+  font-weight: var(--type-bold);
+}
+#app #sheet .chart-date svg {
+  color: var(--gold);
+  flex: none;
+}
+#app .studyGraph.atmo-chart {
+  margin-block: 0 6px;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+#app .studyGraph.atmo-chart .chartArea text {
+  font-size: var(--type-section);
+  font-weight: var(--type-regular);
+}
+#app .companion .studyGraph.atmo-chart svg {
+  max-height: none;
+}
+#app #sheet .history-readout,
+#app #sheet .band-bar {
+  border-top: 1px solid #ffffff17;
+  padding: 4px 2px;
+}
+#app #sheet .history-readout time {
+  font-weight: var(--type-bold);
+}
+#app #sheet .history-readout:has(.outside) {
+  justify-content: flex-start;
+}
+#app #sheet .history-readout .outside {
+  margin-left: auto;
+  border-radius: 24px;
+  border: 1px solid #ffffff42;
+  padding-inline: 10px;
+  font-weight: var(--type-bold);
+  color: inherit;
+}
+#app #sheet .history-readout .outside.selected {
+  color: #88caff;
+  border-color: #88caff66;
+}
+#app #sheet .history-readout .outside i {
+  border-top: 3px dotted;
+  width: 17px;
+  flex: none;
+}
+#app #sheet .band-bar {
+  font-size: var(--type-support);
+}
+#app #sheet .band-bar i {
+  display: inline-block;
+  width: 15px;
+  height: 10px;
+  margin-right: 6px;
+  background: #9caabf52;
+  border: 1px solid #c1cbd68c;
+  border-radius: 2px;
+}
+#app #sheet .band-bar b {
+  font-size: inherit;
+  margin-left: 3px;
+}
+#app #sheet .single-reading {
+  font-size: var(--type-primary);
+  font-weight: var(--type-bold);
+  padding: 9px 4px;
+}
+#app #sheet .single-reading span {
+  color: var(--gold);
+  font-size: var(--type-weather);
+}
+#app #sheet .body .atmo-metrics {
+  border-radius: 16px;
+  padding: 14px 0;
+  background: #ffffff0b;
+}
+#app #sheet .body .atmo-metrics > .label {
+  flex-direction: column;
+  border: 0;
+  border-radius: 0;
+  padding-block: 1px;
+  background: none;
+}
+#app #sheet .body .atmo-metrics > .label + .label {
+  border-left: 1px solid #ffffff15;
+}
+#app #sheet .body .atmo-metrics .label strong {
+  font-size: var(--type-primary);
+}
+#app #sheet .body .chart-rooms {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background: #ffffff0c;
+  padding: 4px 8px;
+  border-radius: 16px;
+  gap: 8px;
+}
+#app #sheet .body .chart-rooms.many {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-inline: 4px;
+}
+#app #sheet .body .chart-rooms .atmo-row {
+  position: relative;
+  background: none;
+  color: #fffaf3;
+  box-shadow: none;
+  border-radius: 11px;
+  padding: 4px 6px;
+  gap: 7px;
+  font-weight: var(--type-regular);
+}
+#app #sheet .body .chart-rooms .atmo-row strong {
+  color: inherit;
+  font-size: inherit;
+  font-weight: var(--type-regular);
+}
+#app #sheet .body .chart-rooms .atmo-row i {
+  width: 9px;
+  height: 9px;
+  background: var(--trace);
+  border-radius: 50%;
+}
+#app #sheet .body .chart-rooms .atmo-row span {
+  font-weight: var(--type-bold);
+  color: var(--trace);
+}
+#app #sheet .body .chart-rooms:not(.band) .atmo-row:not(.selected) {
+  opacity: .68;
+}
+#app #sheet .body .chart-rooms.band .atmo-row:not(.selected) i {
+  visibility: hidden;
+}
+#app #sheet .body .chart-rooms.band .atmo-row:not(.selected) span {
+  font-weight: var(--type-regular);
+}
+#app #sheet .body .chart-rooms.band .atmo-row.selected {
+  box-shadow: inset 0 0 0 1px #ffdc9e4d;
+  color: var(--gold);
+  background: #ffdc9e17;
+}
+
+/* Civil-day calendar. Adjacent days share one continuous range highlight. */
+#app #sheet .chart-calendar {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  font-variant-numeric: tabular-nums;
+}
+#app #sheet .chart-calendar :is(button, select) {
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: var(--type-support);
+  font-family: inherit;
+  color: inherit;
+}
+#app #sheet .chart-calendar .date-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+#app #sheet .chart-calendar .date-fields button {
+  display: grid;
+  text-align: left;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 1px solid #ffffff20;
+  background: #ffffff08;
+}
+#app #sheet .chart-calendar .date-fields .selected {
+  border-color: #ffdc9e77;
+  background: #ffdc9e12;
+}
+#app #sheet .chart-calendar .date-fields b {
+  font-size: var(--type-support);
+}
+#app #sheet .chart-calendar .date-fields small {
+  font-size: var(--type-section);
+  color: #d7cfca;
+}
+#app #sheet .chart-calendar .date-fields .selected small,
+#app #sheet .chart-calendar .month-nav button {
+  color: var(--gold);
+}
+#app #sheet .chart-calendar .month-nav {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) minmax(4rem, auto) 44px;
+  gap: 8px;
+}
+#app #sheet .chart-calendar .month-nav select {
+  min-width: 0;
+  font-weight: var(--type-bold);
+  text-align: center;
+  color-scheme: dark;
+}
+#app #sheet .chart-calendar .month-nav svg {
+  margin: auto;
+}
+#app #sheet .chart-calendar .month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+  row-gap: 4px;
+}
+#app #sheet .chart-calendar .month-grid b {
+  color: #d7cfca;
+  font-size: var(--type-section);
+  margin-bottom: 3px;
+}
+#app #sheet .chart-calendar .month-grid span {
+  position: relative;
+}
+#app #sheet .chart-calendar .month-grid span.inside::before {
+  content: "";
+  position: absolute;
+  inset: 3px 0;
+  background: #ffdc9e22;
+}
+#app #sheet .chart-calendar .month-grid span.start::before {
+  left: 50%;
+}
+#app #sheet .chart-calendar .month-grid span.end::before {
+  right: 50%;
+}
+#app #sheet .chart-calendar .month-grid button {
+  position: relative;
+  width: 100%;
+  text-align: center;
+  border-radius: 22px;
+}
+#app #sheet .chart-calendar .month-grid button.selected {
+  background: radial-gradient(circle, var(--gold) 19px, transparent 20px);
+  color: #282018;
+  font-weight: var(--type-bold);
+}
+#app #sheet .chart-calendar .date-apply {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #ffffff20;
+  padding: 16px 4px 0;
+  gap: 14px;
+  font-size: var(--type-support);
+}
+#app #sheet .chart-calendar .date-apply button {
+  min-width: 90px;
+  border-radius: 22px;
+  padding: 8px 16px;
+  background: var(--gold);
+  color: #282018;
+  font-weight: var(--type-bold);
+}
+#app #sheet .chart-calendar button:disabled {
+  opacity: .35;
+}
+@media (max-width: 367px) {
+  #app #sheet .body .chart-period {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #app #sheet .body .chart-rooms.many {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #app #sheet .history-readout {
+    flex-wrap: wrap;
+  }
+  #app #sheet .chart-calendar .month-grid {
+    margin-inline: -10px;
+  }
+}
+#app #sheet .body .chart-date + .history-readout {
+  margin-top: 4px;
+}
+@media (max-width: 367px) {
+  #app #sheet .body .inline-reading .atmo-metrics .label {
+    flex-direction: column-reverse;
+  }
+}
+/* When enlarged type no longer fits a four-column row, keep readings
+   aligned beneath a full-width room name. Use the sheet's real width. */
+#app #sheet[data-panel="atmosphere"] .sheetTop .av-heading {
+  container-type: inline-size;
+}
+#app #sheet[data-panel="atmosphere"] .sheetTop .av-heading h2 {
+  font-size: min(var(--type-menu), 17cqw);
+}
+#app #sheet:is([data-panel="atmosphere"], [data-panel="climateRoom"], [data-panel="airRoom"], [data-panel="floorPlot"], [data-panel="trend"]) .body {
+  container: atmo-body / inline-size;
+}
+@container atmo-body (width < 16rem) {
+  #app #sheet[data-panel="atmosphere"] .body .metric-floor .metric-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #app #sheet[data-panel="atmosphere"] .body .metric-floor .metric-grid strong {
+    grid-column: 1 / -1;
+  }
+  #app #sheet[data-panel="atmosphere"] .body .metric-floor .metrics-head strong {
+    display: none;
+  }
+  #app #sheet .body .chart-period {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #app #sheet .body .chart-rooms.many {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #app #sheet .history-readout,
+  #app #sheet .band-bar,
+  #app #sheet .chart-calendar .date-apply {
+    flex-wrap: wrap;
+  }
+  #app #sheet .chart-calendar .month-nav {
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+  }
+  #app #sheet .chart-calendar .month-nav select:last-of-type {
+    grid-row: 2;
+    grid-column: 2;
+  }
+  #app #sheet .chart-calendar .month-grid {
+    margin-inline: 0;
+  }
+  #app #sheet .chart-calendar .date-fields button {
+    padding: 8px;
+    overflow-wrap: anywhere;
+  }
+  #app #sheet .body .inline-reading .atmo-metrics .label {
+    flex-direction: column-reverse;
+    align-items: center;
+  }
+}
+
+/* Keep the four navigation labels at the chosen text size. The shared
+   --dock reservation also moves the scene and sheet above the extra row. */
+:host {
+  container: dashboard / inline-size;
+}
+#app {
+  --dock: max(60px, 33px + 1rem);
+}
+#app #dock {
+  width: min(max(430px, 12.75rem + 32px), 100% - 24px);
+}
+/* Reserve both outer gutters, button gaps and padding before measuring
+   the label budget. Use row order so keyboard and visual order agree. */
+@container dashboard (width < calc(12.75rem + 56px)) {
+  #app:has(#dock > button:nth-child(3)) {
+    --dock: max(112px, 66px + 2rem);
+  }
+  #app #dock:has(> button:nth-child(3)) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, 1fr);
+    border-radius: 30px;
+  }
+  #app #dock > button:nth-child(3):last-child {
+    grid-column: 1 / -1;
   }
 }

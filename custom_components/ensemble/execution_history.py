@@ -13,7 +13,9 @@ from .registry import require
 class Run:
     """Track a single action and its HA context until success, cancellation or error."""
 
-    def __init__(self, rt, access, context, room: str, action: str, item) -> None:
+    def __init__(
+        self, rt, access, context, room: str, action: str, item, *, transient=False
+    ) -> None:
         """Start timing the operation without recording the raw action payload."""
         self.rt, self.access, self.ctx = rt, access, context
         self.room = room
@@ -29,6 +31,7 @@ class Run:
             "outcome": "running",
             "steps": [],
         }
+        self.transient = transient
         self.signal = None
         self.stale = False
 
@@ -44,10 +47,11 @@ class Run:
         )
 
     def __enter__(self) -> Self:
-        """Expose this operation in history before sending the first command."""
-        self.rt.history.appendleft(self.data)
+        """Keep previews in the profile guard without filling up the activity log."""
         self.rt.running.add(self)
-        self.rt.changed()
+        if not self.transient:
+            self.rt.history.appendleft(self.data)
+            self.rt.changed()
         return self
 
     def __exit__(self, typ, error, tb) -> None:
@@ -69,7 +73,10 @@ class Run:
             )
         self.data.update(ms=round((monotonic() - self.t0) * 1000), outcome=result)
         self.rt.running.discard(self)
-        self.rt.changed()
+        if self.transient and error is not None:
+            self.rt.history.appendleft(self.data)
+        if not self.transient or error is not None:
+            self.rt.changed()
 
     def check(self) -> None:
         """Abort promptly if a newer action or an unload superseded this run."""

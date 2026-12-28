@@ -1,6 +1,11 @@
 /** Built-in line icons and escaped HTML helpers. */
 
 const glyphs = {
+  wxPin:
+    '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/>',
+  wxClock: '<circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l3.8 2.4"/>',
+  wxRise: '<path d="M12 20V4M5.5 10.5 12 4l6.5 6.5"/>',
+  wxFall: '<path d="M12 4v16m-6.5-6.5L12 20l6.5-6.5"/>',
   calendar:
     '<rect x="3.25" y="4.75" width="17.5" height="16.5" rx="2.6"/><path d="M7.5 2.5v4.4m9-4.4v4.4M3.4 10h17.2"/><path stroke-width="2.1" d="M7.8 13.6h.05m4.1 0H12m4.15 0h.05M7.8 17.4h.05m4.1 0H12"/>',
   attic:
@@ -286,6 +291,23 @@ const line = (g, t, v = "", a = "", tone = "") => {
   return a ? B(a, html, "line") : '<div class="line">' + html + "</div>";
 };
 
+// A relative slider represents a change per gesture, never a guessed level.
+const volumeStepText = (steps) =>
+  (steps > 0 ? "+" : steps < 0 ? "−" : "") +
+  Math.abs(steps) +
+  (Math.abs(steps) === 1 ? " step" : " steps");
+
+const volumeStepRange = (room, label, idle) =>
+  '<input type="range" class="volume-steps" aria-label="' +
+  esc(label + " adjustment in steps") +
+  '" data-range="volumeSteps:' +
+  esc(room) +
+  '" min="-5" max="5" step="1" value="0" aria-valuetext="0 steps" data-idle="' +
+  esc(idle) +
+  '" style="--pct:50%"><output aria-hidden="true">' +
+  esc(idle) +
+  "</output>";
+
 const range = (a, n, name, min = 0) =>
   '<input type="range" aria-label="' +
   esc(name) +
@@ -318,3 +340,68 @@ const grid = (x) => '<div class="btnrow">' + x + "</div>";
 
 const panel =
   '<div id="app"><header id="head"></header><div id="scene"></div><aside id="veil" hidden><article id="sheet" role="dialog" aria-labelledby="sheetTitle" tabindex="-1"></article></aside><nav id="dock" aria-label="Dashboard"></nav><div id="toast" role="status" hidden></div></div>';
+
+// Small offline emblems for the playback row. The launcher keeps its wider
+// wordmarks. Match display names so a reused catalog key cannot mislabel an app.
+// The installed profile loader supplies PNG data. Standalone review
+// fixtures can also embed the original WebP files without transcoding them.
+const logoType = (data) =>
+  data?.startsWith("iVBOR") ? "png" : data?.startsWith("UklGR") ? "webp" : null;
+
+const playbackSymbols = {
+  youtube: [
+    "#fff",
+    '<rect x="5" y="11" width="38" height="26" rx="8" fill="#f03"/><path d="M20 17v14l12-7Z"/>',
+  ],
+  "paramount+": [
+    "#174b9a",
+    '<path d="M11 36V12h8a7 7 0 0 1 0 14h-8m17 0h13m-6.5-6.5v13" stroke="white" fill="none" stroke-width="4.3" />',
+  ],
+  netflix: [
+    "#101013",
+    '<path d="M12 41V7h7v33Zm17-1V7h7v34Z" fill="#aa0620"/><path d="M12 7h7l17 34-8-1Z" fill="#ff1631"/>',
+  ],
+  "disney+": [
+    "#003e54",
+    '<path d="M5 18Q23-3 40 15" stroke="#67f4f3" fill="none" stroke-width="2.3"/><path d="M13 38V17Q34 20 31 31Q28 39 9 35M33 16h10m-5-5v10" fill="none" stroke="white" stroke-width="3.5"/>',
+  ],
+  peacock: [
+    "#13131b",
+    ["#ffcc26", "#f38819", "#f53846", "#b769dd", "#2fa7fa", "#21d098"]
+      .map(
+        (color, i) =>
+          '<path d="M24 32V16" transform="rotate(' +
+          (i * 31 - 77.5) +
+          ' 24 34)" stroke="' +
+          color +
+          '" stroke-width="6" stroke-linecap="round"/>',
+      )
+      .join(""),
+  ],
+  tablo: [
+    "#193051",
+    '<path d="M9 15h17m-8.5 0v18m8-18 7 18 7-18" stroke="white" fill="none" stroke-linejoin="round" stroke-width="4.4"/><rect x="9" y="37" width="30" height="3" rx="1.5" fill="#55b7f3"/>',
+  ],
+  "prime video": [
+    "#0967c4",
+    '<path d="M18 9v19l16-9Z"/><path d="M6 30q18 14 34 1l-1 5 4-9-10 1 5 2Q23 38 6 30Z" fill="#84ecff"/>',
+  ],
+  "pluto tv": [
+    "#191521",
+    '<circle cx="24" cy="24" r="14" fill="#ffcf1e"/><path d="M3 37 45 11" stroke="#e62894" stroke-width="5"/><path d="M6 40 44 17" stroke="#833ff7" stroke-width="4"/>',
+  ],
+  "hbo max": [
+    "#2523b0",
+    '<path d="M6 34V15l10 12 8-12v19m6-18 12 18m-12 0 12-18" stroke="white" stroke-width="4" stroke-linejoin="round" fill="none"/>',
+  ],
+  tubi: [
+    "#482680",
+    '<path d="M19 7h8v9h10v7H27v6q0 8 10 4v7q-18 5-18-10v-7h-8v-7h8Z" fill="#ffed26"/>',
+  ],
+};
+const playbackArt = (bg, body) =>
+  '<svg aria-hidden="true" viewBox="0 0 48 48" fill="white" stroke="none"><rect width="48" height="48" fill="' +
+  bg +
+  '"/>' +
+  body +
+  "</svg>";

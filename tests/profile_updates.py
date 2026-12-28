@@ -296,6 +296,7 @@ class TransactionTests(unittest.IsolatedAsyncioTestCase):
             file_lock=asyncio.Lock(),
             closed=False,
             running=set(),
+            dim_sessions={"pending": object()},
             history=deque(),
             changed=lambda: None,
             backups=None,
@@ -368,6 +369,7 @@ class TransactionTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.rt.closed)
         self.release.set()
         await asyncio.gather(change, stop)
+        self.assertFalse(self.rt.dim_sessions)
         self.assertEqual(self.operations, ["commit", "publish", "save", "save"])
 
 

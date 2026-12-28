@@ -1,5 +1,14 @@
 # Ensemble releases
 
+## 0.12.0b2
+
+**Opt-in beta.** Keep your current profile when updating. Save a matching backup for rollback before using the optional weather label. [Changes, limits and rollback](RELEASE-v0.12.0b2.md).
+
+- Fit ordinary portrait scenes to the available height, prepare adjacent scenes for swipes and reflow navigation at large text sizes.
+- Tap Lights once for the defaults or Off, double-tap for controls and slide for live relative dimming. Keep on/off groups and unassigned room lights outside brightness commands. Show assignment guidance in Backstage.
+- Pair app icons with fresh titles, surface connection warnings on device cards and simplify Remote search. Use numeric volume sliders appropriate to the target. Remove the inactive haptic toggle.
+- Restore the compact forecast, location fallback, adaptive Atmosphere plots and Recent Activity timeline. Fit Duration headings and recover occupancy times from retained Recorder history when available.
+
 ## 0.12.0b1
 
 **Opt-in beta.** Back up Home Assistant and save the original profile before updating. Keep your current profile for a code upgrade. Version 0.11.0 needs a compatible pre-beta profile for rollback. [Known limits, installation and rollback](RELEASE-v0.12.0b1.md).

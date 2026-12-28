@@ -225,9 +225,7 @@ header {
 }
 
 .weather {
-  font-size: 21px;
   letter-spacing: -0.035em;
-  font-weight: 600;
 }
 
 .weather svg {
@@ -235,8 +233,6 @@ header {
 }
 
 .brand {
-  font-size: 11px;
-  font-weight: 650;
   letter-spacing: 0.24em;
   text-transform: uppercase;
 }
@@ -267,8 +263,6 @@ main {
 .eyebrow,
 h3,
 .section > span {
-  font-size: 11px;
-  font-weight: 650;
   text-transform: uppercase;
   letter-spacing: 0.165em;
 }
@@ -279,23 +273,15 @@ h3,
 }
 
 h1 {
-  font-size: clamp(40px, 12.7vw, 62px);
-  font-weight: 600;
   line-height: 1.04;
   letter-spacing: -0.057em;
   margin-left: -1px;
-}
-
-.layout-standard h1 {
-  font-size: clamp(32px, 10.55vw, 53px);
 }
 
 .note,
 .readings {
   margin-top: 7px;
   min-height: 36px;
-  font-size: 16px;
-  font-weight: 550;
   text-shadow: inherit;
 }
 
@@ -380,16 +366,12 @@ strong {
 }
 
 strong {
-  font-size: 16px;
-  font-weight: 600;
   line-height: 1.24;
   letter-spacing: -0.027em;
 }
 
 small {
-  font-size: 13px;
   line-height: 1.3;
-  font-weight: 450;
   color: var(--muted);
   letter-spacing: -0.008em;
 }
@@ -427,7 +409,6 @@ strong + small {
 
 .playing strong {
   color: white;
-  font-size: 17px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -497,10 +478,6 @@ strong + small {
 
 .quick .label {
   padding-top: 2px;
-}
-
-.quick strong {
-  font-size: 15px;
 }
 
 .details {
@@ -576,10 +553,6 @@ strong + small {
   margin: 0 auto 9px;
 }
 
-.zone strong {
-  font-size: 14px;
-}
-
 .ent {
   min-height: 81px;
   padding: 7px 8px 7px 0;
@@ -607,9 +580,7 @@ strong + small {
   min-width: 53px;
   justify-content: center;
   border-radius: 13px;
-  font-size: 11.5px;
   line-height: 1.3;
-  font-weight: 550;
 }
 
 .tools svg {
@@ -629,7 +600,6 @@ strong + small {
 }
 
 .section > span {
-  font-size: 10px;
   color: #b5b1af;
 }
 
@@ -645,8 +615,6 @@ strong + small {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
-  font-weight: 500;
   letter-spacing: -0.01em;
   padding: 14px 0 15px;
   position: relative;
@@ -732,8 +700,6 @@ strong + small {
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  font-size: 12px;
-  font-weight: 520;
   color: #d0cdcb;
   line-height: 1.25;
   border-radius: 32px;
@@ -801,12 +767,7 @@ strong + small {
   padding: 14px 1px 8px;
 }
 
-.overview .hero h1 {
-  font-size: 38px;
-}
-
 .overview .hero .note {
-  font-size: 13px;
   min-height: 26px;
   color: #ece4db;
   margin: 3px 0;
@@ -847,12 +808,10 @@ strong + small {
   height: 40px;
   outline: none;
   user-select: text;
-  font-size: 16px;
 }
 
 .finder input::placeholder {
   color: #c9c4c0;
-  font-size: 14px;
 }
 
 .clear {
@@ -872,7 +831,6 @@ strong + small {
 }
 
 .chips button {
-  font-size: 12px;
   line-height: 1.2;
   padding: 11px 5px;
   border-radius: 18px;
@@ -932,14 +890,6 @@ strong + small {
   width: 33px;
   height: 33px;
   margin-right: 8px;
-}
-
-.room-card strong {
-  font-size: 14px;
-}
-
-.room-card small {
-  font-size: 12px;
 }
 
 .empty {
@@ -1013,8 +963,6 @@ strong + small {
 
 .sheetTop h2 {
   flex: 1;
-  font-size: 26px;
-  font-weight: 600;
   letter-spacing: -0.04em;
 }
 
@@ -1032,7 +980,6 @@ strong + small {
 
 .mini {
   color: #d1d0d0;
-  font-size: 14px;
   margin: 0 2px 14px;
 }
 
@@ -1066,8 +1013,6 @@ strong + small {
   border-radius: 15px;
   background: var(--faint);
   min-height: 46px;
-  font-size: 14px;
-  font-weight: 550;
   text-align: center;
 }
 
@@ -1087,7 +1032,6 @@ strong + small {
 .text-action {
   min-height: 35px;
   margin: -9px 0;
-  font-size: 13px;
   padding: 0 4px;
   border-radius: 10px;
 }
@@ -1124,11 +1068,6 @@ strong + small {
   min-height: 56px;
   padding: 10px 13px;
   width: 100%;
-}
-
-.row strong,
-.devbtn strong {
-  font-size: 15px;
 }
 
 .row.entry .label {
@@ -1221,7 +1160,6 @@ input[type="range"]::-moz-range-thumb {
 .metric {
   min-height: 53px;
   padding: 10px 13px;
-  font-size: 15px;
 }
 
 .metric svg {
@@ -1235,8 +1173,6 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .metric b {
-  font-size: 13px;
-  font-weight: 500;
   color: #cfcbca;
   white-space: nowrap;
   margin-left: 4px;
@@ -1248,13 +1184,8 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .compact {
-  font-size: clamp(12px, 3.6vw, 15px);
   white-space: nowrap;
   padding: 11px;
-}
-
-.compact b {
-  font-size: clamp(11px, 3.27vw, 13px);
 }
 
 .compact.alert b,
@@ -1273,7 +1204,6 @@ input[type="range"]::-moz-range-thumb {
 
 .fine,
 .slate p {
-  font-size: 13px;
   line-height: 1.5;
   color: #c2c1c1;
   margin: 14px 5px 1px;
@@ -1324,14 +1254,6 @@ input[type="range"]::-moz-range-thumb {
 .air {
   text-align: center;
   padding: 14px 4px;
-}
-
-.air strong {
-  font-size: 20px;
-}
-
-.air small {
-  font-size: 11px;
 }
 
 .energy {
@@ -1432,12 +1354,10 @@ input[type="range"]::-moz-range-thumb {
 
 .volume.dim {
   color: #aaa7a9;
-  font-size: 12px;
 }
 
 .track {
   justify-content: center;
-  font-size: 14px;
   color: var(--gold);
   margin: 16px 0;
   min-height: 22px;
@@ -1490,7 +1410,6 @@ input[type="range"]::-moz-range-thumb {
   width: 50px;
   height: 50px;
   border-radius: 50%;
-  font-size: 14px;
   background: #39393b;
 }
 
@@ -1519,7 +1438,6 @@ input[type="range"]::-moz-range-thumb {
   transform: translateX(-50%);
   width: max-content;
   padding: 11px 19px;
-  font-size: 14px;
   border: 1px solid var(--line);
   pointer-events: none;
 }
@@ -1544,21 +1462,11 @@ input[type="range"]::-moz-range-thumb {
   .ent-title {
     padding-left: 9px;
   }
-  .quick strong,
-  .ent-title strong,
-  .zone strong,
-  .room-card strong {
-    font-size: 13px;
-  }
   .tools button {
     min-width: 44px;
   }
   .chips button {
-    font-size: 11px;
     padding: 10px 3px;
-  }
-  .overview .note {
-    font-size: 12px;
   }
   .overview .pager button {
     padding: 0 3px;
@@ -1571,14 +1479,8 @@ input[type="range"]::-moz-range-thumb {
   .compact {
     padding: 11px 8px;
   }
-  .moods button {
-    font-size: 12px;
-  }
   .body {
     padding: 0 13px 15px;
-  }
-  .near {
-    font-size: 12px;
   }
 }
 
@@ -1648,15 +1550,9 @@ input[type="range"]::-moz-range-thumb {
   .wrap {
     width: min(88%, 1240px);
   }
-  .brand {
-    font-size: 13px;
-  }
   .brand svg {
     width: 29px;
     height: 29px;
-  }
-  .weather {
-    font-size: 24px;
   }
   main {
     display: grid;
@@ -1668,19 +1564,11 @@ input[type="range"]::-moz-range-thumb {
   .hero {
     align-self: center;
   }
-  h1 {
-    font-size: clamp(55px, 5.8vw, 86px);
-  }
-  .layout-standard h1 {
-    font-size: clamp(40px, 4.65vw, 72px);
-  }
   .eyebrow {
-    font-size: 13px;
     margin-bottom: 14px;
   }
   .readings,
   .note {
-    font-size: 19px;
     margin-top: 16px;
   }
   .pager {
@@ -1701,11 +1589,7 @@ input[type="range"]::-moz-range-thumb {
       linear-gradient(90deg, #100e0ccc 0%, #0b0a0840 45%, #08070640 80%, #08080677),
       linear-gradient(0deg, #0a090af7, #14120f16 45%, #0b0a093d 100%);
   }
-  .overview .hero h1 {
-    font-size: clamp(55px, 5.7vw, 80px);
-  }
   .overview .hero .note {
-    font-size: 18px;
     margin-top: 14px;
   }
   .overview .pager {
@@ -1723,7 +1607,6 @@ input[type="range"]::-moz-range-thumb {
   }
   .chips button {
     padding: 11px 9px;
-    font-size: 13px;
   }
   .locals,
   .service-grid,
@@ -1739,10 +1622,6 @@ input[type="range"]::-moz-range-thumb {
     height: 39px;
     width: 39px;
   }
-  .quick strong,
-  .ent-title strong {
-    font-size: 17px;
-  }
   .quick,
   .ent {
     min-height: 86px;
@@ -1752,7 +1631,6 @@ input[type="range"]::-moz-range-thumb {
   }
   .near {
     padding: 17px 0;
-    font-size: 14px;
   }
   #sheet {
     width: 486px;
@@ -1793,13 +1671,6 @@ input[type="range"]::-moz-range-thumb {
   }
   .slide:not(.overview) main {
     flex: 0 0 auto;
-  }
-  h1,
-  .layout-standard h1 {
-    font-size: 33px;
-  }
-  .overview .hero h1 {
-    font-size: 27px;
   }
   .overview .note,
   .eyebrow {
@@ -1847,9 +1718,6 @@ input[type="range"]::-moz-range-thumb {
   .playing {
     padding: 7px 4px;
   }
-  .playing strong {
-    font-size: 15px;
-  }
   .quick,
   .ent {
     min-height: 65px;
@@ -1893,12 +1761,6 @@ input[type="range"]::-moz-range-thumb {
   .hero {
     padding: 3px 0;
   }
-  .eyebrow {
-    font-size: 10px;
-  }
-  h1 {
-    font-size: 36px;
-  }
   .readings,
   .note {
     min-height: 28px;
@@ -1919,18 +1781,12 @@ input[type="range"]::-moz-range-thumb {
 }
 
 @media (max-width: 349px) {
-  .overview .hero .note {
-    font-size: 11px;
-  }
   .overview .pager button {
     padding: 0 2px;
     min-width: 12px;
   }
   .overview .pager .current i {
     width: 15px;
-  }
-  .compact {
-    font-size: 11.5px;
   }
 }
 
@@ -1963,13 +1819,7 @@ input[type="range"]::-moz-range-thumb {
 }
 
 #head .brand {
-  font-size: 12px;
-  font-weight: 700;
   letter-spacing: 0.21em;
-}
-
-#head .weather {
-  font-size: 22px;
 }
 
 #head .weather svg {
@@ -2044,34 +1894,23 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .hero h1 {
-  font-weight: 630;
   letter-spacing: -0.056em;
   line-height: 1.06;
-  font-size: clamp(39px, 11.75vw, 62px);
   text-wrap: balance;
 }
 
 .eyebrow {
-  font-weight: 680;
-  font-size: 12px;
   color: #fff2e3;
 }
 
-.layout-compact .hero h1 {
-  font-size: clamp(31px, 9.5vw, 53px);
-}
-
 .layout-cinema .hero h1 {
-  font-size: clamp(33px, 10.6vw, 56px);
   max-width: 100%;
 }
 
 .roomline {
-  font-size: clamp(15px, 4.2vw, 19px);
   margin: 9px 0 0 1px;
   line-height: 1.22;
   color: #f3ebe5;
-  font-weight: 500;
   letter-spacing: -0.018em;
 }
 
@@ -2084,7 +1923,6 @@ input[type="range"]::-moz-range-thumb {
 .readings,
 .note {
   margin-top: 5px;
-  font-size: 17px;
   min-height: 38px;
   border-radius: 13px;
 }
@@ -2137,8 +1975,6 @@ input[type="range"]::-moz-range-thumb {
   flex: 0 1 auto;
   padding: 1px 6px;
   border-radius: 16px;
-  font-size: 13px;
-  font-weight: 520;
   text-shadow: 0 1px 7px #000e;
 }
 
@@ -2195,7 +2031,6 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .playing strong {
-  font-size: 16px;
   line-height: 1.28;
   letter-spacing: -0.018em;
 }
@@ -2205,7 +2040,6 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .playing small {
-  font-size: 13px;
   color: #f2e9df;
 }
 
@@ -2234,7 +2068,6 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .quick strong {
-  font-size: 16px;
   letter-spacing: -0.023em;
   line-height: 1.25;
 }
@@ -2244,8 +2077,6 @@ input[type="range"]::-moz-range-thumb {
   align-items: center;
   line-height: 1;
   color: #d8d3cf;
-  font-size: 13px;
-  font-weight: 520;
   margin: 0 0 6px;
 }
 
@@ -2345,10 +2176,6 @@ input[type="range"]::-moz-range-thumb {
   overflow: hidden;
 }
 
-.ent-title strong {
-  font-size: 16px;
-}
-
 .ent-title .disc {
   width: 34px;
   height: 34px;
@@ -2361,7 +2188,6 @@ input[type="range"]::-moz-range-thumb {
 
 .tools button {
   min-width: 46px;
-  font-size: 12px;
   padding: 6px 4px;
 }
 
@@ -2411,7 +2237,6 @@ input[type="range"]::-moz-range-thumb {
 }
 
 #dock button {
-  font-size: 13px;
   letter-spacing: -0.01em;
 }
 
@@ -2427,12 +2252,7 @@ input[type="range"]::-moz-range-thumb {
   padding: 18px 1px 9px;
 }
 
-.layout-directory .hero h1 {
-  font-size: 39px;
-}
-
 .layout-directory .hero .note {
-  font-size: 14px;
   min-height: 30px;
   margin: 3px 0;
 }
@@ -2446,7 +2266,6 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .layout-directory .chips button {
-  font-size: 13px;
   padding: 10px 8px;
   text-shadow: 0 1px 8px #000b;
 }
@@ -2486,7 +2305,6 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .room-card strong {
-  font-size: 14px;
   line-height: 1.16;
 }
 
@@ -2496,7 +2314,6 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .room-card small {
-  font-size: 12px;
   line-height: 1.18;
   margin-top: 5px;
 }
@@ -2505,8 +2322,6 @@ input[type="range"]::-moz-range-thumb {
   flex: none;
   align-self: center;
   margin-left: 5px;
-  font-size: 13px;
-  font-weight: 540;
   text-align: right;
   font-variant-numeric: tabular-nums;
   line-height: 1.38;
@@ -2578,14 +2393,6 @@ input[type="range"]::-moz-range-thumb {
   margin-left: auto;
 }
 
-.jump-card strong {
-  font-size: 15px;
-}
-
-.jump-card small {
-  font-size: 12px;
-}
-
 .jump-card .label {
   margin-right: 4px;
 }
@@ -2599,10 +2406,6 @@ input[type="range"]::-moz-range-thumb {
   min-height: 66px;
   justify-content: space-between;
   padding: 10px 16px;
-}
-
-.aqrow strong {
-  font-size: 14px;
 }
 
 .aqrow small {
@@ -2631,7 +2434,6 @@ input[type="range"]::-moz-range-thumb {
   align-items: center;
   margin: 12px 0 0;
   color: #dfdcd7;
-  font-size: 12px;
 }
 
 .aqrow .dot,
@@ -2680,10 +2482,6 @@ input[type="range"]::-moz-range-thumb {
   padding-right: 14px;
 }
 
-#sheet[data-panel="destination"] .sheetTop h2 {
-  font-size: clamp(20px, 6vw, 26px);
-}
-
 /* Destination breakpoints */
 @media (min-width: 850px) {
   :host {
@@ -2697,45 +2495,26 @@ input[type="range"]::-moz-range-thumb {
   #head {
     width: min(88%, 1320px);
   }
-  #head .brand {
-    font-size: 14px;
-  }
   #head .brand svg {
     height: 31px;
     width: 31px;
     margin-right: 11px;
-  }
-  #head .weather {
-    font-size: 25px;
   }
   main {
     grid-template-columns: minmax(0, 1fr) min(46%, 488px);
     gap: 4%;
     align-items: center;
   }
-  .hero h1,
-  .layout-directory .hero h1 {
-    font-size: clamp(49px, 5.8vw, 88px);
-  }
-  .layout-compact .hero h1 {
-    font-size: clamp(39px, 4.8vw, 73px);
-  }
-  .layout-cinema .hero h1 {
-    font-size: clamp(44px, 5.25vw, 78px);
-  }
   .layout-cinema .hero h1 {
     text-wrap: balance;
   }
   .layout-directory .hero .note {
     margin-top: 14px;
-    font-size: 18px;
   }
   .roomline {
-    font-size: clamp(18px, 1.55vw, 24px);
     margin-top: 15px;
   }
   .readings {
-    font-size: 20px;
     margin-top: 13px;
   }
   .pager {
@@ -2744,9 +2523,6 @@ input[type="range"]::-moz-range-thumb {
   .pager button,
   .layout-directory .pager button {
     min-width: 23px;
-  }
-  .eyebrow {
-    font-size: 14px;
   }
   .wash {
     background:
@@ -2777,13 +2553,6 @@ input[type="range"]::-moz-range-thumb {
   .directory {
     max-width: none;
   }
-  .room-card strong {
-    font-size: 15px;
-  }
-  .room-card small,
-  .tile-climate {
-    font-size: 13px;
-  }
   .glass.quick,
   .ent-row {
     min-height: 84px;
@@ -2791,17 +2560,8 @@ input[type="range"]::-moz-range-thumb {
   .quick .big {
     padding-left: 18px;
   }
-  .quick strong,
-  .ent-title strong {
-    font-size: 18px;
-  }
-  .utility-top,
-  .ent-title small {
-    font-size: 14px;
-  }
   .tools button {
     min-width: 56px;
-    font-size: 13px;
   }
   .tools .power {
     min-width: 43px;
@@ -2813,29 +2573,17 @@ input[type="range"]::-moz-range-thumb {
     height: 48px;
     width: 48px;
   }
-  .near {
-    font-size: 14px;
-  }
   .nearby .section {
     margin-bottom: 10px;
   }
   .playing {
     padding: 0 0 24px;
   }
-  .playing strong {
-    font-size: 18px;
-  }
-  .playing small {
-    font-size: 14px;
-  }
   .playing .word {
     width: 75px;
   }
   #sheet {
     width: min(556px, 88%);
-  }
-  #dock button {
-    font-size: 14px;
   }
 }
 
@@ -2856,33 +2604,17 @@ input[type="range"]::-moz-range-thumb {
     width: 16px;
     height: 16px;
   }
-  .room-card strong {
-    font-size: 13px;
-  }
-  .room-card small {
-    font-size: 12px;
-  }
   .tile-climate {
-    font-size: 12px;
     margin-left: 3px;
-  }
-  .tile-climate span + span {
-    font-size: 12px;
   }
   .layout-directory .chips button {
     padding: 10px 6px;
-  }
-  .layout-directory .hero .note {
-    font-size: 13px;
   }
 }
 
 @media (max-width: 400px), (min-width: 850px) and (max-width: 925px) {
   .ent-row .ent-title {
     padding-left: 12px;
-  }
-  .ent-title strong {
-    font-size: 15px;
   }
   .tools button {
     min-width: 44px;
@@ -2899,9 +2631,6 @@ input[type="range"]::-moz-range-thumb {
   .ent-title .disc svg {
     width: 18px;
   }
-  .quick strong {
-    font-size: 15px;
-  }
   .layout-directory .pager button {
     padding: 0 4px;
     min-width: 14px;
@@ -2912,15 +2641,11 @@ input[type="range"]::-moz-range-thumb {
 }
 
 @media (max-width: 354px) {
-  .overview .hero .note {
-    font-size: 12px;
-  }
   .layout-directory .pager button {
     padding: 0 3px;
     min-width: 12px;
   }
   .layout-directory .chips button {
-    font-size: 12px;
     padding: 10px 4px;
   }
   .room-card {
@@ -2940,17 +2665,8 @@ input[type="range"]::-moz-range-thumb {
   .room-card .label {
     margin-top: 24px;
   }
-  .room-card strong {
-    font-size: 13px;
-  }
-  .room-card small {
-    font-size: 11px;
-  }
   .ent-title .disc {
     display: none;
-  }
-  .tools button {
-    font-size: 11.5px;
   }
 }
 
@@ -2965,27 +2681,15 @@ input[type="range"]::-moz-range-thumb {
   .wrap {
     padding-top: calc(var(--top) + 41px);
   }
-  .hero h1 {
-    font-size: clamp(36px, 10.8vw, 48px);
-  }
-  .layout-compact .hero h1 {
-    font-size: clamp(31px, 9vw, 46px);
-  }
-  .layout-cinema .hero h1 {
-    font-size: clamp(30px, 9.9vw, 46px);
-  }
   .hero .eyebrow {
-    font-size: 11px;
     margin-bottom: 7px;
   }
   .roomline {
     margin-top: 6px;
-    font-size: 15px;
   }
   .readings {
     min-height: 30px;
     margin-top: 5px;
-    font-size: 16px;
   }
   .pager {
     height: 33px;
@@ -2993,9 +2697,6 @@ input[type="range"]::-moz-range-thumb {
   }
   .layout-directory .hero {
     padding: 7px 0;
-  }
-  .layout-directory .hero h1 {
-    font-size: 32px;
   }
   .layout-directory .hero .note {
     min-height: 25px;
@@ -3038,7 +2739,6 @@ input[type="range"]::-moz-range-thumb {
     padding: 1px 5px;
   }
   .playing strong {
-    font-size: 15px;
     white-space: nowrap;
     text-overflow: ellipsis;
     display: block;
@@ -3055,10 +2755,6 @@ input[type="range"]::-moz-range-thumb {
     --safe: 7px;
     --top: 4px;
   }
-  .hero h1,
-  .layout-cinema .hero h1 {
-    font-size: 32px;
-  }
   .hero .eyebrow {
     display: block;
     margin-bottom: 4px;
@@ -3067,11 +2763,9 @@ input[type="range"]::-moz-range-thumb {
     display: flex;
   }
   .hero .roomline {
-    font-size: 14px;
     margin-top: 3px;
   }
   .hero .readings {
-    font-size: 14px;
     min-height: 25px;
     margin-top: 2px;
   }
@@ -3095,9 +2789,6 @@ input[type="range"]::-moz-range-thumb {
   .playing .word {
     width: 58px;
   }
-  .playing small {
-    font-size: 12px;
-  }
   .quick .big {
     min-height: 60px;
   }
@@ -3111,9 +2802,6 @@ input[type="range"]::-moz-range-thumb {
   }
   .layout-directory .hero {
     padding: 4px 0 5px;
-  }
-  .layout-directory .hero h1 {
-    font-size: 28px;
   }
   .layout-directory .chips {
     margin-top: 4px;
@@ -3140,11 +2828,6 @@ input[type="range"]::-moz-range-thumb {
   }
   .hero .eyebrow {
     display: block;
-  }
-  .hero h1,
-  .layout-cinema .hero h1,
-  .layout-compact .hero h1 {
-    font-size: clamp(29px, 4.3vw, 42px);
   }
   .layout-directory .hero .note {
     display: flex;
@@ -3174,9 +2857,6 @@ input[type="range"]::-moz-range-thumb {
   }
   .near-icon svg {
     width: 18px;
-  }
-  .near {
-    font-size: 12px;
   }
   .neighbors {
     gap: 9px;
@@ -3227,12 +2907,6 @@ input[type="range"]::-moz-range-thumb {
 
 .room-card .label small {
   overflow-wrap: normal;
-}
-
-@media (min-width: 355px) and (max-width: 381px) {
-  .room-card .label small {
-    font-size: 11px;
-  }
 }
 
 @media (max-width: 654px) and (max-height: 590px) {
@@ -3325,9 +2999,6 @@ input[type="range"]::-moz-range-thumb {
 }
 
 #sheet .sheetTop h2 {
-  --menu-title-size: clamp(25px, 6.6vw, 29px);
-  font-size: var(--menu-title-size);
-  font-weight: 660;
   line-height: 1.16;
 }
 
@@ -3340,21 +3011,11 @@ input[type="range"]::-moz-range-thumb {
   padding-bottom: 14px;
 }
 
-#sheet[data-panel="destination"] .sheetTop h2 {
-  font-size: clamp(21px, 5.65vw, 28px);
-}
-
 #sheet .section > span {
   color: #ccc9c8;
-  font-size: 12px;
-}
-
-#sheet :is(.mini, .text-action, .jump-card small, .track, .aqrow small, .slate p, .fine, .legend) {
-  font-size: 15px;
 }
 
 #sheet .mini {
-  font-size: 16px;
   color: #e0dedd;
 }
 
@@ -3366,13 +3027,7 @@ input[type="range"]::-moz-range-thumb {
   padding: 10px 15px;
 }
 
-#sheet
-  :is(.aqrow strong, .moods button, .sources button, .remoteTop button, .wide, .numpad button) {
-  font-size: 16px;
-}
-
 #sheet :is(.row strong, .metric, .jump-card strong, .devbtn strong) {
-  font-size: 17px;
   line-height: 1.25;
 }
 
@@ -3380,7 +3035,6 @@ input[type="range"]::-moz-range-thumb {
 #sheet .entry small,
 #sheet .ends small,
 #sheet .climate-top small {
-  font-size: 15px;
   color: #dbd7d6;
 }
 
@@ -3420,12 +3074,7 @@ input[type="range"]::-moz-range-thumb {
   padding-block: 9px;
 }
 
-#sheet .jump-card small {
-  font-size: 14px;
-}
-
 #sheet .fine {
-  font-size: 14.5px;
   color: #cecbca;
 }
 
@@ -3457,32 +3106,9 @@ input[type="range"]::-moz-range-thumb {
   background-color: #e3b971;
 }
 
-#head .brand {
-  font-size: 13.5px;
-}
-
-#head .weather {
-  font-size: 25px;
-}
-
-.hero .eyebrow {
-  font-size: 13.5px;
-}
-
 .section h3,
 .section > span {
-  font-size: 13px;
   letter-spacing: 0.14em;
-}
-
-.roomline {
-  font-size: clamp(17px, 4.85vw, 22px);
-  font-weight: 520;
-}
-
-.hero .note,
-.hero .readings {
-  font-size: 20px;
 }
 
 .hero .readings svg {
@@ -3491,8 +3117,6 @@ input[type="range"]::-moz-range-thumb {
 }
 
 #dock button {
-  font-size: 15px;
-  font-weight: 560;
   color: #e0dcdb;
 }
 
@@ -3503,14 +3127,6 @@ input[type="range"]::-moz-range-thumb {
 #dock button svg {
   width: 22px;
   height: 22px;
-}
-
-.service-grid .entry strong {
-  font-size: 18px;
-}
-
-.service-grid .entry small {
-  font-size: 15px;
 }
 
 .play-slot {
@@ -3566,13 +3182,7 @@ input[type="range"]::-moz-range-thumb {
   text-overflow: ellipsis;
 }
 
-.hero .playing strong {
-  font-size: 18px;
-  font-weight: 630;
-}
-
 .hero .playing small {
-  font-size: 15px;
   color: #f4efed;
 }
 
@@ -3604,19 +3214,13 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .utility-top {
-  font-size: 15px;
   letter-spacing: -0.01em;
   color: #e2dfde;
 }
 
 .quick strong,
 .ent-title strong {
-  font-size: 18px;
   white-space: nowrap;
-}
-
-.ent-title small {
-  font-size: 15px;
 }
 
 .ent-title .label {
@@ -3641,7 +3245,6 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .tools button {
-  font-size: 14px;
   padding: 6px 2px;
   min-width: 46px;
 }
@@ -3659,7 +3262,6 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .nearby .section h3 {
-  font-size: 13px;
   letter-spacing: 0.15em;
 }
 
@@ -3671,8 +3273,6 @@ input[type="range"]::-moz-range-thumb {
 .nearby .near {
   padding: 1px 4px;
   min-width: 60px;
-  font-size: 15px;
-  font-weight: 550;
   line-height: 1.2;
   white-space: nowrap;
   flex: 0 0 auto;
@@ -3698,16 +3298,11 @@ input[type="range"]::-moz-range-thumb {
     linear-gradient(90deg, #0b080864, transparent 89%);
 }
 
-.layout-directory .hero .note {
-  font-size: 15px;
-}
-
 .layout-directory .chips {
   margin: 14px 0 0;
 }
 
 .layout-directory .chips button {
-  font-size: 15px;
   padding: 10px clamp(5px, 1.45vw, 10px);
   text-shadow: 0 1px 7px #090706f0;
   white-space: nowrap;
@@ -3725,11 +3320,9 @@ input[type="range"]::-moz-range-thumb {
 .layout-directory .finder input,
 .layout-directory .finder input::placeholder {
   color: #e9e5e2;
-  font-size: 16px;
 }
 
 .layout-directory .finder input {
-  font-size: 17px;
   color: #fff;
 }
 
@@ -3738,13 +3331,7 @@ input[type="range"]::-moz-range-thumb {
   min-height: 88px;
 }
 
-.room-card strong {
-  font-size: 15px;
-  font-weight: 630;
-}
-
 .room-card small {
-  font-size: 14px;
   line-height: 1.22;
   color: #e0dcda;
   letter-spacing: -0.014em;
@@ -3761,13 +3348,10 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .room-card .tile-climate {
-  font-size: 15px;
-  font-weight: 560;
   margin-left: 4px;
 }
 
 .room-card .tile-climate span + span {
-  font-size: 14px;
   color: #dbd8d6;
 }
 
@@ -3775,52 +3359,16 @@ input[type="range"]::-moz-range-thumb {
   background: linear-gradient(108deg, #373435bf, #242327c9);
 }
 
-.results .section span {
-  font-size: 13px;
-}
-
 @media (min-width: 850px) {
   :host {
     --near-gap: 24px;
     --playing-h: 76px;
-  }
-  #head .brand {
-    font-size: 16px;
-  }
-  #head .weather {
-    font-size: 28px;
-  }
-  .hero .eyebrow {
-    font-size: 16px;
-  }
-  .hero .roomline {
-    font-size: clamp(21px, 1.78vw, 27px);
-  }
-  .hero .readings,
-  .hero .note,
-  .layout-directory .hero .note {
-    font-size: 22px;
-  }
-  .hero .playing strong {
-    font-size: 21px;
-  }
-  .hero .playing small {
-    font-size: 16px;
   }
   .hero .playing .word {
     width: 86px;
   }
   .hero .playing {
     gap: 17px;
-  }
-  .quick strong,
-  .ent-title strong {
-    font-size: 20px;
-  }
-  .utility-top,
-  .ent-title small,
-  .tools button {
-    font-size: 16px;
   }
   .tools button {
     min-width: 55px;
@@ -3832,33 +3380,13 @@ input[type="range"]::-moz-range-thumb {
   .glass.quick .big {
     min-height: 84px;
   }
-  .nearby .near {
-    font-size: 16px;
-  }
-  .room-card strong {
-    font-size: 17px;
-  }
   .room-card .disc {
     width: 33px;
     height: 33px;
   }
-  .room-card small,
-  .room-card .tile-climate span + span {
-    font-size: 15px;
-  }
-  .room-card .tile-climate {
-    font-size: 16px;
-  }
   .room-card {
     padding-inline: 13px;
     min-height: 94px;
-  }
-  .layout-directory .chips button,
-  #dock button {
-    font-size: 16px;
-  }
-  .service-grid .entry strong {
-    font-size: 19px;
   }
   .primary .wash {
     background:
@@ -3871,13 +3399,8 @@ input[type="range"]::-moz-range-thumb {
 }
 
 @media (min-width: 850px) and (max-width: 1050px) {
-  .ent-title strong,
-  .quick strong {
-    font-size: 18px;
-  }
   .tools button {
     min-width: 44px;
-    font-size: 14px;
   }
   .tools .power {
     min-width: 37px;
@@ -3887,15 +3410,8 @@ input[type="range"]::-moz-range-thumb {
     height: 30px;
     margin-right: 7px;
   }
-  .room-card strong {
-    font-size: 15px;
-  }
   .room-card {
     padding-inline: 9px;
-  }
-  .room-card small,
-  .room-card .tile-climate span + span {
-    font-size: 14px;
   }
   .room-card .disc {
     width: 26px;
@@ -3917,9 +3433,6 @@ input[type="range"]::-moz-range-thumb {
     height: 28px;
     margin-right: 6px;
   }
-  .ent-title strong {
-    font-size: 17px;
-  }
   .ent-title {
     padding-left: 10px;
   }
@@ -3928,7 +3441,6 @@ input[type="range"]::-moz-range-thumb {
   }
   .tools button {
     min-width: 43px;
-    font-size: 13.5px;
   }
   .tools .power {
     min-width: 36px;
@@ -3936,20 +3448,11 @@ input[type="range"]::-moz-range-thumb {
   .layout-directory .chips button {
     padding-inline: 6px;
   }
-  .layout-directory .hero .note {
-    font-size: 14px;
-  }
   .overview .pager button {
     padding-inline: 4px;
   }
   .room-card .tile-climate {
     margin-left: 3px;
-  }
-  .room-card .tile-climate span:first-child {
-    font-size: 14.5px;
-  }
-  .room-card small {
-    font-size: 13.5px;
   }
   #sheet .metric span {
     min-width: 0;
@@ -3976,23 +3479,13 @@ input[type="range"]::-moz-range-thumb {
   .room-card .label {
     margin-top: 24px;
   }
-  .room-card strong {
-    font-size: 14.5px;
-  }
-  .room-card small {
-    font-size: 13px;
-  }
   .room-card .tile-climate {
     align-self: flex-start;
     margin-top: -1px;
     line-height: 1.25;
   }
-  .room-card .tile-climate span + span {
-    font-size: 13.5px;
-  }
   .layout-directory .chips button {
     padding-inline: 5px;
-    font-size: 14px;
   }
   .ent-title .disc {
     display: none;
@@ -4009,12 +3502,6 @@ input[type="range"]::-moz-range-thumb {
   .nearby .neighbors {
     gap: 18px;
   }
-  .quick strong {
-    font-size: 17px;
-  }
-  #dock button {
-    font-size: 14px;
-  }
 }
 
 @media (max-width: 350px) {
@@ -4030,33 +3517,16 @@ input[type="range"]::-moz-range-thumb {
   }
   .room-card .tile-climate span:first-child,
   .room-card .tile-climate span + span {
-    font-size: 13px;
     margin: 0;
   }
   .room-card .label {
     margin-top: 26px;
   }
-  .room-card strong {
-    font-size: 14px;
-  }
   .layout-directory .chips button {
     padding-inline: 4px;
-    font-size: 13.5px;
-  }
-  .tools button {
-    font-size: 13px;
-  }
-  .ent-title strong {
-    font-size: 16px;
   }
   .nearby .neighbors {
     gap: 14px;
-  }
-  .nearby .near {
-    font-size: 14px;
-  }
-  .layout-directory .hero .note {
-    font-size: 12px;
   }
   .layout-directory .pager button {
     padding: 0 2px;
@@ -4068,15 +3538,6 @@ input[type="range"]::-moz-range-thumb {
   :host {
     --near-gap: 12px;
     --playing-h: 63px;
-  }
-  .hero .eyebrow {
-    font-size: 13px;
-  }
-  .hero .roomline {
-    font-size: 17px;
-  }
-  .hero .readings {
-    font-size: 18px;
   }
   .ent-row,
   .glass.quick {
@@ -4115,21 +3576,8 @@ input[type="range"]::-moz-range-thumb {
     flex: 1 0 auto;
     padding: 2px 0;
   }
-  .hero .eyebrow {
-    font-size: 12px;
-  }
-  .hero .readings,
-  .hero .roomline {
-    font-size: 16px;
-  }
   .hero .playing {
     gap: 10px;
-  }
-  .hero .playing strong {
-    font-size: 16px;
-  }
-  .hero .playing small {
-    font-size: 14px;
   }
   .hero .playing .word {
     width: 64px;
@@ -4144,9 +3592,6 @@ input[type="range"]::-moz-range-thumb {
   }
   .nearby .section {
     margin-bottom: 5px;
-  }
-  .nearby .section h3 {
-    font-size: 12px;
   }
   .glass.quick,
   .ent-row,
@@ -4180,9 +3625,6 @@ input[type="range"]::-moz-range-thumb {
   .nearby .section {
     margin: 0;
   }
-  .nearby .near {
-    font-size: 14px;
-  }
   .nearby .near-icon {
     height: 33px;
     width: 33px;
@@ -4193,12 +3635,6 @@ input[type="range"]::-moz-range-thumb {
   }
   .hero .playing .word {
     width: 62px;
-  }
-  .hero .playing strong {
-    font-size: 16px;
-  }
-  .hero .playing small {
-    font-size: 14px;
   }
   .ent-row,
   .glass.quick,
@@ -4211,13 +3647,8 @@ input[type="range"]::-moz-range-thumb {
   .ent .volume {
     margin: -6px 0 0 9px;
   }
-  .quick strong,
-  .ent-title strong {
-    font-size: 16px;
-  }
   .tools button {
     min-width: 39px;
-    font-size: 13px;
   }
   .ent-title .disc {
     display: none;
@@ -4227,12 +3658,6 @@ input[type="range"]::-moz-range-thumb {
   }
   .nearby {
     margin-top: 7px;
-  }
-  .hero h1 {
-    font-size: clamp(28px, 4.3vw, 41px);
-  }
-  .layout-directory .hero .note {
-    font-size: 15px;
   }
   .layout-directory .hero .pager {
     margin-top: 4px;
@@ -4259,9 +3684,6 @@ input[type="range"]::-moz-range-thumb {
 }
 
 @media (max-width: 849px) and (min-height: 591px) and (max-height: 810px) {
-  .layout-cinema .hero h1 {
-    font-size: clamp(31px, 10vw, 41px);
-  }
   .layout-cinema .play-slot {
     height: 57px;
     padding-top: 6px;
@@ -4269,9 +3691,6 @@ input[type="range"]::-moz-range-thumb {
 }
 
 @media (max-width: 849px) and (max-height: 675px) {
-  .layout-cinema .hero h1 {
-    font-size: 30px;
-  }
   .layout-cinema .hero .readings {
     margin-top: 2px;
     min-height: 26px;
@@ -4285,9 +3704,6 @@ input[type="range"]::-moz-range-thumb {
   .hero .play-slot {
     height: 52px;
     padding-top: 4px;
-  }
-  .hero .playing .label strong {
-    font-size: 16px;
   }
 }
 
@@ -4362,8 +3778,6 @@ input[type="range"]::-moz-range-thumb {
   align-items: center;
   justify-content: center;
   color: var(--gold);
-  font-size: 16px;
-  font-weight: 550;
   line-height: 1.2;
   letter-spacing: -0.02em;
   white-space: nowrap;
@@ -4403,29 +3817,18 @@ input[type="range"]::-moz-range-thumb {
   max-height: 100%;
 }
 
-#sheet[data-panel="remote"] .track {
-  font-size: 16px;
-}
-
 #sheet[data-panel="remote"] .pad {
   height: clamp(137px, 25vh, 246px);
 }
 
-#sheet[data-panel="remote"] .pad span {
-  font-size: 16px;
-}
-
 /* Keep names, state and last change on a single line. */
 #sheet .metric.compact {
-  font-size: 16px;
   min-height: 52px;
   padding-inline: 12px;
   line-height: 1.3;
 }
 
 #sheet .metric.compact b {
-  font-weight: 510;
-  font-size: 14.5px;
   margin-left: 6px;
   letter-spacing: -0.025em;
 }
@@ -4464,12 +3867,7 @@ input[type="range"]::-moz-range-thumb {
   box-shadow: inset 0 -106px 70px -46px #000e;
 }
 
-#sheet .camera strong {
-  font-size: 18px;
-}
-
 #sheet .camera small {
-  font-size: 15px;
   color: #eee8e5;
 }
 
@@ -4515,21 +3913,17 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .wx-temp {
-  font-size: clamp(52px, 14vw, 68px);
-  font-weight: 450;
   letter-spacing: -0.055em;
   line-height: 1.08;
 }
 
 .wx-range,
 .wx-now small {
-  font-size: 15px;
   color: #e7ebf3;
   margin-top: 5px;
 }
 
 .wx-now strong {
-  font-size: 19px;
   margin-top: 3px;
 }
 
@@ -4599,19 +3993,8 @@ input[type="range"]::-moz-range-thumb {
   background: color-mix(in srgb, var(--gold) 4.3%, transparent);
 }
 
-.wx-hour > span:first-child {
-  font-size: 14px;
-  font-weight: 520;
-}
-
-.wx-hour strong {
-  font-size: 18px;
-}
-
 .wx-hour small,
 .day-row small {
-  font-size: 14px;
-  font-weight: 500;
   color: #a7d7f6;
 }
 
@@ -4628,8 +4011,6 @@ input[type="range"]::-moz-range-thumb {
 
 .day-row strong {
   width: 52px;
-  font-size: 16px;
-  font-weight: 530;
 }
 
 .day-row small {
@@ -4640,7 +4021,6 @@ input[type="range"]::-moz-range-thumb {
 
 .day-row > span:not(.wx-symbol),
 .day-row b {
-  font-size: 15px;
   width: 28px;
   text-align: right;
   color: #cccbd0;
@@ -4648,7 +4028,6 @@ input[type="range"]::-moz-range-thumb {
 
 .day-row b {
   color: #f7f3ee;
-  font-weight: 560;
 }
 
 .day-row .scale {
@@ -4682,15 +4061,10 @@ input[type="range"]::-moz-range-thumb {
     padding-inline: 12px;
   }
   .av-actions button {
-    font-size: 17px;
     gap: 9px;
   }
   #sheet .metric.compact {
-    font-size: 17px;
     min-height: 57px;
-  }
-  #sheet .metric.compact b {
-    font-size: 15.5px;
   }
   .day-row {
     gap: 14px;
@@ -4699,31 +4073,24 @@ input[type="range"]::-moz-range-thumb {
 
 @media (max-width: 396px) {
   #sheet .metric.compact {
-    font-size: 15.5px;
     padding-inline: 10px;
   }
   #sheet .metric.compact b {
-    font-size: 14px;
     margin-left: 4px;
   }
   #sheet .metric.compact svg {
     margin-right: 7px;
   }
   .av-actions button {
-    font-size: 15.5px;
     gap: 6px;
   }
   .av-actions {
     padding: 0;
   }
-  #sheet .mini span.floor-name {
-    font-size: 14px;
-  }
   .day-row {
     gap: 7px;
   }
   #sheet .metric {
-    font-size: 16px;
     padding: 9px 11px;
   }
   #sheet .metric svg {
@@ -4739,7 +4106,6 @@ input[type="range"]::-moz-range-thumb {
     gap: 5px;
   }
   .av-actions button {
-    font-size: 14.5px;
     gap: 4px;
   }
   .av-actions button svg {
@@ -4748,10 +4114,6 @@ input[type="range"]::-moz-range-thumb {
   }
   #sheet .metric.compact {
     padding-inline: 8px;
-    font-size: 15px;
-  }
-  #sheet .metric.compact b {
-    font-size: 13.5px;
   }
   #sheet .metric.compact svg {
     height: 16px;
@@ -4765,19 +4127,11 @@ input[type="range"]::-moz-range-thumb {
   .wx-now {
     padding: 15px;
   }
-  .wx-range,
-  .wx-now small {
-    font-size: 14px;
-  }
-  #sheet .mini {
-    font-size: 15px;
-  }
   #sheet .mini span {
     margin-right: 9px;
   }
   #sheet .mini .floor-name {
     margin-right: 0;
-    font-size: 13px;
   }
   #sheet .row .disc {
     width: 29px;
@@ -4787,12 +4141,6 @@ input[type="range"]::-moz-range-thumb {
     width: 18px;
     height: 18px;
   }
-  #sheet :is(.row strong, .devbtn strong) {
-    font-size: 16px;
-  }
-  #sheet :is(.sources button, .moods button) {
-    font-size: 15px;
-  }
   .sources svg,
   .moods svg {
     margin-right: 5px;
@@ -4801,14 +4149,9 @@ input[type="range"]::-moz-range-thumb {
 
 @media (max-width: 339px) {
   .av-actions button {
-    font-size: 13.5px;
     gap: 3px;
   }
-  #sheet .metric.compact {
-    font-size: 14px;
-  }
   #sheet .metric.compact b {
-    font-size: 13px;
     letter-spacing: -0.037em;
   }
   #sheet .mini span.floor-name {
@@ -4820,20 +4163,13 @@ input[type="range"]::-moz-range-thumb {
     margin-right: 3px;
   }
   #sheet .metric {
-    font-size: 15px;
     padding-inline: 9px;
-  }
-  #sheet .metric b {
-    font-size: 14px;
   }
   .day-row {
     gap: 3px;
   }
   .day-row strong {
     width: 46px;
-  }
-  #sheet .day-row strong {
-    font-size: 15px;
   }
 }
 
@@ -4912,14 +4248,12 @@ input[type="range"]::-moz-range-thumb {
 
 @media (max-width: 393px), (min-width: 850px) and (max-width: 939px) {
   .nearby .near {
-    font-size: 14.5px;
     letter-spacing: -0.025em;
   }
 }
 
 @media (max-width: 348px) {
   .nearby .near {
-    font-size: 14px;
     letter-spacing: -0.035em;
   }
 }
@@ -4931,9 +4265,6 @@ input[type="range"]::-moz-range-thumb {
   }
   .nearby .section {
     margin: 0 0 5px 2px;
-  }
-  .nearby .near {
-    font-size: 14px;
   }
   .nearby .near-icon {
     height: 33px;
@@ -4950,12 +4281,6 @@ input[type="range"]::-moz-range-thumb {
   .nearby .near-icon {
     height: 30px;
     width: 30px;
-  }
-  .nearby .near {
-    font-size: 13.5px;
-  }
-  .nearby .section h3 {
-    font-size: 12px;
   }
   .primary .group {
     gap: 6px;
@@ -5036,10 +4361,6 @@ input[type="range"]::-moz-range-thumb {
   padding: 17px 18px 15px 20px;
 }
 
-#sheet[data-panel="nav"] .sheetTop h2 {
-  font-size: clamp(24px, 6.55vw, 29px);
-}
-
 #sheet[data-panel="nav"] .body {
   padding-bottom: 1px;
   touch-action: none;
@@ -5084,14 +4405,11 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .jump-utility strong {
-  font-size: 16.5px;
-  font-weight: 610;
   letter-spacing: -0.023em;
   white-space: nowrap;
 }
 
 .jump-utility small {
-  font-size: 14px;
   line-height: 1.23;
   letter-spacing: -0.012em;
   color: #d6d3d2;
@@ -5122,13 +4440,7 @@ input[type="range"]::-moz-range-thumb {
   border-color: #ffffff0b;
 }
 
-#sheet[data-panel="nav"] .jump-card strong {
-  font-size: 17.5px;
-  font-weight: 620;
-}
-
 #sheet[data-panel="nav"] .jump-card small {
-  font-size: 14.5px;
   line-height: 1.22;
   letter-spacing: -0.014em;
 }
@@ -5183,16 +4495,6 @@ input[type="range"]::-moz-range-thumb {
     height: 52px;
     margin-right: 15px;
   }
-  #sheet[data-panel="nav"] .jump-card strong {
-    font-size: 18px;
-  }
-  #sheet[data-panel="nav"] .jump-card small,
-  .jump-utility small {
-    font-size: 15px;
-  }
-  .jump-utility strong {
-    font-size: 17px;
-  }
   .jump-utility {
     min-height: 104px;
   }
@@ -5202,20 +4504,8 @@ input[type="range"]::-moz-range-thumb {
   .jump-utilities {
     gap: 6px;
   }
-  .jump-utility strong {
-    font-size: 15.5px;
-  }
-  .jump-utility small {
-    font-size: 13.5px;
-  }
   #sheet[data-panel="nav"] .jump-card {
     padding-inline: 7px 9px;
-  }
-  #sheet[data-panel="nav"] .jump-card strong {
-    font-size: 16.5px;
-  }
-  #sheet[data-panel="nav"] .jump-card small {
-    font-size: 14px;
   }
   #sheet[data-panel="nav"] .jump-thumb {
     width: 44px;
@@ -5230,12 +4520,6 @@ input[type="range"]::-moz-range-thumb {
   }
   #sheet[data-panel="nav"] .body {
     padding-inline: 12px;
-  }
-  .jump-utility strong {
-    font-size: 15px;
-  }
-  #sheet[data-panel="nav"] .jump-card strong {
-    font-size: 16px;
   }
   #sheet[data-panel="nav"] .jump-thumb {
     width: 39px;
@@ -5281,9 +4565,6 @@ input[type="range"]::-moz-range-thumb {
   #sheet[data-panel="nav"] .sheetTop {
     padding-block: 7px;
   }
-  #sheet[data-panel="nav"] .sheetTop h2 {
-    font-size: 23px;
-  }
   .jump-utility {
     display: flex;
     flex-direction: row;
@@ -5297,18 +4578,12 @@ input[type="range"]::-moz-range-thumb {
 }
 
 /* Fit the longest title above the active player on short phones. */
-@media (max-width: 375px) and (max-height: 675px) {
-  .layout-cinema .hero h1 {
-    font-size: 8.04vw;
-  }
-}
 
 :host {
   display: block;
   width: 100%;
   height: var(--available, 100dvh);
   line-height: 1.3;
-  font-size: 16px;
   background: #191716;
   --primary-text-color: #fff;
 }
@@ -5355,7 +4630,6 @@ button {
 
 #sheet .help,
 .help {
-  font-size: 15px;
   color: #e0d9d0;
   line-height: 1.48;
   white-space: normal;
@@ -5364,7 +4638,6 @@ button {
 }
 
 .subtle {
-  font-size: 14px;
   color: var(--muted);
 }
 
@@ -5395,7 +4668,6 @@ button {
 }
 
 .line small {
-  font-size: 14px;
   color: var(--muted);
   margin-top: 3px;
 }
@@ -5406,7 +4678,6 @@ button {
 }
 
 .line .value {
-  font-size: 15px;
   text-align: right;
   margin-left: auto;
 }
@@ -5461,13 +4732,11 @@ button {
   border-radius: 14px;
   padding: 12px;
   text-align: center;
-  font-size: 15px;
   min-width: 0;
   border: 1px solid #ffffff12;
 }
 
 #sheet select {
-  font-size: 13px;
   padding: 10px 4px;
 }
 
@@ -5484,7 +4753,6 @@ button {
   border-bottom: 1px solid var(--line);
   padding: 14px 3px;
   line-height: 1.5;
-  font-size: 15px;
   overflow-wrap: anywhere;
 }
 
@@ -5507,7 +4775,6 @@ button {
 }
 
 #sheet .trace {
-  font-size: 13px;
   color: var(--muted);
   user-select: text;
 }
@@ -5609,14 +4876,8 @@ button {
   #scene .ent .tools button {
     padding-inline: 6px;
   }
-  #scene .ent .ent-title strong {
-    font-size: 16px;
-  }
   #scene .ent .tools {
     gap: 3px;
-  }
-  #scene .quick strong {
-    font-size: 16px;
   }
 }
 
@@ -5687,11 +4948,7 @@ button {
   #scene :is(.layout-tools, .layout-status) .service-grid .entry > svg {
     top: 13px;
   }
-  #scene :is(.layout-tools, .layout-status) .service-grid .entry strong {
-    font-size: 15px;
-  }
   #scene :is(.layout-tools, .layout-status) .service-grid .entry small {
-    font-size: 13px;
     margin-top: 2px;
   }
 }
@@ -5704,12 +4961,6 @@ button {
   #scene :is(.layout-tools, .layout-status) .service-grid .entry {
     min-height: 69px;
     padding: 8px;
-  }
-  #scene :is(.layout-tools, .layout-status) .service-grid .entry strong {
-    font-size: 14px;
-  }
-  #scene :is(.layout-tools, .layout-status) .service-grid .entry small {
-    font-size: 12px;
   }
   #scene :is(.layout-tools, .layout-status) .service-grid .disc {
     width: 24px;
@@ -5763,33 +5014,17 @@ button.mini {
   opacity: 0;
 }
 
-.volume .step {
-  font-size: 22px;
-  min-width: 44px;
-}
 
 .volume .muted {
   color: var(--gold);
 }
 
-.volume .relative {
-  display: flex;
-  align-items: center;
-  justify-content: space-evenly;
-  flex: 1;
-  color: #ded8d0;
-  font-size: 13px;
-}
 
 #sheet .assignments .label strong,
 #sheet .assignments .label small {
   overflow-wrap: anywhere;
   white-space: normal;
   line-height: 1.45;
-}
-
-#sheet .assignments .label strong {
-  font-size: 14px;
 }
 
 #sheet .favForm {
@@ -5880,10 +5115,6 @@ button.mini {
   margin-top: 12px;
 }
 
-#sheet .numpad button {
-  font-size: 17px;
-}
-
 #sheet .body {
   overflow-anchor: none;
 }
@@ -5910,7 +5141,6 @@ button.mini {
     gap: 3px;
   }
   #sheet .av-actions button {
-    font-size: 14px;
     gap: 4px;
     white-space: normal;
   }
@@ -5918,14 +5148,8 @@ button.mini {
     width: 16px;
     flex: none;
   }
-  #sheet .sources button {
-    font-size: 14px;
-  }
   #sheet .remoteBtns {
     gap: 6px;
-  }
-  #sheet[data-panel="nav"] .sheetTop h2 {
-    font-size: 22px;
   }
 }
 
@@ -6056,13 +5280,10 @@ button.mini {
 /* Text identities use the same space as user-supplied artwork. */
 .service-name {
   display: block;
-  font-weight: 650;
-  font-size: clamp(11px, 3.1vw, 15px);
   letter-spacing: -0.035em;
   white-space: nowrap;
 }
 .playing .service-name {
-  font-size: 10px;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -6093,8 +5314,6 @@ button.mini {
   min-height: 43px;
   border-radius: 14px;
   background: #ffffff0d;
-  font-size: clamp(11px, 3.2vw, 14px);
-  font-weight: 550;
 }
 .atmo-tabs button.selected {
   background: #ffdc9d19;
@@ -6106,13 +5325,11 @@ button.mini {
   border-bottom: 1px solid #ffffff12;
   padding: 10px 4px;
   text-align: left;
-  font-size: 14px;
 }
 .atmo-row strong {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
-  font-weight: 530;
 }
 .atmo-row strong svg {
   margin-left: 6px;
@@ -6120,7 +5337,6 @@ button.mini {
   vertical-align: middle;
 }
 .atmo-row span {
-  font-size: 13px;
   max-width: 60%;
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -6149,14 +5365,12 @@ button.mini {
   max-height: 270px;
 }
 .atmo-chart div {
-  font-size: 11px;
   opacity: 0.75;
 }
 .atmo-chart span {
   float: right;
 }
 .sensor-details summary {
-  font-size: 14px;
   cursor: pointer;
 }
 .native-calendar {
@@ -6194,13 +5408,8 @@ button.mini {
 }
 .atmo-metrics .label small {
   color: #e7ded5;
-  font-size: 11px;
-}
-.atmo-metrics .label strong {
-  font-size: clamp(12px, 3.4vw, 16px);
 }
 #sheet .section small {
-  font-size: 11px;
   text-transform: none;
   letter-spacing: 0;
   opacity: 0.76;
@@ -6229,12 +5438,10 @@ button.mini {
   margin-top: 21px;
 }
 #sheet .body .ribbon h3 {
-  font-size: 14px;
   margin: 0;
   letter-spacing: 1.4px;
 }
 #sheet .body .ribbon .text-action {
-  font-size: 14px;
   padding: 0;
 }
 #sheet .body .ribbon + .list {
@@ -6296,9 +5503,7 @@ button.mini {
 }
 #sheet .group-label {
   text-transform: uppercase;
-  font-weight: 700;
   letter-spacing: 1.4px;
-  font-size: 14px;
 }
 #sheet .ribbon .text-action {
   white-space: nowrap;
@@ -6335,8 +5540,6 @@ button.mini {
   text-align: center;
   flex: 1;
   line-height: 32px;
-  font-weight: 550;
-  font-size: 13px;
   color: #eeece9;
   border-radius: 11px;
   letter-spacing: 0.1px;
@@ -6365,12 +5568,6 @@ button.mini {
   font-variant-numeric: tabular-nums;
 }
 .studyGraph .chartArea text {
-  font:
-    500 11.6px -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Arial,
-    sans-serif;
   letter-spacing: -0.15px;
   fill: #d9d6d3;
 }
@@ -6381,26 +5578,19 @@ button.mini {
   line-height: 19px;
   margin: 0 4px 14px;
   color: #f6f4f0;
-  font-size: 14px;
-  font-weight: 550;
   letter-spacing: -0.15px;
   white-space: nowrap;
 }
 .studyHead .muted {
   color: #c9c7c3;
-  font-size: 12px;
-  font-weight: 450;
 }
 .studyHead .coverage {
   color: #ffda93;
-  font-size: 12.5px;
-  font-weight: 450;
 }
 .studyHead .points {
   display: flex;
   gap: 14px;
   align-items: center;
-  font-size: 14px;
 }
 .studyHead .points span {
   display: flex;
@@ -6421,7 +5611,6 @@ button.mini {
   padding: 12px 0 1px;
   color: #e1ded7;
   line-height: 18px;
-  font-size: 12.5px;
 }
 .studyKey span {
   display: flex;
@@ -6460,7 +5649,6 @@ button.mini {
   gap: 3px;
 }
 #sheet[data-panel="recent"] .atmo-tabs button {
-  font-size: clamp(10px, 3vw, 14px);
   padding: 3px;
   min-width: 0;
 }
@@ -6482,13 +5670,11 @@ button.mini {
   min-height: 44px;
   padding: 5px 0;
   font-variant-numeric: tabular-nums;
-  font-size: clamp(12px, 3.4vw, 15px);
   border-top: 1px solid #ffffff12;
 }
 .metric-grid strong {
   text-align: left;
   overflow-wrap: anywhere;
-  font-weight: 530;
 }
 .metric-grid svg {
   margin-left: 4px;
@@ -6497,7 +5683,6 @@ button.mini {
 }
 .metrics-head {
   color: var(--gold);
-  font-size: 12px;
   min-height: 30px;
   border: none;
 }
@@ -6514,28 +5699,13 @@ button.mini {
 .studyGraph .studyHead .points {
   flex-wrap: wrap;
   gap: 6px;
-  font-size: 13px;
   opacity: 1;
 }
 .studyGraph .studyHead span {
   float: none;
 }
-.studyGraph .studyHead .points {
-  font-size: 12px;
-}
 .studyRange button {
   min-height: 36px;
-}
-#sheet .preference {
-  justify-content: space-between;
-  gap: 8px;
-}
-#sheet .preference select {
-  color: var(--gold);
-  background: #383838;
-  border: 0;
-  border-radius: 12px;
-  padding: 10px;
 }
 #sheet .full-title {
   overflow-wrap: anywhere;
@@ -6550,7 +5720,7 @@ button.mini {
   display: flex;
   align-items: center;
 }
-#sheet .track svg:last-child {
+#sheet .track > svg:last-child {
   margin: 0 0 0 6px;
 }
 @media (min-height: 690px) {
@@ -6609,7 +5779,7 @@ button.mini {
   line-height: normal;
   max-width: calc(100% - 64px);
 }
-#sheet .track svg:last-child {
+#sheet .track > svg:last-child {
   position: absolute;
   right: 3px;
   opacity: 0.78;
@@ -6619,14 +5789,10 @@ button.mini {
   display: grid;
   gap: 14px;
   padding: 14px 4px;
-  font-size: 15px;
 }
 #sheet .full-title .wordmark {
   width: 96px;
   max-height: 40px;
-}
-#sheet .full-title strong {
-  font-size: 21px;
 }
 
 #sheet [data-sensor]:not(:last-child) .line {
@@ -7022,7 +6188,6 @@ button.mini {
 }
 #app #sheet .logo small {
   color: inherit;
-  font-size: 11px;
 }
 #app #sheet :is(.logo, .sources button).selected {
   box-shadow: inset 0 0 0 1px #ffdc9eb0;
@@ -7088,7 +6253,6 @@ button.mini {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 13px;
 }
 #app .count:is(.door, .garage, .window),
 #app .blue {
@@ -7156,21 +6320,8 @@ button.mini {
 #app #sheet .body .devbtn::after {
   display: none;
 }
-#app #sheet .body .dragging > * {
-  opacity: 0;
-}
-#app #sheet .body .dragging::before {
-  display: block;
-  position: absolute;
-  content: "";
-  inset: calc(50% - 4px) 12px auto;
-  height: 8px;
-  width: auto;
-  background: linear-gradient(90deg, var(--gold) var(--v), #fff3 var(--v));
-  border-radius: 9px;
-}
-#app.adjusting #sheet .body .fill:not(.dragging) {
-  opacity: 0.45;
+#app.adjusting #sheet .body .fill:not(.adjusting) {
+  opacity: 0.55;
 }
 #app .unavailable {
   opacity: 0.55;
@@ -7193,7 +6344,6 @@ button.mini {
   cursor: pointer;
   padding: 12px 2px;
   color: var(--ink);
-  font-weight: 600;
 }
 #app #head {
   width: var(--pageW);
@@ -7301,7 +6451,6 @@ button.mini {
 }
 #app .studio-form label,
 #app .date-pair label {
-  font-size: 14px;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -7310,7 +6459,6 @@ button.mini {
   color: #fff;
 }
 #app .studio-form p {
-  font-size: 14px;
   line-height: 1.4;
   color: #e2deda;
 }
@@ -7344,7 +6492,6 @@ button.mini {
 #app #sheet .studio-primary {
   background: var(--gold);
   color: #231a15;
-  font-weight: 700;
 }
 #app .studio-preview {
   background: #ffffff12;
@@ -7423,29 +6570,6 @@ button.mini {
 }
 #app.short #sheet .av-actions button {
   flex: 1;
-}
-.day-timeline {
-  margin: 12px;
-  border-inline-start: 1px solid #ffffff47;
-  padding-inline-start: 14px;
-}
-.day-timeline time {
-  display: block;
-  font-weight: 600;
-}
-.day-timeline [data-sensor] {
-  position: relative;
-  margin-bottom: 14px;
-}
-.day-timeline [data-sensor]::before {
-  position: absolute;
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #cdcad0;
-  left: -18px;
-  top: 7px;
 }
 #app #sheet [data-sensor] :is(small, strong) {
   height: auto;
@@ -7574,12 +6698,10 @@ button.mini {
 }
 #app #scene .primary .roomline {
   color: var(--secondary);
-  font-weight: 400;
 }
 #app #scene .primary .readings {
   /* The entire rectangular Climate hit area belongs to the readings. */
   border-radius: 0;
-  font-weight: 400;
 }
 #app #scene button.playing {
   padding: 6px 4px;
@@ -7606,7 +6728,6 @@ button.mini {
 #app #scene .ent-title small {
   color: var(--secondary);
   margin-top: 4px;
-  font-weight: 400;
 }
 #app #scene .playing > svg {
   color: #ede6df;
@@ -7661,7 +6782,6 @@ button.mini {
   align-items: center;
   margin: 0;
   line-height: 1.15;
-  font-weight: 400;
   color: var(--secondary);
   text-shadow: var(--shadow);
 }
@@ -7787,7 +6907,6 @@ button.mini {
   box-shadow: none;
   letter-spacing: -0.018em;
   color: var(--gold);
-  font-weight: 700;
   margin: 0;
   border-radius: 12px;
 }
@@ -7840,7 +6959,6 @@ button.mini {
 }
 #app #scene .nearby .near span:last-child {
   width: 100%;
-  font-weight: 400;
   line-height: 1.14;
   min-height: 2.28em;
 }
@@ -7858,7 +6976,6 @@ button.mini {
 #app #dock button {
   position: relative;
   gap: 3px;
-  font-weight: 400;
   color: #eee9e3;
   letter-spacing: -0.027em;
 }
@@ -7867,7 +6984,6 @@ button.mini {
 }
 #app #dock button.chosen {
   color: var(--gold);
-  font-weight: 700;
 }
 #app #dock button.chosen::before {
   content: "";
@@ -8000,7 +7116,7 @@ button.mini {
   box-shadow: var(--lit-edge);
   background: linear-gradient(115deg, #cd883c3b, #d8893515);
 }
-#app #sheet .body .engaged:not(.dragging)::before {
+#app #sheet .body .engaged:not(.adjusting)::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -8035,12 +7151,8 @@ button.mini {
   align-self: center;
   letter-spacing: -0.018em;
   text-transform: none;
-  font-weight: 400;
   color: #d5cfca;
   line-height: 1.3;
-}
-#app #sheet .body .devbtn .state-label {
-  font-size: 13px;
 }
 #app #sheet .body .ribbon .text-action,
 #app #sheet .body .enabled .state-label {
@@ -8091,8 +7203,6 @@ button.mini {
   color: var(--secondary);
 }
 #app #sheet .body .stream .logo {
-  font-weight: 700;
-  font-size: 15px;
   line-height: 1.16;
   min-height: 48px;
   padding: 6px 4px;
@@ -8100,7 +7210,6 @@ button.mini {
   border-radius: 15px;
 }
 #app #sheet .body .stream .logo small {
-  font-weight: 400;
   color: inherit;
   opacity: 0.9;
 }
@@ -8296,7 +7405,6 @@ button.mini {
 #app #scene .note .label small {
   color: var(--secondary);
   margin-top: 4px;
-  font-weight: 400;
 }
 #app #sheet .body .line .disc:not(.gold, .blue, .peach) {
   background: none;
@@ -8407,7 +7515,6 @@ button.mini {
 #app #sheet > .av-controls .av-actions button {
   flex: 1 1 0;
   min-height: 46px;
-  font-weight: 600;
 }
 #app #sheet .body .watch-options,
 #app #sheet .body .app-caption {
@@ -8416,8 +7523,6 @@ button.mini {
   justify-content: space-between;
   min-height: 44px;
   gap: 7px;
-  font-size: 12.5px;
-  font-weight: 700;
   color: #eee6db;
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -8434,18 +7539,14 @@ button.mini {
 }
 #app #sheet .body .app-caption h3 {
   margin: 0 auto 0 0;
-  font-size: inherit;
   letter-spacing: inherit;
 }
 #app #sheet .body .app-caption span {
-  font-size: 13px;
-  font-weight: 400;
   letter-spacing: -0.02em;
   text-transform: none;
 }
 #app #sheet .body .app-caption button {
   color: var(--gold);
-  font-size: 14px;
   letter-spacing: -0.02em;
   min-height: 44px;
   padding: 0 2px;
@@ -8556,7 +7657,6 @@ button.mini {
 #app #sheet .body > .ribbon .group-label {
   text-transform: none;
   letter-spacing: -0.021em;
-  font-size: 16px;
 }
 #app #sheet .body .ribbon + .zone-row {
   margin-top: 20px;
@@ -8572,9 +7672,6 @@ button.mini {
 }
 #app #scene .quick.light .details {
   touch-action: manipulation;
-}
-#app #scene .ent-title .label small {
-  font-weight: 400;
 }
 #app #scene .entry .disc.blue,
 #app #scene .entry .disc.peach,
@@ -8961,7 +8058,6 @@ button.mini {
   flex-shrink: 0;
   min-height: 16px;
   margin: 0;
-  font-size: 12px;
 }
 #app #sheet[data-panel="pick"] .body .stream .logo.branded.tablo small {
   color: #143459;
@@ -9018,10 +8114,6 @@ button.mini {
   border-radius: 14px;
   color: var(--gold);
 }
-#app #sheet > .av-controls .volume .relative {
-  gap: var(--av-gap);
-  justify-content: space-between;
-}
 #app #sheet > .av-controls .volume button svg {
   width: 22px;
   height: 22px;
@@ -9030,9 +8122,7 @@ button.mini {
   min-width: 49px;
   flex: none;
   text-align: right;
-  font-size: 15px;
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
   color: var(--ink);
 }
 #app #sheet > .av-controls .volume.is-muted :is(output, button) {
@@ -9052,6 +8142,18 @@ button.mini {
   margin: 0;
   padding: 0;
   touch-action: pan-y;
+}
+/* Step-only hardware has no absolute position. Fill only the distance
+   from the center and reserve the longest readout so a drag cannot shift it. */
+#app #sheet .av-controls .volume input.volume-steps {
+  --track: linear-gradient(to right,
+    #ffffff40 0 min(50%, var(--pct)),
+    var(--gold) min(50%, var(--pct)) max(50%, var(--pct)),
+    #ffffff40 max(50%, var(--pct)) 100%);
+}
+#app #sheet > .av-controls .volume .volume-steps + output {
+  min-width: 5.2em;
+  white-space: nowrap;
 }
 #app #sheet .av-controls .volume input::-webkit-slider-runnable-track {
   background: var(--track);
@@ -9130,6 +8232,11 @@ button.mini {
   #app.short #sheet[data-panel="remote"] > .av-controls .av-actions {
     flex: 0 0 160px;
   }
+  /* A signed step count takes more room than a percentage. Only the
+     single Off button shares this row in a short landscape Remote. */
+  #app.short #sheet[data-panel="remote"] > .av-controls:has(.volume-steps) .av-actions {
+    flex-basis: 80px;
+  }
 }
 /* Equipment and app routes are individual actions, distinct from read-only status. */
 #app #sheet:is([data-panel="sources"], [data-panel="via"]) .body .lines:has(> button.line) {
@@ -9153,15 +8260,6 @@ button.mini {
 #app #sheet:is([data-panel="sources"], [data-panel="via"]) .body button.line .disc {
   flex: 0 0 32px;
   margin: 0;
-}
-#app #sheet[data-panel="sources"] .body label.preference {
-  gap: 10px;
-  padding: 4px 2px;
-  flex-wrap: wrap;
-}
-#app #sheet[data-panel="sources"] .body #hapticChoice {
-  min-height: 44px;
-  max-width: 100%;
 }
 #app #sheet:is([data-panel="keyboard"], [data-panel="remote"]) .body .finder input {
   min-height: 44px;
@@ -9293,7 +8391,6 @@ button.mini {
 #app #scene .directory .room-grid .room-card .room-label small {
   display: block;
   white-space: normal;
-  font-size: 12px;
 }
 #app #scene .directory .room-grid .room-card.oversize {
   grid-column: 1 / -1;
@@ -9531,7 +8628,6 @@ button.mini {
 }
 #app #sheet .body .room-readings .quick-values small {
   color: var(--secondary);
-  font-size: 13px;
 }
 #app #sheet .body .room-readings > svg {
   color: var(--gold);
@@ -9608,7 +8704,6 @@ button.mini {
   margin-left: auto;
   text-align: right;
   color: var(--tint);
-  font-weight: 400;
   flex: none;
 }
 #app #sheet[data-panel="active"] .body .activity-category summary strong {
@@ -9633,36 +8728,6 @@ button.mini {
   #app #sheet .body .zone-row .ribbon .group-label {
     letter-spacing: 0.055em;
   }
-}
-/* On short single-column windows one scroll surface carries the directory
-   from heading to last room. There is never a clipped second scrollport. */
-#app.short:is([data-size="compact"], [data-size="phone"], [data-size="medium"])
-  #scene
-  .overview
-  .content,
-#app.short:is([data-size="compact"], [data-size="phone"], [data-size="medium"])
-  #scene
-  .overview
-  .directory,
-#app.short:is([data-size="compact"], [data-size="phone"], [data-size="medium"])
-  #scene
-  .overview
-  .directory
-  .results {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  max-height: none;
-  flex: 0 0 auto;
-  overflow: visible;
-  height: auto;
-}
-#app.short:is([data-size="compact"], [data-size="phone"], [data-size="medium"])
-  #scene
-  .overview
-  .directory
-  .results {
-  display: block;
 }
 #app #sheet[data-panel="active"] .body > details.activity-category {
   padding: 0;
@@ -9767,7 +8832,6 @@ button.mini {
   display: flex;
   flex-wrap: wrap;
   align-content: end;
-  font-size: 13px;
   font-variant-numeric: tabular-nums;
   /* Each column has a 17px icon, a digit and two gaps of 1px and 3px. */
   width: min(100%, calc((21px + 1ch) * var(--cols)));
@@ -9813,8 +8877,6 @@ button.mini {
   height: auto;
   padding: 7px 9px;
   margin: 0;
-  font-weight: 550;
-  font-size: clamp(12px, 3.2vw, 14px);
   letter-spacing: 0;
   line-height: 1.22;
   text-align: center;
@@ -9847,7 +8909,6 @@ button.mini {
 #app #sheet .body .chart-rooms > button {
   flex: 1 0 57px;
   padding-inline: 4px;
-  font-size: clamp(12px, 3vw, 13px);
 }
 #app[data-size="compact"] #sheet[data-panel="recent"] > .atmo-tabs {
   padding-inline: 15px;
@@ -9881,7 +8942,6 @@ button.mini {
 #app #sheet .body .studyRange + p.help {
   text-align: center;
   font-variant-numeric: tabular-nums;
-  font-size: 13px;
   color: var(--secondary);
   padding: 0 4px;
   margin: 0 0 12px;
@@ -9918,7 +8978,6 @@ button.mini {
   gap: 8px;
   min-height: 44px;
   padding: 6px 0;
-  font-size: 17px;
   list-style: none;
 }
 #app #sheet .metric-floor summary::-webkit-details-marker {
@@ -9972,7 +9031,6 @@ button.mini {
   box-shadow: none;
   min-height: 20px;
   padding-block: 0;
-  font-size: 12px;
 }
 #app #sheet .body .lines:has(> .atmo-row) {
   display: grid;
@@ -10014,9 +9072,6 @@ button.mini {
   text-overflow: clip;
   overflow-wrap: anywhere;
   line-height: 1.25;
-}
-#app #sheet .body .atmo-metrics .label strong {
-  font-size: clamp(13px, 3.45vw, 16px);
 }
 #app #sheet .body .sensor-details {
   margin: 12px 0;
@@ -10064,21 +9119,6 @@ button.mini {
 }
 #app #sheet[data-panel="recent"] .body > .section:first-child {
   margin-top: 4px;
-}
-#app #sheet .body .day-timeline {
-  margin-block: 14px 20px;
-}
-#app #sheet .day-timeline [data-sensor] {
-  margin-bottom: 16px;
-}
-#app #sheet .day-timeline .line {
-  height: auto;
-  min-height: 48px;
-  padding-block: 6px;
-  margin-top: 4px;
-}
-#app #sheet .day-timeline details {
-  padding-block: 0;
 }
 /* Home Studio remains read-only through preview. Independent choices keep
    the same target sizes when sections expand and labels wrap. */
@@ -10229,7 +9269,6 @@ button.mini {
 #app #sheet .body .studio-name h3 {
   margin: 0;
   line-height: 1.2;
-  font-size: 1.3em;
 }
 #app #sheet .body .studio-name svg,
 #app #sheet .body .studio-tile svg {
@@ -10291,10 +9330,8 @@ button.mini {
 #app #sheet .body .studio-form p[role="status"] {
   color: var(--gold);
 }
-/* V1 and 12E. The two embedded Inter faces share the existing responsive sizes. */
+/* Shared V1 icons. */
 #app {
-  --type-bold: 700;
-  --type-regular: 400;
   --icon-primary: 24px;
   --icon-action: 22px;
   --icon-supporting: 18px;
@@ -10308,22 +9345,6 @@ button.mini {
   --device-off: #cfccca;
   --device-on: #ffcd7025;
   --room-symbol: #fffcf7;
-}
-#app #head :is(.brand, .weather),
-#app #scene .hero h1,
-#app #scene .hero .playing .label strong,
-#app #scene .quick .big strong,
-#app #scene .ent-title .label strong,
-#app #scene .room-grid .room-card strong,
-#app #scene .nearby h3,
-#app #sheet .sheetTop h2,
-#app #sheet .body :is(.devbtn .label strong, .group-label, h3) {
-  font-weight: var(--type-bold);
-}
-#app #scene .primary .hero :is(.roomline, .readings),
-#app #scene :is(.quick .big, .ent-title, .hero .playing) small,
-#app #scene .nearby .near span:last-child {
-  font-weight: var(--type-regular);
 }
 #app #head .brand {
   letter-spacing: 0.2em;
@@ -10490,7 +9511,6 @@ button.mini {
   line-height: 1.2;
 }
 #app #scene .quick .big .quick-text small {
-  font-size: 15px;
   letter-spacing: -0.01em;
   color: var(--secondary);
 }
@@ -10835,7 +9855,6 @@ button.mini {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 14px;
   line-height: 1.2;
   color: var(--tint);
 }
@@ -10851,11 +9870,9 @@ button.mini {
 }
 /* Binary siblings need the same visual de-emphasis as adjacent dimmers. */
 #app.adjusting #sheet .body :is(.device.row:not(.fill), .room-trigger, .active-heading, .moods) {
-  opacity: 0.45;
+  opacity: 0.55;
 }
 #app #sheet[data-panel="destination"] .body .room-children .ribbon .group-label {
-  font-size: 16px;
-  font-weight: 700;
   letter-spacing: -0.022em;
   text-transform: none;
 }
@@ -10873,7 +9890,6 @@ button.mini {
 }
 #app #sheet .sheetTop .av-heading small {
   display: block;
-  font-size: 14.5px;
   margin-top: 3px;
   color: #f7f1e7d9;
   line-height: 1.3;
@@ -10881,8 +9897,6 @@ button.mini {
 }
 #app #sheet[data-panel="pick"] .body .sources button {
   min-height: 48px;
-  font-size: clamp(15.4px, 4.5vw, 17.5px);
-  font-weight: 690;
   line-height: 1.15;
   letter-spacing: -0.03em;
   border-radius: 14px;
@@ -10916,7 +9930,6 @@ button.mini {
 }
 #app #sheet[data-panel="pick"] .body .app-caption :is(span, button) {
   margin: 0;
-  font-size: 14px;
 }
 #app #sheet[data-panel="pick"] .body .app-caption button {
   padding: 0 4px;
@@ -10952,9 +9965,7 @@ button.mini {
   border-radius: 14px;
   box-shadow: inset 0 0 0 1px #ffffff12;
   overflow: hidden;
-  font-size: clamp(12.7px, 4.04vw, 15.8px);
   line-height: 1.15;
-  font-weight: 670;
   letter-spacing: -0.03em;
   text-wrap: balance;
   overflow-wrap: break-word;
@@ -10971,15 +9982,11 @@ button.mini {
 #app #sheet[data-panel="pick"] .body .stream button.logo.branded.tablo small {
   color: #e5dfd6;
   line-height: 15px;
-  font-size: 12px;
   letter-spacing: -0.3px;
-  font-weight: 500;
   min-height: 15px;
 }
 #app #sheet[data-panel="pick"] > .av-controls .av-actions button {
   min-height: 48px;
-  font-size: clamp(13.5px, 3.98vw, 15.5px);
-  font-weight: 600;
 }
 /* Playback occupies two fixed lines. Keep a stable, left-aligned action
    above the single dotted gesture surface, with four equal transport keys. */
@@ -11001,8 +10008,6 @@ button.mini {
   flex: 1;
   text-align: left;
   text-wrap: pretty;
-  font-size: 15.8px;
-  font-weight: 570;
   line-height: 1.24;
   color: #fffaf4;
   min-width: 0;
@@ -11052,13 +10057,10 @@ button.mini {
   overflow-wrap: break-word;
 }
 #app #sheet[data-panel="sources"] .device-head strong {
-  font-weight: 670;
-  font-size: 17px;
   letter-spacing: -0.55px;
 }
 #app #sheet[data-panel="sources"] .device-head small {
   display: block;
-  font-size: 13.6px;
   letter-spacing: -0.2px;
   margin-top: 4px;
   color: #d6d0cc;
@@ -11069,8 +10071,6 @@ button.mini {
   min-height: 49px;
   color: var(--gold);
   padding: 0;
-  font-size: 15px;
-  font-weight: 580;
   align-items: center;
   justify-content: center;
   gap: 5px;
@@ -11101,7 +10101,6 @@ button.mini {
   grid-template-columns: minmax(0, 1fr);
 }
 #app #sheet .av-review .help {
-  font-size: 16px;
   margin: 0 0 6px;
   padding-inline: 2px;
 }
@@ -11133,19 +10132,15 @@ button.mini {
   gap: 5px;
   margin-top: 4px;
   color: #e6dfda;
-  font-size: 13.5px;
 }
 #app #sheet .av-review button.task {
   min-height: 51px;
   margin: 0;
-  font-size: 16px;
-  font-weight: 620;
   border-radius: 15px;
 }
 #app #sheet .av-review button.av-approve {
   color: #241e15;
   background: var(--gold);
-  font-weight: 700;
 }
 @media (min-height: 730px) {
   #app #sheet[data-panel="remote"] .body .remoteBtns button {
@@ -11169,9 +10164,6 @@ button.mini {
     width: 32px;
     height: 32px;
   }
-  #app #sheet[data-panel="sources"] .equipment-item button {
-    font-size: 14px;
-  }
   #app #sheet[data-panel="sources"] .device-actions button {
     flex-direction: column;
     min-height: 55px;
@@ -11180,7 +10172,6 @@ button.mini {
 @media (max-height: 625px) {
   #app #sheet .sheetTop .av-heading small {
     margin-top: 1px;
-    font-size: 13px;
   }
 }
 
@@ -11193,16 +10184,9 @@ button.mini {
 #app #sheet[data-panel="remote"] .body .track {
   justify-content: flex-start;
 }
-/* Keep the title intact while scaling the available text area locally.
-   Measure the sheet between its back and close buttons, including on fold covers. */
+/* Allow the Entertainment title to wrap between visible actions. */
 #app #scene .ent.on .ent-title {
   min-width: min-content;
-}
-#app #sheet[data-panel="pick"] .sheetTop:has([data-a="back"]) {
-  container-type: inline-size;
-}
-#app #sheet[data-panel="pick"] .sheetTop:has([data-a="back"]) .av-heading h2 {
-  font-size: clamp(21px, calc((100cqi - 106px) * 0.125), var(--menu-title-size));
 }
 #app #sheet[data-panel="pick"] .body .stream button.logo:not(.branded) {
   container-type: inline-size;
@@ -11210,7 +10194,6 @@ button.mini {
 #app #sheet[data-panel="pick"] .body .stream button.logo:not(.branded) .app-mark {
   padding: 0;
   letter-spacing: -0.039em;
-  font-size: clamp(12px, 14.45cqi, 15.8px);
 }
 /* Security B3. The six overview shortcuts keep the 3 x 2 arrangement at 390px. */
 #app :is(#scene .layout-status .content, #veil .companion) .service-grid.security-grid {
@@ -11264,12 +10247,10 @@ button.mini {
   overflow: visible;
 }
 #app :is(#scene .layout-status, #veil .companion) .security-grid .entry .label strong {
-  font-size: 14.6px;
   letter-spacing: -0.53px;
   margin-top: 4px;
 }
 #app :is(#scene .layout-status, #veil .companion) .security-grid .entry .label small {
-  font-size: 13px;
   margin-top: 3px;
 }
 #app #scene .layout-status .recent-entry {
@@ -11305,13 +10286,11 @@ button.mini {
 }
 #app #sheet[data-panel="security"] .body .sensor-table :is(.sensor-head, .sensor-record) {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(59px, 18vw, 79px) clamp(60px, 18vw, 79px);
   align-items: center;
   text-align: end;
   gap: 6px;
   min-height: 50px;
   line-height: 1.3;
-  font-size: 13.3px;
   letter-spacing: -0.16px;
   padding-block: 8px;
   overflow-wrap: anywhere;
@@ -11319,7 +10298,6 @@ button.mini {
 #app #sheet[data-panel="security"] .body .sensor-table .sensor-head {
   min-height: 32px;
   color: #d6d0cb;
-  font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.75px;
 }
@@ -11343,12 +10321,7 @@ button.mini {
   display: grid;
   place-items: center;
 }
-#app #sheet[data-panel="security"] .sensor-name .label strong {
-  font-size: 14px;
-  font-weight: 610;
-}
 #app #sheet[data-panel="security"] .sensor-name .label small {
-  font-size: 13px;
   color: #ded9d6;
 }
 #app #sheet[data-panel="security"] .unknown-time {
@@ -11368,51 +10341,198 @@ button.mini {
 #app #sheet[data-panel="security"] .body details[open] .sensor-table {
   margin-block: 8px 2px;
 }
-/* H4. Each day owns its own guide. The first column carries time or the span. */
+/* The two date columns share the intrinsic width of their headings.
+   Long values can wrap without moving a column or splitting a heading. */
+#app #sheet[data-panel="security"] .body .sensor-table {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(max-content, 25%) minmax(max-content, 31%);
+  column-gap: 8px;
+  container: contacts / inline-size;
+}
+#app #sheet[data-panel="security"] .body .sensor-table :is(.sensor-head, .sensor-record) {
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  column-gap: inherit;
+}
+#app #sheet[data-panel="security"] .body .sensor-table .sensor-head span {
+  white-space: nowrap;
+}
+#app #sheet[data-panel="security"] .body .sensor-table .sensor-record > :is(.duration, time) {
+  min-width: 0;
+  width: 100%;
+  contain: inline-size;
+  text-wrap: balance;
+}
+#app #sheet[data-panel="security"] .body .sensor-name .label :is(strong, small) {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.28;
+}
+@container contacts (width < 18.5rem) {
+  #app #sheet[data-panel="security"] .body .sensor-table .sensor-head {
+    letter-spacing: 0.025em;
+  }
+  #app #sheet[data-panel="security"] .body .sensor-table .sensor-name .disc {
+    display: none;
+  }
+}
+@container contacts (width < 14rem) {
+  #app #sheet[data-panel="security"] .body .sensor-table .sensor-head {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  #app #sheet[data-panel="security"] .body .sensor-table :is(.sensor-head, .sensor-record) {
+    grid-template-columns: 46% minmax(0,1fr);
+  }
+  #app #sheet[data-panel="security"] .body .sensor-table .sensor-head span:first-child {
+    display: none;
+  }
+  #app #sheet[data-panel="security"] .body .sensor-record .sensor-name {
+    grid-column: 1 / -1;
+  }
+  #app #sheet[data-panel="security"] .body .sensor-table .sensor-record > .duration {
+    grid-column-start: 1;
+  }
+}
+#app #sheet[data-panel="security"] {
+  container: security-sheet / inline-size;
+}
+@container security-sheet (width < 16rem) {
+  #app #sheet[data-panel="security"] .sheetTop h2 {
+    font-size: min(var(--type-menu), 9cqi);
+  }
+}
+/* H4. One guide per day. An expanded group keeps its place on the line. */
+#app #sheet[data-panel="recent"] > .atmo-tabs.recent-tabs {
+  display: grid;
+  grid-template-columns: minmax(44px,.71fr) 1fr 1.45fr .92fr;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding-inline: 15px;
+}
+#app #sheet[data-panel="recent"] > .recent-tabs:not(:has(button:nth-child(4))) {
+  grid-template-columns: repeat(3,1fr);
+}
+#app #sheet[data-panel="recent"] > .atmo-tabs.recent-tabs > button {
+  min-width: 44px;
+  padding: 5px 2px;
+  position: relative;
+  isolation: isolate;
+  color: inherit;
+  background: transparent;
+  border-radius: 26px;
+  box-shadow: none;
+  font-weight: var(--type-regular);
+  letter-spacing: -.015em;
+}
+#app #sheet[data-panel="recent"] > .recent-tabs > button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 3px 0;
+  border-radius: inherit;
+  background: #ffffff08;
+  border: 1px solid #ffffff22;
+}
+#app #sheet[data-panel="recent"] > .atmo-tabs.recent-tabs > .selected {
+  color: #2e2314;
+  font-weight: var(--type-bold);
+}
+#app #sheet[data-panel="recent"] .recent-tabs .selected::before {
+  background: var(--gold);
+}
+#app #sheet[data-panel="recent"] .recent-tabs [data-a="recent:access"].selected::before {
+  background: #9dcfff;
+}
+#app #sheet[data-panel="recent"] .recent-tabs [data-a="recent:safety"].selected::before {
+  background: #ff9b8e;
+}
+#app #sheet[data-panel="recent"] {
+  container: activity / inline-size;
+}
+@container activity (width < 19.75rem) {
+  #app #sheet[data-panel="recent"] > .atmo-tabs.recent-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #app #sheet[data-panel="recent"] .sheetTop .av-heading h2 {
+    overflow-wrap: anywhere;
+  }
+}
+#app #sheet[data-panel="recent"] .body {
+  overflow-anchor: none;
+}
 #app #sheet[data-panel="recent"] .body .day-timeline {
-  --time-width: clamp(64px, 18vw, 82px);
-  margin: 6px 0 20px;
-  border: 0;
-  padding: 0;
+  --time-width: 4.7rem;
+  --trail-gap: 11px;
+  --axis: calc(var(--time-width) + var(--trail-gap) + 15px);
+  margin: 6px 0 18px;
   position: relative;
 }
 #app #sheet[data-panel="recent"] .body .day-timeline::before {
   position: absolute;
   content: "";
-  left: calc(var(--time-width) + 23px);
-  top: 27px;
-  bottom: 27px;
+  left: var(--axis);
+  top: 25px;
+  bottom: 25px;
   width: 1px;
-  background: #ffffff36;
+  background: #ffffff27;
+}
+/* If the last event opens, end at its summary, above the detail list. */
+#app #sheet[data-panel="recent"] .body .day-timeline:has(> details[open]:last-child)::before {
+  content: none;
+}
+#app #sheet[data-panel="recent"] .day-timeline > details {
+  position: relative;
+}
+#app #sheet[data-panel="recent"] .day-timeline:has(> details[open]:last-child) > :not(:last-child)::before,
+#app #sheet[data-panel="recent"] .day-timeline > details[open]:last-child:not(:first-child) summary::before {
+  content: "";
+  position: absolute;
+  left: var(--axis);
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #ffffff27;
+}
+#app #sheet[data-panel="recent"] .day-timeline:has(> details[open]:last-child) > :first-child::before {
+  top: 25px;
+}
+#app #sheet[data-panel="recent"] .day-timeline > details[open]:last-child summary::before {
+  bottom: 50%;
 }
 #app #sheet[data-panel="recent"] .body .day-timeline [data-sensor] {
   display: grid;
   grid-template-columns: var(--time-width) minmax(0, 1fr);
-  gap: 0 8px;
+  gap: 0 var(--trail-gap);
   padding: 0;
-  margin-block: 0;
-  min-height: 54px;
+  margin: 0;
+  min-height: 50px;
   align-items: center;
-}
-#app #sheet[data-panel="recent"] .body .day-timeline [data-sensor]::before {
-  display: none;
+  position: relative;
 }
 #app #sheet[data-panel="recent"] .body .day-timeline time {
-  text-align: right;
-  font-size: 12.5px;
-  line-height: 1.27;
-  font-weight: 520;
+  display: block;
+  text-align: end;
+  line-height: 1.3;
+  font-weight: var(--type-regular);
+  font-size: var(--type-section);
   font-variant-numeric: tabular-nums;
-  color: #ded8d3;
+  color: #ebe4dc;
   overflow-wrap: anywhere;
+}
+#app #sheet[data-panel="recent"] .day-timeline time span {
+  display: block;
 }
 #app #sheet[data-panel="recent"] .body .day-timeline .line {
   display: flex;
+  align-items: center;
   border: 0;
   box-shadow: none;
-  padding: 6px 0;
-  gap: 10px;
-  min-height: 54px;
+  background: none;
+  padding: 5px 0;
+  gap: var(--trail-gap);
+  min-height: 50px;
   margin: 0;
 }
 #app #sheet[data-panel="recent"] .body .day-timeline .line .disc {
@@ -11421,30 +10541,92 @@ button.mini {
   flex: 0 0 31px;
   display: grid;
   place-items: center;
-  background: #333136;
+  background: color-mix(in srgb, currentColor 12%, #2c2c30);
   border-radius: 50%;
   position: relative;
-  box-shadow: 0 0 0 3px #242326;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb,currentColor 16%,transparent);
 }
-#app #sheet[data-panel="recent"] .body .day-timeline .line .label strong {
-  font-size: 14px;
-  line-height: 1.25;
+#app #sheet[data-panel="recent"] .day-timeline .line .disc.muted {
+  color: #cac6c1;
 }
-#app #sheet[data-panel="recent"] .body .day-timeline .line .label small {
-  font-size: 13px;
-  line-height: 1.3;
+#app #sheet[data-panel="recent"] .day-timeline .line .disc.gold {
+  color: var(--gold);
 }
-#app #sheet[data-panel="recent"] .body .day-timeline details {
-  margin: 0 0 8px 41px;
-  grid-column: 2;
+#app #sheet[data-panel="recent"] .day-timeline .line .disc.blue,
+#app #sheet[data-panel="recent"] .day-timeline summary .label small,
+#app #sheet[data-panel="recent"] .day-timeline summary .line > svg {
+  color: #9dcfff;
+}
+#app #sheet[data-panel="recent"] .day-timeline .line .disc.peach,
+#app #sheet[data-panel="recent"] .day-timeline .disc.peach + .label small {
+  color: #ff9b8e;
+}
+#app #sheet[data-panel="recent"] .day-timeline .line .label {
+  flex: 1;
+  min-width: 0;
+  text-align: start;
+  gap: 1px;
+}
+#app #sheet[data-panel="recent"] .day-timeline .line .label :is(strong,small) {
+  display: block;
+  margin: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.24;
+  letter-spacing: -.015em;
+}
+#app #sheet[data-panel="recent"] .day-timeline details {
+  margin: 0;
+  padding: 0;
   border: 0;
   background: none;
 }
-#app #sheet[data-panel="recent"] .body .day-timeline details div {
-  padding: 4px 0;
-  font-size: 13px;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
+#app #sheet[data-panel="recent"] .body .day-timeline details[open]::details-content {
+  background: none;
+  padding: 0;
+}
+#app #sheet[data-panel="recent"] .day-timeline summary {
+  list-style: none;
+}
+#app #sheet[data-panel="recent"] .day-timeline summary::-webkit-details-marker {
+  display: none;
+}
+#app #sheet[data-panel="recent"] .day-timeline summary:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+  border-radius: 9px;
+}
+#app #sheet[data-panel="recent"] .day-timeline details[open] .line > svg {
+  transform: rotate(90deg);
+}
+#app #sheet[data-panel="recent"] .day-timeline .trail-detail {
+  margin: 4px 0 5px calc(var(--axis) + 18px);
+  padding-inline: 10px;
+  background: #ffffff0a;
+  border-radius: 13px;
+}
+#app #sheet[data-panel="recent"] .day-timeline .trail-detail > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  font-size: var(--type-support);
+  line-height: 1.3;
+  min-height: 42px;
+  padding-block: 6px;
+}
+#app #sheet[data-panel="recent"] .day-timeline .trail-detail time {
+  flex: none;
+}
+@container activity (width < 21rem) {
+  #app #sheet[data-panel="recent"] .body .day-timeline {
+    --time-width: 4.2rem;
+    --trail-gap: 7px;
+  }
+  #app #sheet[data-panel="recent"] .day-timeline .trail-detail > div {
+    align-items: start;
+    flex-direction: column;
+    gap: 2px;
+  }
 }
 /* A1. Separate floor groupings, continuous columns and subtle hairlines between rows. */
 #app #sheet[data-panel="atmosphere"] .body .metric-floor .metric-list {
@@ -11459,15 +10641,9 @@ button.mini {
   position: relative;
   padding: 5px 0;
   grid-template-columns: minmax(0, 1fr) repeat(var(--cols), clamp(42px, 13vw, 64px));
-  font-size: 14px;
   letter-spacing: -0.2px;
-  font-weight: 480;
-}
-#app #sheet[data-panel="atmosphere"] .body .metric-floor .metric-grid strong {
-  font-weight: 590;
 }
 #app #sheet[data-panel="atmosphere"] .body .metric-floor .metrics-head {
-  font-size: 11.5px;
   color: #dad1cb;
   letter-spacing: 0.3px;
 }
@@ -11485,12 +10661,6 @@ button.mini {
 }
 #app #sheet[data-panel="atmosphere"] .body .metric-floor .floor-compare {
   color: var(--gold);
-}
-#app[data-size="compact"] #sheet[data-panel="atmosphere"] .body .metric-floor .metric-grid {
-  font-size: 13px;
-}
-#app[data-size="compact"] #sheet[data-panel="atmosphere"] .body .metric-floor .metrics-head {
-  font-size: 11px;
 }
 /* A4. Current conditions are the disclosure. The forecast remains independent. */
 #app #sheet[data-panel="weather"] .body details[data-run="conditions"] {
@@ -11535,19 +10705,13 @@ button.mini {
 #app #sheet[data-panel="weather"] .body .wx-now > div + div {
   text-align: end;
 }
-#app #sheet[data-panel="weather"] .body .wx-now .wx-temp {
-  font-size: clamp(40px, 13vw, 62px);
-}
 #app #sheet[data-panel="weather"] .body .wx-now :is(small, .wx-range) {
-  font-weight: 450;
-  font-size: 14px;
   line-height: 1.25;
 }
 #app #sheet[data-panel="weather"] .body details[data-run="conditions"][open] .lines {
   margin-top: 12px;
 }
 #app #sheet[data-panel="atmosphere"] .body .metric-floor .metric-grid strong {
-  font-size: inherit;
   line-height: 1.25;
 }
 #app #sheet[data-panel="atmosphere"] .body .metric-floor .metric-grid strong svg {
@@ -11631,7 +10795,6 @@ button.mini {
   min-width: 0;
 }
 #app #scene .layout-tools .app-group .entry strong {
-  font-size: 1.08125rem;
   letter-spacing: -0.0335em;
   white-space: normal;
   text-align: left;
@@ -11645,7 +10808,6 @@ button.mini {
   padding: 10px 15px;
   min-height: 58px;
   gap: 13px;
-  font-size: 1.05rem;
   letter-spacing: -0.03em;
 }
 #app #scene .layout-tools .backstage > svg:first-child {
@@ -11768,6 +10930,1843 @@ button.mini {
     text-align: left;
   }
 }
+/* V1 · Balanced. The reference viewport is 390 × 844 with a 16px root.
+   Sizes follow one hierarchy, including in secondary screens and dialogs.
+   Keep the root size under the browser's control for accessible scaling. */
+#app {
+  --type-scene: 2.4375rem;
+  --type-menu: 1.9375rem;
+  --type-weather: 1.625rem;
+  --type-primary: 1.0625rem;
+  --type-support: 0.875rem;
+  --type-dock: 0.8125rem;
+  --type-section: 0.78125rem;
+  --type-regular: 400;
+  --type-bold: 700;
+  font-size: var(--type-primary);
+  font-weight: var(--type-regular);
+  font-synthesis: none;
+}
+/* Use the study's common scene-title scale at phone and tablet widths. */
+@media (max-width: 389px) {
+  #app {
+    --type-scene: 2.25rem;
+  }
+}
+@media (min-width: 430px) {
+  #app {
+    --type-scene: 2.6875rem;
+  }
+}
+@media (min-width: 760px) and (min-height: 760px) {
+  #app {
+    --type-scene: 2.75rem;
+    --type-menu: 2.125rem;
+    --type-weather: 1.75rem;
+    --type-primary: 1.125rem;
+    --type-support: 0.9375rem;
+    --type-dock: 0.875rem;
+    --type-section: 0.8125rem;
+  }
+}
+@media (min-width: 1000px) and (min-height: 760px) {
+  #app {
+    --type-scene: 3.1875rem;
+  }
+}
+@media (min-width: 1200px) and (min-height: 760px) {
+  #app {
+    --type-scene: 3.75rem;
+  }
+}
+@media (max-width: 359px), (max-height: 699px) {
+  #app {
+    --type-scene: 2rem;
+    --type-menu: 1.6875rem;
+    --type-weather: 1.4375rem;
+    --type-primary: 1rem;
+    --type-support: 0.8125rem;
+    --type-dock: 0.75rem;
+    --type-section: 0.75rem;
+  }
+}
+@media (max-height: 449px) {
+  #app {
+    --type-scene: 1.75rem;
+    --type-menu: 1.5625rem;
+    --type-weather: 1.375rem;
+  }
+}
+#app h1 {
+  font-size: var(--type-scene);
+  font-weight: var(--type-bold);
+}
+#app h2 {
+  font-size: var(--type-menu);
+  font-weight: var(--type-bold);
+}
+#app #head .weather {
+  font-size: var(--type-weather);
+  font-weight: var(--type-bold);
+}
+#app :is(.brand, .eyebrow, h3, .section > span, .watch-options, .app-caption) {
+  font-size: var(--type-section);
+  font-weight: var(--type-bold);
+  text-transform: uppercase;
+}
+#app #dock button {
+  font-size: var(--type-dock);
+  font-weight: var(--type-regular);
+}
+#app #dock button.chosen {
+  font-weight: var(--type-bold);
+}
+
+/* The same primary and supporting roles apply to scenes, lists, Remote,
+   Home Studio and Backstage. Native form widgets must inherit the card font. */
+#app :is(input, select, textarea) {
+  font-family: inherit;
+  font-size: var(--type-primary);
+  font-weight: var(--type-regular);
+}
+#app :is(strong, b, summary, .backstage, .sources button, .remoteTop button, .group-label,
+    .studio-primary, .studio-name h3, .track > span, .full-title, .numpad button) {
+  font-size: var(--type-primary);
+  font-weight: var(--type-bold);
+}
+#app :is(.roomline, .readings, .studio-climate, .note, .metric, .task) {
+  font-size: var(--type-primary);
+  font-weight: var(--type-regular);
+}
+#app :is(small, .utility-top, .near, .text-action, .state-label, .help, .fine, .subtle,
+    .trace, .mini, .count, .counts, .line .value, .studio-form label, .studio-form p,
+    .date-pair label, .tile-climate, .app-caption span, .app-caption button, .legend,
+    .slate p, .pad span, .volume.dim, .metric b, .wx-range,
+    .wx-hour > span:first-child, .day-row > span:not(.wx-symbol), .day-row b) {
+  font-size: var(--type-support);
+  font-weight: var(--type-regular);
+}
+#app :is(.tools, .av-actions, .chips, .moods, .equipment-item, .atmo-tabs, .studyRange,
+    .chart-options, .chart-rooms) button,
+#app :is(.volume output, .studyHead, .day-timeline time) {
+  font-size: var(--type-support);
+  font-weight: var(--type-bold);
+}
+
+/* Dense data tables and chart annotations use the smaller text roles.
+   Keep service artwork and forecast numerals distinct from ordinary labels. */
+#app :is(.sensor-table, .metric-grid, .studyKey, .studyHead .points, .atmo-row) {
+  font-size: var(--type-support);
+}
+#app :is(.sensor-table, .metric-grid, .atmo-row) strong {
+  font-size: inherit;
+}
+#app :is(.metrics-head, .sensor-head, .studyHead .muted, .studyHead .coverage, .atmo-chart div,
+    .logo small, .atmo-metrics .label small, .studyGraph text) {
+  font-size: var(--type-section);
+  font-weight: var(--type-regular);
+}
+#app .wx-temp {
+  font-size: clamp(2.5rem, 13vw, 3.875rem);
+}
+#app .service-name {
+  font-size: var(--type-section);
+  font-weight: var(--type-bold);
+}
+#app .stream button.logo .app-mark {
+  font-size: var(--type-support);
+  font-weight: var(--type-bold);
+}
+#app .stream button.logo:not(.branded) .app-mark {
+  font-size: min(var(--type-support), 14.45cqi);
+}
+/* A narrow, nested Entertainment header may need a second row for its
+   controls. Reserve 104px for two 44px buttons plus the two 8px gaps.
+   Measure in title ems so enlarged type changes the breakpoint as well. */
+#app #sheet[data-panel="pick"] .sheetTop:has([data-a="back"]) {
+  container: av-header / inline-size;
+  flex-wrap: wrap;
+  font-size: var(--type-menu);
+}
+@container av-header (width < calc(104px + 6.65em)) {
+  #app #sheet .sheetTop .av-heading {
+    display: contents;
+  }
+  #app #sheet .sheetTop .av-heading h2 {
+    order: -1;
+    flex: 0 0 100%;
+    text-align: center;
+  }
+  #app #sheet .sheetTop .av-heading small {
+    margin: 0;
+    min-width: 0;
+    flex: 1;
+    text-align: center;
+  }
+}
+/* Fit the actual space between header and dock, after WebView insets.
+   Keep natural overflow as a last resort for custom content or large text. */
+#app #scene .wrap {
+  container: scene / size;
+}
+#app #scene .primary .hero .play-slot {
+  padding: 0;
+}
+#app #scene .primary .hero .playing .label small {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  max-width: 100%;
+}
+#app #scene .nearby .near span:last-child {
+  min-height: 1lh;
+}
+#app #scene .nearby .near {
+  min-height: 44px;
+}
+#app #scene .primary .ent.on .ent-row {
+  display: grid;
+  grid-template-columns: minmax(min-content, 1fr) minmax(148px, auto);
+  column-gap: 4px;
+}
+#app #scene .primary .ent.on .tools {
+  width: clamp(148px, 48cqw, 216px);
+  max-width: 100%;
+  min-width: 0;
+  justify-self: end;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+}
+#app #scene .primary .ent.on .tools:has(> :nth-child(3)) {
+  grid-template-columns: minmax(44px, 1fr) minmax(max-content, 1.12fr) minmax(44px, 1fr);
+}
+#app #scene .primary .ent .tools button {
+  min-width: 44px;
+  width: 100%;
+}
+#app #scene .primary .ent.on .ent-title {
+  min-width: min-content;
+}
+
+/* Leave the standard 20px between control groups until the screen is short. */
+@container scene (height < 42rem) {
+  #app #scene .primary main .hero {
+    padding-block: 6px 8px;
+  }
+  #app #scene .primary .hero .eyebrow {
+    margin-block: 0 2px;
+  }
+  #app #scene .primary .hero h1 {
+    margin-block: 3px 0;
+  }
+  #app #scene .primary .hero .roomline {
+    margin-block: 3px 0;
+  }
+  #app #scene .primary .locals {
+    --quick-size: 72px;
+    --tile-space: 11px;
+  }
+  #app #scene .primary .ent {
+    padding-block: 5px;
+  }
+  #app #scene .primary .ent .ent-row {
+    min-height: 52px;
+  }
+  #app #scene .primary .nearby .near {
+    gap: 4px;
+  }
+  #app #scene .primary .nearby .near-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 13px;
+  }
+  #app #scene .primary .nearby .section {
+    margin-bottom: 6px;
+  }
+}
+/* Use the two already independent panes on a landscape phone, including
+   devices narrower than the general-purpose 760px tablet breakpoint. */
+@media (min-width: 540px) and (max-width: 759px) and (max-height: 530px) {
+  #app #scene .slide .wrap {
+    width: calc(100% - 24px);
+  }
+  #app #scene .slide main {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) max(286px, 48%);
+    gap: 12px;
+    align-items: start;
+    padding: 0;
+  }
+  #app #scene .slide .content {
+    align-self: safe end;
+    max-height: 100%;
+    overflow-y: auto;
+  }
+  #app #scene .slide main .hero {
+    align-items: flex-start;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+}
+/* On short screens share a row between the climate button and pager.
+   Both retain their own 44px hit areas. */
+@container scene (height < 35rem) or (height < 592px) {
+  #app #scene .primary main .hero {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    align-items: center;
+    justify-items: start;
+    column-gap: 8px;
+    padding-block: 3px 8px;
+  }
+  #app #scene .primary main .hero > :is(.eyebrow, h1, .roomline, .play-slot) {
+    grid-column: 1 / -1;
+    min-width: 0;
+    width: auto;
+  }
+  #app #scene .primary main .hero > .readings {
+    grid-area: 4 / 1;
+    gap: 6px;
+    width: auto;
+  }
+  #app #scene .primary main .hero > .pager {
+    grid-area: 4 / 2;
+    margin: 0;
+    min-width: 0;
+    width: 100%;
+    justify-content: flex-end;
+    gap: 2px;
+  }
+  #app #scene .primary .pager .position {
+    max-width: calc(100% - 92px);
+    --dot-space: 6px;
+  }
+  #app #scene .primary main .hero > .play-slot:not(:empty) {
+    grid-row: 5;
+    margin: 8px 0 0;
+    width: 100%;
+    min-height: 44px;
+  }
+  #app #scene .primary .hero .playing {
+    padding-block: 0;
+    min-height: 46px;
+  }
+  #app #scene .primary .locals,
+  #app #scene .primary .locals .group {
+    gap: 12px;
+    --quick-size: 60px;
+    --tile-space: 8px;
+  }
+  #app #scene .primary .quick .big {
+    padding-block: 6px;
+  }
+  #app #scene .primary .ent {
+    padding: 4px 6px 4px 10px;
+  }
+  #app #scene .primary .ent :is(.ent-title, .ent-row),
+  #app #scene .primary .ent .tools button {
+    min-height: 46px;
+  }
+  #app #scene .primary .nearby .near-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 11px;
+  }
+  #app #scene .primary .nearby .section {
+    margin-bottom: 4px;
+  }
+  #app #scene .primary .nearby .near {
+    gap: 2px;
+  }
+}
+/* Preserve readable labels when the OS enlarges text. Allow the dock's
+   longest label to borrow the unused space of shorter siblings. */
+#app #dock {
+  grid-auto-columns: minmax(max-content, 1fr);
+}
+#app #scene .primary .pager .position i:not(.current) {
+  width: clamp(3px, 8%, 7px);
+  flex: 0 1 auto;
+}
+#app #scene .primary .pager .position i.current {
+  flex: 0 0 24px;
+}
+#app #scene .primary .quick.tools .big {
+  gap: 5px;
+  padding-inline: 6px;
+}
+@container scene (width < 21rem) or ((width < 710px) and (height < 350px)) {
+  #app #scene .primary .quick .big > .disc {
+    flex-basis: 24px;
+    width: 24px;
+  }
+  #app #scene .primary .quick .big {
+    gap: 4px;
+    padding-inline: 6px;
+  }
+  #app #scene .primary .quick.light.dimmable .big {
+    padding-right: 16px;
+  }
+  #app #scene .primary .quick.tools .big {
+    flex-direction: column;
+    gap: 2px;
+    padding-block: 4px;
+    align-items: center;
+  }
+  #app #scene .primary .quick.tools .big .quick-text {
+    align-items: center;
+  }
+  #app #scene .primary .ent.on {
+    padding-inline: 8px 4px;
+  }
+  #app #scene .primary .ent.on .tools {
+    width: auto;
+    min-width: 148px;
+  }
+  #app #scene .primary .ent.on .tools button {
+    font-size: var(--type-dock);
+  }
+  #app #scene .primary .ent.on .ent-title strong {
+    letter-spacing: -.045em;
+  }
+}
+/* The short phone still has a 44px touch surface for each shortcut. */
+@container scene (height < 29rem) {
+  #app[data-size] #scene .primary main .hero {
+    padding-block: 0 8px;
+  }
+  #app #scene .primary .hero > :is(h1, .eyebrow, .roomline) {
+    margin-block: 0;
+  }
+  #app #scene .primary .hero h1 {
+    line-height: 1.02;
+  }
+  #app #scene .primary .hero .roomline {
+    line-height: 1.1;
+  }
+  #app #scene .primary .hero .playing strong {
+    line-height: 1.12;
+  }
+  #app #scene .primary .hero .playing .label small {
+    line-height: 1.1;
+    margin-top: 2px;
+  }
+  #app #scene .primary .locals,
+  #app #scene .primary .locals .group {
+    --quick-size: 46px;
+    gap: 8px;
+  }
+  #app #scene .primary .quick .big {
+    padding-block: 3px;
+  }
+  #app #scene .primary .quick .big .quick-text {
+    gap: 1px;
+  }
+  #app #scene .primary .ent {
+    padding-block: 1px;
+  }
+  #app #scene .primary .ent .ent-row,
+  #app #scene .primary .ent .ent-title,
+  #app #scene .primary .ent .tools button {
+    min-height: 44px;
+    gap: 2px;
+  }
+  #app #scene .primary .nearby:has(.near:nth-child(2):last-child) {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  #app #scene .primary .nearby .neighbors:has(.near:nth-child(2):last-child) {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #app #scene .primary .nearby .near-icon {
+    height: 26px;
+    width: 30px;
+    border-radius: 9px;
+  }
+  #app #scene .primary .nearby .near {
+    min-height: 44px;
+    gap: 1px;
+  }
+  #app #scene .primary .nearby .section {
+    margin-bottom: 2px;
+  }
+}
+@container scene (height < 33rem) {
+  #app #scene .layout-tools .app-group .entry {
+    min-height: 64px;
+    padding-block: 7px;
+    gap: 5px;
+  }
+  #app #scene .layout-tools .app-group .entry > svg {
+    top: 10px;
+  }
+  #app #scene .layout-tools .app-group + .app-group {
+    margin-block-start: 12px;
+  }
+  #app #scene .layout-tools .backstage {
+    min-height: 48px;
+    padding-block: 7px;
+  }
+  #app[data-size] #scene .layout-status .service-grid.security-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #app #scene .layout-status .security-grid .entry:nth-child(n) {
+    min-height: 86px;
+    gap: 2px;
+    padding: 5px 2px;
+  }
+  #app #scene .layout-status .security-grid .entry .disc {
+    height: 24px;
+    flex-basis: 24px;
+  }
+  #app #scene .layout-status .security-grid .entry .label :is(strong, small) {
+    margin-top: 1px;
+    line-height: 1.15;
+  }
+  #app #scene .layout-status .recent-entry .label small {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  #app #scene .layout-status .recent-entry {
+    padding: 6px 10px;
+    min-height: 48px;
+    margin-block-start: 8px;
+  }
+}
+/* Short landscape. Place the extra action under the page title so the grid
+   has the full height on the right. Keep directory results independently scrollable. */
+@container scene (width >= 500px) and (height < 330px) {
+  #app[data-size] #scene :is(.layout-status, .layout-tools) main {
+    display: grid;
+    grid-template-rows: minmax(min-content, 1fr) auto;
+    row-gap: 8px;
+    align-items: start;
+  }
+  #app[data-size] #scene :is(.layout-tools, .layout-status) main .hero {
+    padding: 0;
+  }
+  #app[data-size] #scene :is(.layout-tools, .layout-status) main .content {
+    display: contents;
+  }
+  #app #scene :is(.layout-status, .layout-tools) :is(.backstage, .recent-entry) {
+    grid-area: 2 / 1;
+    margin: 0;
+    padding: 4px 8px;
+    min-height: 44px;
+    height: auto;
+    align-self: end;
+  }
+  #app #scene .layout-status .service-grid.security-grid {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: center;
+  }
+  #app #scene .layout-tools .app-group {
+    grid-column: 2;
+    margin: 0;
+    align-self: end;
+  }
+  #app #scene .layout-tools .app-group + .app-group {
+    margin: 0;
+  }
+  #app #scene .layout-tools .app-group .service-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #app #scene .layout-tools .app-group .entry {
+    min-height: 52px;
+    padding: 6px;
+    gap: 3px;
+  }
+  #app #scene .layout-tools .app-group .entry > svg {
+    top: 9px;
+  }
+  #app #scene .layout-tools .app-group .section {
+    margin: 0 2px 6px;
+  }
+  #app #scene .overview main .content {
+    align-self: stretch;
+    min-height: 0;
+    height: 100%;
+  }
+  #app #scene .overview .directory .results {
+    min-height: 44px;
+    flex: 1 1 0;
+  }
+  #app #scene .overview .directory .chips {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    flex-shrink: 0;
+  }
+  #app #scene .overview .chips button {
+    flex-shrink: 0;
+  }
+}
+/* Use the width of the Security pane itself, including in a split view.
+   In the short landscape layout, this wrapper uses display:contents. */
+#app #scene .layout-status .content {
+  container: status / inline-size;
+}
+@container status (width < 20rem) {
+  #app[data-size] #scene .layout-status .content .service-grid.security-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container scene (height < 29rem) and (width < 500px) {
+  #app #scene .layout-status main .hero {
+    padding-block: 0 6px;
+  }
+}
+@container scene (height < 29rem) {
+  #app #scene .layout-status .security-grid .entry:nth-child(n) {
+    min-height: 64px;
+    padding-block: 2px;
+  }
+}
+@container scene (width >= 500px) and (height < 250px) {
+  #app[data-size] #scene .primary main .hero {
+    padding-block: 0;
+  }
+  #app.short #scene .primary main .hero .play-slot:not(:empty) {
+    margin-bottom: 0;
+  }
+  #app[data-size] #scene .layout-status main {
+    grid-template-columns: minmax(0, 1fr) max(56%, 320px);
+  }
+  #app #scene .layout-status .security-grid .entry:nth-child(n) {
+    padding-block: 2px;
+    min-height: 72px;
+  }
+}
+/* A shallow phone in landscape has room between the fixed branding and
+   weather. Move climate and page navigation together into that space. */
+@media (min-width: 540px) and (max-height: 360px) {
+  #app {
+    --type-scene: 1.5rem;
+    --type-primary: .875rem;
+    --type-support: .75rem;
+    --type-section: .6875rem;
+  }
+  #app #head {
+    width: calc(100% - 24px);
+    pointer-events: none;
+  }
+  #app #head button {
+    pointer-events: auto;
+  }
+  #app[data-size] #scene .primary main,
+  #app[data-size] #scene .primary main .hero {
+    position: static;
+  }
+  #app #scene .primary main .hero > :is(.readings, .pager) {
+    grid-area: auto;
+    position: absolute;
+    top: var(--top);
+  }
+  #app #scene .primary main .hero > .readings {
+    left: calc(50% - 121px);
+  }
+  #app #scene .primary main .hero > .pager {
+    width: min(184px, 26vw);
+    left: calc(50% + 10px);
+  }
+  #app[data-size] #scene .layout-status main {
+    grid-template-columns: minmax(0, 1fr) max(60%, 326px);
+  }
+  #app #scene .layout-status .service-grid.security-grid .entry:nth-child(n) {
+    min-height: 68px;
+    padding: 2px;
+    gap: 0;
+  }
+  #app #scene .layout-status .service-grid.security-grid .entry .disc {
+    flex-basis: 21px;
+    height: 21px;
+  }
+  #app #scene .layout-tools .app-group .entry {
+    padding-block: 4px;
+    gap: 0;
+    min-height: 48px;
+  }
+  #app #scene .layout-tools main .hero :is(.eyebrow, h1) {
+    margin-block: 0;
+  }
+  #app #scene .layout-tools .app-group .section {
+    margin-bottom: 3px;
+  }
+  #app #scene .primary .nearby .near-icon {
+    height: 21px;
+  }
+}
+
+/* Focused dimmers. The native range remains accessible, and the overlay
+   never becomes an input target or changes the dimensions of the row. */
+#app .fill :is(.dim-tile, .dim-scale) {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  overflow: hidden;
+  container-type: inline-size;
+  visibility: hidden;
+}
+#app .fill.adjusting :is(.dim-tile, .dim-scale) {
+  visibility: visible;
+}
+#app .fill .dim-percent {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--type-bold);
+  letter-spacing: -.03em;
+  white-space: nowrap;
+  line-height: 1;
+}
+#app #scene .quick.light.adjusting::after {
+  display: none;
+}
+#app #scene .dim-tile .dim-line {
+  display: flex;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  padding-inline: clamp(6px, 5.5cqi, 14px);
+  gap: min(3.5cqi, 8px);
+  color: #ffdfa9;
+  background: linear-gradient(148deg, #4c392a, #31241b);
+  text-shadow: none;
+}
+#app #scene .dim-tile .dim-line + .dim-line {
+  clip-path: inset(calc(100% - var(--v)) 0 0);
+  color: #412911;
+  background: linear-gradient(157deg, #fff0bf, #ffdc9d 42%, #e8b36e);
+}
+#app #scene .dim-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1.3px #ffdb9c93;
+}
+#app #scene .dim-line .disc {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: min(32px, 17.8cqi);
+  height: min(32px, 17.8cqi);
+  border-radius: 50%;
+  color: inherit;
+  margin: 0;
+  background: color-mix(in srgb, currentColor 13%, transparent);
+}
+#app #scene .dim-line .disc svg {
+  width: min(24px, 13.4cqi);
+  height: min(24px, 13.4cqi);
+}
+#app #scene .dim-caption {
+  font-size: min(var(--type-primary), 12cqi);
+  font-weight: var(--type-bold);
+  letter-spacing: -.03em;
+  line-height: 1.18;
+  white-space: nowrap;
+}
+#app #scene .dim-caption .dim-count {
+  display: block;
+  margin-top: 3px;
+  font-size: min(var(--type-support), 10cqi);
+  font-weight: var(--type-regular);
+  letter-spacing: -.01em;
+  line-height: 1.18;
+  color: inherit;
+}
+#app #scene .dim-line .dim-percent {
+  margin-inline-start: auto;
+  font-size: min(calc(var(--type-primary) * 1.18), 11.25cqi);
+}
+#app #sheet .body .fill.adjusting {
+  background: #42362c;
+}
+#app #sheet .dim-scale::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1.5px #ddbb80;
+}
+#app #sheet .body .fill.adjusting > button {
+  opacity: 0;
+  transition: none;
+}
+#app #sheet .body .fill.adjusting::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #694321, #886039);
+  clip-path: inset(0 calc(100% - var(--v)) 0 0);
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+}
+#app #sheet .dim-scale {
+  --dim-pad: clamp(7px, 3.5cqi, 14px);
+  --dim-icon: clamp(24px, 10cqi, 32px);
+  --dim-label: min(1.125rem, 6.6cqi);
+  --dim-left: calc(var(--dim-pad) + var(--dim-icon) + min(3cqi, 11px));
+}
+#app #sheet .dim-scale :is(.dim-bulb, .dim-track, .dim-percent) {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+#app #sheet .dim-bulb {
+  display: grid;
+  place-items: center;
+  width: var(--dim-icon);
+  height: var(--dim-icon);
+  left: var(--dim-pad);
+  color: #513219;
+  background: linear-gradient(140deg, #fff1bf, #ffda8a);
+  border-radius: 50%;
+  box-shadow: 0 1px 4px #26140020;
+}
+#app #sheet .dim-bulb svg {
+  width: 68%;
+  height: 68%;
+}
+#app #sheet .dim-track {
+  /* Reserve both percentage slots. Crossing the middle must never move
+     the track or change the travel distance of the current gesture. */
+  left: calc(var(--dim-left) + 3.85 * var(--dim-label));
+  right: calc(var(--dim-pad) + 3.85 * var(--dim-label));
+  height: 7px;
+  border-radius: 8px;
+  background: #978472;
+}
+#app #sheet .dim-track i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--v);
+  background: #ffdb99;
+  border-radius: inherit;
+}
+#app #sheet .dim-track i::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translate(50%, -50%);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #fffbe5, #ffe4a7);
+  box-shadow: 0 1px 4px #1c120855;
+}
+#app #sheet .dim-scale .dim-percent {
+  color: #ffdfa9;
+  font-size: var(--dim-label);
+  right: var(--dim-pad);
+  text-shadow: 0 1px 3px #29190960;
+}
+#app #sheet .fill[data-label="left"] .dim-percent {
+  left: var(--dim-left);
+  right: auto;
+}
+/* Retain the original heading's measured height while the light name
+   occupies the space between Back and Close. */
+#app #sheet .sheetTop .dim-name {
+  display: none;
+}
+#app #sheet.dimming .sheetTop {
+  position: relative;
+}
+#app #sheet.dimming .sheetTop h2 {
+  opacity: 0;
+}
+#app #sheet.dimming .sheetTop .dim-name {
+  position: absolute;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  inset-inline: 19px 73px;
+  top: calc(50% - 5px);
+  transform: translateY(-50%);
+  font-size: var(--type-primary);
+  font-weight: var(--type-bold);
+  line-height: 1.1;
+  color: var(--gold);
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  pointer-events: none;
+}
+#app #sheet.dimming .sheetTop:has([data-a="back"]) .dim-name {
+  inset-inline-start: 73px;
+}
+#app #sheet[data-panel="lamp"] .body .lamp-adjust {
+  display: flex;
+  gap: 12px;
+  margin-block-start: 16px;
+}
+#app #sheet[data-panel="lamp"] .lamp-adjust button {
+  flex: 1 1 0;
+  min-width: 44px;
+}
+#app #sheet[data-panel="lamp"] .lamp-adjust [data-a^="dev:"] {
+  flex-grow: 2;
+  color: var(--gold);
+}
+
+/* Keep app identities square even when the title spans two lines. */
+#app #scene button.playing .word.media-icon,
+#app #sheet .media-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 13px;
+  background: #191921;
+  overflow: hidden;
+  color: white;
+  position: relative;
+  margin: 0;
+}
+#app #sheet .track .media-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+}
+#app #scene button.playing .word.media-icon svg,
+#app #sheet .media-icon svg {
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 1;
+  position: static;
+}
+#app #scene button.playing .word.media-icon .icon,
+#app #sheet .media-icon .icon {
+  width: 68%;
+  height: 68%;
+}
+#app #scene .playing:disabled:has(.media-icon) {
+  opacity: 1;
+}
+#app #sheet .track .media-icon.paused::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 15px;
+  height: 15px;
+  background: linear-gradient(to right, white 2px, transparent 2px 5px, white 5px)
+    center / 7px 8px no-repeat #171721;
+  border-radius: 6px 0 0;
+}
+#app #sheet[data-panel="remote"] .body .track > svg:last-child {
+  position: static;
+}
+#app #sheet .equipment-warning {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+  color: #ffbdab;
+  font-size: var(--type-support);
+  line-height: 1.3;
+}
+#app #sheet .equipment-warning svg {
+  flex: none;
+}
+/* Keep the volume row stable while its endpoint is reconnecting. */
+#app #sheet > .av-controls .audio-status,
+#app #sheet > .av-controls .volume > button:only-child {
+  display: flex;
+  gap: var(--av-gap);
+  min-height: 44px;
+  width: 100%;
+  align-items: center;
+  font-size: var(--type-support);
+  line-height: 1.2;
+}
+#app #sheet > .av-controls .volume > button:only-child {
+  justify-content: center;
+}
+#app #sheet > .av-controls .audio-status {
+  color: var(--muted);
+}
+#app #sheet > .av-controls .audio-status svg {
+  flex: none;
+}
+
+/* Phase 4 · Weather and Atmosphere */
+/* Weather E. Keep location visible while the forecasts scroll underneath. */
+#app #sheet[data-panel="weather"] .sheetTop {
+  align-items: flex-start;
+  padding-bottom: 8px;
+}
+#app #sheet .sheetTop .wx-heading {
+  flex: 1;
+  min-width: 0;
+}
+#app #sheet .sheetTop .wx-location {
+  display: flex;
+  align-items: center;
+  text-align: start;
+  gap: 4px;
+  max-width: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  margin-top: -5px;
+  padding: 0;
+  font-size: var(--type-support);
+  font-weight: var(--type-regular);
+  color: #e3deda;
+  overflow-wrap: anywhere;
+}
+#app #sheet .wx-location > svg,
+#app #sheet .wx-facts svg {
+  color: var(--gold);
+  flex-shrink: 0;
+}
+#app #sheet[data-panel="weather"] .body {
+  container-type: inline-size;
+  padding-bottom: 14px;
+}
+#app #sheet[data-panel="weather"] .body details[data-run="conditions"] {
+  background: linear-gradient(115deg, #80603c6b, #63483036);
+  box-shadow: inset 0 0 0 1px #ffdc9e22;
+  border-radius: 18px;
+}
+#app #sheet[data-panel="weather"] .body details[open]::details-content {
+  padding-inline-start: 0;
+  background: none;
+}
+#app #sheet[data-panel="weather"] .body .wx-now {
+  justify-content: flex-start;
+  min-height: 70px;
+  padding: 12px 13px;
+  gap: 10px;
+  background: none;
+  box-shadow: none;
+}
+#app #sheet[data-panel="weather"] .wx-temp {
+  font-size: min(var(--type-scene), 2.4375rem);
+  white-space: nowrap;
+  flex-shrink: 0;
+  letter-spacing: -0.05em;
+  font-weight: var(--type-regular);
+  line-height: 1;
+}
+#app #sheet .wx-now .wx-symbol {
+  margin-inline-end: 2px;
+}
+#app #sheet .wx-now .wx-symbol svg {
+  stroke-width: 1.5;
+}
+#app #sheet .wx-now .wx-quality {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  margin-inline-end: auto;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+#app #sheet .wx-quality :is(strong, small) {
+  margin: 0;
+  white-space: normal;
+}
+#app #sheet .wx-quality small {
+  color: #e4dfdb;
+}
+#app #sheet .wx-now .wx-range,
+#app #sheet .wx-range > span {
+  display: flex;
+  align-items: center;
+  margin: 0;
+}
+#app #sheet .wx-now .wx-range {
+  flex-wrap: wrap;
+  font-weight: var(--type-bold);
+  gap: 4px;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+#app #sheet .wx-range > span + span {
+  color: #d5d2cf;
+}
+#app #sheet .wx-now > svg {
+  color: #d7cbb8;
+}
+#app #sheet details[open] .wx-now > svg {
+  transform: rotate(180deg);
+}
+#app #sheet :is(.wx-facts, .wx-source) {
+  display: flex;
+  margin: 0 13px;
+  border-top: 1px solid #ffffff19;
+  padding: 12px 0;
+}
+#app #sheet .wx-facts .line {
+  flex: 1;
+  text-align: center;
+  border-top: 0;
+  padding: 0 4px;
+  min-width: 0;
+}
+#app #sheet .wx-facts .line + .line {
+  border-inline-start: 1px solid #ffffff19;
+}
+#app #sheet .wx-facts strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  letter-spacing: -0.02em;
+}
+#app #sheet .wx-source {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: var(--type-section);
+  color: #d4d0ce;
+  overflow-wrap: anywhere;
+}
+#app #sheet .wx-source > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#app #sheet[data-panel="weather"] .body .section {
+  margin: 0;
+  padding: 0 0 0 4px;
+  min-height: 42px;
+}
+#app #sheet[data-panel="weather"] .body .section:has(.hour-nav) {
+  margin-block: 8px 0;
+}
+#app #sheet[data-panel="weather"] .body :is(.hourly, .list) {
+  border-radius: 18px;
+  box-shadow: none;
+  background: #ffffff08;
+}
+#app #sheet[data-panel="weather"] .body .hourly .wx-hour {
+  gap: 4px;
+  padding-block: 10px;
+  background: none;
+  color: #eeeae4;
+  line-height: 1.15;
+}
+#app #sheet[data-panel="weather"] .wx-hour :is(strong, small) {
+  line-height: 1;
+  margin: 0;
+}
+#app #sheet[data-panel="weather"] :is(.wx-hour, .day-row) small {
+  color: #a7daff;
+}
+#app #sheet[data-panel="weather"] .body .list {
+  display: grid;
+  grid-template-columns: max-content 24px max-content max-content 1fr max-content;
+  gap: 0 6px;
+  padding-inline: 12px;
+}
+#app #sheet[data-panel="weather"] .body .day-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  gap: inherit;
+  min-height: 44px;
+  padding: 0;
+  letter-spacing: -0.02em;
+}
+#app #sheet[data-panel="weather"] .day-row + .day-row::before {
+  inset-inline: 0;
+}
+#app #sheet[data-panel="weather"] .body .day-row strong {
+  min-width: 51px;
+  font-size: var(--type-support);
+  font-weight: var(--type-regular);
+}
+#app #sheet[data-panel="weather"] .body .day-row > :is(span:not(.wx-symbol), b) {
+  min-width: 33px;
+}
+#app #sheet[data-panel="weather"] .day-row small {
+  margin: 0;
+  min-width: 39px;
+  text-align: center;
+}
+#app #sheet[data-panel="weather"] .day-row b {
+  font-weight: var(--type-bold);
+}
+#app #sheet[data-panel="weather"] .day-row i {
+  background: linear-gradient(90deg, #a6d2ed, #b8d3dd 31%, #f9d092);
+  min-width: 3px;
+}
+@container (max-width: 20.5rem) {
+  #app #sheet .wx-now .wx-range {
+    flex-direction: column;
+    gap: 2px;
+  }
+  #app #sheet[data-panel="weather"] .body .wx-now {
+    gap: 6px;
+    padding-inline: 10px;
+  }
+  #app #sheet[data-panel="weather"] .body .list {
+    column-gap: 5px;
+    padding-inline: 8px;
+  }
+  #app #sheet .wx-facts strong {
+    font-size: var(--type-support);
+  }
+}
+@container (max-width: 18rem) {
+  #app #sheet[data-panel="weather"] .body .day-row > :is(span:not(.wx-symbol), small, strong, b) {
+    min-width: max-content;
+  }
+  #app #sheet .wx-now .wx-symbol svg {
+    width: 25px;
+  }
+  #app #sheet[data-panel="weather"] .wx-temp {
+    font-size: 2rem;
+  }
+  #app #sheet .wx-quality strong {
+    font-size: var(--type-support);
+  }
+}
+/* Keep signed temperatures intact at enlarged text sizes on small phones. */
+@container (max-width: 15rem) {
+  #app #sheet[data-panel="weather"] .body .wx-now {
+    display: grid;
+    grid-template-columns: max-content max-content 1fr auto;
+  }
+  #app #sheet .wx-now .wx-quality {
+    grid-row: 2;
+    grid-column: 1 / 4;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+  }
+  #app #sheet .wx-now .wx-range {
+    grid-column: 3;
+    align-items: flex-end;
+  }
+  #app #sheet .wx-now > svg {
+    grid-column: 4;
+    grid-row: 1 / 3;
+  }
+}
+
+/* Atmosphere E. Shared segmented controls and a compact, aligned room table. */
+#app #sheet[data-panel="atmosphere"] > .atmo-tabs,
+#app #sheet .body .atmo-tabs:is(.chart-fields, .air-series) {
+  background: #10101455;
+  border-radius: 17px;
+  box-shadow: var(--hairline);
+  padding: 3px;
+  margin-bottom: 8px;
+}
+#app #sheet[data-panel="atmosphere"] > .atmo-tabs {
+  margin-inline: 18px;
+  width: auto;
+}
+#app #sheet[data-panel="atmosphere"] > .atmo-tabs > button,
+#app #sheet .body .atmo-tabs:is(.chart-fields, .air-series) > button {
+  background: none;
+  box-shadow: none;
+  padding-inline: 5px;
+  font-size: var(--type-support);
+}
+#app #sheet[data-panel="atmosphere"] > .atmo-tabs > button.selected,
+#app #sheet .body .atmo-tabs:is(.chart-fields, .air-series) > button.selected {
+  background: #ffdc9e1b;
+  box-shadow: inset 0 0 0 1px #ffdc9e4a;
+  color: var(--gold);
+}
+#app #sheet[data-panel="atmosphere"] .body .metric-floor {
+  margin: 0 0 8px;
+  border-bottom: 1px solid #ffffff15;
+}
+#app #sheet[data-panel="atmosphere"] .body .metric-floor:has(details[open]),
+#app #sheet[data-panel="atmosphere"] .body .metric-floor.outdoors {
+  border-bottom: none;
+}
+#app #sheet[data-panel="atmosphere"] .metric-floor details[open]::details-content {
+  padding-inline-start: 0;
+  background: none;
+}
+#app #sheet[data-panel="atmosphere"] .metric-floor summary b,
+#app #sheet[data-panel="atmosphere"] .metric-floor summary small {
+  font-size: var(--type-section);
+  overflow-wrap: anywhere;
+}
+#app #sheet[data-panel="atmosphere"] .metric-floor summary b {
+  text-transform: uppercase;
+  letter-spacing: .13em;
+}
+#app #sheet[data-panel="atmosphere"] .metric-floor summary small {
+  color: #d7cfca;
+}
+#app #sheet[data-panel="atmosphere"] .metric-floor .floor-compare {
+  background: none;
+  box-shadow: none;
+}
+#app #sheet[data-panel="atmosphere"] .body .metric-floor .metric-list {
+  margin-top: 0;
+  background: #ffffff0d;
+}
+#app #sheet[data-panel="atmosphere"] .body .metric-floor .metric-grid {
+  grid-template-columns: minmax(0, 1fr) repeat(3, clamp(2.7rem, 14%, 4rem));
+}
+#app #sheet[data-panel="atmosphere"] .body .metric-floor .metric-grid strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  font-size: inherit;
+}
+#app #sheet[data-panel="atmosphere"] .body .metric-floor .metric-grid strong :is(svg, ha-icon) {
+  margin: 0;
+  flex: none;
+  color: #e6ded5;
+}
+#app #sheet[data-panel="atmosphere"] .body .metric-floor .metrics-head {
+  color: var(--gold);
+  font-size: var(--type-section);
+  font-weight: var(--type-bold);
+}
+#app #sheet[data-panel="atmosphere"] .help,
+#app #sheet .chart-rooms + .help {
+  text-align: center;
+  font-size: var(--type-section);
+  margin: 9px 0;
+}
+
+/* Room details. The entire sparkline opens the full chart. */
+#app #sheet .room-metrics {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  background: #ffffff0c;
+  border-radius: 16px;
+  box-shadow: var(--hairline);
+  padding: 2px 11px;
+}
+#app #sheet .room-metrics .room-reading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  text-align: left;
+  position: relative;
+  background: none;
+  font-size: var(--type-support);
+  font-weight: var(--type-bold);
+  overflow-wrap: anywhere;
+}
+#app #sheet .room-metrics .room-reading:not(:first-child)::before,
+#app #sheet .body .chart-rooms:not(.many) .atmo-row:not(:first-child)::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: #ffffff17;
+}
+#app #sheet .room-reading strong {
+  margin-left: auto;
+  font-size: inherit;
+  text-align: right;
+}
+#app #sheet .room-reading small {
+  display: inline;
+  font-size: var(--type-section);
+}
+#app #sheet .room-reading:not(.selected) svg {
+  transform: rotate(-90deg);
+  color: #d7cfca;
+}
+#app #sheet .room-reading.selected {
+  color: var(--gold);
+}
+#app #sheet .room-metrics .inline-reading {
+  margin: 0 0 4px var(--child-inset);
+  position: relative;
+}
+#app #sheet .room-metrics .inline-reading::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--child-inset) / -2);
+  width: 1px;
+  background: var(--child-guide);
+  pointer-events: none;
+}
+#app #sheet .room-metrics .inline-reading > button.wide {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  background: none;
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+  font-size: var(--type-section);
+  font-weight: var(--type-regular);
+}
+#app #sheet .inline-reading .spark-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #ded7d3;
+}
+#app #sheet .room-metrics .inline-reading svg {
+  display: block;
+  color: var(--gold);
+  pointer-events: none;
+}
+#app #sheet .room-metrics .inline-reading svg.chartArea {
+  width: 100%;
+  height: auto;
+  max-height: 90px;
+}
+#app #sheet .body .inline-reading .atmo-metrics {
+  padding: 0;
+  margin: 4px 0;
+  background: none;
+}
+#app #sheet .body .inline-reading .atmo-metrics .label {
+  flex-direction: row-reverse;
+  flex-wrap: wrap;
+  border: 0;
+  padding: 0;
+  justify-content: center;
+  gap: 4px;
+  align-items: baseline;
+}
+#app #sheet .body .inline-reading .atmo-metrics .label strong {
+  font-size: var(--type-section);
+}
+
+/* The selector, a single formatted range, and the synchronized readout. */
+#app #sheet .body .chart-period {
+  display: grid;
+  grid-template-columns: 1.08fr .95fr 1.28fr 1fr;
+  gap: 8px;
+}
+#app #sheet .body .chart-period > button {
+  border-radius: 22px;
+  font-size: var(--type-support);
+  min-height: 44px;
+  min-width: 44px;
+  padding: 3px;
+  overflow-wrap: anywhere;
+  text-align: center;
+  background: none;
+}
+#app #sheet .body .chart-period > button.selected,
+#app #sheet .chart-calendar :is(.month-grid button.selected, .date-apply button) {
+  background: var(--gold);
+  color: #282018;
+  font-weight: var(--type-bold);
+}
+#app #sheet :is(.chart-date, .history-readout, .band-bar, .single-reading) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--type-support);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+#app #sheet :is(.chart-date, .history-readout, .band-bar) button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  min-width: 44px;
+  font-size: inherit;
+  background: none;
+  color: var(--gold);
+}
+#app #sheet .chart-date {
+  margin: 8px 0 0;
+  padding-inline: 3px;
+  color: #ded7d3;
+}
+#app #sheet .chart-date button {
+  color: inherit;
+  text-align: left;
+  font-weight: var(--type-bold);
+}
+#app #sheet .chart-date svg {
+  color: var(--gold);
+  flex: none;
+}
+#app .studyGraph.atmo-chart {
+  margin-block: 0 6px;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+#app .studyGraph.atmo-chart .chartArea text {
+  font-size: var(--type-section);
+  font-weight: var(--type-regular);
+}
+#app .companion .studyGraph.atmo-chart svg {
+  max-height: none;
+}
+#app #sheet .history-readout,
+#app #sheet .band-bar {
+  border-top: 1px solid #ffffff17;
+  padding: 4px 2px;
+}
+#app #sheet .history-readout time {
+  font-weight: var(--type-bold);
+}
+#app #sheet .history-readout:has(.outside) {
+  justify-content: flex-start;
+}
+#app #sheet .history-readout .outside {
+  margin-left: auto;
+  border-radius: 24px;
+  border: 1px solid #ffffff42;
+  padding-inline: 10px;
+  font-weight: var(--type-bold);
+  color: inherit;
+}
+#app #sheet .history-readout .outside.selected {
+  color: #88caff;
+  border-color: #88caff66;
+}
+#app #sheet .history-readout .outside i {
+  border-top: 3px dotted;
+  width: 17px;
+  flex: none;
+}
+#app #sheet .band-bar {
+  font-size: var(--type-support);
+}
+#app #sheet .band-bar i {
+  display: inline-block;
+  width: 15px;
+  height: 10px;
+  margin-right: 6px;
+  background: #9caabf52;
+  border: 1px solid #c1cbd68c;
+  border-radius: 2px;
+}
+#app #sheet .band-bar b {
+  font-size: inherit;
+  margin-left: 3px;
+}
+#app #sheet .single-reading {
+  font-size: var(--type-primary);
+  font-weight: var(--type-bold);
+  padding: 9px 4px;
+}
+#app #sheet .single-reading span {
+  color: var(--gold);
+  font-size: var(--type-weather);
+}
+#app #sheet .body .atmo-metrics {
+  border-radius: 16px;
+  padding: 14px 0;
+  background: #ffffff0b;
+}
+#app #sheet .body .atmo-metrics > .label {
+  flex-direction: column;
+  border: 0;
+  border-radius: 0;
+  padding-block: 1px;
+  background: none;
+}
+#app #sheet .body .atmo-metrics > .label + .label {
+  border-left: 1px solid #ffffff15;
+}
+#app #sheet .body .atmo-metrics .label strong {
+  font-size: var(--type-primary);
+}
+#app #sheet .body .chart-rooms {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background: #ffffff0c;
+  padding: 4px 8px;
+  border-radius: 16px;
+  gap: 8px;
+}
+#app #sheet .body .chart-rooms.many {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-inline: 4px;
+}
+#app #sheet .body .chart-rooms .atmo-row {
+  position: relative;
+  background: none;
+  color: #fffaf3;
+  box-shadow: none;
+  border-radius: 11px;
+  padding: 4px 6px;
+  gap: 7px;
+  font-weight: var(--type-regular);
+}
+#app #sheet .body .chart-rooms .atmo-row strong {
+  color: inherit;
+  font-size: inherit;
+  font-weight: var(--type-regular);
+}
+#app #sheet .body .chart-rooms .atmo-row i {
+  width: 9px;
+  height: 9px;
+  background: var(--trace);
+  border-radius: 50%;
+}
+#app #sheet .body .chart-rooms .atmo-row span {
+  font-weight: var(--type-bold);
+  color: var(--trace);
+}
+#app #sheet .body .chart-rooms:not(.band) .atmo-row:not(.selected) {
+  opacity: .68;
+}
+#app #sheet .body .chart-rooms.band .atmo-row:not(.selected) i {
+  visibility: hidden;
+}
+#app #sheet .body .chart-rooms.band .atmo-row:not(.selected) span {
+  font-weight: var(--type-regular);
+}
+#app #sheet .body .chart-rooms.band .atmo-row.selected {
+  box-shadow: inset 0 0 0 1px #ffdc9e4d;
+  color: var(--gold);
+  background: #ffdc9e17;
+}
+
+/* Civil-day calendar. Adjacent days share one continuous range highlight. */
+#app #sheet .chart-calendar {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  font-variant-numeric: tabular-nums;
+}
+#app #sheet .chart-calendar :is(button, select) {
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: var(--type-support);
+  font-family: inherit;
+  color: inherit;
+}
+#app #sheet .chart-calendar .date-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+#app #sheet .chart-calendar .date-fields button {
+  display: grid;
+  text-align: left;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 1px solid #ffffff20;
+  background: #ffffff08;
+}
+#app #sheet .chart-calendar .date-fields .selected {
+  border-color: #ffdc9e77;
+  background: #ffdc9e12;
+}
+#app #sheet .chart-calendar .date-fields b {
+  font-size: var(--type-support);
+}
+#app #sheet .chart-calendar .date-fields small {
+  font-size: var(--type-section);
+  color: #d7cfca;
+}
+#app #sheet .chart-calendar .date-fields .selected small,
+#app #sheet .chart-calendar .month-nav button {
+  color: var(--gold);
+}
+#app #sheet .chart-calendar .month-nav {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) minmax(4rem, auto) 44px;
+  gap: 8px;
+}
+#app #sheet .chart-calendar .month-nav select {
+  min-width: 0;
+  font-weight: var(--type-bold);
+  text-align: center;
+  color-scheme: dark;
+}
+#app #sheet .chart-calendar .month-nav svg {
+  margin: auto;
+}
+#app #sheet .chart-calendar .month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+  row-gap: 4px;
+}
+#app #sheet .chart-calendar .month-grid b {
+  color: #d7cfca;
+  font-size: var(--type-section);
+  margin-bottom: 3px;
+}
+#app #sheet .chart-calendar .month-grid span {
+  position: relative;
+}
+#app #sheet .chart-calendar .month-grid span.inside::before {
+  content: "";
+  position: absolute;
+  inset: 3px 0;
+  background: #ffdc9e22;
+}
+#app #sheet .chart-calendar .month-grid span.start::before {
+  left: 50%;
+}
+#app #sheet .chart-calendar .month-grid span.end::before {
+  right: 50%;
+}
+#app #sheet .chart-calendar .month-grid button {
+  position: relative;
+  width: 100%;
+  text-align: center;
+  border-radius: 22px;
+}
+#app #sheet .chart-calendar .month-grid button.selected {
+  background: radial-gradient(circle, var(--gold) 19px, transparent 20px);
+  color: #282018;
+  font-weight: var(--type-bold);
+}
+#app #sheet .chart-calendar .date-apply {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #ffffff20;
+  padding: 16px 4px 0;
+  gap: 14px;
+  font-size: var(--type-support);
+}
+#app #sheet .chart-calendar .date-apply button {
+  min-width: 90px;
+  border-radius: 22px;
+  padding: 8px 16px;
+  background: var(--gold);
+  color: #282018;
+  font-weight: var(--type-bold);
+}
+#app #sheet .chart-calendar button:disabled {
+  opacity: .35;
+}
+@media (max-width: 367px) {
+  #app #sheet .body .chart-period {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #app #sheet .body .chart-rooms.many {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #app #sheet .history-readout {
+    flex-wrap: wrap;
+  }
+  #app #sheet .chart-calendar .month-grid {
+    margin-inline: -10px;
+  }
+}
+#app #sheet .body .chart-date + .history-readout {
+  margin-top: 4px;
+}
+@media (max-width: 367px) {
+  #app #sheet .body .inline-reading .atmo-metrics .label {
+    flex-direction: column-reverse;
+  }
+}
+/* When enlarged type no longer fits a four-column row, keep readings
+   aligned beneath a full-width room name. Use the sheet's real width. */
+#app #sheet[data-panel="atmosphere"] .sheetTop .av-heading {
+  container-type: inline-size;
+}
+#app #sheet[data-panel="atmosphere"] .sheetTop .av-heading h2 {
+  font-size: min(var(--type-menu), 17cqw);
+}
+#app #sheet:is([data-panel="atmosphere"], [data-panel="climateRoom"], [data-panel="airRoom"], [data-panel="floorPlot"], [data-panel="trend"]) .body {
+  container: atmo-body / inline-size;
+}
+@container atmo-body (width < 16rem) {
+  #app #sheet[data-panel="atmosphere"] .body .metric-floor .metric-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #app #sheet[data-panel="atmosphere"] .body .metric-floor .metric-grid strong {
+    grid-column: 1 / -1;
+  }
+  #app #sheet[data-panel="atmosphere"] .body .metric-floor .metrics-head strong {
+    display: none;
+  }
+  #app #sheet .body .chart-period {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #app #sheet .body .chart-rooms.many {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #app #sheet .history-readout,
+  #app #sheet .band-bar,
+  #app #sheet .chart-calendar .date-apply {
+    flex-wrap: wrap;
+  }
+  #app #sheet .chart-calendar .month-nav {
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+  }
+  #app #sheet .chart-calendar .month-nav select:last-of-type {
+    grid-row: 2;
+    grid-column: 2;
+  }
+  #app #sheet .chart-calendar .month-grid {
+    margin-inline: 0;
+  }
+  #app #sheet .chart-calendar .date-fields button {
+    padding: 8px;
+    overflow-wrap: anywhere;
+  }
+  #app #sheet .body .inline-reading .atmo-metrics .label {
+    flex-direction: column-reverse;
+    align-items: center;
+  }
+}
+
+/* Keep the four navigation labels at the chosen text size. The shared
+   --dock reservation also moves the scene and sheet above the extra row. */
+:host {
+  container: dashboard / inline-size;
+}
+#app {
+  --dock: max(60px, 33px + 1rem);
+}
+#app #dock {
+  width: min(max(430px, 12.75rem + 32px), 100% - 24px);
+}
+/* Reserve both outer gutters, button gaps and padding before measuring
+   the label budget. Use row order so keyboard and visual order agree. */
+@container dashboard (width < calc(12.75rem + 56px)) {
+  #app:has(#dock > button:nth-child(3)) {
+    --dock: max(112px, 66px + 2rem);
+  }
+  #app #dock:has(> button:nth-child(3)) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, 1fr);
+    border-radius: 30px;
+  }
+  #app #dock > button:nth-child(3):last-child {
+    grid-column: 1 / -1;
+  }
+}
 `;
 const words = {
   "en": {
@@ -11838,6 +12837,11 @@ const words = {
 /** Built-in line icons and escaped HTML helpers. */
 
 const glyphs = {
+  wxPin:
+    '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/>',
+  wxClock: '<circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l3.8 2.4"/>',
+  wxRise: '<path d="M12 20V4M5.5 10.5 12 4l6.5 6.5"/>',
+  wxFall: '<path d="M12 4v16m-6.5-6.5L12 20l6.5-6.5"/>',
   calendar:
     '<rect x="3.25" y="4.75" width="17.5" height="16.5" rx="2.6"/><path d="M7.5 2.5v4.4m9-4.4v4.4M3.4 10h17.2"/><path stroke-width="2.1" d="M7.8 13.6h.05m4.1 0H12m4.15 0h.05M7.8 17.4h.05m4.1 0H12"/>',
   attic:
@@ -12123,6 +13127,23 @@ const line = (g, t, v = "", a = "", tone = "") => {
   return a ? B(a, html, "line") : '<div class="line">' + html + "</div>";
 };
 
+// A relative slider represents a change per gesture, never a guessed level.
+const volumeStepText = (steps) =>
+  (steps > 0 ? "+" : steps < 0 ? "−" : "") +
+  Math.abs(steps) +
+  (Math.abs(steps) === 1 ? " step" : " steps");
+
+const volumeStepRange = (room, label, idle) =>
+  '<input type="range" class="volume-steps" aria-label="' +
+  esc(label + " adjustment in steps") +
+  '" data-range="volumeSteps:' +
+  esc(room) +
+  '" min="-5" max="5" step="1" value="0" aria-valuetext="0 steps" data-idle="' +
+  esc(idle) +
+  '" style="--pct:50%"><output aria-hidden="true">' +
+  esc(idle) +
+  "</output>";
+
 const range = (a, n, name, min = 0) =>
   '<input type="range" aria-label="' +
   esc(name) +
@@ -12155,6 +13176,71 @@ const grid = (x) => '<div class="btnrow">' + x + "</div>";
 
 const panel =
   '<div id="app"><header id="head"></header><div id="scene"></div><aside id="veil" hidden><article id="sheet" role="dialog" aria-labelledby="sheetTitle" tabindex="-1"></article></aside><nav id="dock" aria-label="Dashboard"></nav><div id="toast" role="status" hidden></div></div>';
+
+// Small offline emblems for the playback row. The launcher keeps its wider
+// wordmarks. Match display names so a reused catalog key cannot mislabel an app.
+// The installed profile loader supplies PNG data. Standalone review
+// fixtures can also embed the original WebP files without transcoding them.
+const logoType = (data) =>
+  data?.startsWith("iVBOR") ? "png" : data?.startsWith("UklGR") ? "webp" : null;
+
+const playbackSymbols = {
+  youtube: [
+    "#fff",
+    '<rect x="5" y="11" width="38" height="26" rx="8" fill="#f03"/><path d="M20 17v14l12-7Z"/>',
+  ],
+  "paramount+": [
+    "#174b9a",
+    '<path d="M11 36V12h8a7 7 0 0 1 0 14h-8m17 0h13m-6.5-6.5v13" stroke="white" fill="none" stroke-width="4.3" />',
+  ],
+  netflix: [
+    "#101013",
+    '<path d="M12 41V7h7v33Zm17-1V7h7v34Z" fill="#aa0620"/><path d="M12 7h7l17 34-8-1Z" fill="#ff1631"/>',
+  ],
+  "disney+": [
+    "#003e54",
+    '<path d="M5 18Q23-3 40 15" stroke="#67f4f3" fill="none" stroke-width="2.3"/><path d="M13 38V17Q34 20 31 31Q28 39 9 35M33 16h10m-5-5v10" fill="none" stroke="white" stroke-width="3.5"/>',
+  ],
+  peacock: [
+    "#13131b",
+    ["#ffcc26", "#f38819", "#f53846", "#b769dd", "#2fa7fa", "#21d098"]
+      .map(
+        (color, i) =>
+          '<path d="M24 32V16" transform="rotate(' +
+          (i * 31 - 77.5) +
+          ' 24 34)" stroke="' +
+          color +
+          '" stroke-width="6" stroke-linecap="round"/>',
+      )
+      .join(""),
+  ],
+  tablo: [
+    "#193051",
+    '<path d="M9 15h17m-8.5 0v18m8-18 7 18 7-18" stroke="white" fill="none" stroke-linejoin="round" stroke-width="4.4"/><rect x="9" y="37" width="30" height="3" rx="1.5" fill="#55b7f3"/>',
+  ],
+  "prime video": [
+    "#0967c4",
+    '<path d="M18 9v19l16-9Z"/><path d="M6 30q18 14 34 1l-1 5 4-9-10 1 5 2Q23 38 6 30Z" fill="#84ecff"/>',
+  ],
+  "pluto tv": [
+    "#191521",
+    '<circle cx="24" cy="24" r="14" fill="#ffcf1e"/><path d="M3 37 45 11" stroke="#e62894" stroke-width="5"/><path d="M6 40 44 17" stroke="#833ff7" stroke-width="4"/>',
+  ],
+  "hbo max": [
+    "#2523b0",
+    '<path d="M6 34V15l10 12 8-12v19m6-18 12 18m-12 0 12-18" stroke="white" stroke-width="4" stroke-linejoin="round" fill="none"/>',
+  ],
+  tubi: [
+    "#482680",
+    '<path d="M19 7h8v9h10v7H27v6q0 8 10 4v7q-18 5-18-10v-7h-8v-7h8Z" fill="#ffed26"/>',
+  ],
+};
+const playbackArt = (bg, body) =>
+  '<svg aria-hidden="true" viewBox="0 0 48 48" fill="white" stroke="none"><rect width="48" height="48" fill="' +
+  bg +
+  '"/>' +
+  body +
+  "</svg>";
 
 
 // src/connection.js
@@ -12213,12 +13299,22 @@ class Transport extends HTMLElement {
       this.connect();
       return;
     }
-    if (this.d && this.watch.some((k) => prev.states[k] !== h.states[k])) this.queue();
+    if (
+      this.d &&
+      (this.watch.some((k) => prev.states[k] !== h.states[k]) ||
+        prev.services?.apple_tv?.set_keyboard_text !== h.services?.apple_tv?.set_keyboard_text ||
+        prev.services?.remote?.send_command !== h.services?.remote?.send_command)
+    )
+      this.queue();
   }
 
   /** Track the height available below the host toolbar. */
   connectedCallback() {
     this.watchVisibility();
+    this.cancelLightInput = () => {
+      if (this.g?.fill || this.lightTap) this.cancelInteraction();
+    };
+    window.addEventListener("blur", this.cancelLightInput);
     this.size = () => this.measureViewport();
     this.measureViewport(true);
     window.visualViewport?.addEventListener("resize", this.size);
@@ -12232,6 +13328,7 @@ class Transport extends HTMLElement {
 
   /** Release external observers even when Lovelace keeps the card instance. */
   disconnectedCallback() {
+    window.removeEventListener("blur", this.cancelLightInput);
     this.depart();
     this.unwatchVisibility();
     this.cleanup();
@@ -12246,9 +13343,11 @@ class Transport extends HTMLElement {
   /** Invalidate asynchronous replies, resolve pending callers and forget the previous user. */
   cleanup() {
     if (this.d) this.cancelInteraction();
+    this.neighbors = null;
     this.localOnly?.clear();
     this.lastToggle = null;
     this.epoch++;
+    this.mediaRecords?.clear();
     this.adjustments?.clear();
     this.activity = null;
     this.scope = null;
@@ -12373,8 +13472,25 @@ class Transport extends HTMLElement {
       const fresh = this.rev !== d.revision || this.d?.order.join() !== d.order.join();
       // Rights may change without changing the page order. Clear outstanding
       // intents and private drafts while keeping the read-only remote in place.
-      if (this.d && (this.d.admin !== d.admin || this.d.controls !== d.controls)) {
+      const watch = new Set(d.watch);
+      const rightsChanged = this.d && (this.d.admin !== d.admin || this.d.controls !== d.controls);
+      // If a registry change retracts a control, a preview built from the old
+      // projection must never be promoted. Ordinary state updates can wait.
+      const invalidate =
+        this.d &&
+        (fresh ||
+          rightsChanged ||
+          this.watch.some((id) => !watch.has(id)) ||
+          Object.entries(this.d.devices).some(
+            ([id, old]) => !d.devices[id] || (old.control && !d.devices[id].control),
+          ));
+      if (invalidate) {
+        this.mediaRecords?.clear();
         this.cancelInteraction();
+        this.adjustments?.clear();
+        this.neighbors = null;
+      }
+      if (rightsChanged) {
         this.request++;
         this.review = this.approval = null;
         this.starting = {};
@@ -12389,7 +13505,6 @@ class Transport extends HTMLElement {
       }
       if (!d.order.length) throw Error("No Ensemble pages are assigned to this account.");
       if (fresh) {
-        if (this.d) this.cancelInteraction();
         this.hide();
         this.releasePhotos();
         this.rev = d.revision;
@@ -12427,6 +13542,8 @@ class Transport extends HTMLElement {
       return true;
     } catch (err) {
       if (e !== this.epoch) return false;
+      this.cancelInteraction();
+      this.neighbors = null;
       this.$("#scene").innerHTML =
         help(err.message || "Ensemble is unavailable. Check Devices & services.") +
         B("retry", "Retry", "wide");
@@ -12440,6 +13557,7 @@ class Transport extends HTMLElement {
       this.watch = [];
       this.activity = null;
       this.d = null;
+      this.mediaRecords?.clear();
       this.releasePhotos();
       return false;
     } finally {
@@ -12465,6 +13583,7 @@ class Transport extends HTMLElement {
       if (generation !== this.photoGeneration || !this.conn) return;
       const url = URL.createObjectURL(blob);
       this.urls[k] = url;
+      for (const slide of this.neighbors || []) if (slide.key === k) this.warmPhoto(slide);
       this.style.setProperty("--" + k + "-photo", "url(" + url + ")");
     } catch {
       if (generation === this.photoGeneration) this.say("Image unavailable · " + cap(k));
@@ -12614,9 +13733,17 @@ class State {
       title = this.d.catalog[id]?.[0];
     if (!title) return "";
     if (!image) return '<span class="service-name">' + esc(title) + "</span>";
+    // The square Tablo tile has a horizontal wordmark at its center.
+    // Leave the full square visible in the playback row.
+    const bounds =
+      id === "tablo" && logoType(image)
+        ? 'x="12" y="-23" width="96" height="96"'
+        : 'width="120" height="50"';
     const body =
-      '<image width="120" height="50" href="data:image/' +
-      (image.startsWith("iVBOR") ? "png" : "svg+xml") +
+      "<image " +
+      bounds +
+      ' href="data:image/' +
+      (logoType(image) || "svg+xml") +
       ";base64," +
       esc(image) +
       '"/>';
@@ -12686,6 +13813,179 @@ class State {
     );
   }
 
+  // Resolve identity once for the scene, Remote, details and app chooser.
+  // App name and Apple source can arrive in separate HA state updates.
+  mediaSample(a, dest, previous) {
+    const cast =
+      dest === "google" &&
+      (this.state(a.cast) === "playing" ||
+        (this.state(a.cast) === "paused" && this.state(a.google) !== "playing"));
+    const player = dest === "apple" || dest === "google";
+    const eid = cast ? a.cast : player ? a[dest] : dest === "live" ? a.tv : null;
+    const state = eid && this.state(eid);
+    const x = awake(state) ? this.attr(eid) : {};
+    const friendly = (value) => {
+      if (typeof value !== "string") return "";
+      const text = value.trim();
+      if (
+        /^(?:unknown|unavailable|null|undefined|[a-z]+:\/\/.*)$/i.test(text) ||
+        /^(?:[a-z_][a-z0-9_-]*(?:[.][a-z0-9_-]+){2,}|(?:com|org|net|io|tv|app|android|media_player|remote)[.][a-z0-9_-]+)(?:\/[^ ]*)?$/i.test(
+          text,
+        )
+      )
+        return "";
+      return text;
+    };
+    const appName = friendly(x.app_name);
+    const source = dest === "apple" ? friendly(x.source) : "";
+    const pkg = dest === "google" && !cast ? x.app_id || "" : "";
+    const sameName = previous && previous.eid === eid && appName === previous.appName;
+    const preferSource = sameName && (source !== previous.source || previous.preferSource);
+    // Google may publish the new package while still naming the old app.
+    const staleName = pkg && sameName && (pkg !== previous.pkg || previous.staleName);
+    const label = staleName
+      ? ""
+      : player
+        ? preferSource
+          ? source || appName
+          : appName || source
+        : friendly(x.media_channel);
+    const home = /^(?:(?:Apple |Google |Android )?TV )?Home(?: Screen)?$/i.test(label);
+    const catalog = Object.entries(this.d.catalog);
+    const byPackage = pkg && catalog.find(([, row]) => row[2] === pkg);
+    const match =
+      player &&
+      !home &&
+      (byPackage ||
+        catalog.find(
+          ([, row]) =>
+            label &&
+            [row[0], dest === "apple" && row[1]].some(
+              (name) => name && name.toLowerCase() === label.toLowerCase(),
+            ),
+        ));
+    const appId = match?.[0] || null;
+    const app = home ? "" : match?.[1]?.[0] || label;
+    const season = String(x.media_season ?? "");
+    const episode = String(x.media_episode ?? "");
+    return {
+      eid,
+      state,
+      appId,
+      app,
+      appName,
+      source,
+      preferSource,
+      pkg,
+      staleName,
+      home,
+      identity: appId || pkg || app,
+      title: friendly(x.media_title),
+      series: friendly(x.media_series_title),
+      episode: /^\d+$/.test(episode)
+        ? (/^\d+$/.test(season) ? "S" + season + " " : "") + "E" + episode
+        : friendly(episode),
+    };
+  }
+
+  // The source command is acknowledged before playback metadata is verified.
+  // Never combine the new app's mark with the previous program or episode.
+  mediaDetails(k, a, dest, pending, name) {
+    this.mediaRecords ??= new Map();
+    if (!this.mediaRecords.has(k)) this.mediaRecords.set(k, {});
+    const record = this.mediaRecords.get(k);
+    const previous = record.sample;
+    const blank = { title: "", context: "", playing: false, paused: false };
+    if (pending) {
+      const appId = this.d.catalog[pending] ? pending : null;
+      const job = this.starting[k];
+      if (!appId) record.choice = null;
+      else if (record.choice?.id !== appId || record.choice?.token !== job?.launchId) {
+        const target = job?.target || dest;
+        record.choice = {
+          id: appId,
+          token: job?.launchId,
+          priorToken: a.launchId,
+          target,
+          visible: previous,
+          before: this.mediaSample(a, target, previous),
+        };
+      }
+      return { ...blank, appId, active: appId, app: this.d.catalog[appId]?.[0] || "" };
+    }
+    const sample = this.mediaSample(a, dest, previous);
+    let { app, appId } = sample;
+    let verified =
+      !sample.home && (dest === "live" || ["playing", "paused"].includes(sample.state));
+    const choice = record.choice;
+    const accepted =
+      choice &&
+      a.launchId &&
+      choice.target === dest &&
+      awake(sample.state) &&
+      (choice.token ? a.launchId === choice.token : a.launchId !== choice.priorToken);
+    const changed =
+      previous && (sample.eid !== previous.eid || sample.identity !== previous.identity);
+    let block;
+    if (
+      accepted &&
+      (!sample.home || choice.before.home) &&
+      (!sample.identity ||
+        sample.identity === choice.id ||
+        sample.identity === choice.before.identity)
+    ) {
+      // Compare against the snapshots from before the launch. A new title
+      // may arrive before its app ID or vice versa.
+      if (choice.visible?.identity !== choice.id || choice.visible?.eid !== sample.eid)
+        block = [choice.visible, choice.before].filter(Boolean);
+      if (sample.appId === choice.id) record.choice = null;
+      else {
+        appId = choice.id;
+        app = this.d.catalog[appId][0];
+        verified = false;
+      }
+    } else {
+      // Failed or superseded requests never override the current player.
+      record.choice = null;
+      if (changed) block = [previous];
+    }
+    record.sample = sample;
+    // Stop withholding a field once it has been replaced. An episode number
+    // such as S1 E1 can legitimately recur on later programs in this app.
+    if (block)
+      record.blocked = Object.fromEntries(
+        ["title", "series", "episode"].map((field) => [field, block.map((old) => old[field])]),
+      );
+    const fresh = (field) => {
+      const value = sample[field];
+      if (!verified || !value || record.blocked?.[field]?.includes(value)) return "";
+      if (record.blocked) delete record.blocked[field];
+      return value;
+    };
+    const program = fresh("title");
+    const title = program || app;
+    const episode = program && fresh("episode");
+    const seen = new Set([title.toLowerCase()]);
+    const context = [program && fresh("series"), episode, app, title && name]
+      .filter((part) => {
+        const key = part?.toLowerCase();
+        if (!part || seen.has(key) || (part === episode && title.toLowerCase().includes(key)))
+          return false;
+        seen.add(key);
+        return true;
+      })
+      .join(" · ");
+    return {
+      title,
+      context,
+      app,
+      appId,
+      active: appId,
+      playing: verified && sample.state === "playing",
+      paused: verified && sample.state === "paused",
+    };
+  }
+
   // Prefer the confirmed HDMI input. A pending operation never proves playback.
   media(k) {
     const a = this.d.pages[k]?.av;
@@ -12709,15 +14009,8 @@ class State {
             this.state(a[x]) === "playing" || (x === "google" && this.state(a.cast) === "playing"),
         ) || order.find((x) => awake(this.state(a[x])));
     }
-    const eid =
-      dest === "google" && this.state(a.cast) === "playing"
-        ? a.cast
-        : dest === "google" || dest === "apple"
-          ? a[dest]
-          : a.tv;
-    const x = this.attr(eid),
-      name = unmapped ? "Unknown input" : this.source(k, dest) || "TV",
-      pending = this.d.pending[k] || this.starting?.[k]?.label;
+    const name = unmapped ? "Unknown input" : this.source(k, dest) || "TV",
+      pending = this.starting?.[k]?.label || this.d.pending[k];
     const unavailable = lg
       ? offline(tv)
       : offline(this.state(a.apple)) && offline(this.state(a.google));
@@ -12732,69 +14025,12 @@ class State {
         : unavailable
           ? "Unavailable"
           : "Off";
-    const state = this.state(eid),
-      player = ["apple", "google"].includes(dest);
-    const app =
-      player && awake(state)
-        ? x.app_name || (dest === "apple" ? x.source : "")
-        : dest === "live"
-          ? x.media_channel
-          : "";
-    const active =
-      player && awake(state)
-        ? Object.keys(this.d.catalog).find((key) => {
-            const [title, apple, google] = this.d.catalog[key];
-            if (dest === "google" && x.app_id) return !!google && google === x.app_id;
-            return (
-              app &&
-              [title, dest === "apple" ? apple : ""].includes(app) &&
-              !["Home", "TV Home"].includes(app)
-            );
-          })
-        : null;
-    const friendly = (v) => {
-      if (typeof v !== "string") return "";
-      const text = v.trim();
-      if (
-        /^(?:unknown|unavailable|null)$/i.test(text) ||
-        /^(?:[a-z_][a-z0-9_-]*(?:[.][a-z0-9_-]+){2,}|(?:com|org|net|io|tv|app|android|media_player|remote)[.][a-z0-9_-]+)(?:\/[^ ]*)?$/i.test(
-          text,
-        )
-      )
-        return "";
-      return text;
-    };
-    const readable = friendly(app) || this.d.catalog[active]?.[0] || "";
-    const title =
-      dest === "live" || (player && awake(state)) ? friendly(x.media_title) || readable : "";
-    const season = String(x.media_season ?? "");
-    const episode = String(x.media_episode ?? "");
-    const episodeLabel = /^\d+$/.test(episode)
-      ? (/^\d+$/.test(season) ? "S" + season + " " : "") + "E" + episode
-      : friendly(episode);
-    // The same name may arrive as title, show, app and source. Preserve
-    // available episode context once without fabricating missing fields.
-    const seen = new Set([title.toLowerCase()]);
-    const context = [friendly(x.media_series_title), episodeLabel, readable, name]
-      .filter((part) => {
-        const key = part?.toLowerCase();
-        if (!part || seen.has(key) || (part === episodeLabel && title.toLowerCase().includes(key)))
-          return false;
-        seen.add(key);
-        return true;
-      })
-      .join(" · ");
     return {
-      context,
+      ...this.mediaDetails(k, a, dest, pending, name),
       dest,
       origin: unmapped ? "@unmapped" : dest || "@idle",
       status,
       name,
-      app: readable,
-      title,
-      active,
-      playing: state === "playing",
-      paused: state === "paused",
       pending,
       unavailable,
     };
@@ -12803,31 +14039,27 @@ class State {
   /** Offer only operations supported by the selected audio endpoint. */
   volume(k) {
     const endpoint = this.d.pages[k]?.av?.audio;
-    if (!endpoint || !this.d.controls || this.media(k).pending) return "";
+    if (!endpoint || !this.d.controls) return "";
     const id = endpoint.entity,
-      x = this.attr(id);
-    const flags = x.supported_features || 0;
-    const set =
-      !endpoint.ir &&
-      flags & VOLUME_SET &&
-      Number.isFinite(x.volume_level) &&
-      x.volume_level >= 0 &&
-      x.volume_level <= 1;
+      x = this.attr(id),
+      label = endpoint.fallback ? "TV volume" : "Volume",
+      available = awake(this.state(id)) && !x.restored;
+    const flags =
+      Number.isInteger(x.supported_features) && x.supported_features > 0 ? x.supported_features : 0;
+    const hasLevel =
+      !endpoint.ir && Number.isFinite(x.volume_level) && x.volume_level >= 0 && x.volume_level <= 1;
+    const set = hasLevel && flags & VOLUME_SET;
     const mute = endpoint.ir
       ? endpoint.mute
       : flags & VOLUME_MUTE && typeof x.is_volume_muted === "boolean";
     const step = endpoint.ir || flags & VOLUME_STEP;
-    if (
-      !endpoint.ir &&
-      awake(this.state(id)) &&
-      !x.restored &&
-      !(flags & (VOLUME_SET | VOLUME_MUTE | VOLUME_STEP))
-    )
-      return "";
-    if (awake(this.state(id)) && !x.restored && (set || step || mute)) {
+    if (!endpoint.ir && available && !(flags & (VOLUME_SET | VOLUME_MUTE | VOLUME_STEP))) return "";
+    const pending = this.media(k).pending;
+    if (!pending && available && (set || step || mute)) {
       const cmd = "audio:" + k + ":";
       const muted = !endpoint.ir && x.is_volume_muted === true;
-      const pct = set ? Math.round(x.volume_level * 100) : 0;
+      const pct = hasLevel ? Math.round(x.volume_level * 100) : null;
+      const idle = muted ? "Muted" : hasLevel ? pct + "%" : volumeStepText(0);
       return (
         '<div class="volume' +
         (muted ? " is-muted" : "") +
@@ -12835,39 +14067,97 @@ class State {
         (mute
           ? B(
               cmd + "mute",
-              I(muted || endpoint.ir ? "mute" : "volume", 22),
+              I(muted || endpoint.ir ? "mute" : "volume", 22) +
+                (!set && !step ? (muted ? "Unmute" : "Mute") : ""),
               muted ? "muted" : "",
               muted ? "Unmute" : endpoint.ir ? "Toggle mute" : "Mute",
             )
           : "") +
         (set
-          ? range("volume:" + k, pct, "Soundbar volume") +
-            '<output aria-hidden="true">' +
-            (muted ? "Muted" : pct + "%") +
-            "</output>"
+          ? range("volume:" + k, pct, label) + '<output aria-hidden="true">' + idle + "</output>"
           : step
-            ? '<div class="relative">' +
-              B(cmd + "down", "−", "step", "Volume down", !step) +
-              "<span>Soundbar</span>" +
-              B(cmd + "up", "+", "step", "Volume up", !step) +
-              "</div>"
+            ? volumeStepRange(k, label, idle)
             : "") +
         "</div>"
       );
     }
-    return help("Audio controls are temporarily unavailable. Check the audio player in Devices.");
+    // Never draw a zero slider for missing feedback. Keep one compact status
+    // row so a transient outage does not hide the reason or shift the footer.
+    const recovery = endpoint.fallback ? "Devices" : endpoint.ir ? "the IR remote" : "the player";
+    const notice = pending
+      ? "Volume paused while switching"
+      : available
+        ? "Waiting for volume feedback"
+        : "Volume temporarily unavailable · Check " + recovery;
+    return (
+      '<div class="audio-status" role="status" aria-disabled="true">' +
+      I("volume", 20) +
+      "<span>" +
+      notice +
+      "</span></div>"
+    );
   }
 
-  /** Combine playback context while avoiding duplicate app and title text. */
+  /** Reuse the same verified identity for the scene, Remote and details. */
+  mediaIcon(m) {
+    const id = m.appId,
+      name = this.d.catalog[id]?.[0]?.toLowerCase(),
+      image = id && (this.d.playbackArt?.[id] || this.d.artwork?.[id]),
+      symbol = Object.hasOwn(playbackSymbols, name) && playbackSymbols[name],
+      player = name === "apple tv" ? "apple" : m.dest;
+    let art;
+    if (logoType(image))
+      art = playbackArt(
+        "#17171a",
+        '<image width="48" height="48" href="data:image/' +
+          logoType(image) +
+          ";base64," +
+          esc(image) +
+          '"/>',
+      );
+    else if (symbol) art = playbackArt(...symbol);
+    else if (image && name !== "apple tv") art = this.mark(id);
+    else if (player === "live")
+      art = playbackArt(
+        "#872a3d",
+        '<rect x="7" y="13" width="34" height="24" rx="5" fill="none" stroke="white" stroke-width="3"/><circle cx="24" cy="25" r="6"/>',
+      );
+    else if (player === "google" && !this.d.playerPaths?.google)
+      art = playbackArt(
+        "#fff",
+        '<path d="M9 9h30" stroke="#4285f4" stroke-width="7"/><path d="M9 20h18" stroke="#ea4335" stroke-width="7"/><path d="M9 31h18" stroke="#fbbc04" stroke-width="7"/><path d="M31 20h8v15h-8Z" fill="#34a853"/>',
+      );
+    else if (player === "apple" && !this.d.playerPaths?.apple)
+      art = playbackArt(
+        "#111114",
+        '<path d="M14 10v20q0 8 7 6M8 19h12m3-1 8 18 8-18" stroke="white" stroke-width="4.5" stroke-linejoin="round" fill="none"/>',
+      );
+    else art = I(this.deviceGlyph(["apple", "google"].includes(player) ? player : "tv"), 24);
+    return (
+      '<i class="media-icon word' +
+      (m.paused ? " paused" : "") +
+      '" data-app="' +
+      esc(id || "") +
+      '" data-source="' +
+      esc(player || "tv") +
+      '" aria-hidden="true">' +
+      art +
+      "</i>"
+    );
+  }
+
   caption(k, m) {
-    if (!m.dest || !m.title || m.pending) return "";
-    const art = I(m.playing ? "wave" : m.paused ? "pause" : "tv", 25);
+    const title = m.pending && m.appId ? m.status : m.title;
+    if (!title || (!m.dest && !m.appId)) return "";
     const subtitle = [m.paused && "Paused", m.context].filter(Boolean).join(" · ");
     return B(
       "remote:" + k,
-      '<span class="word">' + art + "</span>" + txt(m.title, subtitle) + I("next", 15),
+      this.mediaIcon(m) + txt(title, subtitle) + (m.pending ? "" : I("next", 15)),
       "playing",
-      "Now playing · " + m.title + " · Open remote",
+      m.pending
+        ? title
+        : "Now playing · " + title + (m.paused ? " · Paused" : "") + " · Open remote",
+      !!m.pending,
     );
   }
 }
@@ -12927,6 +14217,41 @@ class Scenes {
     return d.kind === "light" && !d.on_off_only && (d.dim || this.attr(id).brightness != null);
   }
 
+  lightButton(dimmable) {
+    return '<button aria-keyshortcuts="M Shift+F10" aria-description="Double-tap for lighting controls.' +
+      (dimmable ? ' Hold or slide horizontally for brightness.' : '') + '"';
+  }
+
+  // Decorative only. The real range remains in the tab order and owns the value.
+  dimScale(level) {
+    return (
+      '<span class="dim-scale" aria-hidden="true"><span class="dim-bulb">' +
+      I(localIcon("bulb"), 21) +
+      '</span><span class="dim-track"><i></i></span><span class="dim-percent">' +
+      Number(level) +
+      "%</span></span>"
+    );
+  }
+
+  // Both faces use identical geometry. The fill boundary clips the dark
+  // lettering as it rises so labels stay readable at any brightness.
+  dimTile(level, count) {
+    const copy =
+      disc(localIcon("bulb"), "", 24) +
+      '<span class="dim-caption">Lights<span class="dim-count">' +
+      esc(count) +
+      '</span></span><span class="dim-percent">' +
+      Number(level) +
+      "%</span>";
+    return (
+      '<span class="dim-tile" aria-hidden="true"><span class="dim-line">' +
+      copy +
+      '</span><span class="dim-line">' +
+      copy +
+      "</span></span>"
+    );
+  }
+
   /** Render a control according to its device kind and effective permissions. */
   device(id, prefix = "", localName = "", offOnly = false) {
     const d = this.d.devices[id],
@@ -12951,8 +14276,8 @@ class Scenes {
         "devbtn",
         offOnly && d.control ? "Turn off " + n : n,
         offline(s) || !this.d.controls || !d.control,
-      ) +
-      (slider ? range(key, position, n + " brightness") : "") +
+      ).replace("<button", d.kind === "light" ? this.lightButton(slider) : "<button") +
+      (slider ? this.dimScale(position) + range(key, position, n + " brightness") : "") +
       "</div>"
     );
   }
@@ -13020,9 +14345,15 @@ class Scenes {
     const visible = ids.filter(
       (id) => this.d.devices[id]?.kind === "light" && !this.d.devices[id].hidden,
     );
-    const active = visible.filter(
-      (id) => p.lighting[id].dim && !this.d.devices[id].on_off_only && this.level(id),
+    const dimmers = visible.filter(
+      (id) => p.lighting[id].dim && !this.d.devices[id].on_off_only,
     );
+    const active = dimmers.filter((id) => this.level(id));
+    const on = visible.some((id) => this.level(id));
+    const fromOff = !on && dimmers.some((id) => {
+      const starter = p.lighting[id].starter;
+      return starter === "native" || starter > 0;
+    });
     const key = "mix:" + k + (zone ? ":" + encodeURIComponent(zone) : "");
     const level = this.requestedLevel(key, Math.max(0, ...active.map((id) => this.level(id))));
     // Explain a disabled group without revealing details about hidden members.
@@ -13036,10 +14367,10 @@ class Scenes {
       key,
       reason,
       ready,
-      on: visible.some((id) => this.level(id)),
+      on,
       level,
       slider:
-        ready && active.length
+        ready && (active.length || fromOff)
           ? range(key, level, (zone || "Group") + " brightness", this.d.discovery ? 0 : 1)
           : "",
     };
@@ -13101,6 +14432,7 @@ class Scenes {
       esc(sub) +
       "</small></span>";
     const group = this.groupFill(k);
+    const count = n ? n + " on" : "Off";
     let lights =
       this.fillFace(
         "quick glass light" +
@@ -13117,22 +14449,25 @@ class Scenes {
             ? "Set up"
             : ids.some((x) => offline(this.state(x)))
               ? "Check lights"
-              : n
-                ? n + " on"
-                : "Off",
+              : count,
           "Lights",
           n > 0,
         ),
         "big",
-        "",
-        false,
-        "lights:" + k,
       ).replace(
         "<button",
-        '<button aria-keyshortcuts="Shift+F10" aria-description="Hold for lighting controls"',
+        '<button aria-keyshortcuts="M Shift+F10" aria-description="' +
+          (group.ready
+            ? "Tap to toggle. Double-tap for lighting controls." +
+              (group.slider ? " Hold or slide vertically for brightness." : "")
+            : "Open lighting controls.") +
+          '"',
       ) +
       (group.ready ? B("lights:" + k, "", "lighting-access", "Lighting controls") : "") +
-      group.slider +
+      (group.slider
+        ? this.dimTile(group.level, count) +
+          group.slider.replace("<input", '<input aria-orientation="vertical"')
+        : "") +
       "</div>";
     const tiles = { lights };
     for (const control of p.controls.filter((t) => t !== "lights")) {
@@ -13514,13 +14849,13 @@ class Navigation {
   }
 
   /** Refresh the stage and dock while retaining panel and focus state. */
-  paint(direction = 0) {
+  paint(direction = 0, swipe = null) {
     // A WebView can cancel the pointer before touchend. Keep the original
     // touch target attached during a state refresh until the finger lifts.
     if (this.d && ["keyboard", "remote"].includes(this.stack.at(-1)?.[0])) this.followSource();
     if (
       !this.d ||
-      performance.now() < this.restoreAfter ||
+      (!direction && (this.settling || this.lightTap)) ||
       this.g ||
       this.touch ||
       (this.shadowRoot.activeElement?.matches("input:focus:not([type=range]),select:focus") &&
@@ -13529,12 +14864,16 @@ class Navigation {
       this.needsPaint = true;
       return;
     }
-    this.needsPaint = false;
+    if (!swipe) this.needsPaint = false;
+    else if (swipe.current.matches(".primary") && swipe.incoming.matches(".primary")) {
+      // Neither the header nor the active Home item changes between rooms.
+      return this.settleSlides(swipe, direction);
+    }
     const k = this.page,
       d = this.d,
       scene = this.$("#scene"),
       w = this.weather(),
-      warn = d.admin && (d.error || d.issues?.length);
+      warn = d.admin && (d.error || d.issues?.length || this.assignmentIssues().length);
     const owner =
       !direction && !this.stack.length
         ? this.shadowRoot.activeElement?.closest("#head,#dock,#scene")
@@ -13572,12 +14911,19 @@ class Navigation {
         );
       },
     );
+    this.annotate(this.$("#dock"));
+    const old = scene.firstElementChild;
+    if (swipe) {
+      // Keep the exact DOM and scroll position previewed under the finger.
+      this.settleSlides(swipe, direction);
+      return;
+    }
+    this.finishSettle();
     const records = [".wrap", "main", ".hero", ".content", ".results", ".chips"].map((c) => [
       c,
       this.$(c)?.scrollTop || 0,
       this.$(c)?.scrollLeft || 0,
     ]);
-    const old = scene.lastElementChild;
     scene.innerHTML = this.stage(k);
     if (!direction) {
       for (const [sel, y, x] of records) {
@@ -13589,36 +14935,48 @@ class Navigation {
       }
       this.recallControl(owner, focus);
     }
-    if (direction && old && !matchMedia("(prefers-reduced-motion:reduce)").matches) {
-      const now = scene.lastElementChild;
-      old.inert = true;
-      scene.prepend(old);
-      const drag = this.slideRelease;
-      this.slideRelease = null;
-      const opts = {
-        duration: drag?.duration || 245,
-        easing: "cubic-bezier(.22,.72,.29,1)",
-      };
-      old.animate(
-        [
-          { transform: "translateX(" + (drag?.pct || 0) + "%)" },
-          { transform: "translateX(" + -direction * 100 + "%)" },
-        ],
-        opts,
-      ).onfinish = () => old.remove();
-      now.animate(
-        [
-          {
-            transform: "translateX(" + (direction * 100 + (drag?.pct || 0)) + "%)",
-          },
-          { transform: "translateX(0)" },
-        ],
-        opts,
-      );
-    }
     this.annotate(scene);
-    this.annotate(this.$("#dock"));
+    if (
+      direction &&
+      old?.matches(".slide") &&
+      !matchMedia("(prefers-reduced-motion:reduce)").matches
+    ) {
+      const incoming = scene.firstElementChild;
+      // A direct jump can skip several pages. Animate it on the same track.
+      scene.append(old);
+      this.settleSlides({ current: old, incoming, offset: 0, duration: 245 }, direction);
+    } else this.prepareSlides();
     if (this.stack.length) this.draw(true);
+  }
+
+  // Only the authorized Apple TV focus sensor can initiate text entry.
+  // The keyboard button works without a sensor on either platform.
+  keyboardFocus(k) {
+    const id = this.d?.pages[k]?.av?.appleKeyboardFocus;
+    return id && this.avAvailable(id) ? this.state(id) : null;
+  }
+
+  keyboardStatus() {
+    const panel = this.stack.at(-1);
+    if (panel?.[0] !== "keyboard") return;
+    const [, k, player] = panel;
+    const state = player === "apple" ? this.keyboardFocus(k) : null;
+    if (panel.lastFocus !== state) {
+      panel.lastFocus = state;
+      panel.error = null;
+    }
+    const target = this.source(k, player);
+    const status = this.$("#keyboardStatus");
+    if (!status) return;
+    const message = panel.sending
+      ? "Sending…"
+      : panel.error ||
+        (state === "on"
+          ? "Apple TV is ready. Tap the box to enter a search. Avoid passwords."
+          : "Select a search field on " + target + " first. Use this for searches only.");
+    if (status.textContent !== message) status.textContent = message;
+    this.$('#sheet [data-a^="send:"]').disabled =
+      !!panel.sending || state === "off" || !this.canKey(k, player, "keyboard");
   }
 
   // Follow source changes only in an already open remote or keyboard.
@@ -13637,10 +14995,28 @@ class Navigation {
         : a.preferred.every((key) => sleep(a[key])) &&
           !["playing", "paused", "buffering"].includes(this.state(a.cast));
     if (!m.dest && confirmedOff && !m.pending) return this.hide();
-    if (kind === "keyboard" && m.dest !== arg) {
-      this.$("#keys")?.blur();
-      this.stack.pop();
-      if (!this.stack.length) return this.hide();
+    const focus = m.dest === "apple" ? this.keyboardFocus(k) : null;
+    if (kind === "keyboard") {
+      const input = this.$("#keys");
+      const revoked =
+        m.dest !== arg ||
+        top.player !== a[arg] ||
+        (top.focusSensor && top.focusSensor !== a.appleKeyboardFocus) ||
+        !this.canKey(k, arg, "keyboard");
+      if (revoked || (top.auto && focus === "off" && !input?.value && !top.sending)) {
+        if (input) {
+          input.value = "";
+          input.blur();
+        }
+        this.stack.pop();
+        if (!this.stack.length) return this.hide();
+      } else {
+        // Keep an unsent draft if the TV loses focus briefly.
+        const parent = this.stack.at(-2);
+        if (parent?.[0] === "remote" && focus) parent.focusSeen = focus === "on";
+        this.keyboardStatus();
+        return;
+      }
     }
     const owner = this.stack.at(-1);
     if (owner?.[0] === "remote" && owner.src !== m.dest) {
@@ -13650,12 +15026,35 @@ class Navigation {
       this.keypad = false;
       this.digits = "";
       if (this.$(".body")) this.$(".body").scrollTop = 0;
+      owner.focusSeen = false;
+    }
+    if (owner?.[0] !== "remote") return;
+    if (focus === "off" || m.dest !== "apple") owner.focusSeen = false;
+    if (
+      focus === "on" &&
+      !owner.focusSeen &&
+      !document.hidden &&
+      !this.leftAt &&
+      !this.exit &&
+      this.canKey(k, "apple", "keyboard")
+    ) {
+      if (this.g || this.touch) {
+        this.needsPaint = true;
+        return;
+      }
+      // A dismissal or successful send consumes this focus interval. Only
+      // another field acquisition may open the panel again in this Remote.
+      owner.focusSeen = true;
+      const keyboard = ["keyboard", k, "apple"];
+      keyboard.auto = true;
+      this.open(keyboard);
     }
   }
 
   /** Switch pages and keep the most recent room available to Home. */
-  go(k, dir) {
+  go(k, dir, swipe = null) {
     if (!this.d?.order.includes(k) || !this.d.pages[k]) return;
+    if (!swipe && (this.g || this.touch || this.lightTap)) this.cancelInteraction();
     const control = this.shadowRoot.activeElement;
     const keyboard =
       control &&
@@ -13671,7 +15070,7 @@ class Navigation {
       j = this.d.order.indexOf(k);
     if (this.d.pages[k].area) this.last = k;
     this.page = k;
-    this.paint(i === j ? 0 : dir || Math.sign(j - i));
+    this.paint(i === j ? 0 : dir || Math.sign(j - i), swipe);
     if (source) {
       // Keyboard activation replaces the old DOM. Keep repeated arrow presses
       // on the new pager. Announce the destination after leaving the jump list.
@@ -13997,8 +15396,10 @@ class Entertainment {
       B("sources:" + k, I("layers", 22) + "Devices") +
       '</div><button class="track" data-a="playingInfo:' +
       esc(k) +
-      '" aria-label="Now Playing details">' +
-      I(m.playing ? "wave" : m.paused ? "pause" : "tv", 19) +
+      '" aria-label="Now Playing details' +
+      (m.paused ? " · Paused" : "") +
+      '">' +
+      this.mediaIcon(m) +
       "<span>" +
       esc(m.pending ? m.status : m.title || m.app || m.name) +
       "</span>" +
@@ -14041,50 +15442,95 @@ class Entertainment {
 
 
 // src/weather.js
-/** Daily and hourly forecast layouts. */
+/** Compact current conditions and simultaneous hourly and daily forecasts. */
 class Weather {
+  /** An installation name and a provider's friendly name needn't identify a place. */
+  weatherLocationView() {
+    const d = this.d;
+    const location = d.weatherLocation?.trim() || d.weatherArea?.trim() || "Home forecast";
+    const pin = I("wxPin", 16) + "<span>" + esc(location) + "</span>";
+    return d.admin && d.discovery
+      ? B(
+          "weatherHint",
+          pin,
+          "wx-location",
+          location + " · Hold or press Shift + F10 to edit weather settings",
+          false,
+          "studio:weather",
+        )
+      : '<div class="wx-location">' + pin + "</div>";
+  }
+
   /** Keep the current conditions usable while optional forecasts load. */
   forecastView() {
     const w = this.weather(),
       a = this.attr(this.d.weather);
-    const icon = (c, n) => {
-      const g =
-        {
-          sunny: "sun",
-          "clear-night": "moon",
-          partlycloudy: "weather",
-          rainy: "rain",
-          pouring: "rain",
-        }[c] || "cloud";
-      return (
-        '<span class="wx-symbol wx-' +
-        g +
-        '" role="img" aria-label="' +
-        esc(cap(c) || "Unknown") +
-        '">' +
-        I(g, n) +
-        "</span>"
-      );
-    };
-    const fmt = (x, s = "°") => (Number.isFinite(x) ? Math.round(x) + s : "—");
     const zone = this.h.config?.time_zone || "UTC";
     const now = Date.now(),
       localDay = this.dateKey(now);
-    const valid = (row) => Number.isFinite(Date.parse(row.datetime));
+    const valid = (row) => Number.isFinite(Date.parse(row?.datetime));
     const dateOrdered = (a, b) => Date.parse(a.datetime) - Date.parse(b.datetime);
     const days = (this.forecast?.daily || []).filter(valid).sort(dateOrdered).slice(0, 7);
     const hours = (this.forecast?.hourly || [])
-      .filter((row) => Date.parse(row.datetime) > now)
+      .filter((row) => Date.parse(row?.datetime) > now)
       .sort(dateOrdered);
     const first = days.find((row) => this.dateKey(Date.parse(row.datetime)) === localDay);
-    const source = this.displayName(a.friendly_name, "");
-    const location = this.displayName(this.h.config?.location_name, source);
+    const fmt = (x, s = "°") => (Number.isFinite(x) ? Math.round(x) + s : "—");
+    const chance = (x) =>
+      Number.isFinite(x) && x >= 0 && x <= 100
+        ? '<small aria-label="' +
+          fmt(x, "%") +
+          ' chance of precipitation">' +
+          fmt(x, "%") +
+          "</small>"
+        : "<small></small>";
+    const condition = (s) =>
+      ({
+        __proto__: null,
+        "clear-night": "Clear night",
+        "lightning-rainy": "Thunderstorms",
+        partlycloudy: "Partly cloudy",
+        "snowy-rainy": "Sleet",
+        "windy-variant": "Windy",
+      })[s] ||
+      cap(s) ||
+      "Unknown";
+    const icon = (s, n) => {
+      const g = {
+        __proto__: null,
+        sunny: "sun",
+        "clear-night": "moon",
+        partlycloudy: "weather",
+        cloudy: "cloud",
+        fog: "fog",
+        snowy: "snow",
+        "snowy-rainy": "snow",
+        hail: "snow",
+        windy: "wind",
+        "windy-variant": "wind",
+        lightning: "lightning",
+        "lightning-rainy": "lightning",
+        rainy: "rain",
+        pouring: "rain",
+      }[s];
+      return (
+        '<span class="wx-symbol wx-' +
+        (g || "unknown") +
+        '" role="img" aria-label="' +
+        esc(condition(s)) +
+        '">' +
+        (g ? I(g, n) : "—") +
+        "</span>"
+      );
+    };
+    const name = this.displayName(a.friendly_name, "");
+    const source = name && name !== this.h.config?.location_name ? name : "Home forecast";
     const observation = Date.parse(a.observation_time || a.observed_at);
     const updated = Date.parse(this.h.states[this.d.weather]?.last_updated);
     const stamp = (time) =>
       new Date(time).toLocaleString(undefined, {
         timeZone: zone,
-        dateStyle: "medium",
+        dateStyle: this.dateKey(time) === localDay ? undefined : "medium",
         timeStyle: "short",
       });
     const time =
@@ -14093,75 +15539,86 @@ class Weather {
         : Number.isFinite(updated) && updated <= now
           ? "Home Assistant updated " + stamp(updated)
           : "";
+    const fact = (g, value, label) =>
+      '<div class="line"><span class="label"><strong>' +
+      esc(value) +
+      I(g, 16) +
+      "</strong><small>" +
+      label +
+      "</small></span></div>";
     const observations = offline(w.s)
       ? ""
-      : (Number.isFinite(a.humidity) ? line("drop", fmt(a.humidity, "%"), "Humidity") : "") +
+      : (Number.isFinite(a.humidity) ? fact("drop", fmt(a.humidity, "%"), "Humidity") : "") +
         (Number.isFinite(a.wind_speed) && a.wind_speed_unit
-          ? line("wind", fmt(a.wind_speed, " " + a.wind_speed_unit), "Wind")
+          ? fact("wind", fmt(a.wind_speed, " " + a.wind_speed_unit), "Wind")
           : "") +
-        (Number.isFinite(a.uv_index) ? line("sun", String(a.uv_index), "UV index") : "");
+        (Number.isFinite(a.uv_index) ? fact("sun", String(a.uv_index), "UV index") : "");
     const details =
-      list(observations) + (source ? help("Source · " + source) : "") + (time ? help(time) : "");
+      (observations ? '<div class="wx-facts">' + observations + "</div>" : "") +
+      '<div class="wx-source"><span>' +
+      esc(source) +
+      "</span>" +
+      (time ? "<span>" + I("wxClock", 14) + esc(time) + "</span>" : "") +
+      "</div>";
+    const limit = (x, label, g) =>
+      Number.isFinite(x)
+        ? '<span aria-label="' + label + " " + fmt(x) + '">' + fmt(x) + I(g, 15) + "</span>"
+        : "";
+    const range =
+      limit(first?.temperature, "High", "wxRise") + limit(first?.templow, "Low", "wxFall");
     const current =
-      '<div class="wx-now"><div><div class="wx-temp">' +
+      '<div class="wx-now"><span class="wx-temp">' +
       esc(w.temp) +
-      '</div><div class="wx-range">' +
-      [
-        Number.isFinite(first?.temperature) ? "High " + fmt(first.temperature) : "",
-        Number.isFinite(first?.templow) ? "Low " + fmt(first.templow) : "",
-      ]
-        .filter(Boolean)
-        .join(" &nbsp; ") +
-      "</div></div><div>" +
-      icon(w.s, 40) +
-      "<strong>" +
-      esc(offline(w.s) ? "Unavailable" : cap(w.s)) +
-      "</strong><small>" +
+      "</span>" +
+      (offline(w.s) ? "" : icon(w.s, 32)) +
+      '<span class="wx-quality"><strong>' +
+      esc(offline(w.s) ? "Unavailable" : condition(w.s)) +
+      "</strong>" +
       (!offline(w.s) && Number.isFinite(a.apparent_temperature)
-        ? "Feels like " + fmt(a.apparent_temperature)
+        ? "<small>Feels like " + fmt(a.apparent_temperature) + "</small>"
         : "") +
-      "</small></div></div>";
+      "</span>" +
+      (range ? '<span class="wx-range">' + range + "</span>" : "") +
+      I("down", 17) +
+      "</div>";
     let result =
-      (location ? help(location) : "") +
-      (details
-        ? '<details data-run="conditions"><summary>' +
-          current +
-          I("down", 17) +
-          "</summary>" +
-          details +
-          "</details>"
-        : current);
+      '<details data-run="conditions"><summary>' + current + "</summary>" + details + "</details>";
     if (this.forecast === null) return result + help("Loading forecast…");
-    if (hours.length)
+    if (hours.length) {
+      // Use the household clock, including half-hour and quarter-hour zones.
+      const clock = new Intl.DateTimeFormat([], { timeZone: zone, hour: "numeric" });
+      const precise = new Intl.DateTimeFormat([], {
+        timeZone: zone,
+        hour: "numeric",
+        minute: "2-digit",
+      });
+      const minutes = new Intl.DateTimeFormat("en", { timeZone: zone, minute: "numeric" });
       result +=
         section(
-          "Hourly forecast",
+          "Hourly",
           '<div class="hour-nav">' +
-            B("forecastPage:-1", I("back", 16), "", "Earlier hours") +
-            B("forecastPage:1", I("next", 16), "", "Later hours") +
+            B("forecastPage:-1", I("back", 17), "", "Earlier hours") +
+            B("forecastPage:1", I("next", 17), "", "Later hours") +
             "</div>",
         ) +
         '<div class="hourly" role="region" aria-label="Hourly weather" tabindex="0">' +
-        join(hours, (row, i) => {
+        join(hours, (row) => {
           const when = new Date(row.datetime);
-          const label = when.toLocaleTimeString([], {
-            hour: "numeric",
-            minute: "2-digit",
-            timeZone: zone,
-          });
+          const label = (Number(minutes.format(when)) ? precise : clock).format(when);
           return (
             '<div class="wx-hour"><span>' +
             esc(label) +
             "</span>" +
-            icon(row.condition, 22) +
+            icon(row.condition, 21) +
             "<strong>" +
             fmt(row.temperature) +
-            "</strong><small>" +
-            (row.precipitation_probability == null ? "" : fmt(row.precipitation_probability, "%")) +
-            "</small></div>"
+            "</strong>" +
+            chance(row.precipitation_probability) +
+            "</div>"
           );
         }) +
         "</div>";
+    }
     if (days.length) {
       const data = days
         .flatMap((x) => [x.temperature, x.templow])
@@ -14173,13 +15630,15 @@ class Weather {
       result +=
         section(days.length + "-day forecast") +
         '<div class="list">' +
-        join(days, (row, i) => {
+        join(days, (row) => {
           const today = this.dateKey(Date.parse(row.datetime)) === localDay;
           const name = today
             ? "Today"
             : new Date(row.datetime).toLocaleDateString([], { weekday: "short", timeZone: zone });
           const bar =
-            Number.isFinite(row.temperature) && Number.isFinite(row.templow)
+            Number.isFinite(row.temperature) &&
+            Number.isFinite(row.templow) &&
+            row.temperature >= row.templow
               ? '<i style="left:' +
                 pos(row.templow) +
                 "%;right:" +
@@ -14190,14 +15649,13 @@ class Weather {
             '<div class="day-row row"><strong>' +
             esc(name) +
             "</strong>" +
-            icon(row.condition, 22) +
-            "<small>" +
-            (row.precipitation_probability == null ? "" : fmt(row.precipitation_probability, "%")) +
-            "</small><span>" +
+            icon(row.condition, 21) +
+            chance(row.precipitation_probability) +
+            "<span>" +
             fmt(row.templow) +
             '</span><div class="scale">' +
             bar +
-            (today && Number.isFinite(w.value)
+            (today && bar && Number.isFinite(w.value)
               ? '<em style="left:' + pos(w.value) + '%"></em>'
               : "") +
             "</div><b>" +
@@ -14273,21 +15731,15 @@ class Sensors {
       occupancy = type === "occupancy";
     const rooms = new Map(),
       active = [];
-    const verified = (id) => {
-      const state = this.state(id),
-        a = this.activity;
-      const live = this.d.events?.[id],
-        recorded = a?.latest?.[id];
-      const event = !live || Date.parse(recorded?.time) > Date.parse(live.time) ? recorded : live;
-      if (
-        !["on", "off"].includes(state) ||
-        event?.uncertain ||
-        event?.state !== state ||
-        Date.parse(event.time) > Date.now()
-      )
-        return;
-      return event.time;
+    const verified = (state, live, recorded) => {
+      if (!["on", "off"].includes(state) || live?.uncertain) return;
+      const event = live?.time ? live : recorded;
+      if (event?.state === state && !event.uncertain && Date.parse(event.time) <= Date.now())
+        return event.time;
     };
+    const sinceFor = (id) =>
+      !sec.uncertain?.[id] &&
+      verified(this.state(id), this.d.events?.[id], this.activity?.latest?.[id]);
     const record = (name, icon, state, time, anchor) => {
       const valid = state === "on" || state === "off";
       const duration = valid && this.elapsed(time);
@@ -14324,7 +15776,9 @@ class Sensors {
             '">' +
             esc(since) +
             "</time>"
-          : '<span class="unknown-time">Time unknown</span>') +
+          : '<span class="unknown-time">' +
+            (!valid ? "—" : this.activity?.busy ? "Checking history…" : "Time unknown") +
+            "</span>") +
         "</div>"
       );
     };
@@ -14333,7 +15787,7 @@ class Sensors {
         this.sensorName(sec, id, local),
         this.sensorIcon(sec, key, id),
         this.state(id),
-        verified(id),
+        sinceFor(id),
         (local ? "local/" : "summary/") + id,
       );
     const table = (items) =>
@@ -14350,7 +15804,7 @@ class Sensors {
       rooms.get(group).push(id);
       if (this.state(id) === "on") active.push(id);
     }
-    const age = (id) => Date.parse(verified(id)) || Infinity;
+    const age = (id) => Date.parse(sinceFor(id)) || Infinity;
     active.sort((a, b) => age(a) - age(b));
     const verb = occupancy
       ? "Occupied"
@@ -14369,7 +15823,12 @@ class Sensors {
     for (const [key, members] of ordered) {
       const n = members.filter((id) => active.includes(id)).length;
       const name = sec.areaInfo?.[key]?.name || key;
-      const contributors = members.flatMap((id) => sec.contributors?.[id] || []);
+      const contributors = members.flatMap((id) =>
+        (sec.contributors?.[id] || []).map((x, i) => ({
+          ...x,
+          time: verified(x.state, x, this.activity?.contributors?.[id]?.[i]),
+        })),
+      );
       const count = contributors.length || members.length;
       const activeCount = contributors.length
         ? contributors.filter((x) => x.state === "on").length
@@ -14412,7 +15871,16 @@ class Sensors {
       this.activity = null;
       return;
     }
-    const signature = JSON.stringify([sec.groups, sec.locations, sec.max_age_hours]);
+    const signature = JSON.stringify([
+      d.revision,
+      sec.groups,
+      sec.locations,
+      sec.max_age_hours,
+      Object.entries(sec.contributors || {}).map(([id, list]) => [
+        id,
+        list.map((x) => [x.name, x.icon]),
+      ]),
+    ]);
     if (this.activity?.signature !== signature) {
       const categories = new Map();
       for (const [group, ids] of Object.entries(sec.groups)) {
@@ -14420,6 +15888,24 @@ class Sensors {
       }
       this.activity = { signature, categories, events: new Map() };
     }
+    // A cached interval cannot survive a state change or an interruption,
+    // even if the same value returns before the next history request.
+    const a = this.activity;
+    const seen = new Map();
+    function track(id, index, state, uncertain) {
+      const slot = id + "|" + index;
+      const value = uncertain ? "uncertain" : state;
+      seen.set(slot, value);
+      if (!a.seen || a.seen.get(slot) === value) return;
+      a.invalid?.push([id, index]);
+      if (index === -1) delete a.latest?.[id];
+      else delete a.contributors?.[id]?.[index];
+    }
+    for (const id of a.categories.keys()) {
+      track(id, -1, this.state(id), sec.uncertain?.[id] || d.events?.[id]?.uncertain);
+      sec.contributors?.[id]?.forEach((x, i) => track(id, i, x.state, x.uncertain));
+    }
+    a.seen = seen;
     this.mergeEvents(
       this.activity,
       Object.entries(d.events || {}).map(([id, event]) => ({ ...event, id })),
@@ -14447,11 +15933,18 @@ class Sensors {
     const a = this.activity;
     if (!a || a.busy || Date.now() - a.loaded < 60000) return;
     a.busy = true;
+    a.invalid = [];
     try {
       const reply = await this.h.callWS({ type: "ensemble/activity" });
-      if (a !== this.activity) return;
+      if (a !== this.activity || (reply.revision != null && reply.revision !== this.d.revision))
+        return;
       this.mergeEvents(a, reply.rows || []);
       a.latest = reply.latest || {};
+      a.contributors = reply.contributors || {};
+      for (const [id, index] of a.invalid) {
+        if (index === -1) delete a.latest[id];
+        else delete a.contributors[id]?.[index];
+      }
       a.notice = reply.unavailable
         ? "History unavailable. Showing confirmed live changes."
         : reply.partial
@@ -14462,6 +15955,7 @@ class Sensors {
     } finally {
       a.loaded = Date.now();
       a.busy = false;
+      a.invalid = null;
       if (
         a === this.activity &&
         (this.page === "security" || ["security", "recent"].includes(this.stack.at(-1)?.[0]))
@@ -14471,9 +15965,14 @@ class Sensors {
   }
 
   recentView(filter) {
+    return this.recentPanel(filter)[1];
+  }
+
+  recentPanel(filter) {
+    const title = "Recent Activity";
     const sec = this.d.pages.security,
       a = this.activity;
-    if (!a) return help("No history available.");
+    if (!a) return [title, help("No history available.")];
     const classify = (type) =>
       type === "occupancy"
         ? "occupancy"
@@ -14484,10 +15983,16 @@ class Sensors {
     const choices = ["all", ...["access", "occupancy", "safety"].filter((k) => types.has(k))];
     if (!choices.includes(filter) || types.size < 2) filter = "all";
     let html =
-      '<div class="atmo-tabs">' +
-      join(choices, (k) => B("recent:" + k, cap(k), k === filter ? "selected" : "")) +
-      "</div>";
-    if (types.size < 2) html = "";
+      types.size < 2
+        ? ""
+        : '<div class="atmo-tabs recent-tabs" role="group" aria-label="Filter events">' +
+          join(choices, (k) =>
+            B("recent:" + k, cap(k), k === filter ? "selected" : "").replace(
+              "<button",
+              '<button aria-pressed="' + (k === filter) + '"',
+            ),
+          ) +
+          "</div>";
     if (a.busy || !a.loaded) html += help("Loading history…");
     if (a.notice) html += help(a.notice);
     const days = new Map(),
@@ -14495,15 +16000,19 @@ class Sensors {
       yesterday = new Date();
     yesterday.setDate(today.getDate() - 1);
     this.mergeEvents(a, []);
-    let previous;
+    let previous,
+      count = 0;
+    // Do not merge across a hidden event, midnight or a second report
+    // from the same contact. Count each change before collapsing rows.
     for (const e of [...a.events.values()].sort((x, y) => y.t - x.t)) {
       const key = a.categories.get(e.id),
-        type = sec.types[key];
-      const category = classify(type);
+        type = sec.types[key],
+        category = classify(type);
       if (filter !== "all" && filter !== category) {
         previous = null;
         continue;
       }
+      count++;
       const time = new Date(e.t),
         day = time.toDateString();
       const label =
@@ -14511,7 +16020,11 @@ class Sensors {
           ? "Today"
           : day === yesterday.toDateString()
             ? "Yesterday"
-            : day;
+            : time.toLocaleDateString(undefined, {
+                weekday: "short",
+                month: "short",
+                day: "numeric",
+              });
       if (!days.has(label)) days.set(label, []);
       const rows = days.get(label),
         last = rows.at(-1);
@@ -14519,7 +16032,7 @@ class Sensors {
         category === "access" &&
         last &&
         previous === last &&
-        last.type === type &&
+        last.key === key &&
         last.state === e.state &&
         sec.locations?.[e.id] &&
         sec.locations[e.id] === sec.locations[last.id] &&
@@ -14530,64 +16043,96 @@ class Sensors {
       else rows.push({ ...e, key, type, category, members: [e] });
       previous = rows.at(-1);
     }
-    for (const [title, rows] of days)
+    const short = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
+    for (const [day, rows] of days) {
       html +=
-        section(title) +
+        section(day) +
         '<div class="day-timeline">' +
-        join(rows, (entry) => {
-          const { id, state, t, type, members, key, category } = entry;
-          const grouped = members.length > 1;
-          const time = (m) => new Date(m.t).toLocaleTimeString();
-          const short = (m) =>
-            new Date(m.t).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-          const interval = grouped ? short(members.at(-1)) + " – " + short(entry) : short(entry);
-          const title = grouped
-            ? sec.areaInfo?.[sec.locations[id]]?.name || this.sensorName(sec, id)
-            : this.sensorName(sec, id);
-          const more = grouped
-            ? '<details data-run="event-' +
-              esc(id + t) +
-              '"><summary>' +
-              members.length +
-              " " +
-              esc(groups[key]?.[0] || "sensors") +
-              "</summary>" +
-              join(
-                members,
-                (m) =>
-                  "<div>" + esc(this.sensorName(sec, m.id, true)) + " · " + esc(time(m)) + "</div>",
-              ) +
-              "</details>"
-            : "";
-          return (
-            '<div data-sensor="' +
-            esc(id + "/" + t) +
-            '"><time title="' +
-            esc(time(entry)) +
-            '">' +
-            esc(interval) +
-            "</time>" +
-            line(
-              this.sensorIcon(sec, key, id),
-              title,
-              this.statusLabel(type, state),
-              "",
-              state === "on"
-                ? category === "occupancy"
-                  ? "gold"
-                  : category === "access"
-                    ? "blue"
-                    : "peach"
-                : "",
-            ) +
-            more +
-            "</div>"
-          );
-        }) +
+        join(rows, (entry) => this.activityRow(sec, entry, short)) +
         "</div>";
-    if (!days.size && a.loaded)
-      html += help("No confirmed changes in the past " + sec.max_age_hours + " hours.");
-    return html;
+    }
+    const period = sec.max_age_hours + (sec.max_age_hours === 1 ? " hour" : " hours");
+    if (!count && a.loaded && !a.busy && !a.notice)
+      html += help("No confirmed changes in the past " + period + ".");
+    return [title, html, count + (count === 1 ? " event" : " events") + " · Last " + period];
+  }
+
+  activityRow(sec, entry, clock) {
+    const { id, state, t, type, members, key, category } = entry;
+    const grouped = members.length > 1;
+    const area = sec.areaInfo?.[sec.locations?.[id]]?.name;
+    const title = area || this.sensorName(sec, id);
+    const active = state === "on";
+    const tone = !active
+      ? "muted"
+      : category === "occupancy"
+        ? "gold"
+        : category === "access"
+          ? "blue"
+          : "peach";
+    const action =
+      category === "access" ? (active ? "opened" : "closed") : active ? "detected" : "cleared";
+    const description = (m) => {
+      if (category === "occupancy") return this.statusLabel(type, state);
+      const label = this.sensorName(sec, m.id, true);
+      if (!area && !grouped) return cap(action);
+      const name =
+        area && label.toLowerCase().startsWith(area.toLowerCase() + " ")
+          ? label.slice(area.length).replace(/^[\s·–-]+/, "")
+          : label;
+      return (name || label) + " " + action;
+    };
+    const text = grouped
+      ? members.length + " " + (groups[key]?.[0] || "sensors").toLowerCase() + " " + action
+      : description(entry);
+    const first = clock.format(members.at(-1).t),
+      last = clock.format(t);
+    const interval = grouped ? first + " – " + last : last;
+    // Drop a repeated suffix only when both sides share that day period.
+    const period = (time) => clock.formatToParts(time).find((p) => p.type === "dayPeriod")?.value;
+    const suffix = grouped && period(t);
+    const start =
+      suffix && first.endsWith(suffix) && last.endsWith(suffix)
+        ? first.slice(0, -suffix.length).trimEnd()
+        : first;
+    const content =
+      '<time datetime="' +
+      esc(entry.time) +
+      '" title="' +
+      esc(interval) +
+      '">' +
+      (grouped ? "<span>" + esc(start) + "–</span>" : "") +
+      esc(last) +
+      '</time><div class="line">' +
+      disc(this.sensorIcon(sec, key, id), tone, 17) +
+      txt(title, text) +
+      (grouped ? I("next", 16) : "") +
+      "</div>";
+    const row = ' data-sensor="' + esc(id + "/" + t) + '"';
+    if (!grouped) return "<div" + row + ">" + content + "</div>";
+    return (
+      '<details data-run="event-' +
+      esc(id + "/" + t) +
+      '"><summary' +
+      row +
+      ' aria-label="' +
+      esc(title + ", " + text + ", " + interval) +
+      '">' +
+      content +
+      '</summary><div class="trail-detail">' +
+      join(
+        members,
+        (m) =>
+          "<div><span>" +
+          esc(description(m)) +
+          '</span><time datetime="' +
+          esc(m.time) +
+          '">' +
+          esc(clock.format(m.t)) +
+          "</time></div>",
+      ) +
+      "</div></details>"
+    );
   }
 
   latestActivity(sec) {
@@ -14749,7 +16294,7 @@ class Charts {
     return {
       title: room,
       days: (p.atmosphere?.history_hours || 72) / 24,
-      series: Object.entries(readings).map(([label, id]) => [label.toUpperCase(), id]),
+      series: Object.entries(readings),
     };
   }
 
@@ -14852,6 +16397,7 @@ class Charts {
     const { from, until } = this.windowFor(parts, hours);
     parts.plotWindow = { from, until };
     const seq = ++this.plotRequest;
+    parts.chart = null;
     this.plot = null;
     this.draw(true);
     // Statistics and thermostat attributes have different wire formats. Isolate failed series.
@@ -14902,56 +16448,47 @@ class Charts {
   trendView(kind, key) {
     const { series, title, days } = this.chartSource(kind, key);
     const compare = kind === "compare";
+    const shown = compare ? series : [series[this.chartIndex]];
+    // Secondary readings (for example AQI and NOx) share their own tabs.
+    // Retain the original indices used by the Recorder request.
+    const primary = (name) => ["CO₂", "VOC", "PM2.5"].includes(name);
     const chips = compare
       ? ""
       : '<div class="atmo-tabs air-series">' +
-        join(series, ([name], i) =>
-          B(
+        join(series, ([name], i) => {
+          if (kind === "air" && primary(name) !== primary(shown[0][0])) return "";
+          return B(
             "series:" + i,
-            esc(name === "PM2.5" ? "PM₂.₅" : name),
+            esc(name),
             "task" + (this.chartIndex === i ? " selected" : ""),
-          ),
-        ) +
+          );
+        }) +
         "</div>";
-    const shown = compare ? series : [series[this.chartIndex]];
+    const panel = this.stack.at(-1);
+    if (panel.editDate) return this.datePicker(panel, title, compare ? "Climate" : shown[0][0]);
     if (kind === "air") {
-      const parts = this.stack.at(-1),
-        hours = this.rangeHours(parts, "air_quality");
+      const hours = this.rangeHours(panel, "air_quality");
       const [metric, id] = shown[0],
         unit = this.attr(id).unit_of_measurement || "";
-      let html = chips + this.rangeButtons(hours);
+      let html = chips + this.rangeButtons(panel, hours, unit);
       if (!this.plot) html += help("Loading history…");
       else if (this.plotFailures) html += help("History unavailable. Check Recorder.");
       else {
         html += this.historyChart(
-          parts,
+          panel,
           this.plot,
           [{ names: [metric] }],
           unit,
           hours,
           metric === "PM2.5",
         );
-        const values = this.plot[0].map((p) => p.y);
-        if (values.length)
-          html +=
-            '<div class="atmo-metrics">' +
-            join(
-              [
-                ["Low", Math.min(...values)],
-                ["Average", values.reduce((a, b) => a + b, 0) / values.length],
-                ["High", Math.max(...values)],
-              ],
-              ([label, y]) =>
-                txt(this.measurement(y, metric === "PM2.5") + this.unitSuffix(unit), label),
-            ) +
-            "</div>";
+        html += this.chartReadings(panel, metric);
       }
-      return [title, html];
+      return [title, html, "Air Quality"];
     }
-    const panel = this.stack.at(-1);
     const hours = this.trendHours(panel, days);
     const summary = section(compare ? "Daily range and mean" : hours + " hours");
-    let contents = chips + this.rangeButtons(hours) + summary;
+    let contents = chips + this.rangeButtons(panel, hours) + summary;
     if (!this.plot) return [title, contents + help("Loading history…")];
     if (this.plotFailures) {
       contents += help("Some history could not be loaded. Try reopening the chart.");
@@ -15055,9 +16592,9 @@ function dewPoint(t, rh, fahrenheit) {
 }
 
 const traceColors = [
-  "#ffda93",
-  "#88d3ff",
-  "#99e2be",
+  "#ffdc9e",
+  "#aab3ff",
+  "#86e4c2",
   "#f4ada1",
   "#c9affa",
   "#ecd481",
@@ -15125,64 +16662,79 @@ class Household {
   housePanel(parts) {
     const [kind, key] = parts;
     if (kind === "calendar") return ["Calendar", this.calendarView()];
-    if (kind === "atmosphere") return ["Atmosphere", this.atmosphere(key)];
+    if (kind === "atmosphere") {
+      const overview = this.atmoOverview(key);
+      return ["Atmosphere", this.atmosphere(key, overview), overview.context];
+    }
     if (kind === "airRoom" || (kind === "climateRoom" && !parts[2])) return this.metricList(parts);
     return this.overlayView(parts);
   }
 
-  // Open the first group and any further floor whose first measurement fits.
-  // A return visit restores the household member's own choices per tab.
+  // Keep floor choices independent for Climate and Air Quality.
   fitFloors(dialog, panel, preserve) {
     if (preserve) return;
-    const body = dialog.querySelector(".body");
     const saved = panel.folds?.get(panel[1] || "climate");
-    for (const [i, floor] of [...body.querySelectorAll("details")].entries()) {
+    for (const floor of dialog.querySelectorAll(".metric-floor details")) {
       if (saved?.has(floor.dataset.run)) floor.open = saved.get(floor.dataset.run);
-      else if (i) {
-        const first = floor.querySelector("button.metric-grid");
-        if (first && first.getBoundingClientRect().bottom > body.getBoundingClientRect().bottom)
-          floor.open = false;
-      }
     }
   }
 
-  /** Omit missing sources, retain unavailable readings, and hide empty sections. */
-  atmosphere(tab) {
+  plotIcon() {
+    return '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.6" aria-hidden="true"><path d="M3 3v18h18M7 15l4-6 4 3 6-8"/></svg>';
+  }
+
+  roomCount(n) {
+    return n + (n === 1 ? " room" : " rooms");
+  }
+
+  atmoOverview(tab) {
     const app = this.d.pages.apps;
     const rows = app.climate.flatMap((g) => g.rows);
-    const hasAir = Object.keys(app.air).length > 0;
-    const hasClimate = rows.some((r) => r.temp || r.humidity);
+    const hasAir = rows.some((r) => app.air[r.name]);
+    const climate = (r) => r.temp || r.humidity;
+    const hasClimate = rows.some(climate);
     const air = hasAir && (!hasClimate || tab === "air");
+    const visible = rows.filter((r) => (air ? app.air[r.name] : climate(r)));
+    const indoor = visible.filter((r) => !r.outside);
+    const outside = visible.filter((r) => r.outside);
+    const context = indoor.length
+      ? this.roomCount(indoor.length) + (outside.length ? " and outdoors" : "")
+      : outside.length
+        ? "Outdoors"
+        : "";
+    return { hasAir, hasClimate, air, indoor, outside, visible, context };
+  }
+
+  /** Omit missing sources, retain unavailable readings, and hide empty sections. */
+  atmosphere(tab, overview = this.atmoOverview(tab)) {
+    const app = this.d.pages.apps;
+    const { hasAir, hasClimate, air, indoor, outside, visible } = overview;
     let html =
       hasClimate && hasAir
         ? '<div class="atmo-tabs">' +
           B("atmosphere:climate", I("thermo", 17) + "Climate", air ? "" : "selected") +
-          B("atmosphere:air", I("wave", 17) + "Air Quality", air ? "selected" : "") +
+          B("atmosphere:air", I("wind", 17) + "Air Quality", air ? "selected" : "") +
           "</div>"
         : "";
-    if (!hasAir && !hasClimate) return help("No visible readings are assigned to these areas.");
-    // Reserve one column per supported metric for the entire tab. Missing
-    // values never shift a reading into a neighbouring column.
+    if (!visible.length) return help("No visible readings are assigned to these areas.");
     const idsFor = (row, field) => {
       if (air) return [app.air[row.name]?.[field]];
       return field === "dew" ? [row.temp, row.humidity] : [row[field]];
     };
     const metrics = air ? ["CO₂", "VOC", "PM2.5"] : ["temp", "humidity", "dew"];
-
-    const labels = { temp: "Temp", humidity: "RH", dew: "Dew", "PM2.5": "PM₂.₅" };
-    const mixedUnits = new Set(
-      air
-        ? metrics.filter(
-            (field) =>
-              new Set(
-                rows
-                  .map((row) => idsFor(row, field)[0])
-                  .filter(Boolean)
-                  .map((id) => (this.attr(id).unit_of_measurement || "").trim()),
-              ).size > 1,
-          )
-        : [],
-    );
+    const labels = { temp: "Temp", humidity: "RH", dew: "Dew" };
+    // Keep columns aligned across floors. Only qualify individual readings
+    // if sources in the same column report different units.
+    const units = (field) =>
+      new Set(
+        visible.flatMap((row) => {
+          const ids = idsFor(row, field);
+          if (!ids.every(Boolean)) return [];
+          if (!air && field !== "humidity") return [this.isFahrenheit(ids[0]) ? "°F" : "°C"];
+          return [(this.attr(ids[0]).unit_of_measurement || "").trim()];
+        }),
+      );
+    const byField = new Map(metrics.map((m) => [m, units(m)]));
     const cell = (row, field) => {
       const ids = idsFor(row, field);
       let value = "—";
@@ -15192,69 +16744,78 @@ class Household {
         else if (air) value = this.measurement(raw[0], field === "PM2.5");
         else value = this.currentMetric(ids);
       }
-      const unit = air ? (this.attr(ids[0]).unit_of_measurement || "").trim() : "";
+      const unit = air && ids[0] ? (this.attr(ids[0]).unit_of_measurement || "").trim() : "";
+      const mixed = byField.get(field).size > 1;
       const shown =
-        mixedUnits.has(field) && value !== "—" && value !== "N/A"
+        mixed && air && value !== "—" && value !== "N/A"
           ? value + this.unitSuffix(unit)
-          : value;
+          : mixed
+            ? value
+            : value.replace(/°[CF]$/, "°");
       return (
         '<span aria-label="' + esc(field + " " + value + " " + unit) + '">' + esc(shown) + "</span>"
       );
     };
-    const floors = app.climate.map((g) => ({ ...g, rows: g.rows.filter((r) => !r.outside) }));
-    floors.push({ name: "Outside", rows: rows.filter((r) => r.outside) });
-
-    for (const g of floors) {
-      const items = g.rows.filter((row) => (air ? app.air[row.name] : row.temp || row.humidity));
+    const table = (items) =>
+      '<div class="metric-list" style="--cols:3">' +
+      '<div class="metric-grid metrics-head"><strong>Room</strong>' +
+      join(metrics, (k) => "<span>" + esc(labels[k] || k) + "</span>") +
+      "</div>" +
+      join(items, (row) =>
+        B(
+          air ? "airRoom:" + row.area : this.roomRoute(row),
+          "<strong>" +
+            I(row.outside ? "tree" : this.areaIcon(row.area), 17) +
+            esc(row.name) +
+            "</strong>" +
+            join(metrics, (k) => cell(row, k)),
+          "metric-grid",
+        ),
+      ) +
+      "</div>";
+    let first = true;
+    for (const g of app.climate) {
+      const items = g.rows.filter((r) => indoor.includes(r));
       if (!items.length) continue;
-      const fields = metrics.filter((field) =>
-        items.some((row) => idsFor(row, field).every(Boolean)),
-      );
-      const compare =
-        fields.length && items.some((r) => !r.outside)
-          ? B(
-              "floorPlot:" + encodeURIComponent(g.name) + (air ? ":air" : ""),
-              I("activity", 22),
-              "floor-compare",
-              "Compare " + g.name,
-            )
-          : "";
+      const compare = metrics.some((m) => items.some((r) => idsFor(r, m).every(Boolean)))
+        ? B(
+            "floorPlot:" + encodeURIComponent(g.name) + (air ? ":air" : ""),
+            this.plotIcon(),
+            "floor-compare",
+            "Compare " + g.name,
+          )
+        : "";
       html +=
         '<div class="metric-floor">' +
         compare +
-        '<details open data-run="floor-' +
+        "<details " +
+        (first || air ? "open " : "") +
+        'data-run="floor-' +
         esc(g.name) +
         '"><summary>' +
-        I("down", 18) +
+        I("down", 16) +
+        "<b>" +
         esc(g.name) +
-        "</summary>" +
-        '<div class="metric-list" style="--cols:' +
-        fields.length +
-        '">' +
-        '<div class="metric-grid metrics-head"><strong>Room</strong>' +
-        join(fields, (k) => "<span>" + esc(labels[k] || k) + "</span>") +
-        "</div>" +
-        join(items, (row) =>
-          B(
-            air ? "airRoom:" + row.area : this.roomRoute(row),
-            "<strong>" +
-              esc(row.name) +
-              (app.air[row.name] && !air ? I("wave", 14) : "") +
-              "</strong>" +
-              join(fields, (k) => cell(row, k)),
-            "metric-grid",
-          ),
-        ) +
-        "</div></details></div>";
+        "</b><small>" +
+        this.roomCount(items.length) +
+        "</small></summary>" +
+        table(items) +
+        "</details></div>";
+      first = false;
     }
-    return (
-      html +
-      help(
-        air
-          ? "Open a room to view units and additional readings."
-          : "RH is relative humidity. Dew is the calculated dew point.",
-      )
-    );
+    if (outside.length) html += '<div class="metric-floor outdoors">' + table(outside) + "</div>";
+    const temp = byField.get("temp");
+    const note = air
+      ? metrics
+          .filter((m) => byField.get(m).size)
+          .map((m) => {
+            const units = [...byField.get(m)];
+            return m + " in " + (units.length === 1 && units[0] ? units[0] : "sensor units");
+          })
+          .join(" · ")
+      : (temp.size === 1 ? "Temp and dew point in " + [...temp][0] + " · " : "") +
+        "RH is relative humidity";
+    return html + help(note);
   }
 
   airRoute(name, label, index) {
@@ -15284,6 +16845,9 @@ class Household {
       ids: [id],
       action: this.airRoute(row.name, label, i),
     }));
+    const order = ["CO₂", "VOC", "PM2.5"];
+    const rank = (item) => (order.includes(item.label) ? order.indexOf(item.label) : order.length);
+    air.sort((a, b) => rank(a) - rank(b));
     const categories = [
       ["Climate", climate],
       ["Air Quality", air],
@@ -15293,57 +16857,59 @@ class Household {
   metricList(parts) {
     const row = this.atmoRow(parts[1]),
       groups = this.metrics(parts);
+    const floor = this.d.pages.apps.climate.find((g) => g.rows.includes(row));
     let html = "",
       idx = 0;
     for (const [title, items] of groups) {
       if (!items.length) continue;
-      html += section(title);
+      html += section(title) + '<div class="room-metrics">';
       for (const item of items) {
         const i = idx++,
           selected = parts.reading === JSON.stringify(item);
-        html += list(
-          line(
-            "wave",
-            item.label === "PM2.5" ? "PM₂.₅" : item.label,
-            this.currentMetric(item.ids),
-            "inspect:" + i,
-            selected ? "gold" : "",
-          ).replace("<button", '<button aria-expanded="' + selected + '"'),
-        );
+        const unit =
+          item.ids.length === 2
+            ? this.isFahrenheit(item.ids[0])
+              ? "°F"
+              : "°C"
+            : this.attr(item.ids[0]).unit_of_measurement || "";
+        const value = this.currentMetric(item.ids);
+        const reading =
+          unit && value.endsWith(unit)
+            ? esc(value.slice(0, -unit.length)) + "<small>" + esc(unit) + "</small>"
+            : esc(value);
+        html += B(
+          "inspect:" + i,
+          I("down", 16) + esc(item.label) + "<strong>" + reading + "</strong>",
+          "room-reading" + (selected ? " selected" : ""),
+        ).replace("<button", '<button aria-expanded="' + selected + '"');
         if (!selected) continue;
         const data = parts.samples;
-        html += '<section class="inline-reading">';
-        if (!data) html += help("Loading 24 hours…");
-        else if (!data.length) html += help("No history available.");
-        else {
-          const values = data.map((p) => p.y),
-            part = item.label.startsWith("PM");
-          const unit =
-            item.ids.length === 2
-              ? this.isFahrenheit(item.ids[0])
-                ? "°F"
-                : "°C"
-              : this.attr(item.ids[0]).unit_of_measurement || "";
-          html += this.historyChart(parts, [data], [{ names: [item.label] }], unit, 24, part);
-          html +=
-            '<div class="atmo-metrics">' +
-            join(
-              [
-                ["Low", Math.min(...values)],
-                ["Average", values.reduce((a, b) => a + b, 0) / values.length],
-                ["High", Math.max(...values)],
-              ],
-              ([label, val]) =>
-                txt((part ? val.toFixed(1) : this.measurement(val)) + this.unitSuffix(unit), label),
-            ) +
-            "</div>";
-        }
-        html += B(item.action, "Open full chart", "wide") + "</section>";
+        const detail = !data
+          ? '<span class="help">Loading 24 hours…</span>'
+          : !data.length
+            ? '<span class="help">No history available.</span>'
+            : this.sparkline(data) + this.atmoStats(data, unit, item.label === "PM2.5");
+        html +=
+          '<section class="inline-reading">' +
+          B(
+            item.action,
+            '<span class="spark-head">Last 24 hours' +
+              this.plotIcon() +
+              "</span>" +
+              '<span id="reading-preview">' +
+              detail +
+              "</span>",
+            "wide",
+            "Open full " + item.label + " chart",
+          ).replace("<button", '<button aria-describedby="reading-preview"') +
+          "</section>";
       }
+      html += "</div>";
     }
     return [
       row.name,
       html + this.sourceDetails(groups.flatMap(([, items]) => items.flatMap((i) => i.ids))),
+      row.outside ? "" : floor?.name,
     ];
   }
   async inspectReading(index) {
@@ -15400,27 +16966,6 @@ class Household {
     }
   }
 
-  airCards(name) {
-    const app = this.d.pages.apps,
-      readings = app.air[name];
-    if (!readings) return "";
-    const entries = Object.entries(readings);
-    return (
-      '<div class="atmo-metrics">' +
-      join([...new Set(["CO₂", "PM2.5", "VOC", ...Object.keys(readings)])], (label) => {
-        const id = readings[label];
-        if (!id) return "";
-        const index = entries.findIndex(([name]) => name === label);
-        return B(
-          this.airRoute(name, label, index),
-          txt(this.value(id), label === "PM2.5" ? "PM₂.₅" : label),
-          "reading",
-        );
-      }) +
-      "</div>"
-    );
-  }
-
   sourceDetails(ids) {
     return (
       '<details class="sensor-details"><summary>Sensor details</summary>' +
@@ -15452,7 +16997,7 @@ class Household {
     const air = ["air", "co2", "pm25", "voc"].includes(parts[2]);
     const sources = { co2: "CO₂", pm25: "PM2.5", voc: "VOC" };
     const fields = air
-      ? { co2: "CO₂", pm25: "PM₂.₅", voc: "VOC" }
+      ? { co2: "CO₂", voc: "VOC", pm25: "PM2.5" }
       : { temp: "Temperature", humidity: "Humidity", dew: "Dew point" };
     const getIds = (row, m) =>
       air ? [app.air[row.name]?.[sources[m]]] : m === "dew" ? [row.temp, row.humidity] : [row[m]];
@@ -15574,110 +17119,49 @@ class Household {
   }
 
   overlayView(parts) {
+    parts.chart = null;
     const [kind, key] = parts;
     const plan = this.overlayPlan(parts);
     if (!plan.metric) return [plan.title, help("No readings available.")];
-    const row = kind === "climateRoom" ? this.atmoRow(key) : null;
+    if (parts.identity !== JSON.stringify(plan))
+      return [plan.title, help("Sources changed. Reopen this chart.")];
+    const metric = plan.fields[plan.metric];
+    if (parts.editDate) return this.datePicker(parts, plan.title, metric);
+    const indoor = plan.series.filter((s) => !s.outside);
+    const count = indoor.reduce((n, s) => n + s.names.length, 0);
+    const air = ["co2", "pm25", "voc"].includes(plan.metric);
+    const context =
+      (air ? "Air Quality" : "Climate") +
+      (kind === "floorPlot" ? " · " + this.roomCount(count) : "");
     const tabs = join(plan.metrics, (m) =>
       B(kind + ":" + key + ":" + m, esc(plan.fields[m]), m === plan.metric ? "selected" : ""),
     );
-    let html = '<div class="atmo-tabs">' + tabs + "</div>" + this.rangeButtons(plan.hours);
-    const indoor = plan.series.filter((s) => !s.outside);
-    const many = indoor.length >= 4;
-    const selected =
-      indoor[parts.selected] &&
-      !parts.hidden?.has(parts.selected) &&
-      parts.data?.[parts.selected]?.length
-        ? parts.selected
-        : indoor.findIndex((s, i) => !parts.hidden?.has(i) && parts.data?.[i]?.length);
-    if (plan.mixedUnits) html += help("Readings with different units are shown in their rooms.");
-    if (plan.available || many) html += '<div class="chart-options">';
-    if (plan.available)
-      html += B(
-        "outside:" + plan.metric,
-        (parts.outside?.has(plan.metric) ? "− " : "+ ") + "Outside",
-        "task outside" + (parts.outside?.has(plan.metric) ? " selected" : ""),
-      );
-    if (many) html += B("band", parts.allLines ? "Room range" : "All lines", "task");
-    if (plan.available || many) html += "</div>";
-    if (indoor.length >= 2)
-      html +=
-        '<div class="studyRange chart-rooms">' +
-        join(plan.series, (s, i) =>
-          s.outside
-            ? ""
-            : B(
-                "highlight:" + i,
-                esc(s.names.join(" · ")),
-                selected === i && !parts.allLines ? "selected" : "",
-              ).replace(
-                "<button",
-                '<button aria-pressed="' + (selected === i && !parts.allLines) + '"',
-              ),
-        ) +
-        "</div>";
-    if (parts.identity !== JSON.stringify(plan))
-      return [plan.title, help("Sources changed. Reopen this chart.")];
+    let html =
+      '<div class="atmo-tabs chart-fields">' +
+      tabs +
+      "</div>" +
+      this.rangeButtons(parts, plan.hours, plan.unit);
     if (!parts.data) html += help("Loading history…");
     else if (parts.failed) html += help("History unavailable. Check Recorder.");
-    else html += this.overlayChart(plan, parts);
-    html +=
-      section("Current readings") +
-      list(
-        join(plan.series, (s, i) =>
-          B(
-            "trace:" + i,
-            '<i style="background:' +
-              (parts.chart?.colors?.[i] || this.traceColor(s, i)) +
-              '"></i><strong>' +
-              esc(s.names.join(" · ")) +
-              "</strong><span>" +
-              esc(this.currentMetric(s.ids)) +
-              "</span>",
-            "atmo-row" + (parts.hidden?.has(i) ? " muted" : ""),
-          ).replace("<button", '<button aria-pressed="' + !parts.hidden?.has(i) + '"'),
-        ),
+    else {
+      html += this.historyChart(
+        parts,
+        parts.data,
+        plan.series,
+        plan.unit,
+        plan.hours,
+        plan.metric === "pm25",
       );
-    if ((row || indoor.length === 1) && !parts.hidden?.has(0) && parts.data?.[0]?.length) {
-      const y = parts.data[0].map((p) => p.y);
-      const stats = [
-        ["Low", Math.min(...y)],
-        ["Average", y.reduce((a, b) => a + b, 0) / y.length],
-        ["High", Math.max(...y)],
-      ];
-      html +=
-        '<div class="atmo-metrics">' +
-        join(stats, ([label, value]) =>
-          txt(this.measurement(value, plan.metric === "pm25") + this.unitSuffix(plan.unit), label),
-        ) +
-        "</div>";
+      const label =
+        kind === "floorPlot" && indoor.length === 1 ? indoor[0].names.join(" · ") : metric;
+      html += this.chartReadings(parts, label, plan.available && plan.metric);
     }
-    if (row && !["co2", "pm25", "voc"].includes(plan.metric) && this.d.pages.apps.air[row.name])
-      html +=
-        section("Air Quality") +
-        this.airCards(row.name) +
-        list(line("wave", "Air Quality", "View readings", "airRoom:" + key, "gold"));
-    if (row)
-      html += this.sourceDetails(
-        ["co2", "pm25", "voc"].includes(plan.metric)
-          ? plan.series.flatMap((x) => x.ids)
-          : [row.temp, row.humidity],
-      );
-    return [plan.title, html];
+    if (plan.mixedUnits) html += help("Readings with different units are shown in their rooms.");
+    return [plan.title, html, context];
   }
 
   traceColor(series, index) {
     return series.outside ? "#88caff" : traceColors[index % traceColors.length];
-  }
-  overlayChart(plan, parts) {
-    return this.historyChart(
-      parts,
-      parts.data,
-      plan.series,
-      plan.unit,
-      plan.hours,
-      plan.metric === "pm25",
-    );
   }
 }
 
@@ -15962,7 +17446,7 @@ class Profiles {
 /** Scene controls and setup approval summaries. */
 class Controls {
   /** Render only eligible light groups and approved presets. */
-  lightingGroups(k, rooms = null) {
+  lightingGroups(k, rooms = null, hasOthers = false) {
     if (
       !this.d.pages[k].controls.includes("lights") &&
       !Object.keys(this.d.pages[k].lighting).length
@@ -15997,7 +17481,7 @@ class Controls {
                 : "View only",
             );
     if (!ids.length && rooms) return this.sceneRooms(k, rooms);
-    let h = moods + (ids.length > 1 ? this.lightingToggle(k, "All lights") : "");
+    let h = moods + (ids.length > 1 ? this.lightingToggle(k, hasOthers ? "All scene lights" : "All lights") : "");
     if (rooms) return h + this.sceneRooms(k, rooms);
     if (zones.length <= 1 && !p.custom_zones) return h + this.devices(ids, names);
     for (const z of zones) {
@@ -16049,8 +17533,8 @@ class Controls {
         "group-toggle",
         (z && title !== z ? z + " · " : "") + title + " " + label,
         !group.ready,
-      ).replace("<button", '<button data-group="' + esc(focusKey) + '"') +
-      group.slider +
+      ).replace("<button", this.lightButton(group.slider) + ' data-group="' + esc(focusKey) + '"') +
+      (group.slider ? this.dimScale(group.level) + group.slider : "") +
       "</div>"
     );
   }
@@ -16068,9 +17552,38 @@ class Controls {
     );
   }
 
-  /** Combine the quick controls with individual circuits for this room. */
+  // Area discovery is a directory, not an instruction to expand a scene.
+  // Only a configured scene or zone gets a group command.
+  sceneLighting(k, areas, grouped = false) {
+    const p = this.d.pages[k], configured = this.visibleLights(p);
+    const other = areas.flatMap((a) => this.visibleDevices(a)).filter(
+      (id) => this.d.devices[id].kind === "light" && !Object.hasOwn(p.lighting, id),
+    );
+    const heading = (name, ids) => section(name + " · " + ids.filter((id) => this.level(id)).length + " on");
+    return (configured.length ? heading("Scene Lights", configured) : "") +
+      this.lightingGroups(k, grouped ? areas : null, other.length > 0) +
+      (other.length ? '<div class="other-lights">' + heading("Other Lights", other) +
+        this.devices(other) + "</div>" : "");
+  }
+
+  sceneAreas(p) {
+    return [...new Set(p.areas || [p.area, ...Object.values(p.lighting).map((l) => l.area)])].filter(Boolean);
+  }
+
   lights(k) {
-    return this.sceneInfo(k, true) + this.lightingGroups(k);
+    return this.sceneInfo(k, true) + this.sceneLighting(k, this.sceneAreas(this.d.pages[k]));
+  }
+
+  lightDetails(id) {
+    const device = this.d.devices[id], level = this.requestedLevel("device:" + id, this.level(id));
+    const disabled = !this.d.controls || !device.control || offline(this.state(id));
+    const steps = this.dimmerDevice(id);
+    return [this.displayName(device.name, "Light"),
+      section(this.label(device.area)) + this.device(id) + '<div class="moods lamp-adjust">' +
+      (steps ? B("level:" + id + ":-5", "−5%", "", "Decrease by 5 percent", disabled || !level) : "") +
+      B("dev:" + id, level ? "Turn off" : "Turn on", "", "", disabled) +
+      (steps ? B("level:" + id + ":5", "+5%", "", "Increase by 5 percent", disabled || level >= (device.max ?? 100)) : "") +
+      "</div>"];
   }
 
   /** A scene-room header only reveals controls. Commands stay on the
@@ -16078,7 +17591,11 @@ class Controls {
   sceneRooms(k, areas) {
     const activity = this.inventory();
     return join(areas, (area) => {
-      const ids = this.visibleDevices(area);
+      const ids = this.visibleDevices(area).filter(
+        (id) => this.d.devices[id].kind !== "light" || Object.hasOwn(this.d.pages[k].lighting, id),
+      );
+      const counts = new Map(activity.get(area));
+      counts.set("light", new Set(ids.filter((id) => this.d.devices[id].kind === "light" && this.level(id))));
       if (!ids.length) return "";
       const key = "scene-" + k + "-" + area;
       const expanded = !!this.expanded?.has(key);
@@ -16089,7 +17606,7 @@ class Controls {
           "<strong>" +
           esc(title) +
           "</strong>" +
-          this.badges(activity.get(area), true) +
+          this.badges(counts, true) +
           I(expanded ? "down" : "next", 18),
         "area-lighting disclose room-trigger",
       ).replace("<button", '<button aria-expanded="' + expanded + '"');
@@ -16114,12 +17631,9 @@ class Controls {
   destination(k) {
     const p = this.d.pages[k],
       devices = this.d.devices;
-    const areas = [
-      ...new Set(p.areas || [p.area, ...Object.values(p.lighting).map((l) => l.area)]),
-    ].filter(Boolean);
+    const areas = this.sceneAreas(p);
     const grouped = areas.length > 1 && !p.custom_zones;
-    // An explicit zone list is curated. Additional room controls stay in All Rooms.
-    let html = this.sceneInfo(k, false) + this.lightingGroups(k, grouped ? areas : null);
+    let html = this.sceneInfo(k, false) + this.sceneLighting(k, areas, grouped);
     if (p.av) {
       const m = this.media(k);
       html += list(
@@ -16135,11 +17649,11 @@ class Controls {
     const other = areas
       .flatMap((a) => this.visibleDevices(a))
       .filter((id) => !Object.hasOwn(p.lighting, id) && (!p.custom_zones || id === p.fan));
-    for (const kind of ["fan", "switch", "light"]) {
+    for (const kind of ["fan", "switch"]) {
       const ids = other.filter((id) => devices[id].kind === kind);
       if (ids.length)
         html +=
-          section({ fan: "Fans", switch: "Equipment", light: "Other lights" }[kind]) +
+          section({ fan: "Fans", switch: "Equipment" }[kind]) +
           this.devices(ids);
     }
     return html;
@@ -16291,6 +17805,13 @@ class Sheets {
         return d.admin;
       case "profileReview":
         return d.admin && !!this.profileDraft;
+      case "lamp":
+        return d.devices[key]?.kind === "light" && !d.devices[key].hidden;
+      case "lightZone":
+        return (
+          !!page?.lighting &&
+          this.visibleLights(page).some((id) => page.lighting[id].zone === decodeURIComponent(arg))
+        );
       case "destination":
       case "lights":
         return !!page?.area;
@@ -16311,16 +17832,16 @@ class Sheets {
   describe(panel) {
     const [kind] = panel;
     if (kind === "studio" && this.d.admin) return this.studioView();
-    if (["nav", "room", "destination", "lights", "readings"].includes(kind))
+    if (["nav", "room", "destination", "lights", "readings", "lamp", "lightZone"].includes(kind))
       return this.navigationPanelView(panel) ?? this.unavailable();
     if (kind === "playingInfo") {
       const m = this.media(panel[1]);
       return [
         "Now Playing",
         '<div class="full-title">' +
-          (this.mark(m.active) || "") +
+          this.mediaIcon(m) +
           "<strong>" +
-          esc(m.title || m.app || m.name) +
+          esc(m.pending ? m.status : m.title || m.app || m.name) +
           "</strong>" +
           esc(
             [m.context, m.playing ? "Playing" : m.paused ? "Paused" : ""]
@@ -16402,6 +17923,13 @@ class Sheets {
       }
       case "destination":
         return [p.title, this.destination(k)];
+      case "lamp":
+        return this.lightDetails(k);
+      case "lightZone": {
+        const zone = decodeURIComponent(arg);
+        const ids = this.visibleLights(p).filter((id) => p.lighting[id].zone === zone);
+        return [zone, this.devices(ids, p.lighting)];
+      }
       case "lights":
         return ["Lights", this.lights(k)];
       case "readings":
@@ -16439,13 +17967,13 @@ class Sheets {
           ),
         ];
       case "sources":
-        return ["Devices", this.equipment(k) + this.preferencesView()];
+        return ["Devices", this.equipment(k)];
       case "remote":
         return [this.media(k).name || "Entertainment", this.remote(k)];
       case "keyboard":
         return [
           "Keyboard",
-          '<label class="finder"><input type="text" id="keys" autocomplete="off" autocapitalize="off" maxlength="70" placeholder="Search on TV" aria-label="Search on TV"></label>' +
+          '<label class="finder"><input type="text" id="keys" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" maxlength="70" placeholder="Search on TV" aria-label="Search on TV" aria-describedby="keyboardStatus"></label>' +
             B(
               "send:" + k + ":" + arg,
               "Send to " + this.source(k, arg),
@@ -16453,7 +17981,7 @@ class Sheets {
               "Send to " + this.source(k, arg),
               !this.canKey(k, arg, "keyboard"),
             ) +
-            help("Focus a search field on the TV first. Use this for searches only."),
+            '<p id="keyboardStatus" class="help" role="status"></p>',
         ];
       case "confirm":
         return this.confirmAV(this.stack.at(-1).intent);
@@ -16500,7 +18028,7 @@ class Sheets {
         if (!d.showActive) break;
         return ["What’s On", this.active(panel)];
       case "recent":
-        return ["Recent activity", this.recentView(k || "all")];
+        return this.recentPanel(k || "all");
       case "security":
         return [groups[k]?.[0] || cap(k), this.sensorView(sec, k)];
     }
@@ -16635,9 +18163,13 @@ class Sheets {
 
   // Retain scroll position and expanded history rows during background updates.
   draw(preserve = false, preview = null) {
+    // A draft lives only in the input. Keep that node when an unrelated HA
+    // update arrives while the text field is blurred or a send is pending.
+    if (!preview && preserve && this.stack.at(-1)?.[0] === "keyboard" && this.$("#keys"))
+      return this.keyboardStatus();
     const dialog = this.$("#sheet"),
       kind = preview || this.stack.at(-1),
-      [title, content] = this.describe(kind);
+      [title, content, context] = this.describe(kind);
     let y = preserve ? this.$(".body")?.scrollTop || 0 : kind.scroll || 0;
     // Preserve the first in-view record when an alert is inserted above it.
     const roomAnchor = kind[0] === "active";
@@ -16652,7 +18184,8 @@ class Sheets {
     const offset = anchor?.getBoundingClientRect().top;
     const known = new Set([...dialog.querySelectorAll("details")].map((x) => x.dataset.run));
     const opened = new Set([...dialog.querySelectorAll("details[open]")].map((x) => x.dataset.run));
-    const back = this.stack.length > 1 ? B("back", I("back", 22), "round", "Back") : "";
+    const back =
+      this.stack.length > 1 || kind.editDate ? B("back", I("back", 22), "round", "Back") : "";
     const handle = '<div class="grab"><i></i></div>',
       nav = kind[0] === "nav";
     const room = this.d.pages[kind[1]];
@@ -16662,7 +18195,7 @@ class Sheets {
       ? [room.title, status?.dest && !status.pending && status.name + " active"]
           .filter(Boolean)
           .join(" · ")
-      : "";
+      : context || "";
     this.$("#veil").classList.toggle("from-top", nav);
     const scrollX = preserve ? this.$(".hourly")?.scrollLeft : 0;
     // Refreshing the sheet replaces its buttons. Keep keyboard events inside the
@@ -16675,11 +18208,19 @@ class Sheets {
       (nav ? "" : handle) +
       '<div class="sheetTop">' +
       back +
-      (subtitle ? '<div class="av-heading">' : "") +
+      (kind[0] === "weather"
+        ? '<div class="wx-heading">'
+        : subtitle
+          ? '<div class="av-heading">'
+          : "") +
       '<h2 id="sheetTitle">' +
       esc(title) +
       "</h2>" +
-      (subtitle ? "<small>" + esc(subtitle) + "</small></div>" : "") +
+      (kind[0] === "weather"
+        ? this.weatherLocationView() + "</div>"
+        : subtitle
+          ? "<small>" + esc(subtitle) + "</small></div>"
+          : "") +
       B("dismiss", I("close", 22), "round", "Close") +
       '</div><div class="body">' +
       content +
@@ -16706,6 +18247,7 @@ class Sheets {
     }
     this.annotate(dialog, kind);
     this.placeComparison();
+    if (!preview && kind.chart) this.syncInspector(kind);
     const body = this.$(".body");
     if (kind[0] === "calendar" && !this.options?.preview) this.attachCalendar(body);
     body.classList.toggle("scrollable", body.scrollHeight > body.clientHeight + 1);
@@ -16724,7 +18266,7 @@ class Sheets {
       // Fit a whole number of forecast columns using the real, localized time
       // labels. A larger system font can require fewer columns.
       const labels = [...el.querySelectorAll(".wx-hour > :first-child")];
-      const widest = Math.max(62, ...labels.map((node) => node.getBoundingClientRect().width + 9));
+      const widest = Math.max(58, ...labels.map((node) => node.getBoundingClientRect().width + 9));
       const count = Math.max(1, Math.min(5, Math.floor(el.clientWidth / widest)));
       el.style.setProperty("--hour-columns", count);
       el.scrollLeft = scrollX || 0;
@@ -16749,6 +18291,7 @@ class Sheets {
 
   /** Push a panel and start any panel-specific data request after first paint. */
   async open(parts) {
+    this.clearLightTap();
     if (Object.keys(this.starting).length) this.request++;
     if (this.stack.length) {
       const parent = this.stack.at(-1);
@@ -16777,6 +18320,11 @@ class Sheets {
       this.stack.pop();
       if (["recent", "atmosphere"].includes(parts[0])) {
         const first = parts[0] === "recent" ? "all" : "climate";
+        if (parts[0] === "recent") {
+          parts.groups = prior.groups || new Map();
+          parts.groups.set(prior[1] || first, prior.disclosures);
+          parts.disclosures = parts.groups.get(parts[1] || first);
+        }
         parts.positions = prior.positions || new Map();
         parts.positions.set(prior[1] || first, prior.scroll);
         parts.scroll = parts.positions.get(parts[1] || first) || 0;
@@ -16785,6 +18333,7 @@ class Sheets {
         parts.hours = prior.hours;
         parts.dates = prior.dates;
         parts.outside = prior.outside;
+        if (prior.inspected != null) parts.inspected = prior.inspected;
       }
     }
     if (["remote", "pick", "sources"].includes(parts[0])) {
@@ -16823,7 +18372,15 @@ class Sheets {
       return this.loadOverlay(parts);
     this.draw();
     if (["recent", "security"].includes(parts[0])) this.loadActivity();
-    if (parts[0] === "keyboard") this.$("#keys")?.focus({ preventScroll: true });
+    if (parts[0] === "remote" && parts.src === "apple" && this.keyboardFocus(parts[1]) === "on")
+      this.followSource();
+    if (parts[0] === "keyboard") {
+      const av = this.d.pages[parts[1]].av;
+      parts.player = av[parts[2]];
+      parts.focusSensor = parts[2] === "apple" ? av.appleKeyboardFocus : null;
+      this.keyboardStatus();
+      this.$("#keys")?.focus({ preventScroll: true });
+    }
     if (parts[0] === "trend") return this.loadTrend(parts);
     if (parts[0] === "history") {
       await this.fetchHistory();
@@ -16848,15 +18405,16 @@ class Sheets {
         }
       };
       const [daily, hourly] = await Promise.all([fetchRows("daily", 7), fetchRows("hourly", 24)]);
-      if (this.stack.at(-1) === parts) {
+      if (this.stack.includes(parts) && this.d?.weather === eid) {
         this.forecast = { daily, hourly };
-        this.draw(true);
+        if (this.stack.at(-1) === parts) this.draw(true);
       }
     }
   }
 
   /** Cancel dismissal animation and clear ephemeral confirmation state. */
   hide(restoreFocus = false) {
+    this.clearLightTap();
     const origin = restoreFocus && this.stack[0]?.origin;
     this.studio = null;
     this.expanded = new Set();
@@ -16921,6 +18479,14 @@ class Actions {
     )
       return;
     if (kind === "keyboard" && !this.canKey(k, arg, "keyboard")) return;
+    if (kind === "level") {
+      const panel = this.stack.at(-1);
+      if (panel?.[0] !== "lamp" || panel[1] !== k || !["-5", "5"].includes(arg)) return;
+      const range = this.$("#sheet .device input[data-range]");
+      if (range && range.dataset.range === "device:" + k)
+        return this.commitLevel(range, Math.max(0, Math.min(100, +range.value + Number(arg))));
+      return;
+    }
     if (kind === "inspect") return this.inspectReading(+k);
     if (["watchOptions", "appOptions", "appTarget"].includes(kind)) {
       const panel = this.stack.at(-1);
@@ -16992,8 +18558,16 @@ class Actions {
       this.draw(true);
       return this.revealChildren(a, false);
     }
+    if (kind === "weatherHint" && d.admin && d.discovery)
+      return this.say("Hold the location to edit weather settings");
     if (kind === "studio") return this.studioAction(k, arg).catch((e) => this.say(e.message));
     if (kind === "dates") return this.changeDates(k);
+    if (kind === "chartReset") {
+      const panel = this.stack.at(-1);
+      if (!panel?.chart) return;
+      panel.inspected = null;
+      return this.syncInspector(panel);
+    }
     if (kind === "band" || kind === "highlight") {
       const panel = this.stack.at(-1);
       if (kind === "band") panel.allLines = !panel.allLines;
@@ -17024,7 +18598,7 @@ class Actions {
         return;
       parts.hours = +k;
       parts.editDate = false;
-      parts.dates = null;
+      parts.inspected = parts.dates = null;
       return parts[0] === "trend" ? this.loadTrend(parts) : this.loadOverlay(parts);
     }
     if (kind === "trace") {
@@ -17032,6 +18606,7 @@ class Actions {
       if (!panel) return;
       panel.hidden ??= new Set();
       if (!panel.hidden.delete(+k)) panel.hidden.add(+k);
+      if (panel.chart?.indoor.every((s, i) => panel.hidden.has(i))) panel.hidden.clear();
       return this.draw(true);
     }
     try {
@@ -17093,7 +18668,11 @@ class Actions {
       case "dismiss":
         return this.hide(true);
       case "back":
-        if (this.stack.at(-1)?.[0] === "studio") this.rememberStudioEdit(this.studio);
+        if (this.stack.at(-1)?.editDate) return this.changeDates("cancel");
+        if (this.stack.at(-1)?.[0] === "studio") {
+          if (this.studio?.weatherOnly) this.studio = this.studio.previous;
+          else this.rememberStudioEdit(this.studio);
+        }
         if (this.stack.at(-1)?.[0] === "profileReview") this.profileDraft = null;
         if (this.stack.length <= 1) return this.hide(true);
         this.stack.pop();
@@ -17304,14 +18883,23 @@ class Actions {
         const launchId = Array.from(crypto.getRandomValues(new Uint8Array(12)), (n) =>
           n.toString(16).padStart(2, "0"),
         ).join("");
-        const job = (this.starting[k] = { id: request, label: arg, action: a });
+        const job = (this.starting[k] = {
+          id: request,
+          label: arg,
+          action: a,
+          launchId,
+          target: intent.target,
+        });
+        // Capture both programs before even a synchronous start can replace them.
+        this.media(k);
         const timer = setTimeout(() => {
           if (this.starting[k] === job) {
             job.details = true;
             this.queue();
           }
         }, 3000);
-        this.queue();
+        // Replace the old playback row in the same frame as the picker closes.
+        this.paint();
         const eligible = () =>
           this.request === request &&
           this.page === k &&
@@ -17371,23 +18959,44 @@ class Actions {
   async commandAction({ kind, k, arg, via, d, a }) {
     switch (kind) {
       case "send": {
+        const sheet = this.stack.at(-1);
+        if (sheet?.[0] !== "keyboard" || sheet[1] !== k || sheet[2] !== arg || sheet.sending)
+          return;
+        this.followSource();
+        if (this.stack.at(-1) !== sheet) return this.paint();
+        if (arg === "apple" && this.keyboardFocus(k) === "off") return;
         const input = this.$("#keys"),
           value = input?.value.trim();
-        if (!value) return this.say("Type a search first.");
-        if (!this.canKey(k, arg, "keyboard")) return this.hide();
-        const sheet = this.stack.at(-1);
-        input.value = "";
-        input.blur();
+        if (!value) {
+          sheet.error = "Type a search first.";
+          this.keyboardStatus();
+          input?.focus({ preventScroll: true });
+          return;
+        }
+        input.readOnly = true;
+        sheet.sending = true;
+        this.keyboardStatus();
         try {
-          await this.service("remote", {
-            room: k,
-            player: arg,
-            command: "keyboard",
-            text: value,
-          });
+          // Use the raw HA request for text only. Handle failures here so the
+          // host does not also display an error containing the request body.
+          const data = { room: k, player: arg, command: "keyboard", text: value };
+          if (this.options?.preview) await this.h.callService("ensemble", "remote", data);
+          else
+            await this.h.callWS({
+              type: "call_service",
+              domain: "ensemble",
+              service: "remote",
+              service_data: data,
+            });
+          input.value = "";
           if (this.stack.at(-1) === sheet) this.act("back");
         } catch {
-          this.say("Focus a search field on the TV first.");
+          if (this.stack.at(-1) !== sheet) return;
+          sheet.sending = false;
+          sheet.error = "Select the search field on " + this.source(k, arg) + " and try again.";
+          input.readOnly = false;
+          this.keyboardStatus();
+          input.focus({ preventScroll: true });
         }
         return;
       }
@@ -17479,7 +19088,7 @@ class Actions {
 
 
 // src/preferences.js
-/** Store only page IDs, a departure timestamp and the local feedback choice.
+/** Store only page IDs and a departure timestamp.
  * Scope to HA user, dashboard and browser. A blocked storage API is harmless.
  */
 class Preferences {
@@ -17529,8 +19138,6 @@ class Preferences {
       (k) => d.order.includes(k) && d.pages[k]?.area,
     );
     if (fresh) this.leftAt = 0;
-    const choice = this.preference("haptic");
-    this.hapticChoice = ["on", "off"].includes(choice) ? choice : "default";
   }
 
   watchVisibility() {
@@ -17572,29 +19179,7 @@ class Preferences {
     clearInterval(this.relativeTimer);
   }
 
-  preferencesView() {
-    return (
-      section("Remote preferences") +
-      '<label class="line preference">Haptic feedback<select aria-label="Haptic feedback" id="hapticChoice">' +
-      join(
-        ["default", "on", "off"],
-        (v) =>
-          '<option value="' +
-          v +
-          '" ' +
-          (this.hapticChoice === v ? "selected" : "") +
-          ">" +
-          cap(v) +
-          (v === "default" ? (this.d.haptics ? " (On)" : " (Off)") : "") +
-          "</option>",
-      ) +
-      "</select></label>"
-    );
-  }
-
-  /** Acknowledge a local gesture, independently of eventual device success.
-   * Delegate haptics to HA so platform vibration preferences take priority.
-   */
+  /** A local pulse acknowledges a gesture before a device responds. */
   feedback(key, command, twice = false) {
     const arrow = ["up", "left", "ok", "right", "down"].indexOf(command);
     const button =
@@ -17609,26 +19194,146 @@ class Preferences {
       clearTimeout(button.flash);
       button.flash = setTimeout(() => button.classList.remove("pulse", "twice"), twice ? 300 : 150);
     }
-    const enabled =
-      this.hapticChoice === "on" || (this.hapticChoice === "default" && this.d.haptics);
-    if (!enabled || this.options?.preview) return;
-    // The first tap has already produced a pulse. A double Home adds only one.
-    this.dispatchEvent(
-      new CustomEvent("haptic", {
-        detail: (arrow >= 0 && command !== "ok") || command === "channel" ? "selection" : "light",
-        bubbles: true,
-        composed: true,
-      }),
-    );
   }
 }
 
 
 // src/light_gestures.js
-/** Keep each requested fill independent of stale HA snapshots during a command. */
+/** Lighting input is relative to the last accepted or pending level. */
 class LightGestures {
   requestedLevel(key, reported) {
     return this.adjustments?.get(key)?.value ?? reported;
+  }
+
+  // Keep a real button for switch and assistive activation. Physical taps
+  // wait for a possible second tap; a drag, hold or navigation cancels it.
+  lightFace(el) {
+    const face = el.closest(".fill,.device.row");
+    if (!face || el.closest(".lighting-access")) return null;
+    const button = face.querySelector("button[data-a]:enabled");
+    if (!button) return null;
+    const [kind, id] = button.dataset.a.split(":");
+    if (kind === "dev" && this.d.devices[id]?.kind !== "light") return null;
+    if (!["dev", "light", "zlight"].includes(kind)) return null;
+    return { face, button, vertical: face.matches(".demo-fill"), input: face.querySelector("input[data-range]") };
+  }
+
+  clearLightTap(send = false) {
+    const tap = this.lightTap;
+    if (!tap) return;
+    clearTimeout(tap.timer);
+    this.lightTap = null;
+    if (send && this.d && tap.page === this.page && tap.sheet === this.stack.at(-1) &&
+        tap.button.isConnected && !tap.button.disabled && !tap.button.closest("[inert]"))
+      this.act(tap.button.dataset.a);
+    if (this.needsPaint) this.queue();
+  }
+
+  beginLight(g, f, e) {
+    const pending = this.lightTap;
+    f.second = pending?.button === f.button && e.timeStamp - pending.time <= 260 &&
+      Math.hypot(g.x - pending.x, g.y - pending.y) <= 38;
+    this.clearLightTap(!f.second);
+    g.fill = f;
+    if (!f.input) return;
+    f.start = this.requestedLevel(f.input.dataset.range, +f.input.value);
+    f.base = f.current = f.start;
+    const box = f.face.getBoundingClientRect();
+    f.travel = Math.max(1, f.vertical ? box.height : f.face.querySelector(".dim-track").getBoundingClientRect().width);
+    if (f.vertical) {
+      const page = this.d.pages[f.button.dataset.a.split(":")[1]];
+      f.members = this.visibleLights(page).map((id) => {
+        const level = this.level(id), spec = page.lighting[id];
+        return { level, spec, dim: spec.dim && !this.d.devices[id].on_off_only };
+      });
+    }
+    this.hold = setTimeout(() => {
+      if (this.g !== g || g.axis || !f.face.isConnected) return;
+      this.unmountSlides(g);
+      f.held = true;
+      this.focusLight(f, g.x);
+      this.paintLevel(f.input, f.start);
+    }, 300);
+  }
+
+  lightMenu(f) {
+    this.clearLightTap();
+    const [kind, id, , zone] = f.button.dataset.a.split(":");
+    if (kind === "dev") {
+      if (this.stack.at(-1)?.[0] === "lamp") return this.act("back");
+      return this.open(["lamp", id]);
+    }
+    if (zone) return this.open(["lightZone", id, zone]);
+    return this.act("lights:" + id);
+  }
+
+  finishLight(g, e) {
+    const f = g.fill;
+    if (g.levelDrag || f.held) {
+      if (g.levelDrag && f.input && f.face.isConnected) {
+        this.trackLevel(g, e, true);
+        if (f.job && !f.job.failed) this.sendLevel(f.job, f.current, true);
+      }
+      this.endLight(g);
+      this.block = Date.now() + 300;
+      return true;
+    }
+    if (g.axis || Math.hypot(e.clientX - g.x, e.clientY - g.y) >= 9) return false;
+    this.block = Date.now() + 280;
+    if (e.timeStamp - g.downTime >= 300) return true;
+    if (f.second) this.lightMenu(f);
+    else {
+      const tap = this.lightTap = {
+        button: f.button, page: g.page, sheet: g.sheet, time: e.timeStamp, x: e.clientX, y: e.clientY,
+      };
+      tap.timer = setTimeout(() => {
+        if (this.lightTap === tap) this.clearLightTap(true);
+      }, 260);
+    }
+    return true;
+  }
+
+  focusLight(f, x) {
+    if (!f.face.classList.contains("adjusting")) {
+      f.face.classList.add("adjusting");
+      if (!f.vertical) {
+        this.$("#app").classList.add("adjusting");
+        const title = this.$("#sheetTitle");
+        if (title) {
+          this.$("#sheet").classList.add("dimming");
+          f.title = document.createElement("span");
+          f.title.className = "dim-name";
+          f.title.textContent = f.button.querySelector("strong,.group-label")?.textContent || "Brightness";
+          title.after(f.title);
+        }
+      }
+    }
+    if (!f.vertical) {
+      const box = f.face.getBoundingClientRect();
+      const fraction = (x - box.left) / box.width;
+      const side = f.face.dataset.label;
+      // Leave a small dead band at the center, so the number doesn't flicker.
+      if (!side || fraction < 0.44 || fraction > 0.56)
+        f.face.dataset.label = fraction <= 0.5 ? "right" : "left";
+    }
+  }
+
+  endLight(g, canceled = false) {
+    const f = g?.fill;
+    if (!f) return;
+    if (canceled && f.job && this.adjustments?.get(f.job.key) === f.job) {
+      // A live level may already have reached the device. Never issue a
+      // compensating command over a physical switch or a new user's intent.
+      clearTimeout(f.job.timer);
+      this.adjustments.delete(f.job.key);
+      this.queue();
+    }
+    f.face.classList.remove("adjusting");
+    delete f.face.dataset.label;
+    f.title?.remove();
+    this.$("#app").classList.remove("adjusting");
+    this.$("#sheet").classList.remove("dimming");
+    if (g.levelDrag) this.queue();
   }
 
   paintLevel(input, value) {
@@ -17637,46 +19342,107 @@ class LightGestures {
     const face = input.closest(".fill");
     face.style.setProperty("--v", value + "%");
     face.classList.toggle("engaged", value > 0);
+    for (const span of face.querySelectorAll(".dim-percent")) span.textContent = value + "%";
   }
 
-  trackLevel({ face, input, vertical }, event) {
-    const box = face.getBoundingClientRect();
-    const fraction = vertical
-      ? (box.bottom - event.clientY) / box.height
-      : (event.clientX - box.left) / box.width;
-    const value = Math.max(+input.min, Math.min(100, Math.round(fraction * 100)));
-    this.paintLevel(input, value);
-    return value;
+  trackLevel(g, event, release = false) {
+    const f = g.fill;
+    if (!f.input || f.job?.failed) return;
+    const coordinate = f.vertical ? -event.clientY : event.clientX;
+    if (f.anchor == null) {
+      const origin = f.vertical ? -g.y : g.x;
+      f.anchor = origin + Math.sign(coordinate - origin) * g.slop;
+    }
+    if (!release) this.focusLight(f, event.clientX);
+    const exact = f.base + (coordinate - f.anchor) * 100 / f.travel;
+    const bounded = Math.min(+f.input.max, Math.max(+f.input.min, exact));
+    if (bounded !== exact) {
+      // A reversal responds immediately even after overshooting an end.
+      f.anchor = coordinate;
+      f.base = bounded;
+    }
+    const value = Math.round(bounded);
+    if (value === f.current) return;
+    f.current = value;
+    this.paintLevel(f.input, value);
+    if (f.members) {
+      const peak = Math.max(0, ...f.members.filter((m) => m.dim).map((m) => m.level));
+      const count = f.members.filter(({ level, spec, dim }) => {
+        if (!dim) return level;
+        if (peak) return level && (spec.min || Math.round(level * value / peak));
+        return value && (spec.starter === "native" || spec.starter > 0);
+      }).length;
+      for (const span of f.face.querySelectorAll(".dim-count"))
+        span.textContent = count ? count + " on" : "Off";
+    }
+    f.job ??= this.levelJob(f.input.dataset.range);
+    if (!release) this.sendLevel(f.job, value, false);
   }
 
-  async commitLevel(input, value) {
-    const key = input.dataset.range;
+  levelJob(key) {
     const [kind, target, zone] = key.split(":");
+    const command = kind === "mix"
+      ? { room: target, operation: "dim", ...(zone ? { zone: decodeURIComponent(zone) } : {}) }
+      : { device: target, operation: "device" };
     const changes = (this.adjustments ??= new Map());
-    const job = { value };
+    const previous = changes.get(key);
+    clearTimeout(previous?.timer);
+    const job = { key, command, step: 0, interval: 100, next: 0 };
+    job.session = Array.from(crypto.getRandomValues(new Uint8Array(12)), (n) =>
+      n.toString(16).padStart(2, "0"),
+    ).join("");
     changes.set(key, job);
-    const command =
-      kind === "mix"
-        ? {
-            room: target,
-            operation: "dim",
-            level: value,
-            ...(zone ? { zone: decodeURIComponent(zone) } : {}),
-          }
-        : { device: target, operation: "device", level: value };
+    return job;
+  }
+
+  commitLevel(input, value) {
+    return this.sendLevel(this.levelJob(input.dataset.range), value, true);
+  }
+
+  // Never build a queue of intermediate service calls. The newest sample
+  // replaces the pending value. Release skips the timer and always confirms.
+  sendLevel(job, value, final) {
+    job.value = value;
+    job.final = final;
+    clearTimeout(job.timer);
+    return this.flushLevel(job);
+  }
+
+  async flushLevel(job) {
+    const current = () => this.adjustments?.get(job.key) === job && !!this.d;
+    if (!current() || job.busy) return;
+    const delay = job.next - performance.now();
+    if (!job.final && delay > 0) {
+      job.timer = setTimeout(() => this.flushLevel(job), delay);
+      return;
+    }
+    job.busy = true;
+    const { value, final } = job;
+    const data = { ...job.command, level: value, dim_session: job.session, dim_step: job.step++, final };
+    const started = performance.now();
     try {
-      // The integration waits for physical confirmation. Do not race the final state packet.
-      await this.service("set_lighting", command);
-      for (let i = 0; i < 8 && changes.get(key) === job && this.d; i++) {
-        if (this.levelMatches(command)) break;
-        await new Promise((resolve) => setTimeout(resolve, 80));
+      // A single confirmed service call refreshes HA at release. Intermediate
+      // values use HA's state events and don't rebuild the entire snapshot.
+      if (final) {
+        await this.service("set_lighting", data);
+        for (let i = 0; i < 8 && current() && !this.levelMatches(data); i++)
+          await new Promise((resolve) => setTimeout(resolve, 80));
+      } else {
+        await this.h.callService("ensemble", "set_lighting", data);
+        const elapsed = performance.now() - started;
+        job.interval = Math.min(400, Math.max(100, job.interval * 0.5 + elapsed * 0.75));
+        job.next = started + job.interval;
       }
     } catch (error) {
-      if (changes.get(key) === job) this.say(error.message || "Could not adjust brightness");
+      job.failed = true;
+      if (current()) this.say(error.message || "Could not adjust brightness");
     } finally {
-      if (changes.get(key) === job) {
-        changes.delete(key);
-        this.queue();
+      job.busy = false;
+      if (current()) {
+        if (final || job.failed) {
+          this.adjustments.delete(job.key);
+          this.queue();
+        } else if (job.final || value !== job.value) this.flushLevel(job);
       }
     }
   }
@@ -17732,59 +19498,202 @@ class Inspector {
       from = panel.dates?.start ?? until - hours * 3600000;
     return { from, until };
   }
+  // Calendar days use ISO keys for ordering. Only the final endpoints are
+  // mapped onto Home Assistant's local clock. DST days can be 23 or 25 hours.
+  dateShift(key, days) {
+    return new Date(Date.parse(key) + days * 86400000).toISOString().slice(0, 10);
+  }
+
   changeDates(kind) {
     const panel = this.stack.at(-1);
+    if (!panel) return;
     if (kind === "choose") {
-      panel.editDate = true;
-      return this.draw(true);
+      const { from, to, hours } = panel.dateWindow || {};
+      if (!from || !to) return;
+      panel.editDate = {
+        from: hours === 24 && !panel.dates ? this.dateShift(to, -6) : from,
+        to,
+        month: to.slice(0, 7),
+        field: "from",
+        scroll: this.$(".body").scrollTop,
+      };
+      this.draw(true);
+      this.$(".body").scrollTop = 0;
+      return;
     }
+    const draft = panel.editDate;
+    if (!draft) return;
     if (kind === "cancel") {
-      panel.editDate = false;
-      return this.draw(true);
+      panel.editDate = null;
+      this.draw(true);
+      this.$(".body").scrollTop = draft.scroll;
+      return;
     }
-    const a = this.$("#fromDay").value,
-      b = this.$("#toDay").value;
-    if (!a || !b || b < a || b > this.dateKey(Date.now()))
-      return this.say("Choose dates in order through today.");
-    const next = new Date(Date.parse(b + "T00:00:00Z") + 86400000).toISOString().slice(0, 10);
-    panel.dates = { start: this.dayStart(a), end: this.dayStart(next) };
-    panel.hours = (panel.dates.end - panel.dates.start) / 3600000;
-    panel.editDate = false;
-    return panel[0] === "trend" ? this.loadTrend(panel) : this.loadOverlay(panel);
+    const today = this.dateKey(Date.now());
+    if (kind === "apply") {
+      const { from: a, to: b } = draft;
+      if (!a || !b || b < a || b > today) return this.say("Choose dates in order through today.");
+      panel.dates = { start: this.dayStart(a), end: this.dayStart(this.dateShift(b, 1)) };
+      panel.hours = (panel.dates.end - panel.dates.start) / 3600000;
+      panel.editDate = panel.inspected = null;
+      return panel[0] === "trend" ? this.loadTrend(panel) : this.loadOverlay(panel);
+    }
+    if (kind === "from" || kind === "to") {
+      draft.field = kind;
+      draft.month = (draft[kind] || draft.from).slice(0, 7);
+    } else if (kind.startsWith("day-")) {
+      const key = kind.slice(4);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || key > today || key < "1900-01-01") return;
+      if (draft.field === "from") {
+        draft.from = key;
+        draft.to = "";
+        draft.field = "to";
+      } else {
+        [draft.from, draft.to] = [draft.from, key].sort();
+        draft.field = "from";
+      }
+    } else if (kind.startsWith("month-")) {
+      const month = kind.slice(6);
+      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month) || month < "1900-01") return;
+      draft.month = month > today ? today.slice(0, 7) : month;
+    }
+    this.draw(true);
   }
-  rangeButtons(hours) {
-    const p = this.stack.at(-1);
-    const { from, until } = this.windowFor(p, hours);
-    const start = this.dateKey(from),
-      end = this.dateKey(until - 1),
-      today = this.dateKey(Date.now());
+
+  datePicker(panel, title, metric) {
+    const { from, to, month, field } = panel.editDate;
+    const today = this.dateKey(Date.now());
+    const first = month + "-01";
+    const date = new Date(first);
+    const prev = this.dateShift(first, -1).slice(0, 7);
+    const next = this.dateShift(first, 31).slice(0, 7);
+    const days = (Date.parse(next + "-01") - Date.parse(first)) / 86400000;
+    const stamp = new Intl.DateTimeFormat("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+    const fields = join(["from", "to"], (k) => {
+      const value = panel.editDate[k];
+      return B(
+        "dates:" + k,
+        "<small>" +
+          (k === "from" ? "Start" : "End") +
+          "</small><b>" +
+          (value ? esc(stamp.format(Date.parse(value))) : "Select date") +
+          "</b>",
+        field === k ? "selected" : "",
+      ).replace("<button", '<button aria-pressed="' + (field === k) + '"');
+    });
+    const year = +month.slice(0, 4),
+      current = +today.slice(0, 4);
+    const monthName = new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "UTC" });
+    const options = (n, label, selected, disabled = false) =>
+      '<option value="' +
+      n +
+      '"' +
+      (selected ? " selected" : "") +
+      (disabled ? " disabled" : "") +
+      ">" +
+      esc(label) +
+      "</option>";
+    const months = join(
+      Array.from({ length: 12 }, (_, i) => i + 1),
+      (n) =>
+        options(
+          String(n).padStart(2, "0"),
+          monthName.format(Date.UTC(year, n - 1, 1)),
+          n === date.getUTCMonth() + 1,
+          year === current && n > +today.slice(5, 7),
+        ),
+    );
+    const years = join(
+      Array.from({ length: current - 1899 }, (_, i) => current - i),
+      (y) => options(y, y, y === year),
+    );
+    const select = (id, label, options) =>
+      '<select id="chart-' + id + '" aria-label="' + label + '">' + options + "</select>";
+    const nav =
+      B("dates:month-" + prev, I("back"), "", "Previous month", prev < "1900-01") +
+      select("month", "Month", months) +
+      select("year", "Year", years) +
+      B("dates:month-" + next, I("next"), "", "Next month", next > today);
+    let grid =
+      join([..."SMTWTFS"], (letter) => "<b>" + letter + "</b>") +
+      "<span></span>".repeat(date.getUTCDay());
+    for (let day = 1; day <= days; day++) {
+      const key = this.dateShift(first, day - 1);
+      const inside = key === from || (key >= from && key <= to);
+      const edge = key === from || key === to;
+      const cls =
+        (inside ? "inside" : "") + (key === from ? " start" : "") + (key === to ? " end" : "");
+      grid +=
+        '<span class="' +
+        cls +
+        '">' +
+        B(
+          "dates:day-" + key,
+          day,
+          edge ? "selected" : "",
+          stamp.format(Date.parse(key)),
+          key > today,
+        ).replace("<button", '<button aria-pressed="' + inside + '"') +
+        "</span>";
+    }
+    const n = (Date.parse(to) - Date.parse(from)) / 86400000 + 1;
+    const duration = !to ? "Choose an end date" : n + (n === 1 ? " day" : " days");
+    const body =
+      '<div class="chart-calendar">' +
+      '<div class="date-fields">' +
+      fields +
+      '</div><div class="month-nav">' +
+      nav +
+      '</div><div class="month-grid">' +
+      grid +
+      '</div><div class="date-apply">' +
+      '<span aria-live="polite">' +
+      duration +
+      "</span>" +
+      B("dates:apply", "Apply dates", "", "", !to) +
+      "</div></div>";
+    return ["Custom dates", body, title + " · " + metric];
+  }
+
+  rangeButtons(panel, hours, unit = "") {
+    const until = panel.dates?.end ?? panel.until ?? panel.plotWindow?.until ?? Date.now();
+    const from = panel.dates?.start ?? until - hours * 3600000;
+    panel.dateWindow = { from: this.dateKey(from), to: this.dateKey(until - 1), hours };
+    const fmt = new Intl.DateTimeFormat("en-US", {
+      timeZone: this.h.config?.time_zone || "UTC",
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+    const range = fmt.formatRange(from, until - 1);
+    const periods = [
+      [24, "24 Hours"],
+      [168, "7 Days"],
+      [720, "Last Month"],
+    ];
+    const custom = !!panel.dates || !periods.some(([n]) => n === hours);
     return (
-      '<div class="studyRange chart-period">' +
-      join(
-        [
-          [24, "24 Hours"],
-          [72, "3 Days"],
-          [168, "7 Days"],
-          [720, "Last Month"],
-        ],
-        ([n, title]) => B("period:" + n, title, !p.dates && n === hours ? "selected" : ""),
+      '<div class="chart-period">' +
+      join(periods, ([n, title]) =>
+        B("period:" + n, title, !custom && n === hours ? "selected" : ""),
       ) +
-      B("dates:choose", "Custom", p.dates ? "selected" : "") +
+      B("dates:choose", "Custom", custom ? "selected" : "") +
       "</div>" +
-      (p.editDate
-        ? '<div class="date-pair"><label>From<input type="date" id="fromDay" value="' +
-          start +
-          '" max="' +
-          today +
-          '"></label><label>Through<input type="date" id="toDay" value="' +
-          end +
-          '" max="' +
-          today +
-          '"></label>' +
-          B("dates:cancel", "Cancel", "task") +
-          B("dates:apply", "Apply", "task") +
-          "</div>"
-        : help(start + " – " + end))
+      '<div class="chart-date">' +
+      B(
+        "dates:choose",
+        I("calendar", 17) + esc(range) + I("down", 13),
+        "",
+        "Change dates, " + range,
+      ) +
+      "<span>" +
+      esc(unit) +
+      "</span></div>"
     );
   }
 
@@ -17793,112 +19702,186 @@ class Inspector {
     return !unit || /^(°|%)/.test(unit) ? unit : " " + unit;
   }
 
+  // Never bridge missing Recorder hours, even in the miniature preview or
+  // the floor envelope. A single observation is a point, not a flat line.
+  hourlyRuns(points) {
+    const chunks = [];
+    for (const [i, p] of points.entries()) {
+      if (!i || p.t - points[i - 1].t > 5400000) chunks.push([]);
+      chunks.at(-1).push(p);
+    }
+    return chunks;
+  }
+
+  sparkline(data) {
+    const values = data.map((p) => p.y);
+    const min = Math.min(...values),
+      max = Math.max(...values);
+    const first = data[0].t,
+      last = data.at(-1).t;
+    const x = (p) => (first === last ? 160 : 4 + (312 * (p.t - first)) / (last - first));
+    const y = (p) => (min === max ? 28 : 50 - (44 * (p.y - min)) / (max - min));
+    const lines = join(
+      this.hourlyRuns(data),
+      (segment) =>
+        '<polyline points="' +
+        join(segment, (p) => x(p) + "," + y(p) + " ") +
+        '" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>' +
+        '<circle cx="' +
+        x(segment.at(-1)) +
+        '" cy="' +
+        y(segment.at(-1)) +
+        '" r="3" fill="currentColor"/>',
+    );
+    return (
+      '<svg class="chartArea" viewBox="0 0 320 56" fill="none" aria-hidden="true">' +
+      '<path d="M2 4H318 M2 28H318 M2 52H318" stroke="#ffffff20"/>' +
+      lines +
+      "</svg>"
+    );
+  }
+
+  atmoStats(data, unit, particles) {
+    let low = Infinity,
+      high = -Infinity,
+      sum = 0;
+    for (const { y } of data) {
+      low = Math.min(low, y);
+      high = Math.max(high, y);
+      sum += y;
+    }
+    const stats = [
+      ["Low", low],
+      ["Average", sum / data.length],
+      ["High", high],
+    ];
+    return (
+      '<span class="atmo-metrics">' +
+      join(stats, ([name, value]) =>
+        txt(this.measurement(value, particles) + this.unitSuffix(unit), name),
+      ) +
+      "</span>"
+    );
+  }
+
   historyChart(panel, rows, series, unit, hours, particles = false) {
     panel.chart = null;
     const points = rows.map((line, i) => (panel.hidden?.has(i) ? [] : line));
     const all = points.flat();
-    if (!all.length)
-      return help(
-        rows.length && rows.every((_, i) => panel.hidden?.has(i))
-          ? "Select a room below to show its history."
-          : "No recorded history available for this selection.",
-      );
-    const hour = 3600000,
-      times = [...new Set(all.map((p) => p.t))].sort((a, b) => a - b);
+    const hour = 3600000;
+    const times = [...new Set(all.map((p) => p.t))].sort((a, b) => a - b);
     const first = times[0],
       last = times.at(-1);
-    const values = all.map((p) => p.y);
-    const min = values.reduce((v, n) => Math.min(v, n), Infinity),
-      max = values.reduce((v, n) => Math.max(v, n), -Infinity);
-    const step = Math.max(
-      particles ? 0.1 : 1,
-      Math.ceil(((max - min) / 4) * (particles ? 10 : 1)) / (particles ? 10 : 1),
+    const indoor = series.filter((s) => !s.outside);
+    const many = indoor.length >= 4;
+    const band = many && !panel.allLines;
+    const selected =
+      indoor[panel.selected] && points[panel.selected]?.length
+        ? panel.selected
+        : indoor.findIndex((s, i) => points[i]?.length);
+    const colors = series.map((s, i) =>
+      band && !s.outside ? (i === selected ? traceColors[0] : "#dbd7d3") : this.traceColor(s, i),
     );
+    const suffix = unit.startsWith("°") ? "°" : unit === "%" ? "%" : "";
+    // Keep room labels and toggle buttons available even when a selected
+    // series has no history, so another trace can be enabled.
+    const chart = (panel.chart = {
+      times,
+      first,
+      last,
+      series,
+      indoor,
+      colors,
+      points,
+      selected,
+      many,
+      band,
+      particles,
+      suffix,
+      unit,
+      samples: points.map((row) => new Map(row.map((p) => [p.t, p.y]))),
+    });
+    if (!all.length) return help("No recorded history available for this selection.");
+    const min = all.reduce((v, p) => Math.min(v, p.y), Infinity);
+    const max = all.reduce((v, p) => Math.max(v, p.y), -Infinity);
+    const scale = particles ? 10 : 1;
+    const step = Math.max(1, Math.ceil(((max - min) * scale) / 4)) / scale;
     const low = Math.floor((max + min) / 2 / step) * step - 2 * step;
     const count = Math.max(4, Math.ceil((max - low) / step));
-    const x = (t) => (first === last ? 180 : 42 + (278 * (t - first)) / (last - first));
-    const y = (v) => 166 - (154 * (v - low)) / (step * count);
-    const colors = series.map((trace, i) => this.traceColor(trace, i));
+    const labels = Array.from({ length: count + 1 }, (_, i) =>
+      this.measurement(low + i * step, particles),
+    );
+    // SVG coordinates scale with the plot, while text honors the user's root size.
+    const rootSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const glyph = Math.max(9, 0.56 * rootSize);
+    const left = Math.min(122, Math.max(29, 8 + Math.max(...labels.map((s) => s.length)) * glyph));
+    const x = (chart.x = (t) =>
+      first === last ? 171 : left + ((338 - left) * (t - first)) / (last - first));
+    const y = (chart.y = (v) => 184 - (170 * (v - low)) / (step * count));
     const label = (a, b, text, anchor = "end") =>
       '<text x="' + a + '" y="' + b + '" text-anchor="' + anchor + '">' + esc(text) + "</text>";
-    let grid = "";
-    for (let i = 0; i <= count; i++) {
-      const tick = low + i * step,
-        py = y(tick);
-      grid +=
-        '<path d="M42 ' +
+    let grid = join(labels, (value, i) => {
+      const py = y(low + i * step);
+      return (
+        '<path d="M' +
+        left +
+        " " +
         py +
-        ' H320" stroke="#ffffff20"/>' +
-        label(
-          35,
-          py + 4,
-          this.measurement(tick, particles) + (unit.startsWith("°") || unit === "%" ? unit : ""),
+        'H338" stroke="#ffffff20"/>' +
+        label(left - 7, py + 4, value)
+      );
+    });
+    const timeZone = this.h.config?.time_zone || "UTC";
+    const short = last - first < 48 * hour;
+    const fmt = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      ...(short ? { hour: "numeric" } : { month: "short", day: "numeric" }),
+    });
+    const ticks = Math.min(
+      rootSize > 21 ? 2 : short ? 4 : 3,
+      times.length,
+      Math.ceil((last - first) / (short ? hour : 24 * hour)) + 1,
+    );
+    let previous;
+    for (let i = 0; i < ticks; i++) {
+      const t = first + ((last - first) * i) / Math.max(ticks - 1, 1);
+      const text = short ? fmt.format(t).replace(/\s/g, "").toLowerCase() : fmt.format(t);
+      if (text !== previous)
+        grid += label(
+          x(t),
+          206,
+          text,
+          ticks === 1 ? "middle" : i === 0 ? "start" : i === ticks - 1 ? "end" : "middle",
         );
+      previous = text;
     }
-    const date = (t) =>
-      new Date(t).toLocaleDateString(undefined, {
-        timeZone: this.h.config?.time_zone,
-        month: "short",
-        day: "numeric",
-      });
-    const ticks =
-      first === last ? [first] : [0, 1, 2, 3].map((n) => first + ((last - first) * n) / 3);
-    for (const [i, t] of ticks.entries()) {
-      const text =
-        last - first < 48 * hour
-          ? new Date(t).toLocaleTimeString(undefined, {
-              timeZone: this.h.config?.time_zone,
-              hour: "numeric",
-              minute: "2-digit",
-            })
-          : date(t);
-      grid += label(x(t), 186, text, !i ? "start" : i === 3 ? "end" : "middle");
-    }
-    const indoor = series
-      .map((s, i) => (s.outside ? -1 : i))
-      .filter((i) => i >= 0 && points[i]?.length);
-    const band =
-      series.filter((s) => !s.outside).length >= 4 && indoor.length > 1 && !panel.allLines;
-    const selected = indoor.includes(panel.selected) ? panel.selected : indoor[0];
-    if (band || (indoor.length === 1 && series.filter((s) => !s.outside).length === 1)) {
-      [colors[0], colors[selected]] = [colors[selected], "#ffdc9e"];
-    }
+    const path = (segment, edge) =>
+      join(segment, (p, i) => (i ? "L" : "M") + x(p.t).toFixed(2) + " " + y(p[edge]).toFixed(2));
     if (band) {
-      const columns = new Map();
-      for (const i of indoor)
-        for (const p of points[i]) {
-          if (!columns.has(p.t)) columns.set(p.t, []);
-          columns.get(p.t).push(p.y);
-        }
-      let prev;
+      const limits = [];
       for (const t of times) {
-        const sample = columns.get(t);
-        if (!sample) {
-          prev = null;
-          continue;
-        }
-        const top = x(t) + "," + y(Math.max(...sample)),
-          bottom = x(t) + "," + y(Math.min(...sample));
-        if (prev && t - prev.t <= hour * 1.1)
-          grid +=
-            '<polygon points="' +
-            [prev.top, top, bottom, prev.bottom].join(" ") +
-            '" fill="#FFE5AD33"/>';
-        prev = { t, top, bottom };
+        const samples = indoor.map((s, i) => chart.samples[i]?.get(t)).filter(Number.isFinite);
+        if (samples.length)
+          limits.push({ t, high: Math.max(...samples), low: Math.min(...samples) });
       }
+      grid += join(this.hourlyRuns(limits), (run) => {
+        const upper = path(run, "high");
+        const lower = path([...run].reverse(), "low");
+        return (
+          '<path class="envelope" d="' +
+          upper +
+          "L" +
+          lower.slice(1) +
+          'Z" fill="#9caabf" fill-opacity=".21"/><path d="' +
+          upper +
+          lower +
+          '" stroke="#c1cbd6" stroke-opacity=".55" stroke-width="1"/>'
+        );
+      });
     }
     const paths = join(points, (line, i) => {
       if (band && !series[i].outside && i !== selected) return "";
-      const chunks = [];
-      for (const [j, p] of line.entries()) {
-        if (!j || p.t - line[j - 1].t > hour * 1.5) chunks.push([]);
-        chunks.at(-1).push(p);
-      }
-      return join(chunks, (segment) => {
-        const d = join(
-          segment,
-          (p, j) => (j ? "L" : "M") + x(p.t).toFixed(2) + " " + y(p.y).toFixed(2),
-        );
+      return join(this.hourlyRuns(line), (segment) => {
         if (segment.length === 1)
           return (
             '<circle cx="' +
@@ -17909,130 +19892,220 @@ class Inspector {
             colors[i] +
             '"/>'
           );
+        const d = path(segment, "y");
         const shade =
-          points.length === 1
+          indoor.length === 1 && !series[i].outside
             ? '<path d="' +
               d +
               "L" +
               x(segment.at(-1).t) +
-              " 166H" +
+              " 184H" +
               x(segment[0].t) +
               'Z" fill="url(#goldFade)"/>'
             : "";
+        const highlight = band || (indoor.length > 1 && panel.selected === i && !panel.allLines);
         return (
           shade +
           '<path d="' +
           d +
           '" stroke-width="' +
-          (indoor.length >= 2 && !panel.allLines && selected === i ? 3 : 2) +
+          (highlight ? 3 : 2) +
           '" stroke="' +
           colors[i] +
-          '" ' +
+          '" stroke-linejoin="round" ' +
           (series[i].outside ? 'stroke-linecap="round" stroke-dasharray="0.1 5"' : "") +
           "/>"
         );
       });
     });
-    const coverage =
-      times.length < Math.floor(hours)
-        ? times.length + " of " + hours + " hours"
-        : points.some((line, i) => !panel.hidden?.has(i) && line.length < Math.floor(hours))
-          ? hours + " hours · Partial"
-          : hours + " hours";
-    const title = date(first) + (date(first) !== date(last) ? " – " + date(last) : "");
-    panel.chart = { x, y, first, last, times, colors, points, series, particles, unit };
+    const partial = points.some(
+      (line, i) => !panel.hidden?.has(i) && line.length < Math.floor(hours),
+    );
+    const coverage = hours + " hours" + (partial ? " · Partial history" : "");
     return (
-      '<div class="studyGraph atmo-chart"><div class="studyHead"><span>' +
-      esc(title) +
-      '</span><span class="coverage">' +
-      esc([unit, coverage].filter(Boolean).join(" · ")) +
-      "</span></div>" +
-      '<svg class="chartArea" tabindex="0" role="img" aria-label="Hourly history. Tap, drag or use arrow keys to inspect." viewBox="0 0 336 196" fill="none"><defs><linearGradient id="goldFade" x2="0" y2="1"><stop stop-color="#ffda93" stop-opacity=".2"/><stop offset="1" stop-color="#ffda93" stop-opacity=".01"/></linearGradient></defs>' +
+      '<div class="studyGraph atmo-chart">' +
+      '<svg class="chartArea" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="' +
+      (times.length - 1) +
+      '" aria-label="Hourly history, ' +
+      esc(coverage) +
+      '. Tap, drag or use arrow keys to inspect." viewBox="0 0 346 214" fill="none">' +
+      '<defs><linearGradient id="goldFade" x2="0" y2="1"><stop stop-color="#ffda93" stop-opacity=".17"/><stop offset="1" stop-color="#ffda93" stop-opacity=".01"/></linearGradient></defs>' +
       grid +
       paths +
       '<g class="cursor"></g></svg></div>'
     );
   }
 
+  // A single set of interactive rows is both the legend and the readout.
+  chartReadings(panel, label, outsideMetric) {
+    const { indoor, series, selected, many, band, colors, points, suffix, particles } = panel.chart;
+    const sample = (i) => '<span data-sample="' + i + '">—</span>';
+    const out = series.findIndex((s) => s.outside);
+    const outside = !outsideMetric
+      ? ""
+      : B(
+          "outside:" + outsideMetric,
+          out < 0 ? I("plus", 15) + "Outside" : "<i></i>Outside " + sample(out),
+          "outside" + (out < 0 ? "" : " selected"),
+        ).replace("<button", '<button aria-pressed="' + (out >= 0) + '"');
+    const reset = outside
+      ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 3v6h6M4 9a8.5 8.5 0 1 1 0 6"/></svg>'
+      : "Reset";
+    let html =
+      '<div class="history-readout"><time>—</time>' +
+      B("chartReset", reset, "", "Reset to latest reading") +
+      outside +
+      "</div>";
+    if (indoor.length === 1) {
+      html += '<div class="single-reading">' + esc(label) + sample(0) + "</div>";
+      if (points[0]?.length) html += this.atmoStats(points[0], suffix, particles);
+      return html;
+    }
+    if (many)
+      html +=
+        '<div class="band-bar"><span>' +
+        (band ? "<i></i>Room range" : "Visible rooms") +
+        " <b></b></span>" +
+        B("band", (band ? "All lines" : "Room range") + I("next", 14)) +
+        "</div>";
+    html +=
+      '<div class="chart-rooms' +
+      (many ? " many" : "") +
+      (band ? " band" : "") +
+      '">' +
+      join(indoor, (s, i) => {
+        const pressed = band ? selected === i : !panel.hidden?.has(i);
+        return B(
+          (band ? "highlight:" : "trace:") + i,
+          "<i></i><strong>" + esc(s.names.join(" · ")) + "</strong>" + sample(i),
+          "atmo-row" + (pressed ? " selected" : ""),
+        ).replace(
+          "<button",
+          '<button style="--trace:' + colors[i] + '" aria-pressed="' + pressed + '"',
+        );
+      }) +
+      "</div>";
+    return html + help(band ? "Tap a room to highlight it" : "Tap a room to hide or show its line");
+  }
+
+  // Look up irregularly spaced samples without traversing the entire
+  // selected history for each pointer movement.
+  nearestHour(times, time) {
+    let lo = 0,
+      hi = times.length - 1;
+    while (lo < hi) {
+      const mid = Math.floor((lo + hi) / 2);
+      if (times[mid] < time) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo && time - times[lo - 1] <= times[lo] - time ? times[lo - 1] : times[lo];
+  }
+
+  syncInspector(panel) {
+    const chart = panel.chart;
+    if (!chart || panel.editDate) return;
+    const visible = chart.indoor.filter((s, i) => !panel.hidden?.has(i));
+    const range = this.$(".band-bar b");
+    if (range) range.textContent = chart.band ? "—" : visible.length + " of " + chart.indoor.length;
+    const svg = this.$(".studyGraph .chartArea");
+    if (!svg || !chart.times.length) return;
+    const time = panel.inspected ?? chart.last;
+    const closest = this.nearestHour(chart.times, time);
+    this.inspectPoint(svg, chart, closest);
+  }
+
   inspectPoint(svg, chart, time) {
-    const { x, y, points, series, colors, unit, particles } = chart;
-    const header = svg.parentElement.querySelector(".studyHead");
-    let dots = '<path d="M' + x(time) + ' 10V166" stroke="#ffffff90"/>';
-    let text = "";
-    for (const [i, line] of points.entries()) {
-      const point = line.find((p) => p.t === time);
-      if (!point) continue;
+    const { x, y, samples, series, colors, suffix, particles, band, selected } = chart;
+    let dots =
+      '<line x1="' +
+      x(time) +
+      '" x2="' +
+      x(time) +
+      '" y1="10" y2="184" stroke="#ffffff90" style="stroke-dasharray:3 3"/>';
+    const indoor = [],
+      descriptions = [];
+    const format = (value) => this.measurement(value, particles);
+    for (const [i, s] of series.entries()) {
+      const value = samples[i]?.get(time);
+      const element = this.$('[data-sample="' + i + '"]');
+      if (element) element.textContent = value === undefined ? "—" : format(value) + suffix;
+      if (value === undefined) continue;
+      descriptions.push(s.names.join(", ") + " " + format(value) + this.unitSuffix(chart.unit));
+      if (!s.outside) indoor.push(value);
+      if (band && i !== selected && !s.outside) continue;
       dots +=
         '<circle cx="' +
         x(time) +
         '" cy="' +
-        y(point.y) +
-        '" r="7" fill="' +
-        colors[i] +
-        '" fill-opacity=".22"/><circle cx="' +
-        x(time) +
-        '" cy="' +
-        y(point.y) +
+        y(value) +
         '" r="4" fill="' +
         colors[i] +
-        '" stroke="#29292b"/>';
-      text +=
-        '<span style="color:' +
-        colors[i] +
-        '">' +
-        esc(
-          (points.length > 1 ? series[i].names.join(" / ") + " " : "") +
-            this.measurement(point.y, particles) +
-            this.unitSuffix(unit),
-        ) +
-        "</span>";
+        '" stroke="#29292b" stroke-width="1.5"/>';
     }
     svg.querySelector(".cursor").innerHTML = dots;
-    header.innerHTML =
-      "<span>" +
-      esc(
-        new Date(time).toLocaleString(undefined, {
-          timeZone: this.h.config?.time_zone,
-          month: "short",
-          day: "numeric",
-          hour: "numeric",
-        }),
-      ) +
-      '</span><div class="points">' +
-      text +
-      "</div>";
+    const range = this.$(".band-bar b");
+    if (range && band)
+      range.textContent = indoor.length
+        ? format(Math.min(...indoor)) + "–" + format(Math.max(...indoor)) + suffix
+        : "—";
+    const timeZone = this.h.config?.time_zone || "UTC";
+    const stamp = new Date(time);
+    const when =
+      stamp.toLocaleDateString("en-US", { timeZone, month: "short", day: "numeric" }) +
+      " · " +
+      stamp.toLocaleTimeString("en-US", { timeZone, hour: "numeric", minute: "2-digit" });
+    const field = this.$(".history-readout time");
+    field.dateTime = stamp.toISOString();
+    field.textContent = when;
+    svg.setAttribute("aria-valuenow", chart.times.indexOf(time));
+    svg.setAttribute("aria-valuetext", [when, ...descriptions].join(", "));
     chart.time = time;
   }
 
   /** Delegate once. A drag on the graph must never turn into a room swipe. */
   bindChart(root) {
+    root.addEventListener("change", (e) => {
+      if (!e.target.matches(".month-nav select")) return;
+      this.changeDates("month-" + this.$("#chart-year").value + "-" + this.$("#chart-month").value);
+    });
     const move = (e) => {
       const svg = e.target.closest(".chartArea"),
         chart = this.stack.at(-1)?.chart;
-      if (!svg || !chart) return;
+      if (!svg || !chart?.times.length) return;
       if (e.type === "pointerdown") svg.setPointerCapture(e.pointerId);
       else if (!svg.hasPointerCapture(e.pointerId)) return;
       const px = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()).x;
-      const nearest = chart.times.reduce((a, t) =>
-        Math.abs(chart.x(t) - px) < Math.abs(chart.x(a) - px) ? t : a,
-      );
-      this.inspectPoint(svg, chart, nearest);
+      const time =
+        chart.first === chart.last
+          ? chart.first
+          : chart.first +
+            ((px - chart.x(chart.first)) * (chart.last - chart.first)) /
+              (chart.x(chart.last) - chart.x(chart.first));
+      const nearest = this.nearestHour(chart.times, time);
+      this.stack.at(-1).inspected = nearest;
+      if (nearest !== chart.time) this.inspectPoint(svg, chart, nearest);
     };
     root.addEventListener("pointerdown", move);
     root.addEventListener("pointermove", move);
     root.addEventListener("keydown", (e) => {
-      if (!e.target.matches(".chartArea") || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+      if (
+        !e.target.matches(".chartArea") ||
+        !["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)
+      )
+        return;
       const chart = this.stack.at(-1)?.chart;
       if (!chart) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       const index =
-        chart.times.indexOf(chart.time ?? chart.last) + (e.key === "ArrowLeft" ? -1 : 1);
-      this.inspectPoint(
-        e.target,
-        chart,
-        chart.times[Math.max(0, Math.min(index, chart.times.length - 1))],
-      );
+        e.key === "Home"
+          ? 0
+          : e.key === "End"
+            ? chart.times.length - 1
+            : chart.times.indexOf(chart.time ?? chart.last) + (e.key === "ArrowLeft" ? -1 : 1);
+      const time = chart.times[Math.max(0, Math.min(index, chart.times.length - 1))];
+      this.stack.at(-1).inspected = time;
+      this.inspectPoint(e.target, chart, time);
     });
   }
 }
@@ -18165,6 +20238,14 @@ class Gestures {
 
   // Follow the pointer visually. The change event owns the single audio request.
   paintRange(input) {
+    if (input.dataset.range?.startsWith("volumeSteps:")) {
+      const steps = Number(input.value);
+      const text = volumeStepText(steps);
+      input.style.setProperty("--pct", 50 + 50 * steps / Number(input.max) + "%");
+      input.setAttribute("aria-valuetext", text);
+      input.closest(".volume").querySelector("output").value = steps ? text : input.dataset.idle;
+      return;
+    }
     input.style.setProperty("--pct", input.value + "%");
     input.setAttribute("aria-valuetext", input.value + "%");
     if (input.dataset.range?.startsWith("volume:")) {
@@ -18202,7 +20283,6 @@ class Gestures {
         if (this.lastToggle?.target === target && now - this.lastToggle.time < 280) return;
         this.lastToggle = { target, time: now };
       }
-      if (a.closest("#dock,.pager,[data-panel=nav]")) this.feedback("", "tap");
       this.act(command);
     });
     root.addEventListener("input", (e) => {
@@ -18250,11 +20330,6 @@ class Gestures {
         reader.readAsDataURL(f);
         return;
       }
-      if (x.id === "hapticChoice") {
-        this.hapticChoice = x.value;
-        this.preference("haptic", x.value === "default" ? null : x.value);
-        return;
-      }
       if (x.dataset.filter) {
         this.filters[x.dataset.filter] = x.value;
         this.draw(true);
@@ -18271,8 +20346,17 @@ class Gestures {
         const [cmd, k, z] = x.dataset.range.split(":"),
           level = Number(x.value);
         if (!x.matches(":focus-visible")) x.blur();
-        if (cmd === "volume") {
-          this.service("audio", { room: k, command: "set", level }).catch((err) => {
+        if (cmd === "volume" || cmd === "volumeSteps") {
+          const relative = cmd === "volumeSteps";
+          if (relative) {
+            x.value = "0";
+            this.paintRange(x);
+            if (!level) return;
+          }
+          const request = relative
+            ? { room: k, command: level > 0 ? "up" : "down", steps: Math.abs(level) }
+            : { room: k, command: "set", level };
+          this.service("audio", request).catch((err) => {
             this.say(err.message || "Could not adjust volume");
             this.queue();
           });
@@ -18289,9 +20373,21 @@ class Gestures {
       if (this.needsPaint) this.queue();
     });
     root.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && e.target.id === "keys") {
+      if (e.key === "Escape" && (this.g?.fill || this.lightTap)) {
         e.preventDefault();
-        this.$('#sheet [data-a^="send:"]')?.click();
+        this.cancelInteraction();
+        return;
+      }
+      const light = this.lightFace(e.target);
+      if (light && (e.key.toLowerCase() === "m" || (e.key === "F10" && e.shiftKey))) {
+        e.preventDefault();
+        if (!e.repeat) this.lightMenu(light);
+        return;
+      }
+      if (e.key === "Enter" && e.target.id === "keys") {
+        if (e.isComposing) return;
+        e.preventDefault();
+        if (!e.repeat) this.$('#sheet [data-a^="send:"]')?.click();
         return;
       }
       if (
@@ -18341,7 +20437,7 @@ class Gestures {
   /** Capture scroll boundaries and the current AV owner at touch-down. */
   bindPointerStart(root) {
     root.addEventListener("contextmenu", (e) => {
-      if (e.target.closest("[data-hold]")) e.preventDefault();
+      if (e.target.closest("[data-hold],.fill")) e.preventDefault();
     });
     root.addEventListener("pointerdown", (e) => {
       if (
@@ -18352,6 +20448,8 @@ class Gestures {
         e.target.closest("input:not([data-range]),select,textarea,.hourly,summary,.chartArea")
       )
         return;
+      const f = this.lightFace(e.target);
+      if (!f) this.clearLightTap();
       this.block = 0;
       this.canceledRange = null;
       const hold = e.target.closest("button:not(:disabled)[data-hold]")?.dataset.hold;
@@ -18379,12 +20477,7 @@ class Gestures {
           return;
         }
       }
-      const face = e.target.closest(".fill");
-      if (face && !e.target.closest(".lighting-access")) {
-        const input = face.querySelector("input[data-range]");
-        // A dormant group has a toggle but cannot start a set of dimmers by dragging.
-        this.g.fill = { face, input, vertical: face.classList.contains("demo-fill") };
-      }
+      if (f) this.beginLight(this.g, f, e);
       if (this.g.pad) {
         if (this.g.el.disabled) {
           this.g = null;
@@ -18392,7 +20485,8 @@ class Gestures {
         }
         this.g.player = this.g.el.dataset.player;
       }
-      if (e.target.dataset.range) this.g.range = { el: e.target, value: e.target.value };
+      if (e.target.dataset.range && !f) this.g.range = { el: e.target, value: e.target.value };
+      this.mountSlides(this.g);
       if (hold)
         this.hold = setTimeout(() => {
           if (
@@ -18405,6 +20499,7 @@ class Gestures {
           )
             return;
           this.block = Date.now() + 600;
+          this.unmountSlides(this.g);
           this.g = null;
           this.touch = null;
           this.feedback(hold, "hold");
@@ -18433,28 +20528,18 @@ class Gestures {
         const span = Math.max(Math.abs(dx), Math.abs(dy));
         const fast =
           e.timeStamp - g.downTime < 36 && Math.min(Math.abs(dx), Math.abs(dy)) < span * 0.6;
-        if (span < (fast ? 5 : 8)) return;
+        g.slop = fast ? 5 : 8;
+        if (span < g.slop) return;
+        if (g.fill?.held && (Math.abs(dx) > Math.abs(dy) * 1.1) === g.fill.vertical) return;
         g.axis = Math.abs(dx) > Math.abs(dy) * 1.1 ? "x" : "y";
-        if (!g.pad && !g.range) this.feedback("", "drag");
+        if (g.axis === "y") this.unmountSlides(g);
       }
-      if (g.fill) {
-        if (g.axis === (g.fill.vertical ? "y" : "x")) {
-          clearTimeout(this.hold);
-          if (!g.levelDrag) g.fill.face.setPointerCapture(g.id);
-          g.levelDrag = true;
-          if (g.fill.input) {
-            if (!g.fill.vertical) {
-              g.fill.face.classList.add("dragging");
-              this.$("#app").classList.add("adjusting");
-              const heading = this.$("#sheetTitle");
-              if (heading)
-                heading.textContent =
-                  g.fill.face.querySelector("strong,.group-label")?.textContent || "Brightness";
-            }
-            this.trackLevel(g.fill, e);
-          }
-          return;
-        }
+      if (g.fill && g.axis === (g.fill.vertical ? "y" : "x")) {
+        clearTimeout(this.hold);
+        if (!g.levelDrag) g.fill.face.setPointerCapture(g.id);
+        g.levelDrag = true;
+        this.trackLevel(g, e);
+        return;
       }
       clearTimeout(this.hold);
       if (g.range) {
@@ -18530,11 +20615,15 @@ class Gestures {
         } catch {}
       }
     });
+    root.addEventListener("lostpointercapture", (e) => {
+      if (this.g?.levelDrag && this.g.id === e.pointerId && this.g.fill.face === e.target)
+        this.cancelInteraction();
+    });
     root.addEventListener("pointercancel", (event) => {
       if (this.g && event.pointerId !== this.g.id) return;
       const g = this.g;
       this.stopDrag(this.g);
-      if (this.g?.levelDrag) {
+      if (this.g?.levelDrag || this.g?.fill?.held) {
         this.touch = null;
         this.queue();
       }
@@ -18551,6 +20640,7 @@ class Gestures {
       const g = this.g;
       if (!g || e.pointerId !== g.id) return;
       this.g = null;
+      if (!g.slide) this.unmountSlides(g);
       clearTimeout(this.hold);
       clearTimeout(g.timer);
       if (this.needsPaint) this.queue();
@@ -18569,6 +20659,7 @@ class Gestures {
         if (g.sheet === this.stack.at(-1)) this.hide();
         return;
       }
+      if (g.fill && this.finishLight(g, e)) return;
       if (g.range) {
         if (g.axis === "y" || (!g.axis && !h && Math.abs(dy) >= 8)) this.cancelRangeDrag(g.range);
         return;
@@ -18576,23 +20667,6 @@ class Gestures {
       if (g.slide || (g.axis === "x" && !g.sheet && !g.pad && !g.levelDrag)) {
         this.block = Date.now() + 280;
         return this.releaseSlide(g, dx, e.timeStamp);
-      }
-      if (g.levelDrag) {
-        if (!g.fill.vertical) {
-          this.restoreAfter = performance.now() + 250;
-          setTimeout(() => {
-            if (!this.g?.levelDrag) {
-              this.$("#app").classList.remove("adjusting");
-              this.queue();
-            }
-          }, 250);
-        }
-        this.block = Date.now() + 300;
-        if (g.fill.input && g.fill.face.isConnected) {
-          const value = this.trackLevel(g.fill, e);
-          this.commitLevel(g.fill.input, value);
-        }
-        return;
       }
       if (g.moved) this.block = Date.now() + 280;
       if (Math.max(Math.abs(dx), Math.abs(dy)) < 15) return;
@@ -18630,7 +20704,7 @@ class Gestures {
         this.touch = null;
         if (e.touches.length !== 1) {
           this.stopDrag(this.g);
-          if (this.g?.levelDrag) {
+          if (this.g?.levelDrag || this.g?.fill?.held) {
             this.touch = null;
             this.queue();
           }
@@ -18738,7 +20812,7 @@ class Inventory {
           );
         }
       }
-      if (el.closest(".moods"))
+      if (el.closest(".moods:not(.lamp-adjust)"))
         el.setAttribute("aria-pressed", String(el.classList.contains("selected")));
       if (el.matches(".selected,.chosen"))
         el.setAttribute(
@@ -19165,17 +21239,82 @@ class Inventory {
     return fixes;
   }
 
+  // The directory's icon describes a room. Only entity artwork or a device
+  // symbol belongs next to an individual assignment.
+  assignmentIcon(id, nativeIcon) {
+    const icon = this.d.devices[id]?.nativeIcon || nativeIcon || this.attr(id).icon;
+    return isNativeIcon(icon) ? icon : localIcon(id.startsWith("fan.") ? "fan" : "bulb");
+  }
+
+  assignmentInfo(k, x) {
+    const d = this.d;
+    const name =
+      d.devices[x.id]?.name ||
+      x.name ||
+      d.pages[k].lighting?.[x.id]?.name ||
+      (x.status !== "Permission needed" && this.attr(x.id).friendly_name);
+    const label = this.displayName(name, x.id.startsWith("fan.") ? "Fan" : "Light");
+    const state =
+      x.status === "Assigned"
+        ? offline(this.state(x.id)) || this.attr(x.id).restored
+          ? "Offline"
+          : "Ready"
+        : x.status;
+    return { ...x, label, state };
+  }
+
+  assignmentIssues() {
+    const d = this.d;
+    if (!d?.admin || !d.discovery) return [];
+    const issues = [];
+    for (const [key, items] of Object.entries(d.review || {})) {
+      if (!d.pages[key]?.area) continue;
+      for (const item of items) {
+        const info = this.assignmentInfo(key, item);
+        if (info.state !== "Ready") issues.push({ key, ...info });
+      }
+    }
+    return issues;
+  }
+
+  assignmentNotice({ key, id, label, state, nativeIcon }) {
+    const missing = state === "Missing entity" && id.startsWith("light.");
+    const guidance =
+      {
+        "Missing entity": missing
+          ? "Replace the light in Home Studio."
+          : "Review the fan in Home Studio.",
+        "Permission needed": "Review Home Assistant read and control access.",
+        "Disabled in Home Assistant": "Check the entity in Home Assistant.",
+        "Device disabled in Home Assistant": "Check the parent device in Home Assistant.",
+        "Hidden in Home Assistant": "Review entity visibility in Home Assistant.",
+        "Excluded in rooms.yaml": "Review the profile’s room exclusions.",
+        "Ensemble Exclude label": "Review entity and device labels.",
+        "Missing scene area": "Review the scene’s areas in Home Studio.",
+        "No area assigned": "Assign an area in Home Assistant.",
+        "Outside scene areas": "Compare the entity area with the scene in Home Studio.",
+        "Overlapping light assignments": "Choose the group or its individual members.",
+        "Repeated group member": "Remove duplicate or circular group membership.",
+        "Group spans multiple areas": "Review member areas in Home Assistant.",
+        "Group member hidden, disabled or excluded": "Review member visibility and exclusions.",
+        Offline: "Check the device connection in Home Assistant.",
+      }[state] ||
+      (state.toLowerCase().includes("group")
+        ? "Review the light group in Home Assistant."
+        : "Check the assignment in Home Studio.");
+    return line(
+      this.assignmentIcon(id, nativeIcon),
+      label,
+      this.d.pages[key].title + " · " + state + ". " + guidance,
+      missing ? "studio:fixLighting:" + key : "",
+      "peach",
+    );
+  }
+
   inventoryScene(k, items) {
     const d = this.d,
       p = d.pages[k];
-    const info = items.map((x) => {
-      const name =
-        d.devices[x.id]?.name || p.lighting?.[x.id]?.name || this.attr(x.id)?.friendly_name;
-      const label = name && name !== x.id ? name : x.id.startsWith("fan.") ? "Fan" : "Light";
-      const state =
-        x.status === "Assigned" ? (offline(this.state(x.id)) ? "Offline" : "Ready") : x.status;
-      return { ...x, label, state };
-    });
+    const info = items.map((x) => this.assignmentInfo(k, x));
     const ready = info.filter((x) => x.state === "Ready").length;
     const names = (p.areas || [p.area]).map((a) => this.label(a)).join(" · ");
     const available = (d.unassigned?.[k] || []).filter((id) => d.devices[id]);
@@ -19202,7 +21341,7 @@ class Inventory {
         ? list(
             join(info, (x) =>
               line(
-                d.devices[x.id]?.icon || (x.id.startsWith("fan.") ? "fan" : "bulb"),
+                this.assignmentIcon(x.id, x.nativeIcon),
                 x.label,
                 (x.area ? this.label(x.area) + " · " : "") + x.state,
               ),
@@ -19216,9 +21355,11 @@ class Inventory {
               "Entertainment",
               p.av.audioMappingMissing
                 ? "Check audio assignment"
-                : p.av.audio
-                  ? "Audio assigned"
-                  : "Configured",
+                : p.av.audio?.fallback
+                  ? "TV audio"
+                  : p.av.audio
+                    ? "Audio assigned"
+                    : "Configured",
             ),
           )
         : "") +
@@ -19226,17 +21367,18 @@ class Inventory {
         ? section("Available to add") +
           list(
             join(available, (id) =>
-              line("bulb", d.devices[id].name, this.label(d.devices[id].area)),
+              line(this.assignmentIcon(id), d.devices[id].name, this.label(d.devices[id].area)),
             ),
           )
         : "") +
-      (info.length || available.length
+      (info.length || available.length || p.av
         ? '<details class="technical" data-run="technical-' +
           esc(k) +
           '"><summary>Technical details</summary>' +
           list(
             join(info, (x) => line("layers", x.label, x.id)) +
-              join(available, (id) => line("layers", d.devices[id].name + " · Available", id)),
+              join(available, (id) => line("layers", d.devices[id].name + " · Available", id)) +
+              (p.av ? this.avDiagnostics(p.av) : ""),
           ) +
           "</details>"
         : "") +
@@ -19250,11 +21392,20 @@ class Inventory {
     const rows = Object.entries(d.review || {}).filter(([k]) => d.pages[k]?.area);
     let h = list(line("ha", "Home Assistant", "Open dashboard", "openHA"));
     const repairs = join(rows, ([k]) =>
-      join(this.configurationRepairs(k), ([route, title, step]) =>
-        line("bell", title, d.pages[k].title + " · " + step, "studio:" + route + ":" + k, "peach"),
+      join(
+        this.configurationRepairs(k).filter(([route]) => route !== "fixLighting"),
+        ([route, title, step]) =>
+          line(
+            "bell",
+            title,
+            d.pages[k].title + " · " + step,
+            "studio:" + route + ":" + k,
+            "peach",
+          ),
       ),
     );
     const notices =
+      join(this.assignmentIssues(), (item) => this.assignmentNotice(item)) +
       join(d.issues || [], (x) => line("bell", x.name, x.detail, "", "peach")) +
       (d.error ? help(d.error) : "");
     if (repairs || notices) h += section("Needs attention") + list(repairs + notices);
@@ -19286,6 +21437,22 @@ class Inventory {
       help("Ensemble " + d.version + " · Schema " + (d.schema || (d.discovery ? 3 : 2)))
     );
   }
+  // Only the administrator inventory shows HA entity IDs.
+  avDiagnostics(a) {
+    if (!this.d.admin) return "";
+    const targets = [
+      ["Apple TV remote", a.appleRemote],
+      ["Google TV remote", a.googleRemote],
+      ["Apple TV keyboard focus", a.appleKeyboardFocus],
+      ["Cast", a.cast],
+      [a.audio?.fallback ? "TV audio" : "Audio player", a.audio?.entity],
+    ];
+    return join(
+      targets.filter(([, id]) => id),
+      ([label, id]) => line("layers", label + " · " + cap(this.state(id) || "Unavailable"), id),
+    );
+  }
+
   equipment(k) {
     const a = this.d.pages[k].av,
       m = this.media(k);
@@ -19298,8 +21465,19 @@ class Inventory {
         awakeNow = awake(this.state(a[id])),
         name = tv ? "TV" : this.source(k, id);
       const active = !m.pending && m.dest === id;
+      const casting = active && id === "google" && this.state(a.cast) === "playing";
       const context = tv ? (m.dest ? m.name : "") : active ? m.app : "";
-      const detail = [state(a[id]), context !== name && context].filter(Boolean).join(" · ");
+      const detail = [state(a[id]), casting && "Casting", context !== name && context]
+        .filter(Boolean)
+        .join(" · ");
+      // A sleeping remote is still connected. Only flag a missing response
+      // on the device that depends on it, without exposing a technical ID.
+      const remote = !tv && a[id + "Remote"];
+      const warning = !this.avAvailable(a[id])
+        ? "Check the " + name + " connection."
+        : remote && !this.avAvailable(remote)
+          ? "Remote unavailable. Check the " + name + " connection."
+          : "";
       const verb = tv ? (awakeNow ? "Turn off" : "Turn on") : awakeNow ? "Sleep" : "Wake";
       const power =
         a.equipment?.includes(id) && this.d.controls && this.avAvailable(a[id])
@@ -19333,27 +21511,18 @@ class Inventory {
             "</div>"
           : "";
       return (
-        '<section class="equipment-item">' +
+        '<section class="equipment-item" data-player="' +
+        id +
+        '">' +
         header(name, this.deviceGlyph(id), detail, power) +
+        (warning
+          ? '<p class="equipment-warning" role="status">' + I("bell", 17) + esc(warning) + "</p>"
+          : "") +
         actions +
         "</section>"
       );
     });
-    const links = [
-      ["Apple TV Remote", a.appleRemote, "remote"],
-      ["Google TV Remote", a.googleRemote, "remote"],
-      ["Cast", a.cast, "cast"],
-      ["Audio player", a.audio?.entity, "volume"],
-    ].filter(([, id]) => id);
-    return (
-      '<div class="equipment-list">' +
-      rows +
-      "</div>" +
-      (links.length
-        ? section("Connections") +
-          list(join(links, ([name, id, glyph]) => line(glyph, name, state(id))))
-        : "")
-    );
+    return '<div class="equipment-list">' + rows + "</div>";
   }
 }
 
@@ -19440,6 +21609,11 @@ class Adaptive {
   }
 
   cancelInteraction() {
+    this.clearLightTap();
+    if (this.settling) {
+      this.finishSettle();
+      this.queue();
+    }
     const g = this.g || this.touch;
     clearTimeout(this.homeKey?.timer);
     this.homeKey = null;
@@ -19447,8 +21621,6 @@ class Adaptive {
     if (!g) return;
     clearTimeout(g.timer);
     if (g.range) this.cancelRangeDrag(g.range);
-    if (g.levelDrag && g.fill?.input)
-      this.paintLevel(g.fill.input, Number(g.fill.input.defaultValue));
     this.g = this.touch = null;
     this.stopDrag(g);
     this.block = Date.now() + 300;
@@ -19655,12 +21827,9 @@ class Adaptive {
 
   stopDrag(g) {
     this.clearReveal(g);
-    g?.ghost?.remove();
-    if (g?.slide) g.slide.style.transform = "";
+    this.unmountSlides(g);
     if (g?.sheetEl) g.sheetEl.style.transform = "";
-    this.$("#app").classList.remove("adjusting");
-    this.$(".dragging")?.classList.remove("dragging");
-    if (g?.levelDrag) this.queue();
+    this.endLight(g, true);
   }
   // Measure recent travel in viewport widths. An intentional pullback must
   // remain visible to the release decision even after a long forward drag.
@@ -19684,28 +21853,133 @@ class Adaptive {
     return { pct: d * 100, speed: Math.max(-3, Math.min(3, v)) };
   }
 
+  /** Build both inert neighbors before a gesture. Keep them off-tree at rest
+   * so selectors, assistive technology and hit tests see just the current page.
+   * A two-page order needs distinct left and right copies of the same page. */
+  prepareSlides() {
+    const order = this.d.order;
+    if (order.length < 2 || matchMedia("(prefers-reduced-motion:reduce)").matches) {
+      this.neighbors = null;
+      return;
+    }
+    const index = order.indexOf(this.page);
+    this.neighbors = [-1, 1].map((side, i) => {
+      const key = order[(index + side + order.length) % order.length];
+      const markup = this.stage(key);
+      const old = this.neighbors?.[i];
+      if (old?.key === key && old.markup === markup) return old;
+      const container = document.createElement("div");
+      container.innerHTML = markup;
+      const el = container.firstElementChild;
+      el.inert = true;
+      el.setAttribute("aria-hidden", "true");
+      this.annotate(el);
+      el.style.transform = this.slidePosition(100 * side);
+      const slide = { side, key, el, markup, image: old?.key === key ? old.image : null };
+      this.warmPhoto(slide);
+      return slide;
+    });
+  }
+
+  // Decode only the two adjacent photo blobs. Their object URLs and lifecycle
+  // are owned by the active profile. CSS still supplies the visible background.
+  warmPhoto(slide) {
+    const url = this.urls[slide.key];
+    if (!url || slide.image?.src === url) return;
+    const image = (slide.image = new Image());
+    image.decoding = "async";
+    image.src = url;
+    image.decode?.().catch(() => {});
+  }
+
+  slidePosition(pct) {
+    return "translate3d(" + pct + "%,0,0)";
+  }
+
+  mountSlides(g) {
+    if (this.settling || !this.neighbors || g.sheet || g.pad || g.range) return;
+    const scene = this.$("#scene");
+    g.cards = this.neighbors;
+    for (const { el } of g.cards) scene.append(el);
+  }
+
+  unmountSlides(g) {
+    if (!g?.cards) return;
+    for (const { el, side } of g.cards) {
+      el.remove();
+      el.style.transform = this.slidePosition(100 * side);
+    }
+    g.cards = null;
+    if (g.slide) g.slide.style.transform = "";
+  }
+
+  // The next gesture can catch an in-flight transition. Start from its
+  // interpolated position instead of forcing the new center to zero first.
+  finishSettle() {
+    const prior = this.settling;
+    if (!prior) return 0;
+    this.settling = null;
+    const progress = prior.animations[0].effect.getComputedTiming().progress ?? 1;
+    prior.outgoing.remove();
+    for (const a of prior.animations) a.cancel();
+    return prior.from * (1 - progress);
+  }
+
+  settleSlides({ current, incoming, offset, duration }, direction) {
+    const scene = this.$("#scene");
+    const active = direction ? incoming : current;
+    const outgoing = direction ? current : incoming;
+    const from = direction * 100 + offset;
+    const edge = direction ? -direction : offset < 0 ? 1 : -1;
+    // Retain the incoming node at release. Move only the outgoing element.
+    outgoing.inert = true;
+    outgoing.setAttribute("aria-hidden", "true");
+    if (scene.firstElementChild !== active) scene.append(outgoing);
+    active.inert = false;
+    active.removeAttribute("aria-hidden");
+    const animations = [active, outgoing].map((el, i) => {
+      const end = i * edge * 100;
+      el.style.transform = i ? this.slidePosition(end) : "";
+      return el.animate(
+        [{ transform: this.slidePosition(from + end) }, { transform: this.slidePosition(end) }],
+        { duration, easing: direction ? "cubic-bezier(.22,.72,.29,1)" : "ease-out" },
+      );
+    });
+    if (direction) this.neighbors = null;
+    const flight = (this.settling = { from, outgoing, animations });
+    // Refill off-tree once the first settle frame has been submitted. A quick
+    // second gesture can then take over with both directions ready.
+    if (direction)
+      requestAnimationFrame(() => {
+        if (this.settling === flight) this.prepareSlides();
+      });
+    animations[0].onfinish = () => {
+      if (this.settling !== flight) return;
+      this.finishSettle();
+      if (this.needsPaint) this.queue();
+      if (direction && !this.neighbors && this.d) this.prepareSlides();
+    };
+  }
+
   previewSlide(g, dx, time) {
     const { pct } = this.sampleSlide(g, dx, time);
     if (this.d.order.length < 2 || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-    const dir = dx < 0 ? 1 : -1;
-    const scene = this.$("#scene");
     if (!g.slide) {
-      for (const s of [...scene.children]) if (s.inert) s.remove();
-      g.slide = scene.lastElementChild;
-      g.slide.getAnimations().forEach((a) => a.cancel());
+      g.startPct = this.finishSettle();
+      if (!this.neighbors) this.prepareSlides();
+      if (!g.cards) this.mountSlides(g);
+      g.slide = this.$("#scene").firstElementChild;
     }
-    if (g.edge !== dir) {
-      g.ghost?.remove();
-      const ids = this.d.order;
-      const next = ids[(ids.indexOf(g.page) + dir + ids.length) % ids.length];
-      scene.insertAdjacentHTML("afterbegin", this.stage(next));
-      g.ghost = scene.firstElementChild;
-      g.ghost.inert = true;
-      g.edge = dir;
-    }
-    g.slide.style.transform = "translate3d(" + pct + "%,0,0)";
-    g.ghost.style.transform = "translate3d(" + (dir * 100 + pct) + "%,0,0)";
+    const offset = this.offsetFor(g, pct);
+    g.slide.style.transform = this.slidePosition(offset);
+    for (const { el, side } of g.cards)
+      el.style.transform = this.slidePosition(offset + 100 * side);
   }
+
+  offsetFor(g, pct) {
+    return pct + g.startPct * (1 - Math.abs(pct) / 100);
+  }
+
   releaseSlide(g, dx, time) {
     if (!this.d || this.d.order.length < 2 || g.page !== this.page || this.stack.length)
       return this.stopDrag(g);
@@ -19714,25 +21988,21 @@ class Adaptive {
     const commit = (travel >= 0.3 && speed > -0.62) || (travel >= 0.085 && speed >= 0.78);
     const remain = commit ? 1 - travel : travel;
     const duration = Math.max(135, Math.min(269, 135 + 145 * remain - 41 * Math.max(0, speed)));
-    if (!commit && g.slide) {
-      for (const [el, end] of [
-        [g.slide, 0],
-        [g.ghost, 100 * g.edge],
-      ]) {
-        const a = el.animate(
-          [{ transform: el.style.transform }, { transform: "translateX(" + end + "%)" }],
-          { duration, easing: "ease-out" },
-        );
-        el.style.transform = "translateX(" + end + "%)";
-        if (el === g.ghost) a.onfinish = () => el.remove();
-      }
-    } else {
+    const dir = dx < 0 ? 1 : -1;
+    if (!g.slide) {
       this.stopDrag(g);
-      if (commit) {
-        if (g.slide) this.slideRelease = { pct, duration };
-        this.act(dx < 0 ? "step:1" : "step:-1");
-      }
+      if (commit) this.act("step:" + dir);
+      return;
     }
+    const offset = this.offsetFor(g, pct);
+    const edge = commit ? dir : offset < 0 ? 1 : -1;
+    const { key, el } = g.cards.find((c) => c.side === edge);
+    const other = g.cards.find((c) => c.side !== edge);
+    other.el.remove();
+    other.el.style.transform = this.slidePosition(100 * other.side);
+    const swipe = { current: g.slide, incoming: el, offset, duration };
+    if (commit) this.go(key, dir, swipe);
+    else this.settleSlides(swipe, 0);
   }
 }
 
@@ -19781,7 +22051,7 @@ class Studio {
         v.kind,
         v.name,
         v.hidden
-          ? "Hidden, disabled, grouped or excluded"
+          ? "Hidden, disabled or excluded"
           : !v.area
             ? "Assign an area"
             : v.control === false
@@ -19791,6 +22061,11 @@ class Studio {
     for (const [id, name] of Object.entries(d.running || {}))
       add(id, d.runningAreas?.[id], "running", name);
     add(d.weather, "", "weather");
+    // Alternatives in the offline preview come from its simulated inventory.
+    for (const [id, area] of Object.entries(d.weatherChoices || {})) {
+      add(id, "", "weather");
+      entities[id].weatherArea = area;
+    }
     for (const app of d.pages.apps?.items || [])
       (groups[app.group || "Residence"] ??= []).push(structuredClone(app));
     for (const floor of d.pages.apps?.climate || [])
@@ -19837,8 +22112,9 @@ class Studio {
       // The authorized card snapshot describes audio as an endpoint, not
       // a writable hardware command. Mirror it only in the practice draft.
       const av = p.av ? structuredClone(p.av) : undefined;
-      if (av?.audio?.entity && !av.soundbar)
+      if (av?.audio?.entity && !av.audio.fallback && !av.soundbar)
         av.soundbar = av.audio.ir ? { remote: av.audio.entity } : { player: av.audio.entity };
+      if (av) delete av.audio;
       add(av?.soundbar?.player, p.area, "media_player", "Audio");
       scenes[id] = {
         title: p.title,
@@ -19857,8 +22133,8 @@ class Studio {
       common: {
         catalog: structuredClone(d.catalog),
         weather: d.weather,
+        weather_location: d.weatherLocation || "",
         navigation: { home: d.home, swipe_order: d.order, resume_minutes: d.resumeMinutes },
-        feedback: { haptics: d.haptics },
       },
       scenes,
       apps: { groups },
@@ -19878,8 +22154,8 @@ class Studio {
       order: nav.swipe_order.filter((k) => Object.hasOwn(raw.scenes, k)),
       home: nav.home,
       weather: raw.common.weather || "",
+      weatherLocation: raw.common.weather_location || "",
       resume: nav.resume_minutes ?? 30,
-      haptics: !!raw.common.feedback?.haptics,
       catalog: raw.common.catalog || {},
       appAccess: {},
       pictures: {},
@@ -19936,7 +22212,7 @@ class Studio {
     function bind(obj, field, mode, fn) {
       return ' data-bind="' + (s.bindings.push({ obj, field, mode, fn }) - 1) + '"';
     }
-    const input = (title, obj, key, type = "text", hint = "") =>
+    const input = (title, obj, key, type = "text", hint = "", maxLength = 0) =>
       "<label>" +
       esc(title) +
       '<input type="' +
@@ -19946,6 +22222,7 @@ class Studio {
       '" placeholder="' +
       esc(hint) +
       '"' +
+      (maxLength ? ' maxlength="' + maxLength + '"' : "") +
       bind(obj, key, type) +
       "></label>";
     const pick = (title, obj, key, opts, empty = true) => {
@@ -20006,6 +22283,13 @@ class Studio {
     const s = this.studio,
       b = s?.bindings?.[x.dataset.bind];
     if (!b || !this.d?.admin || s.busy || this.stack.at(-1)?.[0] !== "studio") return;
+    if (b.obj === s && b.field === "weather" && s.weather !== x.value) {
+      // An override belongs to its source. Never silently move it to another.
+      s.weather = x.value;
+      s.weatherLocation = "";
+      s.review = null;
+      return this.draw(true);
+    }
     if (b.fn) b.fn(x.checked);
     else if (b.mode === "number" && x.value === "") delete b.obj[b.field];
     else b.obj[b.field] = b.mode === "number" ? Number(x.value) : x.value;
@@ -20063,7 +22347,7 @@ class Studio {
       ) +
       '<details data-run="check-guidance"><summary>How devices qualify</summary>' +
       help(
-        "In Home Assistant, open Settings → Devices & services → Entities. Check the area, visibility, permissions and connection. Hidden, disabled, grouped and excluded controls stay out of the inventory.",
+        "In Home Assistant, open Settings → Devices & services → Entities. Check the area, visibility, permissions and connection. A light group appears once in place of its members. Hidden, disabled and excluded controls stay out of the inventory.",
       ) +
       help(
         "Lights and fans qualify automatically. Apply the " +
@@ -20303,8 +22587,34 @@ class Studio {
       ? help("Offline practice · Changes stay in this preview.")
       : "";
     if (s.notice) html += '<p role="status">' + esc(s.notice) + "</p>";
+    const automatic = s.entities[s.weather]?.weatherArea || "Home forecast";
+    const weatherFields = () =>
+      pick("Weather source", s, "weather", choices("weather"), !s.weatherOnly) +
+      (s.weather
+        ? input("Location label", s, "weatherLocation", "text", automatic, 80) +
+          help("The label changes only what you see. Changing the source resets the label.") +
+          btn("autoWeather", "Use automatic location · " + automatic)
+        : "");
+    const location = s.weatherLocation?.trim() || "Automatic · " + automatic;
     let title = "Home Studio";
-    if (!s.step) {
+    if (s.weatherOnly) {
+      if (s.step === 7) {
+        title = "Review weather";
+        html +=
+          section("Weather source") +
+          help(s.entities[s.weather]?.name || "Current source") +
+          section("Location label") +
+          help(location) +
+          (this.options?.preview
+            ? ""
+            : help("This changes Weather for everyone. A verified restore point is saved first.")) +
+          btn("save", this.options?.preview ? "Apply in preview" : "Save weather settings", true) +
+          btn("home", "Keep editing");
+      } else {
+        title = "Weather settings";
+        html += weatherFields() + btn("review", "Review changes", true);
+      }
+    } else if (!s.step) {
       html +=
         section("Scene order") +
         help(
@@ -20342,8 +22652,7 @@ class Studio {
           section("Home settings") +
           pick("Home scene", s, "home", names, false) +
           input("Resume after minutes · 0 returns home, −1 always resumes", s, "resume", "number") +
-          pick("Weather", s, "weather", choices("weather")) +
-          tick("Haptic feedback", s.haptics, (x) => (s.haptics = x)) +
+          weatherFields() +
           section("Administrator-only apps");
         for (const [group, items] of Object.entries(s.apps?.groups || {})) {
           if (group === "Management") continue;
@@ -20410,10 +22719,10 @@ class Studio {
           [
             "Resume · " +
               (s.resume === -1 ? "Always" : s.resume === 0 ? "Home" : s.resume + " min"),
-            "Haptics · " + (s.haptics ? "On" : "Off"),
             "Weather · " + (s.weather ? s.entities[s.weather]?.name || "Configured" : "None"),
           ].join("  /  "),
         ) +
+        (s.weather ? help("Weather location · " + location) : "") +
         join(Object.entries(s.appAccess), ([key, on]) => {
           const group = key.slice(0, key.lastIndexOf("/")),
             index = key.slice(key.lastIndexOf("/") + 1);
@@ -20613,8 +22922,13 @@ class Studio {
               { apple: "Apple TV", google: "Google TV" },
               false,
             ) + tick("Allow waking players", a.wakePlayers, (on) => (a.wakePlayers = on));
-          if (!a.soundbar?.remote)
-            html += pick("Audio player", e, "audio", choices("media_player"));
+          if (!a.soundbar?.remote) {
+            const audio = choices("media_player");
+            for (const id of [a.tv, a.apple, a.google, a.cast]) delete audio[id];
+            html +=
+              pick("Audio player", e, "audio", { "": "TV when supported", ...audio }, false) +
+              help("Use the mapped TV or choose a separate soundbar or receiver.");
+          } else html += help("Audio uses the infrared remote configured in this scene.");
           html += section("Automatic TV inputs");
           for (const src of ["apple", "google", "live"])
             html += input(
@@ -20748,9 +23062,12 @@ class Studio {
     if (!this.d?.admin || this.studio?.busy) return;
     const epoch = this.epoch;
     const origin = this.stack.at(-1);
-    if (["open", "scene", "fixLighting", "fixAudio"].includes(action)) {
+    if (["open", "scene", "fixLighting", "fixAudio", "weather"].includes(action)) {
+      const weatherOnly = action === "weather";
+      if (weatherOnly && (origin?.[0] !== "weather" || !this.d.discovery)) return;
       if (
         action !== "open" &&
+        !weatherOnly &&
         (origin?.[0] !== "setup" || !this.d.discovery || !this.d.pages[key]?.area)
       )
         return;
@@ -20759,7 +23076,8 @@ class Studio {
         !this.configurationRepairs(key).some(([kind]) => kind === action)
       )
         return;
-      let draft = this.studio;
+      // Never publish unrelated Home Studio drafts via the location shortcut.
+      let draft = weatherOnly ? null : this.studio;
       if (!draft) {
         const raw = this.options?.preview ? this.practiceHome() : await this.studioRequest("");
         if (epoch !== this.epoch || !this.d?.admin || this.stack.at(-1) !== origin) return;
@@ -20767,7 +23085,10 @@ class Studio {
       }
       draft.error = draft.notice = "";
       draft.review = draft.payload = null;
-      if (action === "open") draft.step = 0;
+      if (weatherOnly) {
+        draft.weatherOnly = true;
+        draft.previous = this.studio;
+      } else if (action === "open") draft.step = 0;
       else {
         this.studioEdit(draft, key);
         if (action === "fixLighting") draft.step = 3;
@@ -20790,25 +23111,20 @@ class Studio {
         order,
         home,
         weather,
-        haptics,
         appAccess,
         resume,
         pictures,
         catalog,
       } = s;
-      s.payload = structuredClone({
-        scenes,
+      const base = {
         revision,
         digest,
-        order,
-        home,
         weather,
-        haptics,
-        appAccess,
-        resume,
-        pictures,
-        catalog,
-      });
+        weather_location: weather ? s.weatherLocation.trim() : "",
+      };
+      s.payload = s.weatherOnly
+        ? { ...base, weather_only: true }
+        : structuredClone({ ...base, scenes, order, home, appAccess, resume, pictures, catalog });
       s.busy = true;
       const review = this.options?.preview
         ? { changes: order }
@@ -20825,6 +23141,9 @@ class Studio {
     };
     try {
       switch (action) {
+        case "autoWeather":
+          s.weatherLocation = "";
+          return this.draw(true);
         case "home":
           s.step = 0;
           break;
@@ -20941,16 +23260,37 @@ class Studio {
           break;
         case "save":
           if (!s.review || s.step !== 7 || !s.payload || !this.d?.admin) return;
-          if (this.options?.preview) {
-            s.step = 0;
-            s.notice = "Practice complete · no profile written";
-            break;
-          }
           s.busy = true;
+          if (this.options?.preview) {
+            const { weather, weather_location } = s.payload;
+            if (weather !== this.d.weather || weather_location !== (this.d.weatherLocation || "")) {
+              this.h.practiceWeather?.(weather, weather_location);
+              await this.sync();
+            }
+            if (!s.weatherOnly) {
+              s.step = 0;
+              s.notice = "Practice complete · no profile written";
+              break;
+            }
+            if (this.studio !== s || this.stack.at(-1) !== origin) return;
+            this.studio = s.previous;
+            this.stack.pop();
+            await this.open(["weather"]);
+            this.say("Weather updated in this preview");
+            return;
+          }
           await this.studioRequest("-apply", s.payload, s.review.token);
-          if (this.studio === s) {
+          if (this.studio === s && this.stack.at(-1) === origin) {
             this.hide();
-            await this.sync();
+            const synced = await this.sync();
+            if (
+              synced &&
+              s.weatherOnly &&
+              this.d?.weather &&
+              !this.stack.length &&
+              this.epoch === epoch
+            )
+              await this.open(["weather"]);
             this.say("Profile saved · backup verified");
           }
           return;

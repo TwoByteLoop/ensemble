@@ -53,18 +53,252 @@ def db(rows):
 
 
 class Core(unittest.TestCase):
-    def query(self, rows):
+    def query(self, rows, groups=None, direct=()):
         with (
             patch(
                 "homeassistant.components.recorder.history.get_significant_states",
-                db(rows),
-            ),
+                side_effect=db(rows),
+            ) as read,
             patch(
                 "homeassistant.components.recorder.get_instance",
                 return_value=NS(keep_days=10),
             ),
         ):
-            return activity.collect(NS(), {"target": list(rows)}, CUTOFF, NOW)
+            result = activity.collect(
+                NS(), groups or {"target": list(rows)}, CUTOFF, NOW, direct
+            )
+            self.queries = [call.args[3] for call in read.call_args_list]
+            return result
+
+    def test_occupancy_retained_clear_and_member_order(self):
+        room = "@occupancy/x"
+        result = self.query(
+            {
+                "a": [sample(250, "off"), sample(80, "on"), sample(58, "off")],
+                "b": [sample(250, "off"), sample(65, "on"), sample(60, "off")],
+                "single": [sample(250, "on"), sample(72, "off")],
+            },
+            {room: ["b", "a"], "single": ["single"]},
+            ["single"],
+        )
+        self.assertEqual(result["rows"], [])
+        self.assertEqual(
+            result["latest"][room]["time"], sample(58, "off").last_updated.isoformat()
+        )
+        self.assertEqual(
+            result["latest"]["single"]["time"],
+            sample(72, "off").last_updated.isoformat(),
+        )
+        self.assertEqual(
+            result["contributors"][room],
+            [
+                {"state": "off", "time": sample(age, "off").last_updated.isoformat()}
+                for age in (60, 58)
+            ],
+        )
+        self.assertEqual(self.queries, [["a", "b", "single"]] * 2)
+
+    def test_occupancy_coalesces_only_unresolved_members(self):
+        room = "@occupancy/y"
+        result = self.query(
+            {
+                "a": [sample(250, "off"), sample(2, "on")],
+                "b": [sample(250, "on"), sample(98, "off")],
+                "c": [sample(250, "on"), sample(48, "off")],
+            },
+            {room: ["a", "b", "c"]},
+        )
+        self.assertEqual(self.queries, [["a", "b", "c"], ["b", "c"]])
+        self.assertEqual(result["rows"], [result["latest"][room]])
+        self.assertEqual(result["latest"][room]["state"], "on")
+        self.assertEqual(
+            [m["time"] for m in result["contributors"][room]],
+            [sample(age, "").last_updated.isoformat() for age in (2, 98, 48)],
+        )
+
+    def test_occupancy_no_seed_or_gap_times(self):
+        room = "@occupancy/x"
+        for gap in (
+            sample(49, "unavailable"),
+            sample(49, "off", restored=True),
+            sample(49, "unknown"),
+        ):
+            result = self.query(
+                {
+                    "a": [sample(250, "off")],
+                    "b": [sample(250, "on"), sample(52, "off"), gap, sample(46, "off")],
+                },
+                {room: ["a", "b"]},
+            )
+            self.assertEqual(result["latest"], {})
+            self.assertEqual(result["rows"], [])
+            self.assertEqual(result["contributors"], {room: [None, None]})
+
+    def test_occupancy_retention_boundary_has_no_transition(self):
+        room = "@occupancy/x"
+        for state in ("on", "off"):
+            result = self.query(
+                {"a": [sample(240, state)], "b": [sample(250, state)]},
+                {room: ["a"], "b": ["b"]},
+                ["b"],
+            )
+            self.assertEqual(result["rows"], [])
+            self.assertEqual(result["latest"], {})
+            self.assertEqual(result["contributors"], {room: [None]})
+
+    def test_occupancy_older_read_failure_keeps_recent_feed(self):
+        room = "@occupancy/x"
+        states = {"a": [sample(48, "off"), sample(2, "on")], "b": [sample(48, "off")]}
+        with (
+            patch(
+                "homeassistant.components.recorder.history.get_significant_states",
+                side_effect=[states, RuntimeError("history unavailable")],
+            ),
+            patch(
+                "homeassistant.components.recorder.get_instance",
+                return_value=NS(keep_days=10),
+            ),
+            self.assertLogs(activity.__name__, "ERROR"),
+        ):
+            result = activity.collect(NS(), {room: ["a", "b"]}, CUTOFF, NOW)
+        self.assertTrue(result["partial"])
+        self.assertEqual(result["rows"], [result["latest"][room]])
+        self.assertIsNone(result["contributors"][room][1])
+
+    def test_occupancy_history_scope_matches_direct_snapshot(self):
+        src = {
+            "groups": {"occupancy": ["private", "visible"]},
+            "types": {"occupancy": "occupancy"},
+            "max_age_hours": 48,
+            "labels": {},
+            "occupancy_sources": {},
+        }
+        rt = NS(config={"security": src}, occupancy=NS(groups={}), contacts={})
+        access = NS(
+            pages=["security"], area=lambda _: True, read=lambda e: e == "visible"
+        )
+        sec = {}
+        websocket.add_security(src, sec, {}, access, rt)
+        with patch.object(activity, "Access", return_value=access):
+            groups = activity.sources(rt, None)
+            self.assertEqual(list(groups), sec["groups"]["occupancy"])
+            self.assertEqual(groups, {"visible": ["visible"]})
+            self.query(
+                {"visible": [sample(240, "on"), sample(70, "off")]},
+                groups,
+                src["groups"]["occupancy"],
+            )
+            self.assertEqual(self.queries, [["visible"], ["visible"]])
+            access.pages = []
+            self.assertEqual(activity.sources(rt, None), {})
+
+    def test_occupancy_restart_continuity_requires_an_active_bridge(self):
+        room = "@occupancy/x"
+        for a, b, b_age, expected in [
+            ("on", "off", 1, True),
+            ("off", "on", 1, False),
+            ("off", "on", 1.5, False),
+            ("off", "on", 0.5, False),
+        ]:
+            result = activity.timeline(
+                {room: ["a", "b"]},
+                {
+                    "a": [sample(48, "off"), sample(28, "on"), sample(1, a)],
+                    "b": [sample(48, "off"), sample(b_age, b)],
+                },
+                CUTOFF,
+                restarts=[NOW - timedelta(hours=2)],
+            )
+            self.assertEqual(room in result["latest"], expected)
+            self.assertEqual(bool(result["contributors"][room][0]), expected)
+            self.assertIsNone(result["contributors"][room][1])
+            self.assertEqual(len(result["rows"]), 1)
+
+    def test_occupancy_reject_partial_group_history(self):
+        rt = NS(
+            config={"security": {"groups": {}}},
+            occupancy=NS(groups={"x": {"sensors": ["a", "b"]}}),
+        )
+        access = NS(pages=["security"], area=lambda _: True, read=lambda e: e == "a")
+        with patch.object(activity, "Access", return_value=access):
+            self.assertEqual(activity.sources(rt, None), {})
+            access.read = lambda _: True
+            self.assertEqual(activity.sources(rt, None), {"@occupancy/x": ["a", "b"]})
+            access.area = lambda _: False
+            self.assertEqual(activity.sources(rt, None), {})
+
+    def test_occupancy_stale_recorder_cannot_restore_a_live_gap(self):
+        room = "@occupancy/x"
+        config = {"security": {"occupancy_sources": {"x": {"sensors": ["a"]}}}}
+        states = {"a": sample(1, "on")}
+        rooms = occupancy.Rooms(NS(states=states), config)
+        rt = NS(config=config, occupancy=rooms, contacts={}, changed=lambda: None)
+        rooms.update(rt, "a", sample(0, "unavailable"))
+        rooms.update(rt, "a", sample(0, "on"))
+        result = self.query({"a": [sample(250, "off"), sample(1, "on")]}, {room: ["a"]})
+        activity.match_live(rt, result)
+        self.assertEqual(result["contributors"][room], [None])
+        self.assertNotIn(room, result["latest"])
+        self.assertEqual(len(result["rows"]), 1)
+
+    def test_occupancy_keep_verified_clear_after_feed_expiry(self):
+        room = "@occupancy/x"
+        stamp = (datetime.now(UTC) - timedelta(hours=84)).isoformat()
+        rt = NS(
+            contacts={
+                k: {"state": "off", "time": stamp}
+                for k in [room, "a", "door", "removed"]
+            },
+            favorites={},
+            occupancy=NS(groups={"x": {}}),
+        )
+        config = {
+            "security": {"max_age_hours": 48, "groups": {"occupancy": ["a"]}},
+            "schema_version": 3,
+        }
+        Runtime.prune(rt, config, {"a", "door"})
+        self.assertEqual(set(rt.contacts), {room, "a"})
+
+    def test_occupancy_direct_gap_suppresses_lagging_recorder(self):
+        config = {
+            "schema_version": 3,
+            "security": {"groups": {"occupancy": ["a"]}, "occupancy_sources": {}},
+        }
+        hass = NS(states={"a": sample(1, "off")})
+        rt = NS(
+            closed=False,
+            signals={},
+            av_keys={},
+            config=config,
+            occupancy=occupancy.Rooms(hass, config),
+            hass=hass,
+            contact_keys={"a"},
+            contacts={},
+            changed=lambda: None,
+        )
+
+        def change(value):
+            state = sample(0, value)
+            state.last_changed = NOW
+            old, hass.states["a"] = hass.states["a"], state
+            Runtime.handle(
+                rt, NS(data={"entity_id": "a", "old_state": old, "new_state": state})
+            )
+
+        change("unavailable")
+        change("off")
+        result = self.query(
+            {"a": [sample(250, "on"), sample(2, "off")]}, {"a": ["a"]}, ["a"]
+        )
+        activity.match_live(rt, result)
+        self.assertEqual(result["latest"], {})
+        for visible in (["a"], []):
+            sec = {"groups": {"occupancy": visible}}
+            rt.occupancy.add_to_snapshot({"pages": {"security": sec}}, None, {})
+            self.assertEqual(sec.get("uncertain", {}), {"a": True} if visible else {})
+        change("on")
+        self.assertNotIn("a", rt.occupancy.uncertain)
+        self.assertEqual(rt.contacts["a"]["time"], NOW.isoformat())
 
     def test_H1_retained_start_outside_feed(self):
         result = self.query(

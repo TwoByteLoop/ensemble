@@ -35,22 +35,29 @@ def exercise(browser):
         client.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
         tab.wait_for_timeout(365)
 
-    # Release one request, even if the browser receives unrelated state updates.
+    # Log one completed adjustment even when several live samples are sent.
     js("ui.go(d.home)")
+    start = js("ui.groupFill(d.home).level")
     drag("#scene .demo-fill", "y", 0.25, 0.61)
     assert js(
-        "historyRows.length===1 && Math.abs(ui.groupFill(d.home).level-39)<4 && !ui.stack.length"
+        "start=>historyRows.length===1 && ui.groupFill(d.home).level<start && !ui.stack.length",
+        start,
     ), js("historyRows")
     js("ui.act('light:'+d.home+':off')")
     js("ui.paint()")
     drag("#scene .demo-fill", "y", 0.85, 0.15)
-    assert js("!ui.groupFill(d.home).on && historyRows.length===2")
+    assert js("""()=>ui.groupFill(d.home).on && historyRows.length===3 &&
+        Object.entries(d.pages[d.home].lighting).every(([id,l])=>
+         !!ui.level(id)===!!(l.dim&&(l.starter==='native'||l.starter>0)))""")
     js("ui.act('lights:'+d.home)")
-    assert not js("ui.$('.ribbon input')!==null")
+    assert js("!!ui.$('.ribbon input')")
     js("ui.act('light:'+d.home+':default')")
     js("ui.paint()")
-    drag("#sheet .ribbon", "x", 0.13, 0.57)
-    assert js("Math.abs(ui.groupFill(d.home).level-57)<4 && historyRows.length===4")
+    start = js("ui.groupFill(d.home).level")
+    drag("#sheet .ribbon", "x", 0.8, 0.6)
+    assert js(
+        "start=>ui.groupFill(d.home).level<start && historyRows.length===5", start
+    )
     assert js(
         """!d.pages[d.home].fan || !ui.$('#sheet input[data-range="device:'+d.pages[d.home].fan+'"]')"""
     )
@@ -69,7 +76,7 @@ def exercise(browser):
         return held && !ui.adjustments.size;
     }""")
     print(
-        "PASS vertical scene dim, inactive group, horizontal group drag after recall, delayed feedback"
+        "PASS vertical scene dim, off to defaults, horizontal group drag after recall, delayed feedback"
     )
 
     js("ui.go('security')")
@@ -101,7 +108,10 @@ def exercise(browser):
     js("ui.go('apps')")
     js("ui.act('atmosphere')")
     y = tab.locator(".atmo-tabs").first.bounding_box()["y"]
-    js("ui.$('.body').scrollTop=122")
+    offset = js(
+        """()=>{const body=ui.$('.body');body.scrollTop=122;return body.scrollTop}"""
+    )
+    assert offset > 0
     js("ui.act('atmosphere:air')")
     assert abs(tab.locator(".atmo-tabs").first.bounding_box()["y"] - y) < 1
     assert js("""()=>{const air=ui.d.pages.apps.air.Kitchen;item(air['CO₂'],'0');
@@ -110,7 +120,7 @@ def exercise(browser):
           &&!ui.$('.metric-list').textContent.includes('AQI')}""")
     shot("missing-values")
     js("ui.act('atmosphere:climate')")
-    assert js("ui.$('.body').scrollTop===122")
+    assert js("ui.$('.body').scrollTop") == offset
     js("ui.act('climateRoom:kitchen:humidity')")
     assert js("ui.stack.at(-1).data[0].length===72")
     js("ui.act('period:24')")
@@ -119,7 +129,7 @@ def exercise(browser):
     assert js("!!ui.$('.cursor circle') && ui.stack.length===2")
     shot("inspection")
     js("ui.act('back')")
-    assert js("ui.$('.body').scrollTop===122")
+    assert js("ui.$('.body').scrollTop") == offset
     assert js("""()=>{const p=ui.d.pages.apps.atmosphere;
         p.chart_ranges={climate:'30d'};return ui.rangeHours([],'climate')===720 &&
         ui.rangeHours([],'comparison')===168 && ui.rangeHours([],'air_quality')===24}""")
@@ -148,12 +158,12 @@ def exercise(browser):
     js("ui.act('back')")
     assert js("!!ui.$('.pad')")
     assert js("""()=>{let haptic=0; ui.addEventListener('haptic',()=>haptic++);
-      ui.options.preview=false;ui.hapticChoice='default';ui.feedback('','up');
+      ui.options.preview=false;ui.d.haptics=true;ui.feedback('','up');
       if(!ui.$('.pad .pulse')||haptic)return false;
-      ui.hapticChoice='on';ui.feedback('','ok');ui.options.preview=true;return haptic===1}""")
+      ui.feedback('','ok');ui.options.preview=true;return haptic===0}""")
     assert not errors, errors
     print(
-        "PASS user scope, return timeout, always resume, Now Playing, back, visual and optional haptic signals"
+        "PASS user scope, return timeout, always resume, Now Playing, back, visual feedback only"
     )
     tab.close()
 

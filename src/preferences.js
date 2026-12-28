@@ -1,4 +1,4 @@
-/** Store only page IDs, a departure timestamp and the local feedback choice.
+/** Store only page IDs and a departure timestamp.
  * Scope to HA user, dashboard and browser. A blocked storage API is harmless.
  */
 class Preferences {
@@ -48,8 +48,6 @@ class Preferences {
       (k) => d.order.includes(k) && d.pages[k]?.area,
     );
     if (fresh) this.leftAt = 0;
-    const choice = this.preference("haptic");
-    this.hapticChoice = ["on", "off"].includes(choice) ? choice : "default";
   }
 
   watchVisibility() {
@@ -91,29 +89,7 @@ class Preferences {
     clearInterval(this.relativeTimer);
   }
 
-  preferencesView() {
-    return (
-      section("Remote preferences") +
-      '<label class="line preference">Haptic feedback<select aria-label="Haptic feedback" id="hapticChoice">' +
-      join(
-        ["default", "on", "off"],
-        (v) =>
-          '<option value="' +
-          v +
-          '" ' +
-          (this.hapticChoice === v ? "selected" : "") +
-          ">" +
-          cap(v) +
-          (v === "default" ? (this.d.haptics ? " (On)" : " (Off)") : "") +
-          "</option>",
-      ) +
-      "</select></label>"
-    );
-  }
-
-  /** Acknowledge a local gesture, independently of eventual device success.
-   * Delegate haptics to HA so platform vibration preferences take priority.
-   */
+  /** A local pulse acknowledges a gesture before a device responds. */
   feedback(key, command, twice = false) {
     const arrow = ["up", "left", "ok", "right", "down"].indexOf(command);
     const button =
@@ -128,16 +104,5 @@ class Preferences {
       clearTimeout(button.flash);
       button.flash = setTimeout(() => button.classList.remove("pulse", "twice"), twice ? 300 : 150);
     }
-    const enabled =
-      this.hapticChoice === "on" || (this.hapticChoice === "default" && this.d.haptics);
-    if (!enabled || this.options?.preview) return;
-    // The first tap has already produced a pulse. A double Home adds only one.
-    this.dispatchEvent(
-      new CustomEvent("haptic", {
-        detail: (arrow >= 0 && command !== "ok") || command === "channel" ? "selection" : "light",
-        bubbles: true,
-        composed: true,
-      }),
-    );
   }
 }

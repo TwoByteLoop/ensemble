@@ -23,9 +23,14 @@ class Rooms:
     def __init__(self, hass, config) -> None:
         """Build the reverse sensor index and initialize readings from HA."""
         self.groups = config["security"]["occupancy_sources"]
+        self.direct = frozenset(
+            config["security"].get("groups", {}).get("occupancy", [])
+        )
         self.owner = {e: area for area, g in self.groups.items() for e in g["sensors"]}
         self.values = {e: reading(hass.states.get(e)) for e in self.owner}
         self.confirmed = {}
+        self.uncertain = set()
+        self.uncertain_rooms = set()
 
     def inherit(self, previous) -> None:
         """Only carry evidence for unchanged observations in the same area."""
@@ -34,6 +39,15 @@ class Rooms:
             for eid, when in previous.confirmed.items()
             if self.owner.get(eid) == previous.owner[eid]
             and self.values.get(eid) == previous.values[eid]
+        }
+
+        self.uncertain = previous.uncertain.intersection(
+            self.direct | self.owner.keys()
+        )
+        self.uncertain_rooms = {
+            area
+            for area in previous.uncertain_rooms
+            if self.groups.get(area) == previous.groups[area]
         }
 
     def state(self, area) -> str:
@@ -48,8 +62,10 @@ class Rooms:
         fresh = self.values[eid] = reading(state)
         if {old, fresh} == {"on", "off"}:
             self.confirmed[eid] = state.last_changed.isoformat()
-        elif fresh == "unknown":
+            self.uncertain.discard(eid)
+        elif fresh == "unknown" and old != fresh:
             self.confirmed.pop(eid, None)
+            self.uncertain.add(eid)
         after = self.state(area)
         if before == after:
             # Refresh the device list on a handoff without touching the room clock.
@@ -57,6 +73,7 @@ class Rooms:
                 rt.changed()
             return
         if {before, after} == {"on", "off"} and state:
+            self.uncertain_rooms.discard(area)
             rt.contacts["@occupancy/" + area] = {
                 "state": after,
                 "time": state.last_changed.isoformat(),
@@ -64,6 +81,10 @@ class Rooms:
             if rt.config.get("schema_version") != 3:
                 rt.store.async_delay_save(lambda: dict(rt.contacts), 3)
         else:
+            if after == "unknown":
+                # Recorder may still be behind even if the sensor is back
+                # before this client has seen its unavailable state.
+                self.uncertain_rooms.add(area)
             if last := rt.contacts.get("@occupancy/" + area):
                 last["uncertain"] = True
         rt.changed()
@@ -73,6 +94,10 @@ class Rooms:
         pages = data["pages"]
         security = pages.get("security")
         data["occupancy"] = {}
+        if security:
+            for eid in security["groups"].get("occupancy", []):
+                if eid in self.uncertain:
+                    security.setdefault("uncertain", {})[eid] = True
         for area, group in self.groups.items():
             if not access.area(area) or not all(
                 access.read(e) for e in group["sensors"]
@@ -88,6 +113,8 @@ class Rooms:
             if security:
                 security["groups"].setdefault("occupancy", []).append(key)
                 security["labels"][key] = group["name"]
+                if area in self.uncertain_rooms:
+                    security.setdefault("uncertain", {})[key] = True
                 security.setdefault("contributors", {})[key] = [
                     {
                         "name": s.name if s.name != sensor else "Occupancy sensor",
@@ -95,6 +122,7 @@ class Rooms:
                         if s.state == "unavailable"
                         else reading(s),
                         "time": self.confirmed.get(sensor),
+                        "uncertain": sensor in self.uncertain,
                     }
                     if (s := access.hass.states.get(sensor))
                     else {"name": "Occupancy sensor", "state": "unknown"}

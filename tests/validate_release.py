@@ -130,7 +130,8 @@ def check_preview():
             "Unexpected picture.",
         )
     require(
-        not data["artwork"] and not data["playerPaths"], "Unexpected private artwork."
+        not data["artwork"] and not data["playerPaths"] and not data.get("playbackArt"),
+        "Unexpected private artwork.",
     )
     require(
         all(

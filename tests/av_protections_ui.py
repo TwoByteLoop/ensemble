@@ -97,7 +97,8 @@ with sync_playwright() as playwright:
           bar.attributes.supported_features=0;
           check('AV4 · unsupported paths hidden',!ui.volume(key));
           bar.state='unavailable';
-          check('AV4 · outage includes recovery',/Devices/.test(ui.volume(key)));
+          const recovery=av.audio.fallback?'Devices':av.audio.ir?'the IR remote':'the player';
+          check('AV4 · outage includes recovery',ui.volume(key).includes('Check '+recovery));
         }
         ui.service=async()=>{throw Error('No feedback')};
         await source('apple');await act('off');

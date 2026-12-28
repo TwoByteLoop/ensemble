@@ -81,11 +81,11 @@ async def check_area_scenes(hass, entry, path):
             rooms.async_update(a.id, floor_id=floor)
             areas[name] = a.id
 
-    def add(eid, a, attrs, device=None):
+    def add(eid, a, attrs, device=None, platform="lab"):
         domain, obj = eid.split(".")
         e = entities.async_get_or_create(
             domain,
-            "lab",
+            platform,
             obj,
             suggested_object_id=obj,
             original_name="Occupancy"
@@ -124,6 +124,20 @@ async def check_area_scenes(hass, entry, path):
         ["Light", "Desk Light 1", "Closet Light"],
         ["Theater Lights 1", "Theater Lights 2", "Game Room Lights", "Wet Bar Lights"],
     ]
+    # One ordinary visible member and one automatically hidden by HA. Only
+    # the controlling light group should appear in the household inventory.
+    members = [
+        add(
+            "light.demo_member_" + n,
+            "Master Bedroom",
+            {"supported_color_modes": ["brightness"]},
+        )
+        for n in ("left", "right")
+    ]
+    entities.async_update_entity(
+        members[1], hidden_by=er.RegistryEntryHider.INTEGRATION
+    )
+    helper = list(scenes[_bed]["lighting"])[4]
     for index, (name, scene) in enumerate(scenes.items()):
         for n, eid in enumerate(scene["lighting"]):
             area = scene["_areas"][int(name == home and n >= 4)]
@@ -135,7 +149,9 @@ async def check_area_scenes(hass, entry, path):
                     "friendly_name": names[index][n]
                     if n < len(names[index])
                     else scene["lighting"][eid]["name"],
+                    **({"entity_id": members} if eid == helper else {}),
                 },
+                platform="group" if eid == helper else "lab",
             )
         if fan := scene.get("fan"):
             add(fan, scene["_areas"][0], {"friendly_name": "Ceiling Fan"})
@@ -179,7 +195,24 @@ async def check_area_scenes(hass, entry, path):
     assert snap()["pages"][lounge]["floor"] == "Basement"
     assert all(k not in rt.devices for k in (unassigned, hidden, excluded))
     assert snap()["unassigned"][lounge] == [extra]
+    # Non-zoned scenes also offer extra lights to an administrator. Moving
+    # one into the area must never expand the configured scene command.
+    assert not snap()["pages"][home]["custom_zones"]
+    entities.async_update_entity(extra, area_id=areas["Living Room"])
+    refresh()
+    moved = snap()
+    assert (
+        extra in moved["unassigned"][home]
+        and extra not in moved["pages"][home]["lighting"]
+    )
+    assert extra not in moved["unassigned"][lounge]
     assert "unassigned" not in snap(viewer)
+    entities.async_update_entity(extra, area_id=areas["Basement"])
+    refresh()
+    assert extra not in snap()["unassigned"][home]
+    print(
+        "PASS Backstage membership in zoned and non-zoned scenes, no implicit assignment"
+    )
     assert len(snap()["pages"][home]["areas"]) == 2
     assert snap()["pages"][home]["readings"]["temperature"].startswith("sensor.")
     assert readings()["temperature"] == temp and readings()["humidity"] == rh
@@ -188,6 +221,10 @@ async def check_area_scenes(hass, entry, path):
     print(
         "PASS area membership, visibility, hidden/group/refused controls, AIR-1 and discovery"
     )
+    assert helper in rt.devices and not set(members).intersection(rt.devices)
+    assert not set(members).intersection(snap()["watch"])
+    assert snap()["devices"][helper]["control"] and snap()["pages"][_bed]["complete"]
+    print("PASS light helper counts once, member controls omitted")
     second = add(
         "sensor.candidate",
         "Basement",
@@ -386,6 +423,22 @@ async def check_area_scenes(hass, entry, path):
     await asyncio.sleep(0.8)
     rt.selected[home] = "apple"
     d = snap()
+    assert d["weatherLocation"] == d["weatherArea"] == ""
+    forecast = rt.config["weather"]
+    station = hass.states.get(forecast)
+    hass.states.async_set(
+        forecast,
+        station.state,
+        {**station.attributes, "city": "Portland", "state_code": "OR"},
+    )
+    rt.config["weather_location"] = "Coast"
+    with_label = snap()
+    assert (
+        with_label["weatherArea"] == "Portland, OR"
+        and with_label["weatherLocation"] == "Coast"
+    )
+    hass.states.async_set(forecast, station.state, dict(station.attributes))
+    del rt.config["weather_location"]
     assert "switch.demo_desk" in d["devices"]
     assert snap(viewer)["pages"]["security"]["max_age_hours"] == 48
     if "controls" in extra_fixture:
@@ -586,6 +639,13 @@ async def check_area_scenes(hass, entry, path):
             "PASS Entry native on, relative dim, Calm/Movie isolation, Max and scoped off"
         )
 
+    from keyboard_focus import check_keyboard_focus
+    from light_groups import check_light_groups
+    from live_lighting import check_live_lighting
+
+    check_keyboard_focus(rt, owner, entry, label)
+    await check_light_groups(rt, owner, viewer, _bed, helper, members, label, sent)
+    await check_live_lighting(rt, owner, viewer, sent, fake)
     backup = imported["backup"]
     review = await manager.change(rt, owner, b"", backup, None)
     await manager.change(rt, owner, b"", backup, review["token"])

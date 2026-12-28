@@ -145,8 +145,7 @@ with sync_playwright() as p:
         card.locator('[data-a="' + a + '"]:visible').last.click()
         page.wait_for_timeout(440)
 
-    # Long press the actual tile. The separate accessibility target is
-    # intentionally not a pointer target in its unfocused state.
+    # A stationary hold previews brightness. Double-tap opens the menu.
     def history():
         return card.evaluate("c=>c.h.callWS({type:'ensemble/history'})")
 
@@ -160,11 +159,17 @@ with sync_playwright() as p:
     client.send(
         "Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [point]}
     )
-    page.wait_for_timeout(750)
+    page.wait_for_timeout(420)
+    assert card.evaluate(
+        "c=>!c.stack.length && (!c.$('.quick.light input') || !!c.$('.quick.light.adjusting'))"
+    )
     client.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    assert history() == before
+    for _ in range(2):
+        page.touchscreen.tap(point["x"], point["y"])
     wait_for_card("c=>c.stack.at(-1)?.[0]==='lights'")
     assert history() == before
-    print("pass signed-in Lights hold opened details without a command")
+    print("pass signed-in Lights hold and double-tap without a command")
     tap("light:atrium:calm")
     card.locator('[data-a="light:atrium:calm"].selected').first.wait_for(timeout=6000)
     page.screenshot(path=str(OUT / "installed-lights.png"))
@@ -267,6 +272,12 @@ with sync_playwright() as p:
     )
     offline.goto(PREVIEW.as_uri())
     offline.wait_for_function("()=>ui.d&&ui.$('.playing')")
+    # The shared type scale follows the document root. HA uses a different
+    # root than standalone Chromium. Match that input before comparing styles.
+    root_size = page.evaluate("getComputedStyle(document.documentElement).fontSize")
+    offline.evaluate(
+        "size=>{document.documentElement.style.fontSize=size;ui.size()}", root_size
+    )
     offline.evaluate("ui.act('remote:atrium')")
     offline.wait_for_timeout(400)
     live, html = rects(card), rects(offline.locator("ensemble-card"))

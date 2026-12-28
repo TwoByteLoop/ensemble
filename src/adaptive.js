@@ -79,6 +79,11 @@ class Adaptive {
   }
 
   cancelInteraction() {
+    this.clearLightTap();
+    if (this.settling) {
+      this.finishSettle();
+      this.queue();
+    }
     const g = this.g || this.touch;
     clearTimeout(this.homeKey?.timer);
     this.homeKey = null;
@@ -86,8 +91,6 @@ class Adaptive {
     if (!g) return;
     clearTimeout(g.timer);
     if (g.range) this.cancelRangeDrag(g.range);
-    if (g.levelDrag && g.fill?.input)
-      this.paintLevel(g.fill.input, Number(g.fill.input.defaultValue));
     this.g = this.touch = null;
     this.stopDrag(g);
     this.block = Date.now() + 300;
@@ -294,12 +297,9 @@ class Adaptive {
 
   stopDrag(g) {
     this.clearReveal(g);
-    g?.ghost?.remove();
-    if (g?.slide) g.slide.style.transform = "";
+    this.unmountSlides(g);
     if (g?.sheetEl) g.sheetEl.style.transform = "";
-    this.$("#app").classList.remove("adjusting");
-    this.$(".dragging")?.classList.remove("dragging");
-    if (g?.levelDrag) this.queue();
+    this.endLight(g, true);
   }
   // Measure recent travel in viewport widths. An intentional pullback must
   // remain visible to the release decision even after a long forward drag.
@@ -323,28 +323,133 @@ class Adaptive {
     return { pct: d * 100, speed: Math.max(-3, Math.min(3, v)) };
   }
 
+  /** Build both inert neighbors before a gesture. Keep them off-tree at rest
+   * so selectors, assistive technology and hit tests see just the current page.
+   * A two-page order needs distinct left and right copies of the same page. */
+  prepareSlides() {
+    const order = this.d.order;
+    if (order.length < 2 || matchMedia("(prefers-reduced-motion:reduce)").matches) {
+      this.neighbors = null;
+      return;
+    }
+    const index = order.indexOf(this.page);
+    this.neighbors = [-1, 1].map((side, i) => {
+      const key = order[(index + side + order.length) % order.length];
+      const markup = this.stage(key);
+      const old = this.neighbors?.[i];
+      if (old?.key === key && old.markup === markup) return old;
+      const container = document.createElement("div");
+      container.innerHTML = markup;
+      const el = container.firstElementChild;
+      el.inert = true;
+      el.setAttribute("aria-hidden", "true");
+      this.annotate(el);
+      el.style.transform = this.slidePosition(100 * side);
+      const slide = { side, key, el, markup, image: old?.key === key ? old.image : null };
+      this.warmPhoto(slide);
+      return slide;
+    });
+  }
+
+  // Decode only the two adjacent photo blobs. Their object URLs and lifecycle
+  // are owned by the active profile. CSS still supplies the visible background.
+  warmPhoto(slide) {
+    const url = this.urls[slide.key];
+    if (!url || slide.image?.src === url) return;
+    const image = (slide.image = new Image());
+    image.decoding = "async";
+    image.src = url;
+    image.decode?.().catch(() => {});
+  }
+
+  slidePosition(pct) {
+    return "translate3d(" + pct + "%,0,0)";
+  }
+
+  mountSlides(g) {
+    if (this.settling || !this.neighbors || g.sheet || g.pad || g.range) return;
+    const scene = this.$("#scene");
+    g.cards = this.neighbors;
+    for (const { el } of g.cards) scene.append(el);
+  }
+
+  unmountSlides(g) {
+    if (!g?.cards) return;
+    for (const { el, side } of g.cards) {
+      el.remove();
+      el.style.transform = this.slidePosition(100 * side);
+    }
+    g.cards = null;
+    if (g.slide) g.slide.style.transform = "";
+  }
+
+  // The next gesture can catch an in-flight transition. Start from its
+  // interpolated position instead of forcing the new center to zero first.
+  finishSettle() {
+    const prior = this.settling;
+    if (!prior) return 0;
+    this.settling = null;
+    const progress = prior.animations[0].effect.getComputedTiming().progress ?? 1;
+    prior.outgoing.remove();
+    for (const a of prior.animations) a.cancel();
+    return prior.from * (1 - progress);
+  }
+
+  settleSlides({ current, incoming, offset, duration }, direction) {
+    const scene = this.$("#scene");
+    const active = direction ? incoming : current;
+    const outgoing = direction ? current : incoming;
+    const from = direction * 100 + offset;
+    const edge = direction ? -direction : offset < 0 ? 1 : -1;
+    // Retain the incoming node at release. Move only the outgoing element.
+    outgoing.inert = true;
+    outgoing.setAttribute("aria-hidden", "true");
+    if (scene.firstElementChild !== active) scene.append(outgoing);
+    active.inert = false;
+    active.removeAttribute("aria-hidden");
+    const animations = [active, outgoing].map((el, i) => {
+      const end = i * edge * 100;
+      el.style.transform = i ? this.slidePosition(end) : "";
+      return el.animate(
+        [{ transform: this.slidePosition(from + end) }, { transform: this.slidePosition(end) }],
+        { duration, easing: direction ? "cubic-bezier(.22,.72,.29,1)" : "ease-out" },
+      );
+    });
+    if (direction) this.neighbors = null;
+    const flight = (this.settling = { from, outgoing, animations });
+    // Refill off-tree once the first settle frame has been submitted. A quick
+    // second gesture can then take over with both directions ready.
+    if (direction)
+      requestAnimationFrame(() => {
+        if (this.settling === flight) this.prepareSlides();
+      });
+    animations[0].onfinish = () => {
+      if (this.settling !== flight) return;
+      this.finishSettle();
+      if (this.needsPaint) this.queue();
+      if (direction && !this.neighbors && this.d) this.prepareSlides();
+    };
+  }
+
   previewSlide(g, dx, time) {
     const { pct } = this.sampleSlide(g, dx, time);
     if (this.d.order.length < 2 || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-    const dir = dx < 0 ? 1 : -1;
-    const scene = this.$("#scene");
     if (!g.slide) {
-      for (const s of [...scene.children]) if (s.inert) s.remove();
-      g.slide = scene.lastElementChild;
-      g.slide.getAnimations().forEach((a) => a.cancel());
+      g.startPct = this.finishSettle();
+      if (!this.neighbors) this.prepareSlides();
+      if (!g.cards) this.mountSlides(g);
+      g.slide = this.$("#scene").firstElementChild;
     }
-    if (g.edge !== dir) {
-      g.ghost?.remove();
-      const ids = this.d.order;
-      const next = ids[(ids.indexOf(g.page) + dir + ids.length) % ids.length];
-      scene.insertAdjacentHTML("afterbegin", this.stage(next));
-      g.ghost = scene.firstElementChild;
-      g.ghost.inert = true;
-      g.edge = dir;
-    }
-    g.slide.style.transform = "translate3d(" + pct + "%,0,0)";
-    g.ghost.style.transform = "translate3d(" + (dir * 100 + pct) + "%,0,0)";
+    const offset = this.offsetFor(g, pct);
+    g.slide.style.transform = this.slidePosition(offset);
+    for (const { el, side } of g.cards)
+      el.style.transform = this.slidePosition(offset + 100 * side);
   }
+
+  offsetFor(g, pct) {
+    return pct + g.startPct * (1 - Math.abs(pct) / 100);
+  }
+
   releaseSlide(g, dx, time) {
     if (!this.d || this.d.order.length < 2 || g.page !== this.page || this.stack.length)
       return this.stopDrag(g);
@@ -353,24 +458,20 @@ class Adaptive {
     const commit = (travel >= 0.3 && speed > -0.62) || (travel >= 0.085 && speed >= 0.78);
     const remain = commit ? 1 - travel : travel;
     const duration = Math.max(135, Math.min(269, 135 + 145 * remain - 41 * Math.max(0, speed)));
-    if (!commit && g.slide) {
-      for (const [el, end] of [
-        [g.slide, 0],
-        [g.ghost, 100 * g.edge],
-      ]) {
-        const a = el.animate(
-          [{ transform: el.style.transform }, { transform: "translateX(" + end + "%)" }],
-          { duration, easing: "ease-out" },
-        );
-        el.style.transform = "translateX(" + end + "%)";
-        if (el === g.ghost) a.onfinish = () => el.remove();
-      }
-    } else {
+    const dir = dx < 0 ? 1 : -1;
+    if (!g.slide) {
       this.stopDrag(g);
-      if (commit) {
-        if (g.slide) this.slideRelease = { pct, duration };
-        this.act(dx < 0 ? "step:1" : "step:-1");
-      }
+      if (commit) this.act("step:" + dir);
+      return;
     }
+    const offset = this.offsetFor(g, pct);
+    const edge = commit ? dir : offset < 0 ? 1 : -1;
+    const { key, el } = g.cards.find((c) => c.side === edge);
+    const other = g.cards.find((c) => c.side !== edge);
+    other.el.remove();
+    other.el.style.transform = this.slidePosition(100 * other.side);
+    const swipe = { current: g.slide, incoming: el, offset, duration };
+    if (commit) this.go(key, dir, swipe);
+    else this.settleSlides(swipe, 0);
   }
 }

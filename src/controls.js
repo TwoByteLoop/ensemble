@@ -1,7 +1,7 @@
 /** Scene controls and setup approval summaries. */
 class Controls {
   /** Render only eligible light groups and approved presets. */
-  lightingGroups(k, rooms = null) {
+  lightingGroups(k, rooms = null, hasOthers = false) {
     if (
       !this.d.pages[k].controls.includes("lights") &&
       !Object.keys(this.d.pages[k].lighting).length
@@ -36,7 +36,7 @@ class Controls {
                 : "View only",
             );
     if (!ids.length && rooms) return this.sceneRooms(k, rooms);
-    let h = moods + (ids.length > 1 ? this.lightingToggle(k, "All lights") : "");
+    let h = moods + (ids.length > 1 ? this.lightingToggle(k, hasOthers ? "All scene lights" : "All lights") : "");
     if (rooms) return h + this.sceneRooms(k, rooms);
     if (zones.length <= 1 && !p.custom_zones) return h + this.devices(ids, names);
     for (const z of zones) {
@@ -88,8 +88,8 @@ class Controls {
         "group-toggle",
         (z && title !== z ? z + " · " : "") + title + " " + label,
         !group.ready,
-      ).replace("<button", '<button data-group="' + esc(focusKey) + '"') +
-      group.slider +
+      ).replace("<button", this.lightButton(group.slider) + ' data-group="' + esc(focusKey) + '"') +
+      (group.slider ? this.dimScale(group.level) + group.slider : "") +
       "</div>"
     );
   }
@@ -107,9 +107,38 @@ class Controls {
     );
   }
 
-  /** Combine the quick controls with individual circuits for this room. */
+  // Area discovery is a directory, not an instruction to expand a scene.
+  // Only a configured scene or zone gets a group command.
+  sceneLighting(k, areas, grouped = false) {
+    const p = this.d.pages[k], configured = this.visibleLights(p);
+    const other = areas.flatMap((a) => this.visibleDevices(a)).filter(
+      (id) => this.d.devices[id].kind === "light" && !Object.hasOwn(p.lighting, id),
+    );
+    const heading = (name, ids) => section(name + " · " + ids.filter((id) => this.level(id)).length + " on");
+    return (configured.length ? heading("Scene Lights", configured) : "") +
+      this.lightingGroups(k, grouped ? areas : null, other.length > 0) +
+      (other.length ? '<div class="other-lights">' + heading("Other Lights", other) +
+        this.devices(other) + "</div>" : "");
+  }
+
+  sceneAreas(p) {
+    return [...new Set(p.areas || [p.area, ...Object.values(p.lighting).map((l) => l.area)])].filter(Boolean);
+  }
+
   lights(k) {
-    return this.sceneInfo(k, true) + this.lightingGroups(k);
+    return this.sceneInfo(k, true) + this.sceneLighting(k, this.sceneAreas(this.d.pages[k]));
+  }
+
+  lightDetails(id) {
+    const device = this.d.devices[id], level = this.requestedLevel("device:" + id, this.level(id));
+    const disabled = !this.d.controls || !device.control || offline(this.state(id));
+    const steps = this.dimmerDevice(id);
+    return [this.displayName(device.name, "Light"),
+      section(this.label(device.area)) + this.device(id) + '<div class="moods lamp-adjust">' +
+      (steps ? B("level:" + id + ":-5", "−5%", "", "Decrease by 5 percent", disabled || !level) : "") +
+      B("dev:" + id, level ? "Turn off" : "Turn on", "", "", disabled) +
+      (steps ? B("level:" + id + ":5", "+5%", "", "Increase by 5 percent", disabled || level >= (device.max ?? 100)) : "") +
+      "</div>"];
   }
 
   /** A scene-room header only reveals controls. Commands stay on the
@@ -117,7 +146,11 @@ class Controls {
   sceneRooms(k, areas) {
     const activity = this.inventory();
     return join(areas, (area) => {
-      const ids = this.visibleDevices(area);
+      const ids = this.visibleDevices(area).filter(
+        (id) => this.d.devices[id].kind !== "light" || Object.hasOwn(this.d.pages[k].lighting, id),
+      );
+      const counts = new Map(activity.get(area));
+      counts.set("light", new Set(ids.filter((id) => this.d.devices[id].kind === "light" && this.level(id))));
       if (!ids.length) return "";
       const key = "scene-" + k + "-" + area;
       const expanded = !!this.expanded?.has(key);
@@ -128,7 +161,7 @@ class Controls {
           "<strong>" +
           esc(title) +
           "</strong>" +
-          this.badges(activity.get(area), true) +
+          this.badges(counts, true) +
           I(expanded ? "down" : "next", 18),
         "area-lighting disclose room-trigger",
       ).replace("<button", '<button aria-expanded="' + expanded + '"');
@@ -153,12 +186,9 @@ class Controls {
   destination(k) {
     const p = this.d.pages[k],
       devices = this.d.devices;
-    const areas = [
-      ...new Set(p.areas || [p.area, ...Object.values(p.lighting).map((l) => l.area)]),
-    ].filter(Boolean);
+    const areas = this.sceneAreas(p);
     const grouped = areas.length > 1 && !p.custom_zones;
-    // An explicit zone list is curated. Additional room controls stay in All Rooms.
-    let html = this.sceneInfo(k, false) + this.lightingGroups(k, grouped ? areas : null);
+    let html = this.sceneInfo(k, false) + this.sceneLighting(k, areas, grouped);
     if (p.av) {
       const m = this.media(k);
       html += list(
@@ -174,11 +204,11 @@ class Controls {
     const other = areas
       .flatMap((a) => this.visibleDevices(a))
       .filter((id) => !Object.hasOwn(p.lighting, id) && (!p.custom_zones || id === p.fan));
-    for (const kind of ["fan", "switch", "light"]) {
+    for (const kind of ["fan", "switch"]) {
       const ids = other.filter((id) => devices[id].kind === kind);
       if (ids.length)
         html +=
-          section({ fan: "Fans", switch: "Equipment", light: "Other lights" }[kind]) +
+          section({ fan: "Fans", switch: "Equipment" }[kind]) +
           this.devices(ids);
     }
     return html;

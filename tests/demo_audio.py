@@ -35,22 +35,32 @@ def verify(browser, file):
     testpanel("mainstay", "pick")
     assert js("ui.$('.volume output').textContent==='34%' && !ui.$('#scene .volume')")
     slider = page.locator("#sheet .volume input")
-    rect = slider.bounding_box()
     client = page.context.new_cdp_session(page)
-    for i in range(11):
-        where = {
-            "x": round(rect["x"] + rect["width"] * (0.34 + i * 0.026)),
-            "y": round(rect["y"] + rect["height"] / 2),
-        }
-        client.send(
-            "Input.dispatchTouchEvent",
-            {"type": "touchStart" if i == 0 else "touchMove", "touchPoints": [where]},
-        )
-        page.wait_for_timeout(20)
+
+    def drag(points):
+        box = slider.bounding_box()
+        for i, fraction in enumerate(points):
+            where = {
+                "x": round(box["x"] + box["width"] * fraction),
+                "y": round(box["y"] + box["height"] / 2),
+            }
+            client.send(
+                "Input.dispatchTouchEvent",
+                {
+                    "type": "touchStart" if i == 0 else "touchMove",
+                    "touchPoints": [where],
+                },
+            )
+            page.wait_for_timeout(25)
+
+    def release():
+        client.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+
+    drag([0.34 + i * 0.026 for i in range(11)])
     assert js(
         "traceAV.length===0 && ui.$('.volume output').textContent===ui.$('.volume input').value+'%' && +ui.$('.volume input').value>54"
     )
-    client.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    release()
     page.wait_for_function("()=>traceAV.length===1 && !ui.update && !ui.busy")
     level = js("traceAV[0].level")
     assert 54 < level < 67
@@ -74,9 +84,139 @@ def verify(browser, file):
     for k in ["mainstay", "lounge", "retreat"]:
         testpanel(k, "pick")
         assert js("!!ui.$('#sheet .volume input') && !!ui.$('#sheet .volume button')")
+    testpanel("mainstay", "remote")
+    assert js("ui.watch.includes(ui.d.pages.mainstay.av.audio.entity)")
+    # A physical remote changes HA state without a user action in Ensemble.
+    js("""()=>{
+        const id=ui.d.pages.mainstay.av.audio.entity;
+        const player=ui.h.states[id];
+        ui.hass={...mock,states:{...mock.states,[id]:{...player,
+          attributes:{...player.attributes,volume_level:.71}}}};
+    }""")
+    page.wait_for_function("()=>ui.$('.volume output')?.value==='71%'")
+    testpanel("mainstay", "pick")
+    assert js("ui.$('.volume input')?.value==='71' && traceAV.length===3")
+    js("ui.hass=mock")
+    page.wait_for_function(
+        "()=>ui.$('.volume input')?.value===String(traceAV[0].level)"
+    )
+    # The same control presents step counts when there is no absolute level.
+    # Make the TV step-only, then select a configured IR remote.
+    js("""async () => {
+        const av=d.pages.mainstay.av;
+        window.originalAudio=av.audio;
+        window.originalTV=states[av.tv];
+        states[av.tv]={state:'on',attributes:{source:originalTV.attributes.source,
+            supported_features:1032,is_volume_muted:false}};
+        av.audio={entity:av.tv,ir:false,fallback:true};
+        await ui.sync();
+    }""")
+
+    def relative_drag(points, expected):
+        assert js("""() => {
+            const input=ui.$('.volume input'), out=ui.$('.volume output');
+            return input?.type==='range' && input.dataset.range==='volumeSteps:mainstay' &&
+                input.min==='-5' && input.max==='5' && input.value==='0' &&
+                out?.value.includes('0') && !out.value.includes('%') &&
+                !ui.$('.volume .step, .volume [data-a$=":up"], .volume [data-a$=":down"]');
+        }""")
+        count = js("traceAV.length")
+        drag([0.5, *points])
+        assert js("traceAV.length") == count
+        assert int(slider.input_value()) == expected
+        text = page.locator(".volume output").inner_text()
+        assert text == slider.get_attribute("aria-valuetext")
+        assert text.replace("−", "-") == (
+            f"{expected:+d} steps" if expected else "0 steps"
+        )
+        release()
+        page.wait_for_function(
+            "()=>ui.$('.volume input')?.value==='0' && !ui.update && !ui.busy"
+        )
+        commands = js("count=>traceAV.slice(count)", count)
+        if expected:
+            assert commands == [
+                {
+                    "room": "mainstay",
+                    "command": "up" if expected > 0 else "down",
+                    "steps": abs(expected),
+                }
+            ]
+        else:
+            assert not commands
+
+    testpanel("mainstay", "remote")
+    assert page.locator('.volume [aria-label="Mute"]').count() == 1
+    relative_drag([0.6, 0.72, 0.78], 3)
+    relative_drag([0.62, 0.75, 0.61, 0.5], 0)
+    # At short landscape sizes the Remote shares a row with Off. The
+    # numerical adjustment must stay clear of that adjacent touch target.
+    for width, height in [(320, 568), (844, 390)]:
+        page.set_viewport_size({"width": width, "height": height})
+        testpanel("mainstay", "remote")
+        assert js("""() => {
+            const row=ui.$('.volume'), input=row.querySelector('input');
+            input.value='-5';
+            input.dispatchEvent(new Event('input',{bubbles:true}));
+            const out=row.querySelector('output');
+            const box=out.getBoundingClientRect(), actions=ui.$('.av-actions').getBoundingClientRect();
+            return row.scrollWidth<=row.clientWidth+1 && out.scrollWidth<=out.clientWidth+1 &&
+                input.clientWidth>=44 && Math.max(actions.left-box.right,actions.top-box.bottom)>=7.95;
+        }"""), (width, height)
+    page.set_viewport_size({"width": 390, "height": 844})
+    js("""async () => {
+        const av=d.pages.mainstay.av;
+        av.audio={entity:'remote.test_speaker',ir:true,mute:false};
+        states[av.audio.entity]={state:'on',attributes:{}};
+        await ui.sync();
+    }""")
+    testpanel("mainstay", "pick")
+    assert not page.locator(".volume button").count()
+    relative_drag([0.4, 0.23, 0.02], -5)
+    js("""async () => {
+        const av=d.pages.mainstay.av;
+        delete states[av.audio.entity];
+        av.audio=originalAudio;
+        states[av.tv]=originalTV;
+        await ui.sync();
+    }""")
+    assert js("""()=>{
+        const av=ui.d.pages.mainstay.av;
+        const {audio,tv}=av, original=ui.h.states[tv];
+        const view=(supported_features,attributes={},state='on')=>{
+            ui.h.states[tv]={state,attributes:{...original.attributes,supported_features,...attributes}};
+            const t=document.createElement('template');
+            t.innerHTML=ui.volume('mainstay');
+            return t.content;
+        };
+        try{
+            if(ui.practiceHome().scenes.mainstay.av.soundbar?.player!==audio.entity)return false;
+            av.audio={entity:tv,fallback:true,ir:false};
+            if(ui.practiceHome().scenes.mainstay.av.soundbar)return false;
+            const step=view(1032,{is_volume_muted:false});
+            if(!step.querySelector('[data-range="volumeSteps:mainstay"]')||
+               step.querySelectorAll('button').length!==1||
+               !step.querySelector('[aria-label="Mute"]'))return false;
+            const readback=view(1024,{volume_level:.42});
+            if(readback.querySelector('input')?.value!=='0'||
+               readback.querySelector('output')?.value!=='42%')return false;
+            const set=view(1028,{volume_level:.42});
+            if(set.querySelector('input')?.value!=='42'||set.querySelector('button'))return false;
+            if(view(0).children.length||!view(4).querySelector('.audio-status'))return false;
+            if(!view(4,{volume_level:.42},'off').querySelector('.audio-status[aria-disabled="true"]'))return false;
+            av.audio={entity:tv,ir:true,mute:false};
+            const ir=view(12,{volume_level:.42});
+            if(ir.querySelector('button') || !ir.querySelector('[data-range="volumeSteps:mainstay"]'))return false;
+            delete av.audio;
+            return !ui.volume('mainstay');
+        } finally {
+            av.audio=audio;
+            ui.h.states[tv]=original;
+        }
+    }""")
     print(
         file,
-        "PASS drag, one adjustment, mute, panel synchronization, placement and three scene mappings",
+        "PASS absolute and relative drags, zero cancellation, mute, external feedback, TV and IR",
         flush=True,
     )
     for W, H in [

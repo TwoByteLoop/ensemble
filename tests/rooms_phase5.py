@@ -65,7 +65,7 @@ def verify(page, path):
         ev("""()=> {
       let list=[...ui.shadowRoot.querySelectorAll('.scene-room')];
       return list.length===2 && list.every(n=>getComputedStyle(n,'::before').height==='1px' && n.querySelector('.room-trigger').ariaExpanded==='false') &&
-      !ui.$('.body .devbtn') && !ui.$('.body').innerText.includes('FANS');
+      !ui.$('.body .devbtn:not(.other-lights *)') && !ui.$('.body').innerText.includes('FANS');
     }"""),
     )
     tap(".room-trigger")
@@ -75,7 +75,10 @@ def verify(page, path):
       const list=ui.$('.room-children'),a=list.getBoundingClientRect(),b=list.previousElementSibling.getBoundingClientRect();
       return list.querySelector('.group-toggle').dataset.a.startsWith('zlight:mainstay:') &&
         list.querySelectorAll('.devbtn').length===5 && list.querySelector('[data-a^="dev:fan."]')!==null &&
-        list.querySelectorAll('.device.row input').length===4 && Math.round(a.x-b.x)===18 && Math.round(b.right-a.right)===0 &&
+        [...list.querySelectorAll('.device.row')].every(row=>{
+          const id=row.querySelector('.devbtn').dataset.a.split(':')[1];
+          return !!row.querySelector('input')===!!d.devices[id].dim;
+        }) && Math.round(a.x-b.x)===18 && Math.round(b.right-a.right)===0 &&
         getComputedStyle(list,'::before').width==='1px' && sent.length===0;
     }"""),
     )
@@ -89,7 +92,8 @@ def verify(page, path):
     tap(".disclose")
     check(
         "Lights stays light-only",
-        loc(".devbtn").count() == 4 and loc('.devbtn[data-a^="dev:fan."]').count() == 0,
+        loc(".devbtn:not(.other-lights *)").count() == 4
+        and loc('.devbtn[data-a^="dev:fan."]').count() == 0,
     )
     open_sheet("lights:lounge")
     ev(
@@ -97,12 +101,17 @@ def verify(page, path):
     )
     check(
         "Curated Lounge",
-        loc(".devbtn").count() == (4 if ev("d.order.includes('study')") else 6),
+        loc(".devbtn:not(.other-lights *)").count()
+        == (4 if ev("d.order.includes('study')") else 6)
+        and loc('.other-lights [data-a="dev:light.demo_extra_control"]').count() == 1,
     )
     for area, pair in [("kitchen", "Counter Lights"), ("master_bedroom", "Bed Light")]:
         open_sheet("room:" + area)
         tap(".disclose")
-        if area == "master_bedroom":
+        if area == "master_bedroom" and ev(
+            """Object.entries(d.devices).some(([id,dev]) =>
+                dev.area==='master_bedroom' && dev.name.startsWith('Bed Light') && dev.dim)"""
+        ):
             check(
                 "Bed dimmers keep independent full-width tracks",
                 ev("""()=>{
@@ -161,20 +170,22 @@ def verify(page, path):
     m.move(x + 112, y, steps=4)
     check(
         "Dimmer focus and softened binary sibling",
-        ev("""()=>ui.$('.dragging') &&
-       ui.$('#sheetTitle').innerText===ui.$('.dragging strong').textContent &&
-       getComputedStyle(ui.$('.dragging'),'::before').height==='8px' &&
+        ev("""()=>ui.$('.fill.adjusting') &&
+       ui.$('.dim-name').innerText===ui.$('.fill.adjusting strong').textContent &&
+       ui.$('.fill.adjusting .dim-track').getBoundingClientRect().width>0 &&
+       !!ui.$('.fill.adjusting .dim-bulb svg') &&
        Number(getComputedStyle(ui.$('.device.row:not(.fill)')).opacity)<1"""),
     )
     m.move(x + 144, y + 64, steps=4)
     m.up()
     wait(520)
     check(
-        "One command on the original row",
+        "One confirmed adjustment on the original row",
         ev(
-            'sent.length===1&&sent[0].operation==="device"&&sent[0].device===testLight&&sent[0].level>0'
+            'sent.length>=2&&sent.every(s=>s.operation==="device"&&s.device===testLight)&&sent.filter(s=>s.final).length===1&&sent.at(-1).final&&sent.at(-1).level>0'
         ),
     )
+    ev("sent.splice(0,sent.length-1)")
     tap('.devbtn[data-a^="dev:fan."]')
     check(
         "Explicit Off only",

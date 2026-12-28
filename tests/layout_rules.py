@@ -76,7 +76,11 @@ inspect = """()=>{
    if(e.closest('details:not([open])')&&!e.closest('summary')||e.closest('[inert]')||!e.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;
    const r=e.getBoundingClientRect(); if(r.width<1||r.height<1)continue;
    const s=getComputedStyle(e);
-   if(e.clientWidth&&e.scrollWidth>e.clientWidth+2&&s.overflowX!=='auto'&&s.overflowX!=='scroll'&&s.textOverflow!=='ellipsis'&&e.tagName!=='INPUT'&&e.tagName!=='svg')issues.add('spill '+label(e)+' '+(e.scrollWidth-e.clientWidth))
+   // SVG layout uses viewBox units. CSS client and scroll widths can use different units.
+   if(e instanceof SVGTextElement){
+     const bounds=e.getBBox(), view=e.ownerSVGElement.viewBox.baseVal;
+     if(bounds.x<view.x-1||bounds.x+bounds.width>view.x+view.width+1)issues.add('spill SVG text '+e.textContent);
+   }else if(e.clientWidth&&e.scrollWidth>e.clientWidth+2&&s.overflowX!=='auto'&&s.overflowX!=='scroll'&&s.textOverflow!=='ellipsis'&&e.tagName!=='INPUT'&&e.tagName!=='svg')issues.add('spill '+label(e)+' '+(e.scrollWidth-e.clientWidth))
    if((['auto','scroll'].includes(s.overflowY)||['auto','scroll'].includes(s.overflowX))&&s.scrollbarWidth!=='none')issues.add('bar '+label(e));
    if(e.matches(".studio-choice input")||!e.matches("button,summary, [role=button],input,select,textarea,.pad,a[href],.studio-choice")||s.pointerEvents==='none')continue;
    if(Math.min(r.width,r.height)<43.95)issues.add('small '+label(e)+' '+Math.floor(Math.min(r.width,r.height)));

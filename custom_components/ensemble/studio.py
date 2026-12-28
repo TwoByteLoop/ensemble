@@ -5,6 +5,7 @@ import binascii
 import json
 import re
 from copy import deepcopy
+from types import SimpleNamespace
 
 import yaml
 from homeassistant.helpers import area_registry as ar
@@ -21,25 +22,39 @@ def inventory(rt, user):
     if not user.is_active or not user.is_admin or rt.closed:
         raise ValueError("Administrator access required.")
     hass = rt.hass
-    access = registry.Access(rt, user)
+    # The initial admin-only setup has no published controls. Inspect the
+    # same light helpers without mutating that starter profile or its grants.
+    cfg, controls = rt.config, rt.devices
+    if cfg.get("starter"):
+        cfg = deepcopy(cfg)
+        controls = registry.area_inventory(hass, cfg)
+    access = registry.Access(SimpleNamespace(config=cfg, hass=hass), user)
     areas = {a.id: a.name for a in ar.async_get(hass).async_list_areas()}
     devices = dr.async_get(hass)
     labels = lr.async_get(hass)
     omit = labels.async_get_label_by_name("Ensemble Exclude")
     grant = labels.async_get_label_by_name(rt.config["label"])
     result = {}
+    covered = {
+        member for ids in cfg.get("_group_members", {}).values() for member in ids
+    }
     for e in er.async_get(hass).entities.values():
         eid = e.entity_id
-        if e.domain not in (
-            "fan",
-            "light",
-            "binary_sensor",
-            "switch",
-            "remote",
-            "sensor",
-            "media_player",
-            "weather",
-        ) or not access.read(eid):
+        if (
+            eid in covered
+            or e.domain
+            not in (
+                "fan",
+                "light",
+                "binary_sensor",
+                "switch",
+                "remote",
+                "sensor",
+                "media_player",
+                "weather",
+            )
+            or not access.read(eid)
+        ):
             continue
         state = hass.states.get(eid)
         attrs = state.attributes if state else {}
@@ -59,11 +74,11 @@ def inventory(rt, user):
             reason = "Disabled in Home Assistant"
         elif device and device.disabled_by:
             reason = "Device disabled in Home Assistant"
-        elif e.platform == "group":
+        elif e.platform == "group" and e.domain != "light":
             reason = "Group · choose its individual devices"
         elif e.hidden_by:
             reason = "Hidden in Home Assistant"
-        elif registry.excluded(e, device, omit):
+        elif registry.excluded(e, device, omit, allow_light_group=True):
             reason = "Ensemble Exclude label"
         elif eid in rt.config["rooms"]["exclude"]:
             reason = "Excluded by the household profile"
@@ -73,6 +88,10 @@ def inventory(rt, user):
             reason = "Needs the individual " + rt.config["label"] + " label"
         elif not area and e.domain in ("light", "fan", "switch", "binary_sensor"):
             reason = "Assign an area"
+        elif e.platform == "group" and (
+            eid not in controls or not access.current_target(eid, controls[eid])
+        ):
+            reason = cfg.get("_group_reasons", {}).get(eid, "Check group membership")
         elif e.domain in (
             "light",
             "fan",
@@ -96,6 +115,8 @@ def inventory(rt, user):
             or e.domain.capitalize(),
             "reason": reason,
         }
+        if e.domain == "weather":
+            result[eid]["weatherArea"] = schema.weather_area(attrs)
     return {"areas": areas, "entities": result, "revision": rt.revision}
 
 
@@ -148,6 +169,39 @@ def stage(root, request, scan):
             {"ensemble": value}, sort_keys=False, allow_unicode=True
         ).encode()
 
+    common = deepcopy(original["common"])
+    old = common.get("weather")
+    source = request.get("weather", old)
+    if source is not None and not isinstance(source, str):
+        raise ValueError("Choose a weather source.")
+    if source != old:
+        common.pop("weather_location", None)
+        if source:
+            if (
+                not re.fullmatch(r"weather\.[a-z0-9_]+", source)
+                or scan["entities"].get(source, {}).get("reason") != ""
+            ):
+                raise ValueError("Choose an accessible, available weather source.")
+            common["weather"] = source
+        else:
+            common.pop("weather", None)
+    if "weather_location" in request:
+        try:
+            label = schema.weather_location(request["weather_location"])
+        except schema.v.Invalid as err:
+            raise ValueError(str(err)) from err
+        if label and source:
+            common["weather_location"] = label
+        else:
+            common.pop("weather_location", None)
+    if request.get("weather_only") is True:
+        # A shortcut can never submit unrelated edits, even from an old tab.
+        if not source:
+            raise ValueError("Choose a weather source.")
+        if common != original["common"]:
+            write("config/common.yaml", common)
+        return files.pack(tree), ["Weather"] if common != original["common"] else []
+
     scenes = request["scenes"]
     if not isinstance(scenes, dict) or not scenes:
         raise ValueError("Keep at least one scene.")
@@ -157,7 +211,6 @@ def stage(root, request, scan):
         or len(request["order"]) != len(scenes)
     ):
         raise ValueError("Check scene order.")
-    common = deepcopy(original["common"])
     nav = common["navigation"]
     starter = nav["swipe_order"] == ["apps"] and not original["scenes"]
     changed = []
@@ -244,14 +297,7 @@ def stage(root, request, scan):
     nav["home"] = request["home"]
     if request.get("resume", 30) != nav.get("resume_minutes", 30):
         nav["resume_minutes"] = request["resume"]
-    if request.get("weather"):
-        common["weather"] = request["weather"]
-    else:
-        common.pop("weather", None)
-    if request.get("haptics", False) != common.get("feedback", {}).get(
-        "haptics", False
-    ):
-        common.setdefault("feedback", {})["haptics"] = request["haptics"]
+    # Leave old feedback settings untouched on profile edits.
     if "catalog" in request and request["catalog"] != common.get("catalog", {}):
         common["catalog"] = request["catalog"]
     apps = deepcopy(original["apps"])

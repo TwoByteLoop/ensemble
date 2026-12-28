@@ -65,7 +65,7 @@ class Charts {
     return {
       title: room,
       days: (p.atmosphere?.history_hours || 72) / 24,
-      series: Object.entries(readings).map(([label, id]) => [label.toUpperCase(), id]),
+      series: Object.entries(readings),
     };
   }
 
@@ -168,6 +168,7 @@ class Charts {
     const { from, until } = this.windowFor(parts, hours);
     parts.plotWindow = { from, until };
     const seq = ++this.plotRequest;
+    parts.chart = null;
     this.plot = null;
     this.draw(true);
     // Statistics and thermostat attributes have different wire formats. Isolate failed series.
@@ -218,56 +219,47 @@ class Charts {
   trendView(kind, key) {
     const { series, title, days } = this.chartSource(kind, key);
     const compare = kind === "compare";
+    const shown = compare ? series : [series[this.chartIndex]];
+    // Secondary readings (for example AQI and NOx) share their own tabs.
+    // Retain the original indices used by the Recorder request.
+    const primary = (name) => ["CO₂", "VOC", "PM2.5"].includes(name);
     const chips = compare
       ? ""
       : '<div class="atmo-tabs air-series">' +
-        join(series, ([name], i) =>
-          B(
+        join(series, ([name], i) => {
+          if (kind === "air" && primary(name) !== primary(shown[0][0])) return "";
+          return B(
             "series:" + i,
-            esc(name === "PM2.5" ? "PM₂.₅" : name),
+            esc(name),
             "task" + (this.chartIndex === i ? " selected" : ""),
-          ),
-        ) +
+          );
+        }) +
         "</div>";
-    const shown = compare ? series : [series[this.chartIndex]];
+    const panel = this.stack.at(-1);
+    if (panel.editDate) return this.datePicker(panel, title, compare ? "Climate" : shown[0][0]);
     if (kind === "air") {
-      const parts = this.stack.at(-1),
-        hours = this.rangeHours(parts, "air_quality");
+      const hours = this.rangeHours(panel, "air_quality");
       const [metric, id] = shown[0],
         unit = this.attr(id).unit_of_measurement || "";
-      let html = chips + this.rangeButtons(hours);
+      let html = chips + this.rangeButtons(panel, hours, unit);
       if (!this.plot) html += help("Loading history…");
       else if (this.plotFailures) html += help("History unavailable. Check Recorder.");
       else {
         html += this.historyChart(
-          parts,
+          panel,
           this.plot,
           [{ names: [metric] }],
           unit,
           hours,
           metric === "PM2.5",
         );
-        const values = this.plot[0].map((p) => p.y);
-        if (values.length)
-          html +=
-            '<div class="atmo-metrics">' +
-            join(
-              [
-                ["Low", Math.min(...values)],
-                ["Average", values.reduce((a, b) => a + b, 0) / values.length],
-                ["High", Math.max(...values)],
-              ],
-              ([label, y]) =>
-                txt(this.measurement(y, metric === "PM2.5") + this.unitSuffix(unit), label),
-            ) +
-            "</div>";
+        html += this.chartReadings(panel, metric);
       }
-      return [title, html];
+      return [title, html, "Air Quality"];
     }
-    const panel = this.stack.at(-1);
     const hours = this.trendHours(panel, days);
     const summary = section(compare ? "Daily range and mean" : hours + " hours");
-    let contents = chips + this.rangeButtons(hours) + summary;
+    let contents = chips + this.rangeButtons(panel, hours) + summary;
     if (!this.plot) return [title, contents + help("Loading history…")];
     if (this.plotFailures) {
       contents += help("Some history could not be loaded. Try reopening the chart.");

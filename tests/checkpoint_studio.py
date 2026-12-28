@@ -41,7 +41,6 @@ def verify(src):
             "order": list(scenes),
             "home": nav["home"],
             "weather": d["common"].get("weather"),
-            "haptics": d["common"].get("feedback", {}).get("haptics", False),
             "resume": nav.get("resume_minutes", 30),
         }
         scan = {"revision": "1", "areas": {a: a for a in main["areas"]}, "entities": {}}

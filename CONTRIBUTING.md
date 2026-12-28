@@ -19,7 +19,7 @@ Edit the modules in `src/`. Use `python build.py` to produce the ready-to-load c
 | `discovery.py` and `scene_readings.py` | Resolve floor membership, effective areas, security classes and environmental sources on registry changes. |
 | `registry.py` and `websocket.py` | Check the caller, effective area and HA policy before returning data. The card receives a list of authorized dependencies. Recheck policy during every service call. |
 | `services.py` and `execution_history.py` | Resolve the HA user, preserve context, bound waits and record the outcome without keyboard text. |
-| `activity.py` | Load a permission-filtered history on the Recorder executor. Seed each group from the cutoff, combine simultaneous updates and repeat the access check before replying. |
+| `activity.py` | Load a permission-filtered history on the Recorder executor. Seed each group at the cutoff, fold simultaneous updates and recheck access before replying. A second batched read can recover earlier interval starts for unresolved occupancy readings without adding older events to the feed. |
 | `lighting.py` and `occupancy.py` | Scope changes to the approved circuit set. Protect manual overrides and preserve unknown values. |
 | `entertainment.py`, `receivers.py` and `soundbar.py` | Compute eligible destinations, serialize actions per scene and confirm wake and input before launch. Check incoming signals after each wait. |
 | `setup_tools.py`, `repairs.py` and `diagnostics.py` | Recheck approvals, display active issues and export a small diagnostic summary. |
@@ -41,8 +41,8 @@ The card starts with `connection.js`. Methods in the other modules run on the sa
 | `revision`, `rev` | The runtime publishes a new revision after activation. The client resets profile-dependent transient state on a different revision or visible page order. |
 | `request`, `starting` | Source selection belongs to the initiating client. A newer action or navigation prevents an old request opening the remote. |
 | `adjustments` | `light_gestures.js` keeps the last request for each light or group through the service response and a short confirmation window. Only the most recent request can clear the fill. |
-| `activity` | `security_status.js` merges confirmed changes with Recorder data. The browser discards cached rows when the profile or access changes. |
-| `scope` and `leftAt` | `preferences.js` tracks a departure independently for each account and dashboard. Page IDs and haptic preferences may persist locally. Commands and popups stay transient. |
+| `activity` | `security_status.js` merges confirmed changes with Recorder data. The browser discards cached rows when the profile or access changes. Room and sensor intervals are invalidated independently. |
+| `scope` and `leftAt` | `preferences.js` tracks a departure independently for each account and dashboard. Page IDs and departure time may persist locally. Commands and popups stay transient. |
 | `photoGeneration` | Dropping a profile revokes image blobs. Late replies cannot populate a new account’s card. |
 | `plotRequest` and panel identity | A different query, removed panel or connection discards obsolete chart results. Visible series follow entity identity if a list is reordered. |
 | `stack` and pointer state | Opening and dismissing panels owns focus and scroll. Eligible swipes work from an edge or center. Inner scrolling, sliders and the remote touchpad take precedence. |
@@ -81,11 +81,18 @@ The harness uses temporary HA storage and loopback with simulated entities. Leav
 
 | Check | Evidence |
 | --- | --- |
+| `dock_accessibility.py` | Exercise four destinations at five text scales through 200%, including inset and sheet clearance. |
 | `area_profiles.py` | Validate schema 3 filenames, options, bounds, imported artwork and legacy access. |
 | `area_scenes.py` and `area_ui.py` | Review and import a profile, resolve registries and use signed-in HA as an administrator and a household member. |
 | `studio_transactions.py` | Batch setup, fan-only scenes, stale changes, offline devices and rollback |
 | `beta_ui.py` | Responsive boundaries, administration, inline and detailed charts, date shifts and event grouping |
-| `release_ui.py` | Touch dimming, delayed reports, history filters, aligned cells, tab position, chart inspection, resume isolation, long titles and haptics. |
+| `entertainment_phase3.py`, `media_identity_phase3.py` | Playback icon, paused state, device warnings and recovery, transitions with out-of-order reports and failed launches. |
+| `keyboard_focus.py`, `keyboard_phase3.py` | Registry matching, access checks, source changes, manual fallback, dismissal, retry and clearing text. |
+| `weather_phase4.py` | Forecast layout, paging, long press, source and location review, automatic fallback, and stale responses. |
+| `atmosphere_phase4.py` | Adaptive charts, keyboard inspection, gaps, the shared legend, range selection and daylight saving boundaries. |
+| `security_phase4.py` | Filtered counts, expandable contact groups, table alignment, handoffs, unknown times and access changes. |
+| `core_data.py` and `core_recorder.py` | Replay from retained history, restarts, availability gaps, permission boundaries and authenticated SQLite recovery. |
+| `release_ui.py` | Touch dimming, delayed reports, history filters, aligned cells, tab position, chart inspection, resume isolation, long titles and visual feedback. |
 | `household_ui.py` | Test climate overlays, calendar, app groups, every room and the six security categories. |
 | `profile_updates.py` | Schema upgrades, repeat startup, backup failure, malformed files, restore, interrupted imports and retention |
 | `profiles.py` | Empty, edited, single-scene and eighth-page profiles, input conflicts, receiver order and standby. |

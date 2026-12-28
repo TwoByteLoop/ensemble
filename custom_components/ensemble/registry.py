@@ -59,6 +59,7 @@ def inventory(hass, config: Profile) -> dict[str, Device]:
         attrs = state.attributes if state else {}
         entries[eid] = {
             "kind": kind,
+            "nativeIcon": e.icon or attrs.get("icon") or e.original_icon or "",
             "area": aid,
             "icon": rooms["icons"].get(aid) or (area.icon or "").removeprefix("mdi:"),
             "room": rooms["names"].get(aid, area.name),
@@ -79,12 +80,18 @@ def inventory(hass, config: Profile) -> dict[str, Device]:
     return entries
 
 
-def excluded(entry, device, label) -> bool:
+def excluded(entry, device, label, *, allow_light_group=False, member=False) -> bool:
     """HA visibility and optional exclusions apply before creating a control."""
     return bool(
         entry.disabled
-        or entry.platform == "group"
-        or entry.hidden_by
+        or (
+            entry.platform == "group"
+            and not (allow_light_group and entry.domain == "light")
+        )
+        or (
+            entry.hidden_by
+            and not (member and entry.hidden_by == er.RegistryEntryHider.INTEGRATION)
+        )
         or (device and device.disabled_by)
         or (
             label
@@ -94,6 +101,87 @@ def excluded(entry, device, label) -> bool:
             )
         )
     )
+
+
+def light_members(hass, cfg, root, area, omit):
+    """Resolve the full group without ever exposing its member list to the card.
+
+    HA can hide a light automatically when it joins a group. That member is
+    allowed only indirectly. An explicit hide, exclusion, duplicate path or
+    inaccessible area must never be bypassed through a helper.
+    """
+    entities, devices = er.async_get(hass), dr.async_get(hass)
+    seen = {root}
+    pending = [root]
+    while pending:
+        state = hass.states.get(pending.pop())
+        ids = state.attributes.get("entity_id") if state else None
+        if (
+            not isinstance(ids, (list, tuple))
+            or not ids
+            or state.attributes.get("restored")
+        ):
+            return (), "Group membership unavailable"
+        for eid in ids:
+            if not isinstance(eid, str) or not eid.startswith("light."):
+                return (), "Invalid light group"
+            if eid in seen:
+                return (), "Repeated group member"
+            seen.add(eid)
+            e = entities.async_get(eid)
+            if not e or e.domain != "light":
+                return (), "Missing group member"
+            parent = devices.async_get(e.device_id) if e.device_id else None
+            if (
+                excluded(e, parent, omit, allow_light_group=True, member=True)
+                or e.entity_category
+                or eid in cfg["rooms"]["exclude"]
+            ):
+                return (), "Group member hidden, disabled or excluded"
+            if (aid := er.async_get_effective_area_id(hass, e)) and aid != area:
+                return (), "Group spans multiple areas"
+            if e.platform == "group":
+                pending.append(eid)
+    return tuple(sorted(seen - {root})), ""
+
+
+def resolve_light_groups(hass, cfg, found, omit):
+    """Expose a helper once, never alongside its members in counts or commands."""
+    assigned = {eid for page in cfg["scenes"].values() for eid in page["lighting"]}
+    members = cfg["_group_members"] = {}
+    reasons = cfg["_group_reasons"] = {}
+    candidates = {}
+    for eid in cfg["_light_helpers"]:
+        if eid not in found:
+            continue
+        ids, reason = light_members(hass, cfg, eid, found[eid]["area"], omit)
+        if reason:
+            reasons[eid] = reason
+            del found[eid]
+        else:
+            candidates[eid] = ids
+    # Explicit assignments beat automatic discovery. A configured individual
+    # circuit remains controllable when HA adds a new group containing it.
+    covered = set()
+    binary = set(cfg.get("on_off_only", ()))
+    for eid in sorted(
+        candidates, key=lambda key: (key not in assigned, -len(candidates[key]), key)
+    ):
+        ids = candidates[eid]
+        if (
+            eid in covered
+            or not covered.isdisjoint(ids)
+            or not assigned.isdisjoint(ids)
+        ):
+            reasons[eid] = "Overlapping light assignments"
+            found.pop(eid, None)
+            continue
+        members[eid] = ids
+        covered.update(ids)
+        if not binary.isdisjoint(ids):
+            found[eid].update(on_off_only=True, dim=False)
+    for eid in covered:
+        found.pop(eid, None)
 
 
 def area_inventory(hass, config: Profile) -> dict[str, Device]:
@@ -106,6 +194,7 @@ def area_inventory(hass, config: Profile) -> dict[str, Device]:
     binary = set(config.get("on_off_only", []))
     rooms = config["rooms"]
     found = {}
+    helpers = config["_light_helpers"] = set()
     for entry in er.async_get(hass).entities.values():
         eid = entry.entity_id
         if entry.domain not in ("light", "fan") and (
@@ -113,8 +202,10 @@ def area_inventory(hass, config: Profile) -> dict[str, Device]:
         ):
             continue
         parent = devices.async_get(entry.device_id) if entry.device_id else None
+        if entry.domain == "light" and entry.platform == "group":
+            helpers.add(eid)
         if (
-            excluded(entry, parent, omit)
+            excluded(entry, parent, omit, allow_light_group=True)
             or eid in rooms["exclude"]
             or entry.entity_category
         ):
@@ -150,6 +241,8 @@ def area_inventory(hass, config: Profile) -> dict[str, Device]:
             "on_off_only": eid in binary,
             "dim": entry.domain == "light" and eid not in binary and dimmable(attrs),
         }
+
+    resolve_light_groups(hass, config, found, omit)
 
     # Prefer a longer label only where two sibling controls would look identical.
     from collections import Counter
@@ -261,6 +354,13 @@ class Access:
         return kind not in self.role or key in self.role[kind]
 
     def read(self, eid: str | None) -> bool:
+        """A group must not reveal the state of a restricted member."""
+        return self._read(eid) and all(
+            self._read(member)
+            for member in self.cfg.get("_group_members", {}).get(eid, ())
+        )
+
+    def _read(self, eid: str | None) -> bool:
         """Intersect HA read access with the effective area and device list."""
         if self.user and not self.user.is_active:
             return False
@@ -280,7 +380,14 @@ class Access:
             self.controls
             and self.read(eid)
             and (
-                not self.user or self.user.permissions.check_entity(eid, POLICY_CONTROL)
+                not self.user
+                or all(
+                    self.user.permissions.check_entity(target, POLICY_CONTROL)
+                    for target in (
+                        eid,
+                        *self.cfg.get("_group_members", {}).get(eid, ()),
+                    )
+                )
             )
         )
 
@@ -311,12 +418,17 @@ class Access:
             if entry.device_id
             else None
         )
+        omit = labels.async_get_label_by_name("Ensemble Exclude")
+        members = self.cfg.get("_group_members", {}).get(eid)
         if (
-            excluded(entry, parent, labels.async_get_label_by_name("Ensemble Exclude"))
+            excluded(entry, parent, omit, allow_light_group=bool(members))
             or eid in self.cfg["rooms"]["exclude"]
             or er.async_get_effective_area_id(self.hass, entry) != device["area"]
         ):
             return False
+        if members:
+            current, _ = light_members(self.hass, self.cfg, eid, device["area"], omit)
+            return entry.platform == "group" and current == members
         if not self.cfg.get("discovery") or entry.domain == "switch":
             grant = labels.async_get_label_by_name(self.cfg["label"])
             return bool(grant and grant.label_id in entry.labels)
@@ -332,7 +444,11 @@ class Access:
         return {
             k: {**d, "control": self.control(k)}
             for k, d in rt.devices.items()
-            if self.eligible(d) and self.read(k)
+            if self.eligible(d)
+            and self.read(k)
+            and (
+                k not in self.cfg.get("_group_members", {}) or self.current_target(k, d)
+            )
         }
 
 

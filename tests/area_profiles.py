@@ -1,6 +1,7 @@
 """Validate v3 profile contracts and ZIP safety without a running household."""
 
 import base64
+import io
 import shutil
 import sys
 import tempfile
@@ -9,10 +10,11 @@ from pathlib import Path
 from unittest.mock import patch
 
 import yaml
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from custom_components.ensemble import migrations, profile_files, schema
+from custom_components.ensemble import migrations, profile_files, schema, websocket
 
 
 class AreaProfiles(unittest.TestCase):
@@ -35,7 +37,7 @@ class AreaProfiles(unittest.TestCase):
         """Old profiles inherit local defaults with no writeback."""
         self.edit(
             "common",
-            lambda c: (c.pop("feedback"), c["navigation"].pop("resume_minutes")),
+            lambda c: c["navigation"].pop("resume_minutes"),
         )
         self.edit("apps", lambda c: c["apps"]["atmosphere"].pop("chart_ranges"))
         before = profile_files.snapshot(self.root)
@@ -43,6 +45,13 @@ class AreaProfiles(unittest.TestCase):
         self.assertFalse(data["feedback"]["haptics"])
         self.assertEqual(data["navigation"]["resume_minutes"], 30)
         self.assertEqual(data["apps"]["atmosphere"]["chart_ranges"], {})
+        self.assertEqual(before, profile_files.snapshot(self.root))
+
+    def test_retired_feedback(self):
+        """Accept an old preference without rewriting a household's profile."""
+        self.edit("common", lambda c: c.update(feedback={"haptics": True}))
+        before = profile_files.snapshot(self.root)
+        self.assertTrue(migrations.prepare(self.root)["feedback"]["haptics"])
         self.assertEqual(before, profile_files.snapshot(self.root))
 
     def test_first_run_after_overlay_update(self):
@@ -145,8 +154,49 @@ class AreaProfiles(unittest.TestCase):
         self.assertTrue(
             base64.b64decode(config["artwork"]["youtube"]).startswith(b"\x89PNG")
         )
+        self.assertNotIn("playback_art", config)
         (logos / "youtube.webp").write_bytes(b"bad")
         with self.assertRaises(ValueError):
+            migrations.prepare(self.root)
+
+    def test_playback_icons(self):
+        """Keep scene and Remote icons separate from launcher art and respect grants."""
+        logos = self.root / "logos"
+        logos.mkdir()
+        wide = self.root / "backgrounds/mainstay.webp"
+        square = ROOT / "custom_components/ensemble/brand/icon.png"
+        shutil.copy(wide, logos / "youtube.webp")
+        shutil.copy(square, logos / "youtube-icon.png")
+        shutil.copy(wide, logos / "netflix-icon.webp")
+        shutil.copy(square, logos / "unlisted-icon.png")
+        files = profile_files.snapshot(self.root)
+        self.assertEqual(files, profile_files.unpack(profile_files.pack(files)))
+        config = migrations.prepare(self.root)
+        self.assertEqual(set(config["artwork"]), {"youtube"})
+        icons = config["playback_art"]
+        self.assertEqual(set(icons), {"youtube", "netflix"})
+        with Image.open(io.BytesIO(base64.b64decode(icons["youtube"]))) as image:
+            self.assertEqual(image.format, "PNG")
+            self.assertEqual(image.size, (128, 128))
+        with Image.open(io.BytesIO(base64.b64decode(icons["netflix"]))) as image:
+            self.assertLess(image.height, image.width)
+            self.assertLessEqual(image.width, 128)
+        for key in ("youtube", "netflix", "other"):
+            data = {
+                "events": {},
+                "pages": {},
+                "devices": {},
+                "running": [],
+                "weather": None,
+                "catalog": {key: []},
+            }
+            websocket.finalize_snapshot(config, data)
+            if key in icons:
+                self.assertEqual(data["playbackArt"], {key: icons[key]})
+            else:
+                self.assertNotIn("playbackArt", data)
+        shutil.copy(wide, logos / "youtube-icon.webp")
+        with self.assertRaisesRegex(ValueError, "Duplicate logo"):
             migrations.prepare(self.root)
 
     def test_nested_path_safety(self):

@@ -58,7 +58,7 @@ def inspect(browser, path):
         "H2 one latest event",
         """ui.shadowRoot.querySelectorAll('[data-a=recent]').length===1 && !!ui.$('.recent-entry small')""",
     )
-    if demo:
+    if demo or ev("!!fixture.demo_activity"):
         check(
             "H2 demo confirmed Window",
             "ui.$('.recent-entry small').textContent.includes('Kitchen')",
@@ -69,7 +69,7 @@ def inspect(browser, path):
         "H3 summary + inventory default expansion",
         """ui.$('.sensor-head').textContent.includes("DurationSince")&&!!ui.$('details[open] .sensor-table')&&!!ui.$('details:not([open]) .sensor-table')""",
     )
-    if demo:
+    if demo or ev("!!fixture.demo_activity"):
         check(
             "H3 aligned known times",
             """()=>{const h=ui.$(".sensor-head"),a=ui.$(".sensor-record");return a.querySelector(".duration")?.innerText.includes("min")&&Math.abs(h.lastElementChild.getBoundingClientRect().right-a.querySelector('time').getBoundingClientRect().right)<1&&Math.abs(h.children[1].getBoundingClientRect().right-a.querySelector('.duration').getBoundingClientRect().right)<1}""",
@@ -101,6 +101,11 @@ def inspect(browser, path):
     act("recent:all")
     check("H4 filter scroll", y > 0 and abs(ev("ui.$('.body').scrollTop") - y) < 2)
     go("weather")
+    check(
+        "A4 forecast location comes from label or geography",
+        """!!ui.$('.wx-location [data-glyph=wxPin]') &&
+        ui.$('.wx-location').textContent === (ui.d.weatherLocation || ui.d.weatherArea || 'Home forecast')""",
+    )
     check(
         "A4 single current observation",
         "ui.weather().temp===ui.$('.wx-temp').textContent && !!ui.$('summary .wx-now') && !ui.$('.hourly').innerText.includes('Now')",
@@ -160,7 +165,15 @@ def inspect(browser, path):
     act(ev("ui.$('.inline-reading .wide').dataset.a"))
     check(
         "A2 room CO₂ chart and periods",
-        """ui.stack.at(-1)[2]==='co2' && [...ui.shadowRoot.querySelectorAll('.chart-period button')].map(x=>x.textContent).join()==='24 Hours,3 Days,7 Days,Last Month,Custom'""",
+        """ui.stack.at(-1)[2]==='co2' && [...ui.shadowRoot.querySelectorAll('.chart-period button')].map(x=>x.textContent).join()==='24 Hours,7 Days,Last Month,Custom' && ui.shadowRoot.querySelectorAll('.chart-date button').length===1""",
+    )
+    check(
+        "A2 configured three-day range remains available",
+        """()=>{const settings=ui.d.pages.apps.atmosphere, original=settings.chart_ranges;
+        settings.chart_ranges={climate:'72h'};
+        const hours=ui.rangeHours([], 'climate');
+        settings.chart_ranges=original;
+        return hours===72}""",
     )
     check(
         "A2 outside conditional",

@@ -51,6 +51,41 @@ class Scenes {
     return d.kind === "light" && !d.on_off_only && (d.dim || this.attr(id).brightness != null);
   }
 
+  lightButton(dimmable) {
+    return '<button aria-keyshortcuts="M Shift+F10" aria-description="Double-tap for lighting controls.' +
+      (dimmable ? ' Hold or slide horizontally for brightness.' : '') + '"';
+  }
+
+  // Decorative only. The real range remains in the tab order and owns the value.
+  dimScale(level) {
+    return (
+      '<span class="dim-scale" aria-hidden="true"><span class="dim-bulb">' +
+      I(localIcon("bulb"), 21) +
+      '</span><span class="dim-track"><i></i></span><span class="dim-percent">' +
+      Number(level) +
+      "%</span></span>"
+    );
+  }
+
+  // Both faces use identical geometry. The fill boundary clips the dark
+  // lettering as it rises so labels stay readable at any brightness.
+  dimTile(level, count) {
+    const copy =
+      disc(localIcon("bulb"), "", 24) +
+      '<span class="dim-caption">Lights<span class="dim-count">' +
+      esc(count) +
+      '</span></span><span class="dim-percent">' +
+      Number(level) +
+      "%</span>";
+    return (
+      '<span class="dim-tile" aria-hidden="true"><span class="dim-line">' +
+      copy +
+      '</span><span class="dim-line">' +
+      copy +
+      "</span></span>"
+    );
+  }
+
   /** Render a control according to its device kind and effective permissions. */
   device(id, prefix = "", localName = "", offOnly = false) {
     const d = this.d.devices[id],
@@ -75,8 +110,8 @@ class Scenes {
         "devbtn",
         offOnly && d.control ? "Turn off " + n : n,
         offline(s) || !this.d.controls || !d.control,
-      ) +
-      (slider ? range(key, position, n + " brightness") : "") +
+      ).replace("<button", d.kind === "light" ? this.lightButton(slider) : "<button") +
+      (slider ? this.dimScale(position) + range(key, position, n + " brightness") : "") +
       "</div>"
     );
   }
@@ -144,9 +179,15 @@ class Scenes {
     const visible = ids.filter(
       (id) => this.d.devices[id]?.kind === "light" && !this.d.devices[id].hidden,
     );
-    const active = visible.filter(
-      (id) => p.lighting[id].dim && !this.d.devices[id].on_off_only && this.level(id),
+    const dimmers = visible.filter(
+      (id) => p.lighting[id].dim && !this.d.devices[id].on_off_only,
     );
+    const active = dimmers.filter((id) => this.level(id));
+    const on = visible.some((id) => this.level(id));
+    const fromOff = !on && dimmers.some((id) => {
+      const starter = p.lighting[id].starter;
+      return starter === "native" || starter > 0;
+    });
     const key = "mix:" + k + (zone ? ":" + encodeURIComponent(zone) : "");
     const level = this.requestedLevel(key, Math.max(0, ...active.map((id) => this.level(id))));
     // Explain a disabled group without revealing details about hidden members.
@@ -160,10 +201,10 @@ class Scenes {
       key,
       reason,
       ready,
-      on: visible.some((id) => this.level(id)),
+      on,
       level,
       slider:
-        ready && active.length
+        ready && (active.length || fromOff)
           ? range(key, level, (zone || "Group") + " brightness", this.d.discovery ? 0 : 1)
           : "",
     };
@@ -225,6 +266,7 @@ class Scenes {
       esc(sub) +
       "</small></span>";
     const group = this.groupFill(k);
+    const count = n ? n + " on" : "Off";
     let lights =
       this.fillFace(
         "quick glass light" +
@@ -241,22 +283,25 @@ class Scenes {
             ? "Set up"
             : ids.some((x) => offline(this.state(x)))
               ? "Check lights"
-              : n
-                ? n + " on"
-                : "Off",
+              : count,
           "Lights",
           n > 0,
         ),
         "big",
-        "",
-        false,
-        "lights:" + k,
       ).replace(
         "<button",
-        '<button aria-keyshortcuts="Shift+F10" aria-description="Hold for lighting controls"',
+        '<button aria-keyshortcuts="M Shift+F10" aria-description="' +
+          (group.ready
+            ? "Tap to toggle. Double-tap for lighting controls." +
+              (group.slider ? " Hold or slide vertically for brightness." : "")
+            : "Open lighting controls.") +
+          '"',
       ) +
       (group.ready ? B("lights:" + k, "", "lighting-access", "Lighting controls") : "") +
-      group.slider +
+      (group.slider
+        ? this.dimTile(group.level, count) +
+          group.slider.replace("<input", '<input aria-orientation="vertical"')
+        : "") +
       "</div>";
     const tiles = { lights };
     for (const control of p.controls.filter((t) => t !== "lights")) {

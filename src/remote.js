@@ -306,8 +306,10 @@ class Entertainment {
       B("sources:" + k, I("layers", 22) + "Devices") +
       '</div><button class="track" data-a="playingInfo:' +
       esc(k) +
-      '" aria-label="Now Playing details">' +
-      I(m.playing ? "wave" : m.paused ? "pause" : "tv", 19) +
+      '" aria-label="Now Playing details' +
+      (m.paused ? " · Paused" : "") +
+      '">' +
+      this.mediaIcon(m) +
       "<span>" +
       esc(m.pending ? m.status : m.title || m.app || m.name) +
       "</span>" +

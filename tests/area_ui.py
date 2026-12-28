@@ -65,6 +65,19 @@ with sync_playwright() as p:
         else:
             assert "calendar" in inspect("ui.$('.body').textContent.toLowerCase()")
         inspect("ui.hide()")
+        inspect("ui.act('weather')")
+        assert inspect("ui.$('.wx-location').textContent==='Home forecast'")
+        assert inspect("!!ui.$('button.wx-location')") is admin
+        if admin:
+            card.locator("button.wx-location").press("Shift+F10")
+            card.locator('input[maxlength="80"]').fill("Lakeshore")
+            inspect("ui.act('studio:review')")
+            assert inspect(
+                "!!ui.studio.review?.token && ui.studio.payload.weather_only"
+            ), inspect("ui.studio.error")
+            assert inspect("ui.d.weatherLocation===''")
+            print("PASS authenticated weather-only review leaves profile unchanged")
+        inspect("ui.hide()")
         if admin:
             inspect("ui.act('setup')")
             assert "Reload configuration" in inspect("ui.$('.body').textContent")

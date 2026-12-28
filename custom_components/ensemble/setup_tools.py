@@ -2,10 +2,11 @@
 
 import re
 
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import label_registry as lr
 
-from .registry import inventory, require
+from .registry import excluded, inventory, require
 
 
 def review(rt, access, key: str) -> list[dict]:
@@ -13,6 +14,8 @@ def review(rt, access, key: str) -> list[dict]:
     scene = access.scene(key)
     label = lr.async_get(rt.hass).async_get_label_by_name(rt.config["label"])
     entities = er.async_get(rt.hass)
+    devices = dr.async_get(rt.hass)
+    omit = lr.async_get(rt.hass).async_get_label_by_name("Ensemble Exclude")
     targets = {k: x["area"] for k, x in scene["lighting"].items()}
     if scene.get("fan"):
         targets[scene["fan"]] = scene["area"]
@@ -20,6 +23,7 @@ def review(rt, access, key: str) -> list[dict]:
     for eid, expected in targets.items():
         e = entities.async_get(eid)
         actual = er.async_get_effective_area_id(rt.hass, e) if e else None
+        parent = devices.async_get(e.device_id) if e and e.device_id else None
         if not access.control(eid):
             status = "Permission needed"
         elif not e:
@@ -29,10 +33,26 @@ def review(rt, access, key: str) -> list[dict]:
         elif eid in rt.config["rooms"]["exclude"]:
             status = "Excluded in rooms.yaml"
         elif rt.config.get("discovery"):
-            if not expected or actual != expected:
-                status = "Check area or visibility"
-            elif eid not in rt.devices:
-                status = "Hidden or excluded"
+            if parent and parent.disabled_by:
+                status = "Device disabled in Home Assistant"
+            elif e.hidden_by:
+                status = "Hidden in Home Assistant"
+            elif excluded(e, parent, omit, allow_light_group=True):
+                status = "Ensemble Exclude label"
+            elif not actual:
+                status = "No area assigned"
+            elif not scene.get("areas") or scene.get("unresolved"):
+                status = "Missing scene area"
+            elif actual not in scene["areas"] or (
+                e.domain == "fan" and actual != scene["area"]
+            ):
+                status = "Outside scene areas"
+            elif reason := rt.config.get("_group_reasons", {}).get(eid):
+                status = reason
+            elif eid not in rt.devices or not expected:
+                status = "Ineligible control"
+            elif not access.current_target(eid, rt.devices[eid]):
+                status = "Check group membership"
             else:
                 status = "Assigned"
         elif actual != expected:
@@ -41,7 +61,21 @@ def review(rt, access, key: str) -> list[dict]:
             status = "Add label"
         else:
             status = "Assigned"
-        rows.append({"id": eid, "area": expected, "status": status})
+        row = {"id": eid, "area": expected, "status": status}
+        if rt.config.get("discovery") and status != "Assigned" and access.read(eid):
+            # Restricted or broken assignments may be absent from the device
+            # projection. Keep their friendly names in admin diagnostics only.
+            state = rt.hass.states.get(eid)
+            attrs = state.attributes if state else {}
+            row["name"] = (
+                scene["lighting"].get(eid, {}).get("name")
+                or (e and e.name)
+                or attrs.get("friendly_name")
+                or (e and e.original_name)
+            )
+            if e:
+                row["nativeIcon"] = e.icon or attrs.get("icon") or e.original_icon
+        rows.append(row)
     return rows
 
 

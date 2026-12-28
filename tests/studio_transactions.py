@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from custom_components.ensemble import profile_api as api
 from custom_components.ensemble import profile_files as files
-from custom_components.ensemble import studio
+from custom_components.ensemble import schema, studio
 
 with TemporaryDirectory() as td:
     root = Path(td) / "userdata"
@@ -81,4 +81,64 @@ with TemporaryDirectory() as td:
     assert files.snapshot(root) == before
     print(
         "PASS Home Studio first install, light and fan-only batch, stale revision, unavailable device, invalid review, verified backup and exact rollback"
+    )
+
+    # Only explicit place metadata can supply the automatic label.
+    assert not schema.weather_area(
+        {"friendly_name": "Server", "location_name": "Server", "latitude": 33}
+    )
+    assert not schema.weather_area({"city": "Home", "state": "OR"})
+    assert (
+        schema.weather_area({"locality": "Portland", "state_code": "OR"})
+        == "Portland, OR"
+    )
+    assert (
+        schema.weather_area({"city": "Portland, OR", "region": "OR"}) == "Portland, OR"
+    )
+    scan["entities"].update(
+        {
+            "weather.one": {"reason": ""},
+            "weather.two": {"reason": ""},
+            "weather.disabled": {"reason": "Offline"},
+        }
+    )
+    edit = {
+        "weather_only": True,
+        "digest": raw["digest"],
+        "revision": "1",
+        "weather": "weather.one",
+        "weather_location": "  The bay  ",
+        "pictures": {"unrelated.png": ""},
+    }
+    for value in ("weather.disabled", "weather.absent", "light.hall", "", True):
+        reject(lambda value=value: studio.stage(root, {**edit, "weather": value}, scan))
+    for value in ("abc\nxyz", 7, "a" * 81):
+        reject(
+            lambda value=value: studio.stage(
+                root, {**edit, "weather_location": value}, scan
+            )
+        )
+    data, changes = studio.stage(root, edit, scan)
+    reviewed = run(data)
+    assert changes == ["Weather"] and files.snapshot(root) == before
+    changed = files.unpack(data)
+    assert [k for k in changed if changed[k] != before.get(k)] == ["config/common.yaml"]
+    config, backup = run(data, token=reviewed["token"])
+    api.finish(root, False)
+    assert (
+        config["weather_location"] == "The bay" and config["weather"] == "weather.one"
+    )
+    edit["digest"] = studio.load(root)["digest"]
+    edit.pop("weather_location")
+    for override, expected in (
+        ({}, "The bay"),
+        ({"weather_location": ""}, None),
+        ({"weather": "weather.two"}, None),
+    ):
+        output, _ = studio.stage(root, {**edit, **override}, scan)
+        result = studio.documents(files.unpack(output))["common"]
+        assert result.get("weather_location") == expected
+        assert result["weather"] == override.get("weather", "weather.one")
+    print(
+        "PASS weather shortcut review, source access, isolated apply, override and reset"
     )

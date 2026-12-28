@@ -2,7 +2,7 @@ Room and device fallback symbols in this design preview use Material Design Icon
 
 The Ensemble mark uses the hexagon-multiple icon from Material Design Icons by Pictogrammers, licensed under the Apache License 2.0. The license is included here. The icon has been scaled and recolored for the interface.
 
-The demonstration and starter backgrounds are illustrative artwork. The demonstration uses simulated devices. Streaming services are identified by plain text. Their names belong to the respective holders. The visual tests include anonymous element measurements and reference samples of controls rendered over a solid backdrop.
+The demonstration and starter backgrounds are illustrative artwork. The demonstration uses simulated devices. Streaming services are identified by text and locally drawn playback symbols. Their names belong to the respective holders. The visual tests include anonymous element measurements and reference samples of controls rendered over a solid backdrop.
 
 Ensemble embeds a Latin subset of Inter Regular and Bold.
 Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)

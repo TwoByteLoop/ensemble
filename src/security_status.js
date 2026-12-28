@@ -48,21 +48,15 @@ class Sensors {
       occupancy = type === "occupancy";
     const rooms = new Map(),
       active = [];
-    const verified = (id) => {
-      const state = this.state(id),
-        a = this.activity;
-      const live = this.d.events?.[id],
-        recorded = a?.latest?.[id];
-      const event = !live || Date.parse(recorded?.time) > Date.parse(live.time) ? recorded : live;
-      if (
-        !["on", "off"].includes(state) ||
-        event?.uncertain ||
-        event?.state !== state ||
-        Date.parse(event.time) > Date.now()
-      )
-        return;
-      return event.time;
+    const verified = (state, live, recorded) => {
+      if (!["on", "off"].includes(state) || live?.uncertain) return;
+      const event = live?.time ? live : recorded;
+      if (event?.state === state && !event.uncertain && Date.parse(event.time) <= Date.now())
+        return event.time;
     };
+    const sinceFor = (id) =>
+      !sec.uncertain?.[id] &&
+      verified(this.state(id), this.d.events?.[id], this.activity?.latest?.[id]);
     const record = (name, icon, state, time, anchor) => {
       const valid = state === "on" || state === "off";
       const duration = valid && this.elapsed(time);
@@ -99,7 +93,9 @@ class Sensors {
             '">' +
             esc(since) +
             "</time>"
-          : '<span class="unknown-time">Time unknown</span>') +
+          : '<span class="unknown-time">' +
+            (!valid ? "—" : this.activity?.busy ? "Checking history…" : "Time unknown") +
+            "</span>") +
         "</div>"
       );
     };
@@ -108,7 +104,7 @@ class Sensors {
         this.sensorName(sec, id, local),
         this.sensorIcon(sec, key, id),
         this.state(id),
-        verified(id),
+        sinceFor(id),
         (local ? "local/" : "summary/") + id,
       );
     const table = (items) =>
@@ -125,7 +121,7 @@ class Sensors {
       rooms.get(group).push(id);
       if (this.state(id) === "on") active.push(id);
     }
-    const age = (id) => Date.parse(verified(id)) || Infinity;
+    const age = (id) => Date.parse(sinceFor(id)) || Infinity;
     active.sort((a, b) => age(a) - age(b));
     const verb = occupancy
       ? "Occupied"
@@ -144,7 +140,12 @@ class Sensors {
     for (const [key, members] of ordered) {
       const n = members.filter((id) => active.includes(id)).length;
       const name = sec.areaInfo?.[key]?.name || key;
-      const contributors = members.flatMap((id) => sec.contributors?.[id] || []);
+      const contributors = members.flatMap((id) =>
+        (sec.contributors?.[id] || []).map((x, i) => ({
+          ...x,
+          time: verified(x.state, x, this.activity?.contributors?.[id]?.[i]),
+        })),
+      );
       const count = contributors.length || members.length;
       const activeCount = contributors.length
         ? contributors.filter((x) => x.state === "on").length
@@ -187,7 +188,16 @@ class Sensors {
       this.activity = null;
       return;
     }
-    const signature = JSON.stringify([sec.groups, sec.locations, sec.max_age_hours]);
+    const signature = JSON.stringify([
+      d.revision,
+      sec.groups,
+      sec.locations,
+      sec.max_age_hours,
+      Object.entries(sec.contributors || {}).map(([id, list]) => [
+        id,
+        list.map((x) => [x.name, x.icon]),
+      ]),
+    ]);
     if (this.activity?.signature !== signature) {
       const categories = new Map();
       for (const [group, ids] of Object.entries(sec.groups)) {
@@ -195,6 +205,24 @@ class Sensors {
       }
       this.activity = { signature, categories, events: new Map() };
     }
+    // A cached interval cannot survive a state change or an interruption,
+    // even if the same value returns before the next history request.
+    const a = this.activity;
+    const seen = new Map();
+    function track(id, index, state, uncertain) {
+      const slot = id + "|" + index;
+      const value = uncertain ? "uncertain" : state;
+      seen.set(slot, value);
+      if (!a.seen || a.seen.get(slot) === value) return;
+      a.invalid?.push([id, index]);
+      if (index === -1) delete a.latest?.[id];
+      else delete a.contributors?.[id]?.[index];
+    }
+    for (const id of a.categories.keys()) {
+      track(id, -1, this.state(id), sec.uncertain?.[id] || d.events?.[id]?.uncertain);
+      sec.contributors?.[id]?.forEach((x, i) => track(id, i, x.state, x.uncertain));
+    }
+    a.seen = seen;
     this.mergeEvents(
       this.activity,
       Object.entries(d.events || {}).map(([id, event]) => ({ ...event, id })),
@@ -222,11 +250,18 @@ class Sensors {
     const a = this.activity;
     if (!a || a.busy || Date.now() - a.loaded < 60000) return;
     a.busy = true;
+    a.invalid = [];
     try {
       const reply = await this.h.callWS({ type: "ensemble/activity" });
-      if (a !== this.activity) return;
+      if (a !== this.activity || (reply.revision != null && reply.revision !== this.d.revision))
+        return;
       this.mergeEvents(a, reply.rows || []);
       a.latest = reply.latest || {};
+      a.contributors = reply.contributors || {};
+      for (const [id, index] of a.invalid) {
+        if (index === -1) delete a.latest[id];
+        else delete a.contributors[id]?.[index];
+      }
       a.notice = reply.unavailable
         ? "History unavailable. Showing confirmed live changes."
         : reply.partial
@@ -237,6 +272,7 @@ class Sensors {
     } finally {
       a.loaded = Date.now();
       a.busy = false;
+      a.invalid = null;
       if (
         a === this.activity &&
         (this.page === "security" || ["security", "recent"].includes(this.stack.at(-1)?.[0]))
@@ -246,9 +282,14 @@ class Sensors {
   }
 
   recentView(filter) {
+    return this.recentPanel(filter)[1];
+  }
+
+  recentPanel(filter) {
+    const title = "Recent Activity";
     const sec = this.d.pages.security,
       a = this.activity;
-    if (!a) return help("No history available.");
+    if (!a) return [title, help("No history available.")];
     const classify = (type) =>
       type === "occupancy"
         ? "occupancy"
@@ -259,10 +300,16 @@ class Sensors {
     const choices = ["all", ...["access", "occupancy", "safety"].filter((k) => types.has(k))];
     if (!choices.includes(filter) || types.size < 2) filter = "all";
     let html =
-      '<div class="atmo-tabs">' +
-      join(choices, (k) => B("recent:" + k, cap(k), k === filter ? "selected" : "")) +
-      "</div>";
-    if (types.size < 2) html = "";
+      types.size < 2
+        ? ""
+        : '<div class="atmo-tabs recent-tabs" role="group" aria-label="Filter events">' +
+          join(choices, (k) =>
+            B("recent:" + k, cap(k), k === filter ? "selected" : "").replace(
+              "<button",
+              '<button aria-pressed="' + (k === filter) + '"',
+            ),
+          ) +
+          "</div>";
     if (a.busy || !a.loaded) html += help("Loading history…");
     if (a.notice) html += help(a.notice);
     const days = new Map(),
@@ -270,15 +317,19 @@ class Sensors {
       yesterday = new Date();
     yesterday.setDate(today.getDate() - 1);
     this.mergeEvents(a, []);
-    let previous;
+    let previous,
+      count = 0;
+    // Do not merge across a hidden event, midnight or a second report
+    // from the same contact. Count each change before collapsing rows.
     for (const e of [...a.events.values()].sort((x, y) => y.t - x.t)) {
       const key = a.categories.get(e.id),
-        type = sec.types[key];
-      const category = classify(type);
+        type = sec.types[key],
+        category = classify(type);
       if (filter !== "all" && filter !== category) {
         previous = null;
         continue;
       }
+      count++;
       const time = new Date(e.t),
         day = time.toDateString();
       const label =
@@ -286,7 +337,11 @@ class Sensors {
           ? "Today"
           : day === yesterday.toDateString()
             ? "Yesterday"
-            : day;
+            : time.toLocaleDateString(undefined, {
+                weekday: "short",
+                month: "short",
+                day: "numeric",
+              });
       if (!days.has(label)) days.set(label, []);
       const rows = days.get(label),
         last = rows.at(-1);
@@ -294,7 +349,7 @@ class Sensors {
         category === "access" &&
         last &&
         previous === last &&
-        last.type === type &&
+        last.key === key &&
         last.state === e.state &&
         sec.locations?.[e.id] &&
         sec.locations[e.id] === sec.locations[last.id] &&
@@ -305,64 +360,96 @@ class Sensors {
       else rows.push({ ...e, key, type, category, members: [e] });
       previous = rows.at(-1);
     }
-    for (const [title, rows] of days)
+    const short = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
+    for (const [day, rows] of days) {
       html +=
-        section(title) +
+        section(day) +
         '<div class="day-timeline">' +
-        join(rows, (entry) => {
-          const { id, state, t, type, members, key, category } = entry;
-          const grouped = members.length > 1;
-          const time = (m) => new Date(m.t).toLocaleTimeString();
-          const short = (m) =>
-            new Date(m.t).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-          const interval = grouped ? short(members.at(-1)) + " – " + short(entry) : short(entry);
-          const title = grouped
-            ? sec.areaInfo?.[sec.locations[id]]?.name || this.sensorName(sec, id)
-            : this.sensorName(sec, id);
-          const more = grouped
-            ? '<details data-run="event-' +
-              esc(id + t) +
-              '"><summary>' +
-              members.length +
-              " " +
-              esc(groups[key]?.[0] || "sensors") +
-              "</summary>" +
-              join(
-                members,
-                (m) =>
-                  "<div>" + esc(this.sensorName(sec, m.id, true)) + " · " + esc(time(m)) + "</div>",
-              ) +
-              "</details>"
-            : "";
-          return (
-            '<div data-sensor="' +
-            esc(id + "/" + t) +
-            '"><time title="' +
-            esc(time(entry)) +
-            '">' +
-            esc(interval) +
-            "</time>" +
-            line(
-              this.sensorIcon(sec, key, id),
-              title,
-              this.statusLabel(type, state),
-              "",
-              state === "on"
-                ? category === "occupancy"
-                  ? "gold"
-                  : category === "access"
-                    ? "blue"
-                    : "peach"
-                : "",
-            ) +
-            more +
-            "</div>"
-          );
-        }) +
+        join(rows, (entry) => this.activityRow(sec, entry, short)) +
         "</div>";
-    if (!days.size && a.loaded)
-      html += help("No confirmed changes in the past " + sec.max_age_hours + " hours.");
-    return html;
+    }
+    const period = sec.max_age_hours + (sec.max_age_hours === 1 ? " hour" : " hours");
+    if (!count && a.loaded && !a.busy && !a.notice)
+      html += help("No confirmed changes in the past " + period + ".");
+    return [title, html, count + (count === 1 ? " event" : " events") + " · Last " + period];
+  }
+
+  activityRow(sec, entry, clock) {
+    const { id, state, t, type, members, key, category } = entry;
+    const grouped = members.length > 1;
+    const area = sec.areaInfo?.[sec.locations?.[id]]?.name;
+    const title = area || this.sensorName(sec, id);
+    const active = state === "on";
+    const tone = !active
+      ? "muted"
+      : category === "occupancy"
+        ? "gold"
+        : category === "access"
+          ? "blue"
+          : "peach";
+    const action =
+      category === "access" ? (active ? "opened" : "closed") : active ? "detected" : "cleared";
+    const description = (m) => {
+      if (category === "occupancy") return this.statusLabel(type, state);
+      const label = this.sensorName(sec, m.id, true);
+      if (!area && !grouped) return cap(action);
+      const name =
+        area && label.toLowerCase().startsWith(area.toLowerCase() + " ")
+          ? label.slice(area.length).replace(/^[\s·–-]+/, "")
+          : label;
+      return (name || label) + " " + action;
+    };
+    const text = grouped
+      ? members.length + " " + (groups[key]?.[0] || "sensors").toLowerCase() + " " + action
+      : description(entry);
+    const first = clock.format(members.at(-1).t),
+      last = clock.format(t);
+    const interval = grouped ? first + " – " + last : last;
+    // Drop a repeated suffix only when both sides share that day period.
+    const period = (time) => clock.formatToParts(time).find((p) => p.type === "dayPeriod")?.value;
+    const suffix = grouped && period(t);
+    const start =
+      suffix && first.endsWith(suffix) && last.endsWith(suffix)
+        ? first.slice(0, -suffix.length).trimEnd()
+        : first;
+    const content =
+      '<time datetime="' +
+      esc(entry.time) +
+      '" title="' +
+      esc(interval) +
+      '">' +
+      (grouped ? "<span>" + esc(start) + "–</span>" : "") +
+      esc(last) +
+      '</time><div class="line">' +
+      disc(this.sensorIcon(sec, key, id), tone, 17) +
+      txt(title, text) +
+      (grouped ? I("next", 16) : "") +
+      "</div>";
+    const row = ' data-sensor="' + esc(id + "/" + t) + '"';
+    if (!grouped) return "<div" + row + ">" + content + "</div>";
+    return (
+      '<details data-run="event-' +
+      esc(id + "/" + t) +
+      '"><summary' +
+      row +
+      ' aria-label="' +
+      esc(title + ", " + text + ", " + interval) +
+      '">' +
+      content +
+      '</summary><div class="trail-detail">' +
+      join(
+        members,
+        (m) =>
+          "<div><span>" +
+          esc(description(m)) +
+          '</span><time datetime="' +
+          esc(m.time) +
+          '">' +
+          esc(clock.format(m.t)) +
+          "</time></div>",
+      ) +
+      "</div></details>"
+    );
   }
 
   latestActivity(sec) {

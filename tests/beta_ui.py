@@ -82,7 +82,13 @@ with sync_playwright() as pw:
     js("ui.h.config={...ui.h.config,time_zone:'America/New_York'}")
     for day, length in [("2025-03-09", 23), ("2025-11-02", 25)]:
         js("ui.act('dates:choose')")
-        js("d=>{ui.$('#fromDay').value=d;ui.$('#toDay').value=d}", day)
+        page.locator("#chart-year").select_option(day[:4])
+        page.locator("#chart-month").select_option(day[5:7])
+        target = page.locator(f'[data-a="dates:day-{day}"]')
+        target.tap()
+        assert page.locator('[data-a="dates:apply"]').is_disabled()
+        target.tap()
+        assert js("ui.$('.date-apply span').textContent==='1 day'")
         js("ui.act('dates:apply')")
         assert js("ui.stack.at(-1).hours") == length
     js("ui.act('period:24')")

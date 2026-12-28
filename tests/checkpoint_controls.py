@@ -77,11 +77,19 @@ def exercise():
     )
     m.move(x, y)
     m.down()
-    wait(680)
+    wait(420)
+    assert evaluate("!!ui.$('.quick.light.adjusting') && !ui.stack.length")
     m.up()
     wait(180)
     val = evaluate("()=>[ui.stack.at(-1)?.[0],historyRows.length]")
-    check("C1.05", val, val == ["lights", before])
+    check("C1.05 hold preview", val, val == [None, before])
+    m.dblclick(x, y, delay=35)
+    wait(300)
+    check(
+        "C1.05 double tap",
+        before,
+        evaluate("ui.stack.at(-1)?.[0]==='lights' && historyRows.length") == before,
+    )
     wait(640)
     for t in ["lights:mainstay", "room:living_room", "destination:mainstay", "nav"]:
         go(t)

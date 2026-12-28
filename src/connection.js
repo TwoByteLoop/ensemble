@@ -53,12 +53,22 @@ class Transport extends HTMLElement {
       this.connect();
       return;
     }
-    if (this.d && this.watch.some((k) => prev.states[k] !== h.states[k])) this.queue();
+    if (
+      this.d &&
+      (this.watch.some((k) => prev.states[k] !== h.states[k]) ||
+        prev.services?.apple_tv?.set_keyboard_text !== h.services?.apple_tv?.set_keyboard_text ||
+        prev.services?.remote?.send_command !== h.services?.remote?.send_command)
+    )
+      this.queue();
   }
 
   /** Track the height available below the host toolbar. */
   connectedCallback() {
     this.watchVisibility();
+    this.cancelLightInput = () => {
+      if (this.g?.fill || this.lightTap) this.cancelInteraction();
+    };
+    window.addEventListener("blur", this.cancelLightInput);
     this.size = () => this.measureViewport();
     this.measureViewport(true);
     window.visualViewport?.addEventListener("resize", this.size);
@@ -72,6 +82,7 @@ class Transport extends HTMLElement {
 
   /** Release external observers even when Lovelace keeps the card instance. */
   disconnectedCallback() {
+    window.removeEventListener("blur", this.cancelLightInput);
     this.depart();
     this.unwatchVisibility();
     this.cleanup();
@@ -86,9 +97,11 @@ class Transport extends HTMLElement {
   /** Invalidate asynchronous replies, resolve pending callers and forget the previous user. */
   cleanup() {
     if (this.d) this.cancelInteraction();
+    this.neighbors = null;
     this.localOnly?.clear();
     this.lastToggle = null;
     this.epoch++;
+    this.mediaRecords?.clear();
     this.adjustments?.clear();
     this.activity = null;
     this.scope = null;
@@ -213,8 +226,25 @@ class Transport extends HTMLElement {
       const fresh = this.rev !== d.revision || this.d?.order.join() !== d.order.join();
       // Rights may change without changing the page order. Clear outstanding
       // intents and private drafts while keeping the read-only remote in place.
-      if (this.d && (this.d.admin !== d.admin || this.d.controls !== d.controls)) {
+      const watch = new Set(d.watch);
+      const rightsChanged = this.d && (this.d.admin !== d.admin || this.d.controls !== d.controls);
+      // If a registry change retracts a control, a preview built from the old
+      // projection must never be promoted. Ordinary state updates can wait.
+      const invalidate =
+        this.d &&
+        (fresh ||
+          rightsChanged ||
+          this.watch.some((id) => !watch.has(id)) ||
+          Object.entries(this.d.devices).some(
+            ([id, old]) => !d.devices[id] || (old.control && !d.devices[id].control),
+          ));
+      if (invalidate) {
+        this.mediaRecords?.clear();
         this.cancelInteraction();
+        this.adjustments?.clear();
+        this.neighbors = null;
+      }
+      if (rightsChanged) {
         this.request++;
         this.review = this.approval = null;
         this.starting = {};
@@ -229,7 +259,6 @@ class Transport extends HTMLElement {
       }
       if (!d.order.length) throw Error("No Ensemble pages are assigned to this account.");
       if (fresh) {
-        if (this.d) this.cancelInteraction();
         this.hide();
         this.releasePhotos();
         this.rev = d.revision;
@@ -267,6 +296,8 @@ class Transport extends HTMLElement {
       return true;
     } catch (err) {
       if (e !== this.epoch) return false;
+      this.cancelInteraction();
+      this.neighbors = null;
       this.$("#scene").innerHTML =
         help(err.message || "Ensemble is unavailable. Check Devices & services.") +
         B("retry", "Retry", "wide");
@@ -280,6 +311,7 @@ class Transport extends HTMLElement {
       this.watch = [];
       this.activity = null;
       this.d = null;
+      this.mediaRecords?.clear();
       this.releasePhotos();
       return false;
     } finally {
@@ -305,6 +337,7 @@ class Transport extends HTMLElement {
       if (generation !== this.photoGeneration || !this.conn) return;
       const url = URL.createObjectURL(blob);
       this.urls[k] = url;
+      for (const slide of this.neighbors || []) if (slide.key === k) this.warmPhoto(slide);
       this.style.setProperty("--" + k + "-photo", "url(" + url + ")");
     } catch {
       if (generation === this.photoGeneration) this.say("Image unavailable · " + cap(k));

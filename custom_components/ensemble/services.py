@@ -50,6 +50,9 @@ SCHEMAS = {
         O("level"): v.All(integer, v.Range(min=0, max=100)),
         O("device"): entity(),
         O("zone"): v.All(str, v.Length(min=1, max=100)),
+        O("dim_session"): v.Match(r"^[a-f0-9]{24}$"),
+        O("dim_step"): v.All(integer, v.Range(min=0)),
+        O("final"): bool,
     },
     "remote": {
         R("room"): slug,
@@ -78,6 +81,7 @@ SCHEMAS = {
         R("room"): slug,
         R("command"): v.In(["set", "mute", "down", "up"]),
         O("level"): v.All(integer, v.Range(min=0, max=100)),
+        O("steps"): v.All(integer, v.Range(min=1, max=5)),
     },
     "favorite": {
         R("room"): slug,
@@ -113,7 +117,8 @@ async def call(
         or ("off" if action == "power_off" else "settings")
     )
     try:
-        with Run(rt, access, ctx, room, action, item) as run:
+        preview = action == "set_lighting" and data.get("final") is False
+        with Run(rt, access, ctx, room, action, item, transient=preview) as run:
             run.signal = signal
             run.launch_id = data.get("launch_id")
             if action == "assign_labels":

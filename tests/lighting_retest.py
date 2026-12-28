@@ -1,4 +1,4 @@
-"""Drive the Phase 9 offline previews. Usage: lighting_retest.py FILE [FILE ...]"""
+"""Retest keyboard access and group boundaries in offline previews. Usage: lighting_retest.py FILE [FILE ...]"""
 
 import sys
 from pathlib import Path
@@ -37,11 +37,28 @@ def keyboard(page):
         assert not page.evaluate("sent.length")
         print("PASS F3 keyboard open, Escape and return to", trigger)
 
+    # The whole physical room can only toggle a zone with exactly the same
+    # membership. An extra lamp leaves disclosure and individual control.
+    extra = page.evaluate("""()=>ui.visibleDevices("living_room").some(id=>
+      d.devices[id].kind==="light" && !d.pages.mainstay.lighting[id])""")
+    if extra:
+        open_sheet(page, "room:living_room")
+        assert not page.locator("#sheet .group-toggle").count()
+        disclosure = page.locator("#sheet .area-lighting.disclose")
+        disclosure.focus()
+        press("Enter")
+        page.locator("#sheet .devbtn").first.wait_for()
+        assert not page.evaluate("sent.length")
+        print("PASS unmatched area stays disclosure-only")
     for sheet, control, zone in [
         ("lights:mainstay", ".group-toggle", None),
         ("lights:mainstay", ".zone-row .group-toggle", "Living Room"),
         ("destination:mainstay", ".room-children .group-toggle", "Living Room"),
-        ("room:living_room", ".group-toggle", "Living Room"),
+        (
+            "room:kitchen" if extra else "room:living_room",
+            ".group-toggle",
+            "Kitchen" if extra else "Living Room",
+        ),
     ]:
         open_sheet(page, sheet)
         if sheet.startswith("destination"):
@@ -75,7 +92,8 @@ def offline(page):
     page.wait_for_timeout(320)
     page.locator(".quick.light .big").tap()
     page.wait_for_function("ui.stack.at(-1)?.[0]==='lights'")
-    for title in ("All lights", "Living Room"):
+    name = "All scene lights" if page.locator(".other-lights").count() else "All lights"
+    for title in (name, "Living Room"):
         button = page.get_by_role("button", name=title + " Unavailable", exact=True)
         assert button.is_disabled()
         assert button.locator(".text-action").inner_text() == "Unavailable"

@@ -127,17 +127,45 @@ async () => {
       .join() === "Back,Home,Pause,Keyboard",
   );
   check("no placeholder for voice", !$('.remoteBtns [aria-label="Voice unavailable"]:disabled'));
-  // Review previews may include a supported synthetic soundbar. Exercise both
-  // the mapped player and absent mapping without sending a volume command.
+  const hasStepSlider = (readout = "0 steps") => {
+    const slider = $(`#sheet input[data-range="volumeSteps:${home}"]:enabled`);
+    const value = $(".volume output")?.value;
+    return (
+      slider?.type === "range" &&
+      slider.min === "-5" &&
+      slider.max === "5" &&
+      slider.value === "0" &&
+      value === readout &&
+      !$(".volume .step") &&
+      !has(`audio:${home}:up`) &&
+      !has(`audio:${home}:down`)
+    );
+  };
+  // Exercise the projected endpoint without sending a volume command.
   if (av.audio) {
     const priorAudio = av.audio;
-    const bar = states[priorAudio.entity];
-    check(
-      "mapped preview audio shows its own starting level",
+    const audio = states[priorAudio.entity]?.attributes || {};
+    if (priorAudio.fallback) check("TV fallback stays in this scene", priorAudio.entity === av.tv);
+    const level =
       !priorAudio.ir &&
-        !!bar &&
-        $("#sheet .volume input")?.value === String(Math.round(100 * bar.attributes.volume_level)),
-    );
+      Number.isFinite(audio.volume_level) &&
+      audio.volume_level >= 0 &&
+      audio.volume_level <= 1;
+    if (level && audio.supported_features & 4)
+      check(
+        "mapped preview audio shows its own starting level",
+        $("#sheet .volume input")?.value === String(Math.round(100 * audio.volume_level)),
+      );
+    else if (priorAudio.ir || audio.supported_features & 1024) {
+      const readout =
+        !priorAudio.ir && audio.is_volume_muted
+          ? "Muted"
+          : level
+            ? Math.round(audio.volume_level * 100) + "%"
+            : "0 steps";
+      check("step-only audio uses a centered slider", hasStepSlider(readout));
+    } else if (!(audio.supported_features & 8))
+      check("unsupported audio hidden", !$("#sheet .volume"));
     delete av.audio;
     await sync();
     check("unsupported audio hidden", !$("#sheet .volume"));
@@ -260,8 +288,11 @@ async () => {
   const start = ui.act(`start:${home}:youtube`);
   await wait(160);
   check(
-    "pending label on tile with stale media hidden",
-    $(".ent-title").textContent.includes("Starting YouTube") && !$(".playing") && !panel(),
+    "pending label and selected icon replace stale media",
+    $(".ent-title").textContent.includes("Starting YouTube") &&
+      !!$('.playing:disabled .media-icon[data-app="youtube"]') &&
+      $(".playing").textContent.includes("Starting YouTube") &&
+      !panel(),
   );
   await start;
   await wait(182);
@@ -355,9 +386,7 @@ async () => {
   await sync();
   check(
     "IR exposes only mapped commands and no invented volume",
-    !$("#sheet .volume input") &&
-      !$(`#sheet [data-a="audio:${home}:mute"]`) &&
-      !!$(`#sheet [data-a="audio:${home}:up"]:enabled`),
+    hasStepSlider() && !has(`audio:${home}:mute`),
   );
   put(av.audio.entity, "unavailable");
   await sync();
@@ -430,7 +459,15 @@ async () => {
   await act("dev:" + primary.fan);
   await act(`light:${home}:off`);
   check("light group excludes fan motor", ui.state(primary.fan) !== prior);
-  check("off hides inactive dimmer", $(`#scene [data-range="mix:${home}"]`) === null);
+  const idleDimmer = $(`#scene [data-range="mix:${home}"]`);
+  const canStart = list.some((id) => {
+    const x = primary.lighting[id];
+    return x.dim && !d.devices[id]?.on_off_only && (x.starter === "native" || x.starter > 0);
+  });
+  check(
+    "off dimmer only targets configured starters",
+    canStart === !!idleDimmer && (!idleDimmer || +idleDimmer.value === +idleDimmer.min),
+  );
   await act("dismiss");
   await act(`go:${office}`);
   await act(`destination:${office}`);

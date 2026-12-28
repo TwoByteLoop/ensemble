@@ -78,7 +78,8 @@ with sync_playwright() as playwright:
         wait(500)
         assert p.evaluate("()=>ui.page==='mainstay'&&!ui.stack.length")
         before = p.evaluate("historyRows.length")
-        hold(".quick.light .big")
+        for _ in range(2):
+            p.locator(".quick.light .big").first.tap()
         capture("lights", "#sheet[data-panel=lights] .disclose[aria-expanded=false]")
         tap("#sheet .zone-row .disclose")
         capture("lights-open", "#sheet .zone-row + .list .device")

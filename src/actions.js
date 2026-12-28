@@ -31,6 +31,14 @@ class Actions {
     )
       return;
     if (kind === "keyboard" && !this.canKey(k, arg, "keyboard")) return;
+    if (kind === "level") {
+      const panel = this.stack.at(-1);
+      if (panel?.[0] !== "lamp" || panel[1] !== k || !["-5", "5"].includes(arg)) return;
+      const range = this.$("#sheet .device input[data-range]");
+      if (range && range.dataset.range === "device:" + k)
+        return this.commitLevel(range, Math.max(0, Math.min(100, +range.value + Number(arg))));
+      return;
+    }
     if (kind === "inspect") return this.inspectReading(+k);
     if (["watchOptions", "appOptions", "appTarget"].includes(kind)) {
       const panel = this.stack.at(-1);
@@ -102,8 +110,16 @@ class Actions {
       this.draw(true);
       return this.revealChildren(a, false);
     }
+    if (kind === "weatherHint" && d.admin && d.discovery)
+      return this.say("Hold the location to edit weather settings");
     if (kind === "studio") return this.studioAction(k, arg).catch((e) => this.say(e.message));
     if (kind === "dates") return this.changeDates(k);
+    if (kind === "chartReset") {
+      const panel = this.stack.at(-1);
+      if (!panel?.chart) return;
+      panel.inspected = null;
+      return this.syncInspector(panel);
+    }
     if (kind === "band" || kind === "highlight") {
       const panel = this.stack.at(-1);
       if (kind === "band") panel.allLines = !panel.allLines;
@@ -134,7 +150,7 @@ class Actions {
         return;
       parts.hours = +k;
       parts.editDate = false;
-      parts.dates = null;
+      parts.inspected = parts.dates = null;
       return parts[0] === "trend" ? this.loadTrend(parts) : this.loadOverlay(parts);
     }
     if (kind === "trace") {
@@ -142,6 +158,7 @@ class Actions {
       if (!panel) return;
       panel.hidden ??= new Set();
       if (!panel.hidden.delete(+k)) panel.hidden.add(+k);
+      if (panel.chart?.indoor.every((s, i) => panel.hidden.has(i))) panel.hidden.clear();
       return this.draw(true);
     }
     try {
@@ -203,7 +220,11 @@ class Actions {
       case "dismiss":
         return this.hide(true);
       case "back":
-        if (this.stack.at(-1)?.[0] === "studio") this.rememberStudioEdit(this.studio);
+        if (this.stack.at(-1)?.editDate) return this.changeDates("cancel");
+        if (this.stack.at(-1)?.[0] === "studio") {
+          if (this.studio?.weatherOnly) this.studio = this.studio.previous;
+          else this.rememberStudioEdit(this.studio);
+        }
         if (this.stack.at(-1)?.[0] === "profileReview") this.profileDraft = null;
         if (this.stack.length <= 1) return this.hide(true);
         this.stack.pop();
@@ -414,14 +435,23 @@ class Actions {
         const launchId = Array.from(crypto.getRandomValues(new Uint8Array(12)), (n) =>
           n.toString(16).padStart(2, "0"),
         ).join("");
-        const job = (this.starting[k] = { id: request, label: arg, action: a });
+        const job = (this.starting[k] = {
+          id: request,
+          label: arg,
+          action: a,
+          launchId,
+          target: intent.target,
+        });
+        // Capture both programs before even a synchronous start can replace them.
+        this.media(k);
         const timer = setTimeout(() => {
           if (this.starting[k] === job) {
             job.details = true;
             this.queue();
           }
         }, 3000);
-        this.queue();
+        // Replace the old playback row in the same frame as the picker closes.
+        this.paint();
         const eligible = () =>
           this.request === request &&
           this.page === k &&
@@ -481,23 +511,44 @@ class Actions {
   async commandAction({ kind, k, arg, via, d, a }) {
     switch (kind) {
       case "send": {
+        const sheet = this.stack.at(-1);
+        if (sheet?.[0] !== "keyboard" || sheet[1] !== k || sheet[2] !== arg || sheet.sending)
+          return;
+        this.followSource();
+        if (this.stack.at(-1) !== sheet) return this.paint();
+        if (arg === "apple" && this.keyboardFocus(k) === "off") return;
         const input = this.$("#keys"),
           value = input?.value.trim();
-        if (!value) return this.say("Type a search first.");
-        if (!this.canKey(k, arg, "keyboard")) return this.hide();
-        const sheet = this.stack.at(-1);
-        input.value = "";
-        input.blur();
+        if (!value) {
+          sheet.error = "Type a search first.";
+          this.keyboardStatus();
+          input?.focus({ preventScroll: true });
+          return;
+        }
+        input.readOnly = true;
+        sheet.sending = true;
+        this.keyboardStatus();
         try {
-          await this.service("remote", {
-            room: k,
-            player: arg,
-            command: "keyboard",
-            text: value,
-          });
+          // Use the raw HA request for text only. Handle failures here so the
+          // host does not also display an error containing the request body.
+          const data = { room: k, player: arg, command: "keyboard", text: value };
+          if (this.options?.preview) await this.h.callService("ensemble", "remote", data);
+          else
+            await this.h.callWS({
+              type: "call_service",
+              domain: "ensemble",
+              service: "remote",
+              service_data: data,
+            });
+          input.value = "";
           if (this.stack.at(-1) === sheet) this.act("back");
         } catch {
-          this.say("Focus a search field on the TV first.");
+          if (this.stack.at(-1) !== sheet) return;
+          sheet.sending = false;
+          sheet.error = "Select the search field on " + this.source(k, arg) + " and try again.";
+          input.readOnly = false;
+          this.keyboardStatus();
+          input.focus({ preventScroll: true });
         }
         return;
       }

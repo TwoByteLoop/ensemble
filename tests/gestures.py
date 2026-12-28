@@ -133,7 +133,7 @@ with sync_playwright() as p:
             "(async ui=>{for(const b of ui.shadowRoot.querySelectorAll('#sheet .disclose[aria-expanded=false]'))await ui.act(b.dataset.a)})(ui)"
         )
         assert js("""()=>{let p=ui.d.pages[ui.page],areas=[p.area,...Object.values(p.lighting).map(x=>x.area)];
-   let targets=Object.keys(ui.d.devices).filter(id=>areas.includes(ui.d.devices[id].area)&&(!p.custom_zones||p.lighting[id]||p.fan===id));
+   let targets=Object.keys(ui.d.devices).filter(id=>areas.includes(ui.d.devices[id].area)&&(!p.custom_zones||ui.d.devices[id].kind==="light"||p.fan===id));
    let actual=Array.from(ui.$('#sheet').querySelectorAll('button[data-a^="dev:"]'),x=>x.dataset.a.slice(4));
    return targets.sort().join()===actual.sort().join()&&!!p.av===!!ui.$('#sheet [data-a^="pick:"],#sheet [data-a^="remote:"]')
    &&ui.$('.body').scrollWidth<=ui.$('.body').clientWidth+1

@@ -20,6 +20,55 @@ def entity(domain: str = r"[a-z_]+"):
     return v.Match(r"^" + domain + r"\.[a-z0-9_]+$")
 
 
+def weather_location(value):
+    """A shared, optional display label. An empty string selects automatic naming."""
+    if not isinstance(value, str) or len(value) > 80 or not value.isprintable():
+        raise v.Invalid(
+            "Use a single line of at most 80 characters for the forecast location."
+        )
+    return value.strip()
+
+
+def weather_area(attrs):
+    """Use explicit geography only, never a station, site name or coordinates."""
+
+    def place(*fields):
+        for field in fields:
+            value = attrs.get(field)
+            if not isinstance(value, str) or not value.isprintable():
+                continue
+            name = value.strip()
+            if (
+                len(name) <= 80
+                and any(c.isalpha() for c in name)
+                and "://" not in name
+                and name.casefold()
+                not in {
+                    "home",
+                    "home assistant",
+                    "unknown",
+                    "unavailable",
+                    "none",
+                    "null",
+                    "n/a",
+                }
+            ):
+                return name
+        return ""
+
+    city = place("city", "locality", "town", "municipality")
+    region = place("state_code", "region_code", "region", "state")
+    if (
+        city
+        and region
+        and not city.casefold().endswith((", " + region).casefold())
+        and region.casefold() != city.casefold()
+        and len(city) + len(region) <= 78
+    ):
+        return f"{city}, {region}"
+    return city
+
+
 def integer(val) -> int:
     """Reject booleans even though Python treats them as integers."""
     if type(val) is not int:
@@ -48,6 +97,7 @@ common = {
         R("title_size_px"): v.Any(0, v.All(integer, v.Range(min=18, max=68))),
         R("gap_px"): v.All(integer, v.Range(min=4, max=22)),
     },
+    # Read legacy profiles without exposing or activating their preference.
     O("feedback", default={}): {O("haptics", default=False): bool},
     R("navigation"): {
         O("sidebar"): bool,
@@ -61,6 +111,7 @@ common = {
         R("swipe_order"): [slug],
     },
     O("weather"): entity("weather"),
+    O("weather_location"): weather_location,
     O("ownership", default={}): {entity(): slug},
     R("label"): text,
     O("on_off_only", default=[]): [entity("light")],
@@ -802,16 +853,36 @@ def load_flat(root: Path):
         if path.stem in seen:
             raise ValueError(f"Duplicate logo for {path.stem}")
         seen.add(path.stem)
-        if path.stem not in cfg["catalog"]:
+        # A hyphen cannot occur in a catalog ID, so the optional companion
+        # file is unambiguous and never replaces the wide launcher artwork.
+        app = path.stem.removesuffix("-icon")
+        if app not in cfg["catalog"]:
             continue
+        icon = app != path.stem
         blob = photo(path.name, root, "logos")
         with Image.open(io.BytesIO(blob), formats=("JPEG", "WEBP", "PNG")) as im:
             if im.width * im.height > 24000000 or getattr(im, "is_animated", False):
                 raise ValueError("Choose a smaller still logo")
-            im.thumbnail((192, 96))
+            im.thumbnail((128, 128) if icon else (192, 96))
             out = io.BytesIO()
-            im.convert("RGBA").save(out, "PNG")
-            cfg["artwork"][path.stem] = base64.b64encode(out.getvalue()).decode("ascii")
+            pixels = im.convert("RGBA")
+            pixels.info.clear()
+            if not icon:
+                # A replacement wordmark may have a different background from
+                # its old tile. Extend opaque, solid padding into the margins.
+                corners = [
+                    pixels.getpixel((x, y))
+                    for x in (0, pixels.width - 1)
+                    for y in (0, pixels.height - 1)
+                ]
+                if all(c[3] == 255 for c in corners) and all(
+                    max(channel) - min(channel) <= 4
+                    for channel in zip(*corners, strict=True)
+                ):
+                    cfg["tile_colors"][app] = "#" + bytes(corners[0][:3]).hex()
+            pixels.save(out, "PNG")
+            target = cfg.setdefault("playback_art", {}) if icon else cfg["artwork"]
+            target[app] = base64.b64encode(out.getvalue()).decode("ascii")
     # The neutral installer contains only the admin setup shortcut.
     starter = order == ["apps"]
     cfg["access"] = {

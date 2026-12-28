@@ -1,4 +1,4 @@
-# Configure Ensemble 0.12.0b1
+# Configure Ensemble 0.12.0b2
 
 **Edit your private copy in `/config/custom_components/ensemble/userdata/`.** Some editors call the same root `/homeassistant`. Changes inside `defaults/` are replaced on update. Export a backup before editing. Choose **Apps → Backstage → Reload configuration** when finished.
 
@@ -6,7 +6,7 @@
 
 | Path under userdata | Purpose |
 | --- | --- |
-| `config/common.yaml` | Schema version, home, swipe order, return timeout, haptics, weather, app catalog, appearance and binary-light exceptions |
+| `config/common.yaml` | Schema version, home, swipe order, return timeout, weather, app catalog, appearance and binary-light exceptions |
 | `config/scenes/<id>.yaml` | One scene with its areas, Nearby order, artwork, light settings, optional sensors, fan and entertainment equipment |
 | `config/rooms.yaml` | All Rooms artwork and optional area icons |
 | `config/security.yaml` | Security artwork and contact history duration |
@@ -78,22 +78,28 @@ List actual HA area names or IDs in `areas`. The first area supplies the floor a
       illuminance: sensor.reading_light_illuminance
 ```
 
-Use temperature and humidity sensor entities for thermostat readings. Scene overrides affect that scene. Atmosphere reads area assignments. AIR-1 devices supply air quality only. A room can have climate data without air quality, or vice versa. Dew point needs both readings. Graphs require recorder history. A room chart opens at 72 hours, a floor at 7 days and an air reading at 24 hours. Change the visible range temporarily using the chart buttons. Tap or drag to inspect the nearest recorded hour. The chart uses the dates with readings, leaves gaps where history is missing and shows the outdoor series as a dashed line when available. A reused sensor appears once per plot. Air quality summaries show CO₂, VOC and PM₂.₅ mass concentration. Additional readings, including AQI, are available in the room.
+Use temperature and humidity sensor entities for thermostat readings. Scene overrides affect that scene. Atmosphere reads area assignments. AIR-1 devices supply air quality only. A room can have climate data without air quality, or vice versa. Dew point needs both readings. Graphs require recorder history. A room chart opens at 72 hours, a floor at 7 days and an air reading at 24 hours. Change the visible range temporarily using the chart buttons. Tap or drag to inspect the nearest recorded hour. The chart uses the dates with readings, leaves gaps where history is missing and shows the outdoor series as a dotted line when available. A reused sensor appears once per plot. Air quality summaries show CO₂, VOC and PM₂.₅ mass concentration. Additional readings, including AQI, are available in the room.
+
+## Weather
+
+Tap Weather to see current conditions, hourly readings and up to seven daily forecasts. Tap the current conditions for more information. Swipe the hourly strip or use the arrows. Each provider determines which observations and forecasts are available.
+
+In an area profile, an administrator can hold the location under **Weather** or focus it and press Shift+F10. Select a forecast source, enter a shared display label or choose **Use automatic location**. Review and save to apply the change for everyone. These options also appear in Home Studio. A label change keeps the same forecast. Choosing a new source clears the previous label.
+
+The optional `weather_location` field belongs beside `weather` under `ensemble` in `config/common.yaml`. It accepts a single line of up to 80 characters. An empty or omitted label uses the provider’s city or locality with its region when available. Without geographic information the heading reads **Home forecast**. Ensemble does not use the Home Assistant instance name or look up coordinates.
 
 ## Optional settings in 0.12.0b1
 
 Existing schema 3 profiles need no conversion. Merge individual settings into the indicated sections if you want to override the defaults. Each example shows part of an existing file. Preserve its other keys, including the page order and calendars.
 
-In `config/common.yaml` under `ensemble`, use the existing navigation block and a sibling feedback block.
+In `config/common.yaml` under `ensemble`, use the existing navigation block.
 
 ```yaml
   navigation:
     resume_minutes: 30
-  feedback:
-    haptics: false
 ```
 
-The timer starts when you leave. A return restores the previous page and keeps the previous scene for Home. Zero always returns home and -1 always resumes. A requested starting page takes priority if accessible. Open sheets and commands are never replayed. The browser stores page identifiers, departure time and the haptic preference separately by signed-in user and dashboard. Under Entertainment → Devices choose Default, On or Off. Feedback requires a compatible host. Visual feedback works independently.
+The timer starts when you leave. A return restores the previous page and keeps the previous scene for Home. Zero always returns home and -1 always resumes. A requested starting page takes priority if accessible. Open sheets and commands are never replayed. The browser stores page identifiers and departure time separately by signed-in user and dashboard. Remote gestures give visual feedback. The legacy `feedback.haptics` setting is accepted and ignored.
 
 In `config/apps.yaml`, adjust the existing `ensemble.apps.atmosphere` block.
 
@@ -107,13 +113,17 @@ In `config/apps.yaml`, adjust the existing `ensemble.apps.atmosphere` block.
       outside: Outside
 ```
 
-In Atmosphere, open a room and select a measurement for its 24-hour trend. Open the full chart for **24 Hours**, **3 Days**, **7 Days**, **Last Month** or **Custom**. Last Month rolls over 720 hours. Custom includes both dates in the Home Assistant time zone. Floor comparisons start indoors. Use **+ Outside** for a compatible trace. Gaps indicate absent data. Custom selections last for that open chart.
+In Atmosphere, tap a room to see its measurements and select one for a 24-hour preview. Open its full chart or tap the chart icon next to a floor. Select **24 Hours**, **7 Days**, **Last Month** or **Custom**. Last Month covers the last 720 hours. A configured 72-hour range opens as Custom. Tap the date range to select a start and end on the calendar. Both dates are included in Home Assistant’s time zone. Selections last for that open chart.
+
+One room shows its low, average and high. Two or three rooms have separate colored lines. For four or more rooms, the shaded band spans the room readings at each hour. Tap a room to highlight its line in gold. **All lines** lets you hide and show individual traces. **Room range** restores the band. **+ Outside** adds a compatible outdoor reading as a dotted line, excluded from indoor statistics. Tap, drag or use the arrow keys to compare readings for one hour. Reset returns to the latest sample. Missing readings leave gaps.
 
 Allowed range choices are `24h`, `72h`, `7d` and `30d`. If omitted, `climate` inherits `history_hours`. The other two use their own defaults. The legacy fixed comparison is retired in area profiles.
 
 ## Lighting and fans
 
-Hold the scene’s Lights tile or focus it and press Shift+F10 to open the lighting controls. **Unavailable** means a device is offline or has an unknown state. **View only** indicates a control restriction. **Check setup** means the group needs a configuration review. A disabled group can still have a working disclosure arrow. Open it to inspect individual devices. In the scene menu, a room heading expands its controls without sending a device command.
+Double-tap the scene’s **Lights** tile or focus it and press Shift+F10 to open the lighting controls. **Scene Lights** counts only the lights assigned to this scene. **Other Lights** appears when additional lights are visible in the same areas. You can control them individually. All Rooms and What’s On include eligible lights from both sections.
+
+**Unavailable** means a device is offline or has an unknown state. **View only** indicates a control restriction. **Check setup** means the group needs a configuration review. A disabled group can still have a working disclosure arrow. Open it to inspect individual devices. In the scene menu, a room heading expands its controls without sending a device command.
 
 Use one row per light. A scene can have an ordinary `lights` list or named `zones`. Use zones when several sections share one HA area. These snippets go inside `ensemble.scene`.
 
@@ -136,10 +146,13 @@ Use one row per light. A scene can have an ordinary `lights` list or named `zone
 
 - Omit `default` for native device memory. Ensemble sends a plain turn-on command. The dimmer decides what it remembers, including physical changes and previous moods.
 - Set an explicit percentage from 1 to 100, or use `'off'`, `'on'` or `keep`. Missing Calm, Movie or Focus values leave the light alone. A mood appears when at least one row sets a value for it. Max uses full brightness subject to the light's limit.
-- Tap a light to toggle it, or drag across its row to set brightness even when it starts off. Drag vertically on the scene tile. Drag horizontally on a group or zone row. Tap the group to turn all members off when any is on, or to apply defaults when all are off. Dragging an inactive group leaves it off.
+- Tap a light to toggle it. Tap a group to apply its defaults when all members are off, or to turn them all off when any are on. Double-tap a light or group for its controls.
+- Hold to see the current percentage. Slide vertically on the scene tile or horizontally along a light, zone or group row. Each drag starts at the current level wherever you touch. Changes go to Home Assistant as you drag. Release to confirm the last level.
+- Dimming affects active dimmers only. When the entire group is off, sliding up from zero brings up the dimmers with an enabled default. Lights set to `keep` or `'off'` stay off. A stationary hold sends no command.
 - The relative slider preserves the mix of active dimmers. A positive minimum keeps a light at that floor during group dimming. Explicit off still works. Use the same bounds everywhere the light appears. Native recall is controlled by the dimmer.
 - If a relay advertises brightness, list its entity ID in `ensemble.on_off_only` in common.yaml. Omit brightness limits and use only on/off, keep or full output. Fans use an on/off control. Set `fan: fan.ceiling` for a featured fan.
-- A zone's short `name` stays local to the scene. All Rooms uses the HA name in the room context. Unassigned lights stay out of custom zones and their group commands. Check **Available to add** in Backstage.
+- A zone's short `name` stays local to the scene. All Rooms uses the HA name in the room context. Scene commands and moods leave **Other Lights** alone. Check **Available to add** in Backstage.
+- A [Home Assistant light group](HOME_ASSISTANT_SETUP.md#light-groups) can supply one control for several bulbs. Review **Backstage → Needs attention** for unresolved assignments. A corrected assignment clears on refresh.
 
 ## Apps, permissions and security
 
@@ -149,7 +162,9 @@ Add the calendars your household is intended to see under `ensemble.apps.calenda
 
 Security is read-only. Visible, assigned binary sensors supply doors, windows, garage doors, smoke and carbon monoxide, water leaks and occupancy. Generic opening and motion are ignored. Occupancy uses the sensor's own area override first. One active sensor means occupied. All must report off for clear. Remaining cases are unknown. Set `ensemble.security.max_age_hours` in security.yaml to change the 48-hour recent-history window. The dashboard supplements existing monitoring and alerts.
 
-Active contacts also appear above the full grouped inventory. The total counts each contact once. Recent Activity uses a background Recorder query filtered to permitted entities, and shows confirmed live changes while history loads. Filters select access, safety or occupancy without another request. Unknown intervals and initial values never count as confirmed transitions. Missing history can indicate an unavailable Recorder, entity exclusions or retention limits.
+Active contacts also appear above the full grouped inventory. The total counts each contact once. Recent Activity uses a background Recorder query filtered to permitted entities, and shows confirmed live changes while history loads. Filters select access, safety or occupancy without another request. The count includes every matching change. Consecutive openings or closings of different contacts of the same type in the same room can share an entry within five minutes. Tap that entry to see each time. Occupancy and safety changes always appear separately.
+
+**Duration** and **Since** use a confirmed state transition. For Occupancy, Ensemble checks retained Recorder history beyond the timeline window for both occupied and clear intervals, including individual sensors. The room clock continues when sensors overlap and one remains active. A sensor coming back online does not by itself establish a start time. **Time unknown** means the available evidence cannot establish a transition. Check Recorder retention and exclusions if a time is missing. An offline sensor shows **Unavailable**.
 
 ## Entertainment and local logos
 
@@ -157,7 +172,22 @@ Active contacts also appear above the full grouped inventory. The total counts e
 - **TV wake** is opt-in. In an LG scene's existing `ensemble.scene.av` block set `wakeWhenUnavailable: true` only when a configured player can wake the display over HDMI-CEC. The default is false. Starting an activity wakes its player or the configured `wakeProxy`, waits for the display, checks the input and then opens the app. An unavailable TV stays unconfirmed. Off cancels a pending launch. A slow request shows progress after three seconds. The remote opens only on the initiating display.
 - **Power and signals** require explicit mappings. The optional `standbyOnDisconnect` flag defaults to false. Only use it when a confirmed awake display reliably disconnects after its off command. An already unavailable device stays unconfirmed. Set `soundbar` only for a separate HA player or configured IR remote. Incoming AirPlay and Cast need a verified signal or exact receiver IDs. A playing state alone will not trigger a switch. `catalog` rows hold display name, Apple source and Google package in that order. `googleApps` is per scene. Optional graphics live in `config/marks.yaml` under the ensemble key. Schema 3 loads the file when present. Older indexed profiles use their index. To disable it in schema 3, keep that file outside config. `tile_colors` uses six-digit hex colors. Omit `artwork` for plain labels. Only use cleared artwork.
 
-Each common.yaml catalog key maps to three values in order, the display name, Apple source and Android package ID. Leave unavailable destinations empty. Use the actual TV source strings. The public menu uses original text treatments. To use your own art, put one still PNG, WebP or JPEG named after the service key in `userdata/logos/`, for example `youtube.png`. Use artwork you have permission to use. Reload the profile. Remove the file to restore the profile's built-in appearance.
+### Remote and playback
+
+**Volume.** Set **Audio player** in the scene’s Entertainment settings in Home Studio. Choose a separate player or leave **TV when supported** selected. The corresponding optional YAML key is `ensemble.scene.av.soundbar.player`. A configured player or infrared remote takes priority, even during an outage. Only scenes without an audio mapping use their own mapped TV. After turning the TV on, check the volume row in Entertainment and Remote.
+
+- A device with absolute volume control and a reported level gets a synchronized slider. The level follows Home Assistant, including physical remote changes.
+- A device that supports volume steps only gets a centered slider. Drag left to lower the volume or right to raise it. The number shows how many steps will be sent on release, up to five in either direction. Return to center to cancel. The slider centers again after each gesture. If the device reports a level, the idle readout shows it. Otherwise, “0 steps” means no adjustment is pending. It says nothing about the loudness.
+- A speaker button appears for supported mute commands. An infrared remote uses only its configured keys.
+- Unavailable feedback temporarily disables the affected controls. Devices without volume support have no volume row.
+
+**Search.** With Remote open on the active Apple TV, select a search field on the TV. Ensemble looks for a single readable, enabled Apple TV keyboard focus sensor on the same device and integration entry. A renamed sensor still works. An excluded sensor stays excluded. If the phone keyboard stays closed, tap the text field. Dismissing the panel keeps it closed until focus returns or you reopen it. An explicit focus-off signal pauses Send.
+
+For Google TV or a player without focus feedback, select the search field on the TV first and tap the Remote keyboard button. A failed send keeps your draft for retry on the same player. Changing players clears it. Use this feature only for searches. Keep passwords and sensitive text out of TV search.
+
+**Now Playing.** Scene, Remote and details use the current app or a source icon. During a switch, the new selection replaces the previous program until fresh details arrive. Administrators can inspect technical connections in Backstage under the scene’s inventory. Devices keeps controls and reports connection problems on the affected card.
+
+Each common.yaml catalog key maps to three values in order, the display name, Apple source and Android package ID. Leave unavailable destinations empty. Use the actual TV source strings. The public menu uses original text treatments. To use your own art, put one still PNG, WebP or JPEG named after the service key in `userdata/logos/`, for example `youtube.png`. Use artwork you have permission to use. For a separate square Now Playing icon, add a companion file such as `youtube-icon.webp`. The scene, Remote and expanded details use the companion when present. Otherwise they can reuse the local app image. The launcher extends solid logo backgrounds into the tile margins. Transparent artwork retains the configured tile color. Reload the profile after adding or removing artwork. These files belong in the local profile and its private backups. Keep them out of public source and demo files.
 
 ## Profile management and updates
 
@@ -169,7 +199,7 @@ New profiles use schema 3. Existing indexed profiles retain schema 2, their expl
 
 Backups are private ZIPs in `/config/.storage/ensemble_profiles/`. Ensemble retains five pre-migration copies and five recent import or restore copies. They survive entry removal. Keep an independent copy away from the host. Never commit a profile or a backup to a repository.
 
-For a settings rollback, review a backup and select **Restore profile**. For an older integration release, first download the matching original backup. Version 0.11.0 cannot load a profile that contains `navigation.sidebar`. Keep the integration entry installed to retain its stores. Stop HA before manually replacing files. Restore the prior code and matching `userdata/` together, restart HA and refresh the browser. If the UI is unavailable, restore a full HA backup or use your saved files. A forward migration will run again if this release loads a schema 1 profile.
+For a settings rollback, review a backup and select **Restore profile**. For an older integration release, first download the matching original backup. Version 0.12.0b1 rejects the optional `weather_location` field. Restore its matching profile before restarting that version. Version 0.11.0 cannot load a profile that contains `navigation.sidebar`. Keep the integration entry installed to retain its stores. Stop HA before manually replacing files. Restore the prior code and matching `userdata/` together, restart HA and refresh the browser. If the UI is unavailable, restore a full HA backup or use your saved files. A forward migration will run again if this release loads a schema 1 profile.
 
 For manual staging, run `python tools/stage_upgrade.py OLD_COMPONENT NEW_STAGING_DIRECTORY` on a copy with PyYAML installed. The script creates `backup/ensemble` and `candidate/custom_components/ensemble`. It leaves indexed data intact for migration at HA startup. Review the candidate before replacing any code.
 

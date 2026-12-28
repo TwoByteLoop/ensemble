@@ -124,6 +124,14 @@ class Gestures {
 
   // Follow the pointer visually. The change event owns the single audio request.
   paintRange(input) {
+    if (input.dataset.range?.startsWith("volumeSteps:")) {
+      const steps = Number(input.value);
+      const text = volumeStepText(steps);
+      input.style.setProperty("--pct", 50 + 50 * steps / Number(input.max) + "%");
+      input.setAttribute("aria-valuetext", text);
+      input.closest(".volume").querySelector("output").value = steps ? text : input.dataset.idle;
+      return;
+    }
     input.style.setProperty("--pct", input.value + "%");
     input.setAttribute("aria-valuetext", input.value + "%");
     if (input.dataset.range?.startsWith("volume:")) {
@@ -161,7 +169,6 @@ class Gestures {
         if (this.lastToggle?.target === target && now - this.lastToggle.time < 280) return;
         this.lastToggle = { target, time: now };
       }
-      if (a.closest("#dock,.pager,[data-panel=nav]")) this.feedback("", "tap");
       this.act(command);
     });
     root.addEventListener("input", (e) => {
@@ -209,11 +216,6 @@ class Gestures {
         reader.readAsDataURL(f);
         return;
       }
-      if (x.id === "hapticChoice") {
-        this.hapticChoice = x.value;
-        this.preference("haptic", x.value === "default" ? null : x.value);
-        return;
-      }
       if (x.dataset.filter) {
         this.filters[x.dataset.filter] = x.value;
         this.draw(true);
@@ -230,8 +232,17 @@ class Gestures {
         const [cmd, k, z] = x.dataset.range.split(":"),
           level = Number(x.value);
         if (!x.matches(":focus-visible")) x.blur();
-        if (cmd === "volume") {
-          this.service("audio", { room: k, command: "set", level }).catch((err) => {
+        if (cmd === "volume" || cmd === "volumeSteps") {
+          const relative = cmd === "volumeSteps";
+          if (relative) {
+            x.value = "0";
+            this.paintRange(x);
+            if (!level) return;
+          }
+          const request = relative
+            ? { room: k, command: level > 0 ? "up" : "down", steps: Math.abs(level) }
+            : { room: k, command: "set", level };
+          this.service("audio", request).catch((err) => {
             this.say(err.message || "Could not adjust volume");
             this.queue();
           });
@@ -248,9 +259,21 @@ class Gestures {
       if (this.needsPaint) this.queue();
     });
     root.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && e.target.id === "keys") {
+      if (e.key === "Escape" && (this.g?.fill || this.lightTap)) {
         e.preventDefault();
-        this.$('#sheet [data-a^="send:"]')?.click();
+        this.cancelInteraction();
+        return;
+      }
+      const light = this.lightFace(e.target);
+      if (light && (e.key.toLowerCase() === "m" || (e.key === "F10" && e.shiftKey))) {
+        e.preventDefault();
+        if (!e.repeat) this.lightMenu(light);
+        return;
+      }
+      if (e.key === "Enter" && e.target.id === "keys") {
+        if (e.isComposing) return;
+        e.preventDefault();
+        if (!e.repeat) this.$('#sheet [data-a^="send:"]')?.click();
         return;
       }
       if (
@@ -300,7 +323,7 @@ class Gestures {
   /** Capture scroll boundaries and the current AV owner at touch-down. */
   bindPointerStart(root) {
     root.addEventListener("contextmenu", (e) => {
-      if (e.target.closest("[data-hold]")) e.preventDefault();
+      if (e.target.closest("[data-hold],.fill")) e.preventDefault();
     });
     root.addEventListener("pointerdown", (e) => {
       if (
@@ -311,6 +334,8 @@ class Gestures {
         e.target.closest("input:not([data-range]),select,textarea,.hourly,summary,.chartArea")
       )
         return;
+      const f = this.lightFace(e.target);
+      if (!f) this.clearLightTap();
       this.block = 0;
       this.canceledRange = null;
       const hold = e.target.closest("button:not(:disabled)[data-hold]")?.dataset.hold;
@@ -338,12 +363,7 @@ class Gestures {
           return;
         }
       }
-      const face = e.target.closest(".fill");
-      if (face && !e.target.closest(".lighting-access")) {
-        const input = face.querySelector("input[data-range]");
-        // A dormant group has a toggle but cannot start a set of dimmers by dragging.
-        this.g.fill = { face, input, vertical: face.classList.contains("demo-fill") };
-      }
+      if (f) this.beginLight(this.g, f, e);
       if (this.g.pad) {
         if (this.g.el.disabled) {
           this.g = null;
@@ -351,7 +371,8 @@ class Gestures {
         }
         this.g.player = this.g.el.dataset.player;
       }
-      if (e.target.dataset.range) this.g.range = { el: e.target, value: e.target.value };
+      if (e.target.dataset.range && !f) this.g.range = { el: e.target, value: e.target.value };
+      this.mountSlides(this.g);
       if (hold)
         this.hold = setTimeout(() => {
           if (
@@ -364,6 +385,7 @@ class Gestures {
           )
             return;
           this.block = Date.now() + 600;
+          this.unmountSlides(this.g);
           this.g = null;
           this.touch = null;
           this.feedback(hold, "hold");
@@ -392,28 +414,18 @@ class Gestures {
         const span = Math.max(Math.abs(dx), Math.abs(dy));
         const fast =
           e.timeStamp - g.downTime < 36 && Math.min(Math.abs(dx), Math.abs(dy)) < span * 0.6;
-        if (span < (fast ? 5 : 8)) return;
+        g.slop = fast ? 5 : 8;
+        if (span < g.slop) return;
+        if (g.fill?.held && (Math.abs(dx) > Math.abs(dy) * 1.1) === g.fill.vertical) return;
         g.axis = Math.abs(dx) > Math.abs(dy) * 1.1 ? "x" : "y";
-        if (!g.pad && !g.range) this.feedback("", "drag");
+        if (g.axis === "y") this.unmountSlides(g);
       }
-      if (g.fill) {
-        if (g.axis === (g.fill.vertical ? "y" : "x")) {
-          clearTimeout(this.hold);
-          if (!g.levelDrag) g.fill.face.setPointerCapture(g.id);
-          g.levelDrag = true;
-          if (g.fill.input) {
-            if (!g.fill.vertical) {
-              g.fill.face.classList.add("dragging");
-              this.$("#app").classList.add("adjusting");
-              const heading = this.$("#sheetTitle");
-              if (heading)
-                heading.textContent =
-                  g.fill.face.querySelector("strong,.group-label")?.textContent || "Brightness";
-            }
-            this.trackLevel(g.fill, e);
-          }
-          return;
-        }
+      if (g.fill && g.axis === (g.fill.vertical ? "y" : "x")) {
+        clearTimeout(this.hold);
+        if (!g.levelDrag) g.fill.face.setPointerCapture(g.id);
+        g.levelDrag = true;
+        this.trackLevel(g, e);
+        return;
       }
       clearTimeout(this.hold);
       if (g.range) {
@@ -489,11 +501,15 @@ class Gestures {
         } catch {}
       }
     });
+    root.addEventListener("lostpointercapture", (e) => {
+      if (this.g?.levelDrag && this.g.id === e.pointerId && this.g.fill.face === e.target)
+        this.cancelInteraction();
+    });
     root.addEventListener("pointercancel", (event) => {
       if (this.g && event.pointerId !== this.g.id) return;
       const g = this.g;
       this.stopDrag(this.g);
-      if (this.g?.levelDrag) {
+      if (this.g?.levelDrag || this.g?.fill?.held) {
         this.touch = null;
         this.queue();
       }
@@ -510,6 +526,7 @@ class Gestures {
       const g = this.g;
       if (!g || e.pointerId !== g.id) return;
       this.g = null;
+      if (!g.slide) this.unmountSlides(g);
       clearTimeout(this.hold);
       clearTimeout(g.timer);
       if (this.needsPaint) this.queue();
@@ -528,6 +545,7 @@ class Gestures {
         if (g.sheet === this.stack.at(-1)) this.hide();
         return;
       }
+      if (g.fill && this.finishLight(g, e)) return;
       if (g.range) {
         if (g.axis === "y" || (!g.axis && !h && Math.abs(dy) >= 8)) this.cancelRangeDrag(g.range);
         return;
@@ -535,23 +553,6 @@ class Gestures {
       if (g.slide || (g.axis === "x" && !g.sheet && !g.pad && !g.levelDrag)) {
         this.block = Date.now() + 280;
         return this.releaseSlide(g, dx, e.timeStamp);
-      }
-      if (g.levelDrag) {
-        if (!g.fill.vertical) {
-          this.restoreAfter = performance.now() + 250;
-          setTimeout(() => {
-            if (!this.g?.levelDrag) {
-              this.$("#app").classList.remove("adjusting");
-              this.queue();
-            }
-          }, 250);
-        }
-        this.block = Date.now() + 300;
-        if (g.fill.input && g.fill.face.isConnected) {
-          const value = this.trackLevel(g.fill, e);
-          this.commitLevel(g.fill.input, value);
-        }
-        return;
       }
       if (g.moved) this.block = Date.now() + 280;
       if (Math.max(Math.abs(dx), Math.abs(dy)) < 15) return;
@@ -589,7 +590,7 @@ class Gestures {
         this.touch = null;
         if (e.touches.length !== 1) {
           this.stopDrag(this.g);
-          if (this.g?.levelDrag) {
+          if (this.g?.levelDrag || this.g?.fill?.held) {
             this.touch = null;
             this.queue();
           }

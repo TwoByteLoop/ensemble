@@ -120,9 +120,17 @@ class State {
       title = this.d.catalog[id]?.[0];
     if (!title) return "";
     if (!image) return '<span class="service-name">' + esc(title) + "</span>";
+    // The square Tablo tile has a horizontal wordmark at its center.
+    // Leave the full square visible in the playback row.
+    const bounds =
+      id === "tablo" && logoType(image)
+        ? 'x="12" y="-23" width="96" height="96"'
+        : 'width="120" height="50"';
     const body =
-      '<image width="120" height="50" href="data:image/' +
-      (image.startsWith("iVBOR") ? "png" : "svg+xml") +
+      "<image " +
+      bounds +
+      ' href="data:image/' +
+      (logoType(image) || "svg+xml") +
       ";base64," +
       esc(image) +
       '"/>';
@@ -192,6 +200,179 @@ class State {
     );
   }
 
+  // Resolve identity once for the scene, Remote, details and app chooser.
+  // App name and Apple source can arrive in separate HA state updates.
+  mediaSample(a, dest, previous) {
+    const cast =
+      dest === "google" &&
+      (this.state(a.cast) === "playing" ||
+        (this.state(a.cast) === "paused" && this.state(a.google) !== "playing"));
+    const player = dest === "apple" || dest === "google";
+    const eid = cast ? a.cast : player ? a[dest] : dest === "live" ? a.tv : null;
+    const state = eid && this.state(eid);
+    const x = awake(state) ? this.attr(eid) : {};
+    const friendly = (value) => {
+      if (typeof value !== "string") return "";
+      const text = value.trim();
+      if (
+        /^(?:unknown|unavailable|null|undefined|[a-z]+:\/\/.*)$/i.test(text) ||
+        /^(?:[a-z_][a-z0-9_-]*(?:[.][a-z0-9_-]+){2,}|(?:com|org|net|io|tv|app|android|media_player|remote)[.][a-z0-9_-]+)(?:\/[^ ]*)?$/i.test(
+          text,
+        )
+      )
+        return "";
+      return text;
+    };
+    const appName = friendly(x.app_name);
+    const source = dest === "apple" ? friendly(x.source) : "";
+    const pkg = dest === "google" && !cast ? x.app_id || "" : "";
+    const sameName = previous && previous.eid === eid && appName === previous.appName;
+    const preferSource = sameName && (source !== previous.source || previous.preferSource);
+    // Google may publish the new package while still naming the old app.
+    const staleName = pkg && sameName && (pkg !== previous.pkg || previous.staleName);
+    const label = staleName
+      ? ""
+      : player
+        ? preferSource
+          ? source || appName
+          : appName || source
+        : friendly(x.media_channel);
+    const home = /^(?:(?:Apple |Google |Android )?TV )?Home(?: Screen)?$/i.test(label);
+    const catalog = Object.entries(this.d.catalog);
+    const byPackage = pkg && catalog.find(([, row]) => row[2] === pkg);
+    const match =
+      player &&
+      !home &&
+      (byPackage ||
+        catalog.find(
+          ([, row]) =>
+            label &&
+            [row[0], dest === "apple" && row[1]].some(
+              (name) => name && name.toLowerCase() === label.toLowerCase(),
+            ),
+        ));
+    const appId = match?.[0] || null;
+    const app = home ? "" : match?.[1]?.[0] || label;
+    const season = String(x.media_season ?? "");
+    const episode = String(x.media_episode ?? "");
+    return {
+      eid,
+      state,
+      appId,
+      app,
+      appName,
+      source,
+      preferSource,
+      pkg,
+      staleName,
+      home,
+      identity: appId || pkg || app,
+      title: friendly(x.media_title),
+      series: friendly(x.media_series_title),
+      episode: /^\d+$/.test(episode)
+        ? (/^\d+$/.test(season) ? "S" + season + " " : "") + "E" + episode
+        : friendly(episode),
+    };
+  }
+
+  // The source command is acknowledged before playback metadata is verified.
+  // Never combine the new app's mark with the previous program or episode.
+  mediaDetails(k, a, dest, pending, name) {
+    this.mediaRecords ??= new Map();
+    if (!this.mediaRecords.has(k)) this.mediaRecords.set(k, {});
+    const record = this.mediaRecords.get(k);
+    const previous = record.sample;
+    const blank = { title: "", context: "", playing: false, paused: false };
+    if (pending) {
+      const appId = this.d.catalog[pending] ? pending : null;
+      const job = this.starting[k];
+      if (!appId) record.choice = null;
+      else if (record.choice?.id !== appId || record.choice?.token !== job?.launchId) {
+        const target = job?.target || dest;
+        record.choice = {
+          id: appId,
+          token: job?.launchId,
+          priorToken: a.launchId,
+          target,
+          visible: previous,
+          before: this.mediaSample(a, target, previous),
+        };
+      }
+      return { ...blank, appId, active: appId, app: this.d.catalog[appId]?.[0] || "" };
+    }
+    const sample = this.mediaSample(a, dest, previous);
+    let { app, appId } = sample;
+    let verified =
+      !sample.home && (dest === "live" || ["playing", "paused"].includes(sample.state));
+    const choice = record.choice;
+    const accepted =
+      choice &&
+      a.launchId &&
+      choice.target === dest &&
+      awake(sample.state) &&
+      (choice.token ? a.launchId === choice.token : a.launchId !== choice.priorToken);
+    const changed =
+      previous && (sample.eid !== previous.eid || sample.identity !== previous.identity);
+    let block;
+    if (
+      accepted &&
+      (!sample.home || choice.before.home) &&
+      (!sample.identity ||
+        sample.identity === choice.id ||
+        sample.identity === choice.before.identity)
+    ) {
+      // Compare against the snapshots from before the launch. A new title
+      // may arrive before its app ID or vice versa.
+      if (choice.visible?.identity !== choice.id || choice.visible?.eid !== sample.eid)
+        block = [choice.visible, choice.before].filter(Boolean);
+      if (sample.appId === choice.id) record.choice = null;
+      else {
+        appId = choice.id;
+        app = this.d.catalog[appId][0];
+        verified = false;
+      }
+    } else {
+      // Failed or superseded requests never override the current player.
+      record.choice = null;
+      if (changed) block = [previous];
+    }
+    record.sample = sample;
+    // Stop withholding a field once it has been replaced. An episode number
+    // such as S1 E1 can legitimately recur on later programs in this app.
+    if (block)
+      record.blocked = Object.fromEntries(
+        ["title", "series", "episode"].map((field) => [field, block.map((old) => old[field])]),
+      );
+    const fresh = (field) => {
+      const value = sample[field];
+      if (!verified || !value || record.blocked?.[field]?.includes(value)) return "";
+      if (record.blocked) delete record.blocked[field];
+      return value;
+    };
+    const program = fresh("title");
+    const title = program || app;
+    const episode = program && fresh("episode");
+    const seen = new Set([title.toLowerCase()]);
+    const context = [program && fresh("series"), episode, app, title && name]
+      .filter((part) => {
+        const key = part?.toLowerCase();
+        if (!part || seen.has(key) || (part === episode && title.toLowerCase().includes(key)))
+          return false;
+        seen.add(key);
+        return true;
+      })
+      .join(" · ");
+    return {
+      title,
+      context,
+      app,
+      appId,
+      active: appId,
+      playing: verified && sample.state === "playing",
+      paused: verified && sample.state === "paused",
+    };
+  }
+
   // Prefer the confirmed HDMI input. A pending operation never proves playback.
   media(k) {
     const a = this.d.pages[k]?.av;
@@ -215,15 +396,8 @@ class State {
             this.state(a[x]) === "playing" || (x === "google" && this.state(a.cast) === "playing"),
         ) || order.find((x) => awake(this.state(a[x])));
     }
-    const eid =
-      dest === "google" && this.state(a.cast) === "playing"
-        ? a.cast
-        : dest === "google" || dest === "apple"
-          ? a[dest]
-          : a.tv;
-    const x = this.attr(eid),
-      name = unmapped ? "Unknown input" : this.source(k, dest) || "TV",
-      pending = this.d.pending[k] || this.starting?.[k]?.label;
+    const name = unmapped ? "Unknown input" : this.source(k, dest) || "TV",
+      pending = this.starting?.[k]?.label || this.d.pending[k];
     const unavailable = lg
       ? offline(tv)
       : offline(this.state(a.apple)) && offline(this.state(a.google));
@@ -238,69 +412,12 @@ class State {
         : unavailable
           ? "Unavailable"
           : "Off";
-    const state = this.state(eid),
-      player = ["apple", "google"].includes(dest);
-    const app =
-      player && awake(state)
-        ? x.app_name || (dest === "apple" ? x.source : "")
-        : dest === "live"
-          ? x.media_channel
-          : "";
-    const active =
-      player && awake(state)
-        ? Object.keys(this.d.catalog).find((key) => {
-            const [title, apple, google] = this.d.catalog[key];
-            if (dest === "google" && x.app_id) return !!google && google === x.app_id;
-            return (
-              app &&
-              [title, dest === "apple" ? apple : ""].includes(app) &&
-              !["Home", "TV Home"].includes(app)
-            );
-          })
-        : null;
-    const friendly = (v) => {
-      if (typeof v !== "string") return "";
-      const text = v.trim();
-      if (
-        /^(?:unknown|unavailable|null)$/i.test(text) ||
-        /^(?:[a-z_][a-z0-9_-]*(?:[.][a-z0-9_-]+){2,}|(?:com|org|net|io|tv|app|android|media_player|remote)[.][a-z0-9_-]+)(?:\/[^ ]*)?$/i.test(
-          text,
-        )
-      )
-        return "";
-      return text;
-    };
-    const readable = friendly(app) || this.d.catalog[active]?.[0] || "";
-    const title =
-      dest === "live" || (player && awake(state)) ? friendly(x.media_title) || readable : "";
-    const season = String(x.media_season ?? "");
-    const episode = String(x.media_episode ?? "");
-    const episodeLabel = /^\d+$/.test(episode)
-      ? (/^\d+$/.test(season) ? "S" + season + " " : "") + "E" + episode
-      : friendly(episode);
-    // The same name may arrive as title, show, app and source. Preserve
-    // available episode context once without fabricating missing fields.
-    const seen = new Set([title.toLowerCase()]);
-    const context = [friendly(x.media_series_title), episodeLabel, readable, name]
-      .filter((part) => {
-        const key = part?.toLowerCase();
-        if (!part || seen.has(key) || (part === episodeLabel && title.toLowerCase().includes(key)))
-          return false;
-        seen.add(key);
-        return true;
-      })
-      .join(" · ");
     return {
-      context,
+      ...this.mediaDetails(k, a, dest, pending, name),
       dest,
       origin: unmapped ? "@unmapped" : dest || "@idle",
       status,
       name,
-      app: readable,
-      title,
-      active,
-      playing: state === "playing",
-      paused: state === "paused",
       pending,
       unavailable,
     };
@@ -309,31 +426,27 @@ class State {
   /** Offer only operations supported by the selected audio endpoint. */
   volume(k) {
     const endpoint = this.d.pages[k]?.av?.audio;
-    if (!endpoint || !this.d.controls || this.media(k).pending) return "";
+    if (!endpoint || !this.d.controls) return "";
     const id = endpoint.entity,
-      x = this.attr(id);
-    const flags = x.supported_features || 0;
-    const set =
-      !endpoint.ir &&
-      flags & VOLUME_SET &&
-      Number.isFinite(x.volume_level) &&
-      x.volume_level >= 0 &&
-      x.volume_level <= 1;
+      x = this.attr(id),
+      label = endpoint.fallback ? "TV volume" : "Volume",
+      available = awake(this.state(id)) && !x.restored;
+    const flags =
+      Number.isInteger(x.supported_features) && x.supported_features > 0 ? x.supported_features : 0;
+    const hasLevel =
+      !endpoint.ir && Number.isFinite(x.volume_level) && x.volume_level >= 0 && x.volume_level <= 1;
+    const set = hasLevel && flags & VOLUME_SET;
     const mute = endpoint.ir
       ? endpoint.mute
       : flags & VOLUME_MUTE && typeof x.is_volume_muted === "boolean";
     const step = endpoint.ir || flags & VOLUME_STEP;
-    if (
-      !endpoint.ir &&
-      awake(this.state(id)) &&
-      !x.restored &&
-      !(flags & (VOLUME_SET | VOLUME_MUTE | VOLUME_STEP))
-    )
-      return "";
-    if (awake(this.state(id)) && !x.restored && (set || step || mute)) {
+    if (!endpoint.ir && available && !(flags & (VOLUME_SET | VOLUME_MUTE | VOLUME_STEP))) return "";
+    const pending = this.media(k).pending;
+    if (!pending && available && (set || step || mute)) {
       const cmd = "audio:" + k + ":";
       const muted = !endpoint.ir && x.is_volume_muted === true;
-      const pct = set ? Math.round(x.volume_level * 100) : 0;
+      const pct = hasLevel ? Math.round(x.volume_level * 100) : null;
+      const idle = muted ? "Muted" : hasLevel ? pct + "%" : volumeStepText(0);
       return (
         '<div class="volume' +
         (muted ? " is-muted" : "") +
@@ -341,39 +454,97 @@ class State {
         (mute
           ? B(
               cmd + "mute",
-              I(muted || endpoint.ir ? "mute" : "volume", 22),
+              I(muted || endpoint.ir ? "mute" : "volume", 22) +
+                (!set && !step ? (muted ? "Unmute" : "Mute") : ""),
               muted ? "muted" : "",
               muted ? "Unmute" : endpoint.ir ? "Toggle mute" : "Mute",
             )
           : "") +
         (set
-          ? range("volume:" + k, pct, "Soundbar volume") +
-            '<output aria-hidden="true">' +
-            (muted ? "Muted" : pct + "%") +
-            "</output>"
+          ? range("volume:" + k, pct, label) + '<output aria-hidden="true">' + idle + "</output>"
           : step
-            ? '<div class="relative">' +
-              B(cmd + "down", "−", "step", "Volume down", !step) +
-              "<span>Soundbar</span>" +
-              B(cmd + "up", "+", "step", "Volume up", !step) +
-              "</div>"
+            ? volumeStepRange(k, label, idle)
             : "") +
         "</div>"
       );
     }
-    return help("Audio controls are temporarily unavailable. Check the audio player in Devices.");
+    // Never draw a zero slider for missing feedback. Keep one compact status
+    // row so a transient outage does not hide the reason or shift the footer.
+    const recovery = endpoint.fallback ? "Devices" : endpoint.ir ? "the IR remote" : "the player";
+    const notice = pending
+      ? "Volume paused while switching"
+      : available
+        ? "Waiting for volume feedback"
+        : "Volume temporarily unavailable · Check " + recovery;
+    return (
+      '<div class="audio-status" role="status" aria-disabled="true">' +
+      I("volume", 20) +
+      "<span>" +
+      notice +
+      "</span></div>"
+    );
   }
 
-  /** Combine playback context while avoiding duplicate app and title text. */
+  /** Reuse the same verified identity for the scene, Remote and details. */
+  mediaIcon(m) {
+    const id = m.appId,
+      name = this.d.catalog[id]?.[0]?.toLowerCase(),
+      image = id && (this.d.playbackArt?.[id] || this.d.artwork?.[id]),
+      symbol = Object.hasOwn(playbackSymbols, name) && playbackSymbols[name],
+      player = name === "apple tv" ? "apple" : m.dest;
+    let art;
+    if (logoType(image))
+      art = playbackArt(
+        "#17171a",
+        '<image width="48" height="48" href="data:image/' +
+          logoType(image) +
+          ";base64," +
+          esc(image) +
+          '"/>',
+      );
+    else if (symbol) art = playbackArt(...symbol);
+    else if (image && name !== "apple tv") art = this.mark(id);
+    else if (player === "live")
+      art = playbackArt(
+        "#872a3d",
+        '<rect x="7" y="13" width="34" height="24" rx="5" fill="none" stroke="white" stroke-width="3"/><circle cx="24" cy="25" r="6"/>',
+      );
+    else if (player === "google" && !this.d.playerPaths?.google)
+      art = playbackArt(
+        "#fff",
+        '<path d="M9 9h30" stroke="#4285f4" stroke-width="7"/><path d="M9 20h18" stroke="#ea4335" stroke-width="7"/><path d="M9 31h18" stroke="#fbbc04" stroke-width="7"/><path d="M31 20h8v15h-8Z" fill="#34a853"/>',
+      );
+    else if (player === "apple" && !this.d.playerPaths?.apple)
+      art = playbackArt(
+        "#111114",
+        '<path d="M14 10v20q0 8 7 6M8 19h12m3-1 8 18 8-18" stroke="white" stroke-width="4.5" stroke-linejoin="round" fill="none"/>',
+      );
+    else art = I(this.deviceGlyph(["apple", "google"].includes(player) ? player : "tv"), 24);
+    return (
+      '<i class="media-icon word' +
+      (m.paused ? " paused" : "") +
+      '" data-app="' +
+      esc(id || "") +
+      '" data-source="' +
+      esc(player || "tv") +
+      '" aria-hidden="true">' +
+      art +
+      "</i>"
+    );
+  }
+
   caption(k, m) {
-    if (!m.dest || !m.title || m.pending) return "";
-    const art = I(m.playing ? "wave" : m.paused ? "pause" : "tv", 25);
+    const title = m.pending && m.appId ? m.status : m.title;
+    if (!title || (!m.dest && !m.appId)) return "";
     const subtitle = [m.paused && "Paused", m.context].filter(Boolean).join(" · ");
     return B(
       "remote:" + k,
-      '<span class="word">' + art + "</span>" + txt(m.title, subtitle) + I("next", 15),
+      this.mediaIcon(m) + txt(title, subtitle) + (m.pending ? "" : I("next", 15)),
       "playing",
-      "Now playing · " + m.title + " · Open remote",
+      m.pending
+        ? title
+        : "Now playing · " + title + (m.paused ? " · Paused" : "") + " · Open remote",
+      !!m.pending,
     );
   }
 }

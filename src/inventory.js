@@ -41,7 +41,7 @@ class Inventory {
           );
         }
       }
-      if (el.closest(".moods"))
+      if (el.closest(".moods:not(.lamp-adjust)"))
         el.setAttribute("aria-pressed", String(el.classList.contains("selected")));
       if (el.matches(".selected,.chosen"))
         el.setAttribute(
@@ -468,17 +468,82 @@ class Inventory {
     return fixes;
   }
 
+  // The directory's icon describes a room. Only entity artwork or a device
+  // symbol belongs next to an individual assignment.
+  assignmentIcon(id, nativeIcon) {
+    const icon = this.d.devices[id]?.nativeIcon || nativeIcon || this.attr(id).icon;
+    return isNativeIcon(icon) ? icon : localIcon(id.startsWith("fan.") ? "fan" : "bulb");
+  }
+
+  assignmentInfo(k, x) {
+    const d = this.d;
+    const name =
+      d.devices[x.id]?.name ||
+      x.name ||
+      d.pages[k].lighting?.[x.id]?.name ||
+      (x.status !== "Permission needed" && this.attr(x.id).friendly_name);
+    const label = this.displayName(name, x.id.startsWith("fan.") ? "Fan" : "Light");
+    const state =
+      x.status === "Assigned"
+        ? offline(this.state(x.id)) || this.attr(x.id).restored
+          ? "Offline"
+          : "Ready"
+        : x.status;
+    return { ...x, label, state };
+  }
+
+  assignmentIssues() {
+    const d = this.d;
+    if (!d?.admin || !d.discovery) return [];
+    const issues = [];
+    for (const [key, items] of Object.entries(d.review || {})) {
+      if (!d.pages[key]?.area) continue;
+      for (const item of items) {
+        const info = this.assignmentInfo(key, item);
+        if (info.state !== "Ready") issues.push({ key, ...info });
+      }
+    }
+    return issues;
+  }
+
+  assignmentNotice({ key, id, label, state, nativeIcon }) {
+    const missing = state === "Missing entity" && id.startsWith("light.");
+    const guidance =
+      {
+        "Missing entity": missing
+          ? "Replace the light in Home Studio."
+          : "Review the fan in Home Studio.",
+        "Permission needed": "Review Home Assistant read and control access.",
+        "Disabled in Home Assistant": "Check the entity in Home Assistant.",
+        "Device disabled in Home Assistant": "Check the parent device in Home Assistant.",
+        "Hidden in Home Assistant": "Review entity visibility in Home Assistant.",
+        "Excluded in rooms.yaml": "Review the profile’s room exclusions.",
+        "Ensemble Exclude label": "Review entity and device labels.",
+        "Missing scene area": "Review the scene’s areas in Home Studio.",
+        "No area assigned": "Assign an area in Home Assistant.",
+        "Outside scene areas": "Compare the entity area with the scene in Home Studio.",
+        "Overlapping light assignments": "Choose the group or its individual members.",
+        "Repeated group member": "Remove duplicate or circular group membership.",
+        "Group spans multiple areas": "Review member areas in Home Assistant.",
+        "Group member hidden, disabled or excluded": "Review member visibility and exclusions.",
+        Offline: "Check the device connection in Home Assistant.",
+      }[state] ||
+      (state.toLowerCase().includes("group")
+        ? "Review the light group in Home Assistant."
+        : "Check the assignment in Home Studio.");
+    return line(
+      this.assignmentIcon(id, nativeIcon),
+      label,
+      this.d.pages[key].title + " · " + state + ". " + guidance,
+      missing ? "studio:fixLighting:" + key : "",
+      "peach",
+    );
+  }
+
   inventoryScene(k, items) {
     const d = this.d,
       p = d.pages[k];
-    const info = items.map((x) => {
-      const name =
-        d.devices[x.id]?.name || p.lighting?.[x.id]?.name || this.attr(x.id)?.friendly_name;
-      const label = name && name !== x.id ? name : x.id.startsWith("fan.") ? "Fan" : "Light";
-      const state =
-        x.status === "Assigned" ? (offline(this.state(x.id)) ? "Offline" : "Ready") : x.status;
-      return { ...x, label, state };
-    });
+    const info = items.map((x) => this.assignmentInfo(k, x));
     const ready = info.filter((x) => x.state === "Ready").length;
     const names = (p.areas || [p.area]).map((a) => this.label(a)).join(" · ");
     const available = (d.unassigned?.[k] || []).filter((id) => d.devices[id]);
@@ -505,7 +570,7 @@ class Inventory {
         ? list(
             join(info, (x) =>
               line(
-                d.devices[x.id]?.icon || (x.id.startsWith("fan.") ? "fan" : "bulb"),
+                this.assignmentIcon(x.id, x.nativeIcon),
                 x.label,
                 (x.area ? this.label(x.area) + " · " : "") + x.state,
               ),
@@ -519,9 +584,11 @@ class Inventory {
               "Entertainment",
               p.av.audioMappingMissing
                 ? "Check audio assignment"
-                : p.av.audio
-                  ? "Audio assigned"
-                  : "Configured",
+                : p.av.audio?.fallback
+                  ? "TV audio"
+                  : p.av.audio
+                    ? "Audio assigned"
+                    : "Configured",
             ),
           )
         : "") +
@@ -529,17 +596,18 @@ class Inventory {
         ? section("Available to add") +
           list(
             join(available, (id) =>
-              line("bulb", d.devices[id].name, this.label(d.devices[id].area)),
+              line(this.assignmentIcon(id), d.devices[id].name, this.label(d.devices[id].area)),
             ),
           )
         : "") +
-      (info.length || available.length
+      (info.length || available.length || p.av
         ? '<details class="technical" data-run="technical-' +
           esc(k) +
           '"><summary>Technical details</summary>' +
           list(
             join(info, (x) => line("layers", x.label, x.id)) +
-              join(available, (id) => line("layers", d.devices[id].name + " · Available", id)),
+              join(available, (id) => line("layers", d.devices[id].name + " · Available", id)) +
+              (p.av ? this.avDiagnostics(p.av) : ""),
           ) +
           "</details>"
         : "") +
@@ -553,11 +621,20 @@ class Inventory {
     const rows = Object.entries(d.review || {}).filter(([k]) => d.pages[k]?.area);
     let h = list(line("ha", "Home Assistant", "Open dashboard", "openHA"));
     const repairs = join(rows, ([k]) =>
-      join(this.configurationRepairs(k), ([route, title, step]) =>
-        line("bell", title, d.pages[k].title + " · " + step, "studio:" + route + ":" + k, "peach"),
+      join(
+        this.configurationRepairs(k).filter(([route]) => route !== "fixLighting"),
+        ([route, title, step]) =>
+          line(
+            "bell",
+            title,
+            d.pages[k].title + " · " + step,
+            "studio:" + route + ":" + k,
+            "peach",
+          ),
       ),
     );
     const notices =
+      join(this.assignmentIssues(), (item) => this.assignmentNotice(item)) +
       join(d.issues || [], (x) => line("bell", x.name, x.detail, "", "peach")) +
       (d.error ? help(d.error) : "");
     if (repairs || notices) h += section("Needs attention") + list(repairs + notices);
@@ -589,6 +666,22 @@ class Inventory {
       help("Ensemble " + d.version + " · Schema " + (d.schema || (d.discovery ? 3 : 2)))
     );
   }
+  // Only the administrator inventory shows HA entity IDs.
+  avDiagnostics(a) {
+    if (!this.d.admin) return "";
+    const targets = [
+      ["Apple TV remote", a.appleRemote],
+      ["Google TV remote", a.googleRemote],
+      ["Apple TV keyboard focus", a.appleKeyboardFocus],
+      ["Cast", a.cast],
+      [a.audio?.fallback ? "TV audio" : "Audio player", a.audio?.entity],
+    ];
+    return join(
+      targets.filter(([, id]) => id),
+      ([label, id]) => line("layers", label + " · " + cap(this.state(id) || "Unavailable"), id),
+    );
+  }
+
   equipment(k) {
     const a = this.d.pages[k].av,
       m = this.media(k);
@@ -601,8 +694,19 @@ class Inventory {
         awakeNow = awake(this.state(a[id])),
         name = tv ? "TV" : this.source(k, id);
       const active = !m.pending && m.dest === id;
+      const casting = active && id === "google" && this.state(a.cast) === "playing";
       const context = tv ? (m.dest ? m.name : "") : active ? m.app : "";
-      const detail = [state(a[id]), context !== name && context].filter(Boolean).join(" · ");
+      const detail = [state(a[id]), casting && "Casting", context !== name && context]
+        .filter(Boolean)
+        .join(" · ");
+      // A sleeping remote is still connected. Only flag a missing response
+      // on the device that depends on it, without exposing a technical ID.
+      const remote = !tv && a[id + "Remote"];
+      const warning = !this.avAvailable(a[id])
+        ? "Check the " + name + " connection."
+        : remote && !this.avAvailable(remote)
+          ? "Remote unavailable. Check the " + name + " connection."
+          : "";
       const verb = tv ? (awakeNow ? "Turn off" : "Turn on") : awakeNow ? "Sleep" : "Wake";
       const power =
         a.equipment?.includes(id) && this.d.controls && this.avAvailable(a[id])
@@ -636,26 +740,17 @@ class Inventory {
             "</div>"
           : "";
       return (
-        '<section class="equipment-item">' +
+        '<section class="equipment-item" data-player="' +
+        id +
+        '">' +
         header(name, this.deviceGlyph(id), detail, power) +
+        (warning
+          ? '<p class="equipment-warning" role="status">' + I("bell", 17) + esc(warning) + "</p>"
+          : "") +
         actions +
         "</section>"
       );
     });
-    const links = [
-      ["Apple TV Remote", a.appleRemote, "remote"],
-      ["Google TV Remote", a.googleRemote, "remote"],
-      ["Cast", a.cast, "cast"],
-      ["Audio player", a.audio?.entity, "volume"],
-    ].filter(([, id]) => id);
-    return (
-      '<div class="equipment-list">' +
-      rows +
-      "</div>" +
-      (links.length
-        ? section("Connections") +
-          list(join(links, ([name, id, glyph]) => line(glyph, name, state(id))))
-        : "")
-    );
+    return '<div class="equipment-list">' + rows + "</div>";
   }
 }

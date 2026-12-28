@@ -164,7 +164,8 @@ if __name__ == "__main__":
                 tab = make(browser, Path(path).resolve(), w, h)
                 inspect(tab)
                 tab.close()
-            tab = make(browser, Path(path).resolve(), 1120, 610)
+            # Leave at least 37px of scroll range even with compact chart labels.
+            tab = make(browser, Path(path).resolve(), 1120, 595)
             fold_scroll(tab)
             tab.close()
         browser.close()

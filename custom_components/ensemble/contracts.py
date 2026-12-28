@@ -1,6 +1,6 @@
 """Internal payload contracts. Only the explicit websocket projection leaves HA."""
 
-from typing import Any, TypedDict
+from typing import Any, NotRequired, TypedDict
 
 
 class Scene(TypedDict, total=False):
@@ -28,8 +28,10 @@ class Profile(TypedDict):
     catalog: dict[str, Any]
     label: str
     weather: str | None
+    weather_location: NotRequired[str]
     ownership: dict[str, str]
     artwork: dict[str, str]
+    playback_art: NotRequired[dict[str, str]]
     tile_colors: dict[str, str]
     player_paths: dict[str, str]
 
@@ -49,10 +51,12 @@ class Device(TypedDict, total=False):
 class Snapshot(TypedDict, total=False):
     """Common client fields. Optional administrative fields depend on the caller."""
 
+    weather: str | None
+    weatherLocation: str
+    weatherArea: str
     version: str
     revision: str
     resumeMinutes: int
-    haptics: bool
     pages: dict[str, dict[str, Any]]
     order: list[str]
     devices: dict[str, Device]
@@ -63,5 +67,6 @@ class Snapshot(TypedDict, total=False):
     catalog: dict[str, Any]
     playerPaths: dict[str, str]
     artwork: dict[str, str]
+    playbackArt: dict[str, str]
     tileColors: dict[str, str]
     history_limit: int

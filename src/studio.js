@@ -41,7 +41,7 @@ class Studio {
         v.kind,
         v.name,
         v.hidden
-          ? "Hidden, disabled, grouped or excluded"
+          ? "Hidden, disabled or excluded"
           : !v.area
             ? "Assign an area"
             : v.control === false
@@ -51,6 +51,11 @@ class Studio {
     for (const [id, name] of Object.entries(d.running || {}))
       add(id, d.runningAreas?.[id], "running", name);
     add(d.weather, "", "weather");
+    // Alternatives in the offline preview come from its simulated inventory.
+    for (const [id, area] of Object.entries(d.weatherChoices || {})) {
+      add(id, "", "weather");
+      entities[id].weatherArea = area;
+    }
     for (const app of d.pages.apps?.items || [])
       (groups[app.group || "Residence"] ??= []).push(structuredClone(app));
     for (const floor of d.pages.apps?.climate || [])
@@ -97,8 +102,9 @@ class Studio {
       // The authorized card snapshot describes audio as an endpoint, not
       // a writable hardware command. Mirror it only in the practice draft.
       const av = p.av ? structuredClone(p.av) : undefined;
-      if (av?.audio?.entity && !av.soundbar)
+      if (av?.audio?.entity && !av.audio.fallback && !av.soundbar)
         av.soundbar = av.audio.ir ? { remote: av.audio.entity } : { player: av.audio.entity };
+      if (av) delete av.audio;
       add(av?.soundbar?.player, p.area, "media_player", "Audio");
       scenes[id] = {
         title: p.title,
@@ -117,8 +123,8 @@ class Studio {
       common: {
         catalog: structuredClone(d.catalog),
         weather: d.weather,
+        weather_location: d.weatherLocation || "",
         navigation: { home: d.home, swipe_order: d.order, resume_minutes: d.resumeMinutes },
-        feedback: { haptics: d.haptics },
       },
       scenes,
       apps: { groups },
@@ -138,8 +144,8 @@ class Studio {
       order: nav.swipe_order.filter((k) => Object.hasOwn(raw.scenes, k)),
       home: nav.home,
       weather: raw.common.weather || "",
+      weatherLocation: raw.common.weather_location || "",
       resume: nav.resume_minutes ?? 30,
-      haptics: !!raw.common.feedback?.haptics,
       catalog: raw.common.catalog || {},
       appAccess: {},
       pictures: {},
@@ -196,7 +202,7 @@ class Studio {
     function bind(obj, field, mode, fn) {
       return ' data-bind="' + (s.bindings.push({ obj, field, mode, fn }) - 1) + '"';
     }
-    const input = (title, obj, key, type = "text", hint = "") =>
+    const input = (title, obj, key, type = "text", hint = "", maxLength = 0) =>
       "<label>" +
       esc(title) +
       '<input type="' +
@@ -206,6 +212,7 @@ class Studio {
       '" placeholder="' +
       esc(hint) +
       '"' +
+      (maxLength ? ' maxlength="' + maxLength + '"' : "") +
       bind(obj, key, type) +
       "></label>";
     const pick = (title, obj, key, opts, empty = true) => {
@@ -266,6 +273,13 @@ class Studio {
     const s = this.studio,
       b = s?.bindings?.[x.dataset.bind];
     if (!b || !this.d?.admin || s.busy || this.stack.at(-1)?.[0] !== "studio") return;
+    if (b.obj === s && b.field === "weather" && s.weather !== x.value) {
+      // An override belongs to its source. Never silently move it to another.
+      s.weather = x.value;
+      s.weatherLocation = "";
+      s.review = null;
+      return this.draw(true);
+    }
     if (b.fn) b.fn(x.checked);
     else if (b.mode === "number" && x.value === "") delete b.obj[b.field];
     else b.obj[b.field] = b.mode === "number" ? Number(x.value) : x.value;
@@ -323,7 +337,7 @@ class Studio {
       ) +
       '<details data-run="check-guidance"><summary>How devices qualify</summary>' +
       help(
-        "In Home Assistant, open Settings → Devices & services → Entities. Check the area, visibility, permissions and connection. Hidden, disabled, grouped and excluded controls stay out of the inventory.",
+        "In Home Assistant, open Settings → Devices & services → Entities. Check the area, visibility, permissions and connection. A light group appears once in place of its members. Hidden, disabled and excluded controls stay out of the inventory.",
       ) +
       help(
         "Lights and fans qualify automatically. Apply the " +
@@ -563,8 +577,34 @@ class Studio {
       ? help("Offline practice · Changes stay in this preview.")
       : "";
     if (s.notice) html += '<p role="status">' + esc(s.notice) + "</p>";
+    const automatic = s.entities[s.weather]?.weatherArea || "Home forecast";
+    const weatherFields = () =>
+      pick("Weather source", s, "weather", choices("weather"), !s.weatherOnly) +
+      (s.weather
+        ? input("Location label", s, "weatherLocation", "text", automatic, 80) +
+          help("The label changes only what you see. Changing the source resets the label.") +
+          btn("autoWeather", "Use automatic location · " + automatic)
+        : "");
+    const location = s.weatherLocation?.trim() || "Automatic · " + automatic;
     let title = "Home Studio";
-    if (!s.step) {
+    if (s.weatherOnly) {
+      if (s.step === 7) {
+        title = "Review weather";
+        html +=
+          section("Weather source") +
+          help(s.entities[s.weather]?.name || "Current source") +
+          section("Location label") +
+          help(location) +
+          (this.options?.preview
+            ? ""
+            : help("This changes Weather for everyone. A verified restore point is saved first.")) +
+          btn("save", this.options?.preview ? "Apply in preview" : "Save weather settings", true) +
+          btn("home", "Keep editing");
+      } else {
+        title = "Weather settings";
+        html += weatherFields() + btn("review", "Review changes", true);
+      }
+    } else if (!s.step) {
       html +=
         section("Scene order") +
         help(
@@ -602,8 +642,7 @@ class Studio {
           section("Home settings") +
           pick("Home scene", s, "home", names, false) +
           input("Resume after minutes · 0 returns home, −1 always resumes", s, "resume", "number") +
-          pick("Weather", s, "weather", choices("weather")) +
-          tick("Haptic feedback", s.haptics, (x) => (s.haptics = x)) +
+          weatherFields() +
           section("Administrator-only apps");
         for (const [group, items] of Object.entries(s.apps?.groups || {})) {
           if (group === "Management") continue;
@@ -670,10 +709,10 @@ class Studio {
           [
             "Resume · " +
               (s.resume === -1 ? "Always" : s.resume === 0 ? "Home" : s.resume + " min"),
-            "Haptics · " + (s.haptics ? "On" : "Off"),
             "Weather · " + (s.weather ? s.entities[s.weather]?.name || "Configured" : "None"),
           ].join("  /  "),
         ) +
+        (s.weather ? help("Weather location · " + location) : "") +
         join(Object.entries(s.appAccess), ([key, on]) => {
           const group = key.slice(0, key.lastIndexOf("/")),
             index = key.slice(key.lastIndexOf("/") + 1);
@@ -873,8 +912,13 @@ class Studio {
               { apple: "Apple TV", google: "Google TV" },
               false,
             ) + tick("Allow waking players", a.wakePlayers, (on) => (a.wakePlayers = on));
-          if (!a.soundbar?.remote)
-            html += pick("Audio player", e, "audio", choices("media_player"));
+          if (!a.soundbar?.remote) {
+            const audio = choices("media_player");
+            for (const id of [a.tv, a.apple, a.google, a.cast]) delete audio[id];
+            html +=
+              pick("Audio player", e, "audio", { "": "TV when supported", ...audio }, false) +
+              help("Use the mapped TV or choose a separate soundbar or receiver.");
+          } else html += help("Audio uses the infrared remote configured in this scene.");
           html += section("Automatic TV inputs");
           for (const src of ["apple", "google", "live"])
             html += input(
@@ -1008,9 +1052,12 @@ class Studio {
     if (!this.d?.admin || this.studio?.busy) return;
     const epoch = this.epoch;
     const origin = this.stack.at(-1);
-    if (["open", "scene", "fixLighting", "fixAudio"].includes(action)) {
+    if (["open", "scene", "fixLighting", "fixAudio", "weather"].includes(action)) {
+      const weatherOnly = action === "weather";
+      if (weatherOnly && (origin?.[0] !== "weather" || !this.d.discovery)) return;
       if (
         action !== "open" &&
+        !weatherOnly &&
         (origin?.[0] !== "setup" || !this.d.discovery || !this.d.pages[key]?.area)
       )
         return;
@@ -1019,7 +1066,8 @@ class Studio {
         !this.configurationRepairs(key).some(([kind]) => kind === action)
       )
         return;
-      let draft = this.studio;
+      // Never publish unrelated Home Studio drafts via the location shortcut.
+      let draft = weatherOnly ? null : this.studio;
       if (!draft) {
         const raw = this.options?.preview ? this.practiceHome() : await this.studioRequest("");
         if (epoch !== this.epoch || !this.d?.admin || this.stack.at(-1) !== origin) return;
@@ -1027,7 +1075,10 @@ class Studio {
       }
       draft.error = draft.notice = "";
       draft.review = draft.payload = null;
-      if (action === "open") draft.step = 0;
+      if (weatherOnly) {
+        draft.weatherOnly = true;
+        draft.previous = this.studio;
+      } else if (action === "open") draft.step = 0;
       else {
         this.studioEdit(draft, key);
         if (action === "fixLighting") draft.step = 3;
@@ -1050,25 +1101,20 @@ class Studio {
         order,
         home,
         weather,
-        haptics,
         appAccess,
         resume,
         pictures,
         catalog,
       } = s;
-      s.payload = structuredClone({
-        scenes,
+      const base = {
         revision,
         digest,
-        order,
-        home,
         weather,
-        haptics,
-        appAccess,
-        resume,
-        pictures,
-        catalog,
-      });
+        weather_location: weather ? s.weatherLocation.trim() : "",
+      };
+      s.payload = s.weatherOnly
+        ? { ...base, weather_only: true }
+        : structuredClone({ ...base, scenes, order, home, appAccess, resume, pictures, catalog });
       s.busy = true;
       const review = this.options?.preview
         ? { changes: order }
@@ -1085,6 +1131,9 @@ class Studio {
     };
     try {
       switch (action) {
+        case "autoWeather":
+          s.weatherLocation = "";
+          return this.draw(true);
         case "home":
           s.step = 0;
           break;
@@ -1201,16 +1250,37 @@ class Studio {
           break;
         case "save":
           if (!s.review || s.step !== 7 || !s.payload || !this.d?.admin) return;
-          if (this.options?.preview) {
-            s.step = 0;
-            s.notice = "Practice complete · no profile written";
-            break;
-          }
           s.busy = true;
+          if (this.options?.preview) {
+            const { weather, weather_location } = s.payload;
+            if (weather !== this.d.weather || weather_location !== (this.d.weatherLocation || "")) {
+              this.h.practiceWeather?.(weather, weather_location);
+              await this.sync();
+            }
+            if (!s.weatherOnly) {
+              s.step = 0;
+              s.notice = "Practice complete · no profile written";
+              break;
+            }
+            if (this.studio !== s || this.stack.at(-1) !== origin) return;
+            this.studio = s.previous;
+            this.stack.pop();
+            await this.open(["weather"]);
+            this.say("Weather updated in this preview");
+            return;
+          }
           await this.studioRequest("-apply", s.payload, s.review.token);
-          if (this.studio === s) {
+          if (this.studio === s && this.stack.at(-1) === origin) {
             this.hide();
-            await this.sync();
+            const synced = await this.sync();
+            if (
+              synced &&
+              s.weatherOnly &&
+              this.d?.weather &&
+              !this.stack.length &&
+              this.epoch === epoch
+            )
+              await this.open(["weather"]);
             this.say("Profile saved · backup verified");
           }
           return;

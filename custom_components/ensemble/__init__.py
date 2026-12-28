@@ -84,6 +84,7 @@ class Runtime:
         self.closed = False
         self.error = ""
         self.pending = {}
+        self.audio_busy: set[str] = set()
         self.launch_ids = {}
         self.requests = {}
         self.receiver_ready = set()
@@ -97,6 +98,7 @@ class Runtime:
         self.profile_lock = asyncio.Lock()
         self.backups = Path(hass.config.path(".storage", "ensemble_profiles"))
         self.lights = asyncio.Lock()
+        self.dim_sessions = {}
         self.favorites_store = Store(hass, 1, "ensemble.favorites")
         self.favorites_lock = asyncio.Lock()
         self.favorites = {}
@@ -167,6 +169,7 @@ class Runtime:
             self.timers.pop("registry", None)
             if self.closed:
                 return
+            previous = self.config.get("_group_members", {})
             if self.config.get("schema_version") == 3:
                 # Rebind the watcher as well as the visible devices. Preserve
                 # running commands, AV selection and unrelated mood snapshots.
@@ -189,6 +192,7 @@ class Runtime:
                     self.contact_keys
                     | self.signals.keys()
                     | lights
+                    | self.config.get("_light_helpers", set())
                     | self.occupancy.owner.keys()
                     | self.av_keys
                 )
@@ -200,7 +204,9 @@ class Runtime:
                 self.devices = registry.inventory(self.hass, self.config)
             for key, scene in self.config["scenes"].items():
                 if any(
-                    e not in self.devices or self.devices[e]["area"] != x["area"]
+                    e not in self.devices
+                    or self.devices[e]["area"] != x["area"]
+                    or previous.get(e) != self.config.get("_group_members", {}).get(e)
                     for e, x in scene["lighting"].items()
                 ):
                     self.moods.pop(key, None)
@@ -251,6 +257,15 @@ class Runtime:
         if k in self.occupancy.owner:
             self.occupancy.update(self, k, b)
         if k.startswith("light."):
+            # Helper members may change without a registry event.
+            if k in self.config.get("_light_helpers", ()) and (
+                not a
+                or not b
+                or a.attributes.get("entity_id") != b.attributes.get("entity_id")
+                or bool(a.attributes.get("restored"))
+                != bool(b.attributes.get("restored"))
+            ):
+                self.registry_changed(event)
             for room, mood in self.moods.items():
                 if k in mood["expected"]:
                     self.settle(
@@ -267,8 +282,11 @@ class Runtime:
                 for x in (a, b)
             )
         ):
+            if k in self.occupancy.direct and occupancy.reading(a) != "unknown":
+                self.occupancy.uncertain.add(k)
             if last := self.contacts.get(k):
                 last["uncertain"] = True
+            if last or k in self.occupancy.direct:
                 self.changed()
             return
         if (
@@ -280,6 +298,7 @@ class Runtime:
         ):
             return
         if k in self.contact_keys:
+            self.occupancy.uncertain.discard(k)
             self.contacts[k] = {"state": b.state, "time": b.last_changed.isoformat()}
             if self.config.get("schema_version") != 3:
                 self.store.async_delay_save(lambda: dict(self.contacts), 3)
@@ -362,7 +381,14 @@ class Runtime:
         system = registry.Access(SimpleNamespace(config=config, hass=self.hass), None)
         locks = {key: asyncio.Lock() for key in config["scenes"]}
         revision = str(time_ns())
-        watched = contacts | signals.keys() | lights | presence.owner.keys() | av_keys
+        watched = (
+            contacts
+            | signals.keys()
+            | lights
+            | config.get("_light_helpers", set())
+            | presence.owner.keys()
+            | av_keys
+        )
         buffered = {}
 
         @callback
@@ -391,6 +417,7 @@ class Runtime:
             self.selected.clear()
             self.launch_ids.clear()
             self.moods.clear()
+            self.dim_sessions.clear()
             self.error = ""
             self.revision = revision
 
@@ -423,13 +450,19 @@ class Runtime:
         cutoff = datetime.now(UTC) - timedelta(
             hours=config["security"]["max_age_hours"]
         )
-        active = keys | {"@occupancy/" + k for k in self.occupancy.groups}
+        rooms = {"@occupancy/" + k for k in self.occupancy.groups}
+        active = keys | rooms
+        rooms.update(config["security"].get("groups", {}).get("occupancy", []))
         before = (len(self.contacts), len(self.favorites))
         self.contacts = {
             k: v
             for k, v in self.contacts.items()
             if k in active
-            and (v["state"] == "on" or datetime.fromisoformat(v["time"]) >= cutoff)
+            and (
+                v["state"] == "on"
+                or k in rooms
+                or datetime.fromisoformat(v["time"]) >= cutoff
+            )
         }
         if before[0] != len(self.contacts) and config.get("schema_version") != 3:
             self.store.async_delay_save(lambda: dict(self.contacts), 3)
@@ -453,6 +486,7 @@ class Runtime:
         # before closing subscriptions or persisting the final generation.
         async with self.file_lock, self.profile_lock:
             self.closed = True
+        self.dim_sessions.clear()
         for run in self.running:
             run.stale = True
         if self.cancel_track:

@@ -1,8 +1,8 @@
 # Ensemble
 
-**v0.12.0b1 · Opt-in beta for Home Assistant Core 2026.12.3 or later**
+**v0.12.0b2 · Opt-in beta for Home Assistant Core 2026.12.3 or later**
 
-Before updating, back up Home Assistant and save a separate copy of your current profile. Keep the profile in place for a routine upgrade. [Read the known limits and rollback steps](RELEASE-v0.12.0b1.md) before installing. Open the [bundled demo](docs/index.html) to preview this version. The hosted demo and stable channel may show an earlier version.
+Before updating, back up Home Assistant and save a separate copy of your current profile. Keep the profile in place for a routine upgrade. [Read the known limits and rollback steps](RELEASE-v0.12.0b2.md) before installing. Open the [bundled demo](docs/index.html) to preview this version. The hosted demo and stable channel may show an earlier version.
 
 An in-room dashboard and local Home Assistant integration. Use one screen for lighting, fans, entertainment and household status. Each scene can cover multiple areas. A dotted touchpad, playback controls and an optional Live TV keypad share the same remote.
 
@@ -18,7 +18,7 @@ The self-contained demo uses fictional devices and simulated actions. It needs n
 
 Back up your Home Assistant installation and export your profile before testing. This beta retains schema 3, custom images and indexed profiles. A normal code upgrade uses the existing `userdata/` directory. Importing a profile replaces settings and images for the entire household.
 
-After updating, check the dock above your phone’s navigation bar, including after rotation and resume. Confirm permissions with both administrator and household accounts. A new installation remembers the starter sidebar after importing a profile. Existing dedicated dashboards keep their routes. See [sidebar access](CONFIGURATION.md#sidebar-access) to override the default.
+With enlarged text, the dock can use two rows and short scenes can scroll to keep every action reachable. After updating, check the dock above your phone’s navigation bar, including after rotation and resume. Confirm permissions with both administrator and household accounts. A new installation remembers the starter sidebar after importing a profile. Existing dedicated dashboards keep their routes. See [sidebar access](CONFIGURATION.md#sidebar-access) to override the default.
 
 [Quick start](QUICK_START.md) · [Prerequisites](PREREQUISITES.md) · [Prepare Home Assistant](HOME_ASSISTANT_SETUP.md) · [Icon reference](ICONS.md)
 
@@ -29,18 +29,23 @@ After updating, check the dock above your phone’s navigation bar, including af
 | Swipe down from the top | Quick Navigation shows All Rooms, Apps and Security above the scene list. The current destination is marked. Swipe up to close. |
 | Swipe up on a scene | Expand a room to see its lights and other devices. Tap the blurred background or swipe down to close. |
 | Swipe left or right | Move between pages. The dots show your position. Use the arrows to step through the same order. |
-| Tap or hold Lights | Tap to toggle an available group. Hold to open lighting controls. If the tile says Check lights, tap it to inspect the problem. |
-| Adjust a dimmer | Drag vertically on the Lights tile or horizontally across a dimmer or group row. Group dimming preserves the active mix. |
-| Tap a chart | Inspect a recorded hour. Drag to compare another time. |
+| Tap Lights | A single tap applies scene defaults when all scene lights are off or turns them off when any are on. Double-tap to open the menu. Tap **Check lights** to inspect a problem. |
+| Adjust a dimmer | Hold to see the current level. Slide vertically on the Lights tile or horizontally on a dimmer or group row. Brightness changes as you move. Release to return to the normal view. |
+| Tap Weather | See current conditions, the next hours and the daily forecast together. Tap the conditions to expand them. In an area profile, administrators can hold the location to edit the shared label or source. |
+| Open Atmosphere | Tap a room for readings or the chart beside a floor to compare rooms. Drag the chart to inspect an hour. Reset returns to the latest reading. |
+| Explore Recent Activity | Choose a category to filter the timeline. Tap a grouped entry to see each contact and time. |
 | Swipe up on All Rooms or Security | Open What’s On or Recent Activity, respectively. |
-| Tap Now Playing or Remote | Open the active remote. Swipe on the pad for directions and tap the center to select. Supported volume and mute controls appear in both Entertainment and Remote. |
+| Tap Now Playing or Remote | Open the active remote. Swipe on the pad for directions and tap the center to select. Entertainment and Remote share a volume slider and supported mute controls. The slider shows a percentage or, for step-only equipment, the number of steps to send on release. |
+| Switch apps | The selected icon appears immediately. Program details appear when the player reports them. Tap the title in Remote for full details. |
+| Search on the TV | Select a search field on Apple TV with Remote open. When focus is available, the text panel opens automatically. For Google TV or manual entry, select the TV field first and tap the keyboard button. |
+| Check Devices | Review player and TV controls. A warning appears on the affected device when it loses its connection. |
 | Use a keyboard | Focus Lights and press Shift+F10 for lighting controls. Escape steps back. On the main scene, Down opens navigation and Up opens controls. |
 
 ## Install
 
 **[Add to Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=TwoByteLoop&repository=ensemble&category=integration)** or follow the manual steps below. This source-available edition uses a custom repository. It is ineligible for the default HACS catalog under its current terms. Read the [license](LICENSE) before installing.
 
-A real installation controls real devices. For a beta, opt into pre-releases and confirm the exact version offered before installing. Leave pre-releases disabled for stable updates. The [manual installation and rollback guide](RELEASE-v0.12.0b1.md#install-or-update) covers local testing before distribution.
+A real installation controls real devices. For a beta, opt into pre-releases and confirm the exact version offered before installing. Leave pre-releases disabled for stable updates. The [manual installation and rollback guide](RELEASE-v0.12.0b2.md#install-or-update) covers local testing before distribution.
 
 1. Open **Settings → Marketplace → Add from link**. Connect GitHub if prompted. Enter `https://github.com/TwoByteLoop/ensemble`, choose **Integration** and add the repository. Open Ensemble and install it. For a new manual installation, copy only [custom_components/ensemble](custom_components/ensemble/) into the Home Assistant configuration directory under `custom_components/ensemble/`.
 2. Restart Home Assistant. Open [Add Ensemble](https://my.home-assistant.io/redirect/config_flow_start/?domain=ensemble) or **Settings → Devices & services → Add integration → Ensemble** and confirm. Refresh the browser or reopen the Companion app.
