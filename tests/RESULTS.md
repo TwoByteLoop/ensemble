@@ -1,5 +1,9 @@
 # Ensemble regression results
 
+## Version 0.12.2b2
+
+The [Atmosphere test](atmosphere_phase4.py) holds Recorder replies while checking the panel, heading, tabs, time selection, graph area and selected room. All 24 changes passed across four viewport sizes in local Chromium. Shared sensors, late replies, empty history, a failed request and closing during a request also passed. The [Android checklist](../RELEASE-v0.12.2b2.md#android-checklist) covers physical-device testing.
+
 ## Version 0.12.2b1
 
 ### Release preparation

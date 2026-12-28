@@ -2,7 +2,7 @@
 
 [Prerequisites](PREREQUISITES.md) · [Prepare your home](HOME_ASSISTANT_SETUP.md) · [Configuration](CONFIGURATION.md)
 
-If you already use Ensemble, [back up your home and follow the upgrade guide](RELEASE-v0.12.2b1.md) before changing code. Keep your existing profile during the update.
+If you already use Ensemble, [back up your home and follow the upgrade guide](RELEASE-v0.12.2b2.md) before changing code. Keep your existing profile during the update.
 
 1. Open [the offline example](docs/index.html). Swipe down for scenes, up for controls, and horizontally between pages. Tap **Lights** once to toggle the scene lights, double-tap to open the menu or slide up and down on the tile to dim. A tap on an app or device in this demo changes only simulated data.
 2. Check the assigned area and visibility of a light in Home Assistant. Hide unwanted controls or apply the optional **Ensemble Exclude** label. Review other household members' HA permissions.

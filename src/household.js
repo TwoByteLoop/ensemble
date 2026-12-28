@@ -540,9 +540,10 @@ class Household {
       const ids = getIds(row, metric);
       const id = ids.join("|");
       if (!series.has(id))
-        series.set(id, { ids, names: [], outside: !!row.outside && !selected.includes(row) });
+        series.set(id, { ids, names: [], areas: [], outside: !!row.outside && !selected.includes(row) });
       const trace = series.get(id);
       trace.names.push(row.name);
+      trace.areas.push(row.area);
     }
     return {
       available,
@@ -562,6 +563,14 @@ class Household {
   async loadOverlay(parts) {
     const plan = this.overlayPlan(parts),
       ids = [...new Set(plan.series.flatMap((series) => series.ids))];
+    // Changing metrics can reorder rooms, omit a sensor or merge rooms sharing one
+    // sensor. Keep the preferred area through a temporary fallback or a slow reply.
+    if (parts.selectedArea) {
+      const index = plan.series.findIndex(
+        (series) => !series.outside && series.areas.includes(parts.selectedArea),
+      );
+      parts.selected = index < 0 ? undefined : index;
+    }
     parts.identity = JSON.stringify(plan);
     const request = (parts.request = (parts.request || 0) + 1);
     parts.failed = false;
@@ -658,23 +667,11 @@ class Household {
       tabs +
       "</div>" +
       this.rangeButtons(parts, plan.hours, plan.unit);
-    if (!parts.data) html += helpText("Loading history…");
-    else if (parts.failed) html += helpText("History unavailable. Check Recorder.");
-    else {
-      html += this.historyChart(
-        parts,
-        parts.data,
-        plan.series,
-        plan.unit,
-        plan.hours,
-        plan.metric === "pm25",
-      );
-      const label =
-        kind === "floorPlot" && indoor.length === 1 ? indoor[0].names.join(" · ") : metric;
-      html += this.chartReadings(parts, label, plan.available && plan.metric);
-    }
-    if (plan.mixedUnits)
-      html += helpText("Readings with different units are shown in their rooms.");
+    const label = kind === "floorPlot" && indoor.length === 1 ? indoor[0].names.join(" · ") : metric;
+    html += this.historyContent(
+      parts, parts.data, plan.series, plan.unit, plan.hours, plan.metric === "pm25",
+      { label, outside: plan.available && plan.metric, failed: parts.failed, mixed: plan.mixedUnits },
+    );
     return [plan.title, html, context];
   }
 

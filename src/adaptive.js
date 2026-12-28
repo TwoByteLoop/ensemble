@@ -201,7 +201,10 @@ class Adaptive {
       innerHeight - (viewport?.height || innerHeight) > 100;
     this.geometry = { width, height };
     this.trackScroll();
-    if (change) this.cancelInteraction();
+    if (change) {
+      this.cancelInteraction();
+      this.$("#sheet").style.removeProperty("height");
+    }
     this.style.setProperty("--available", height + "px");
     // A visual viewport may already exclude the navigation bar or keyboard.
     this.style.setProperty("--excluded-bottom", Math.max(0, innerHeight - bottom) + "px");

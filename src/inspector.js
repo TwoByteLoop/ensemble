@@ -339,13 +339,16 @@ class Inspector {
     }
     const stats = [
       ["Low", low],
-      ["Average", sum / data.length],
+      ["Average", data.length ? sum / data.length : 0],
       ["High", high],
     ];
     return (
       '<span class="atmo-metrics">' +
       joinMarkup(stats, ([name, value]) =>
-        renderLabel(this.measurement(value, particles) + this.unitSuffix(unit), name),
+        renderLabel(
+          data.length ? this.measurement(value, particles) + this.unitSuffix(unit) : "—",
+          name,
+        ),
       ) +
       "</span>"
     );
@@ -511,6 +514,34 @@ class Inspector {
     });
     return bandMarkup + paths;
   }
+  // Reserve the graph and its readout even on the first request. Never display
+  // samples from a prior measurement under the newly selected units.
+  historyContent(panel, rows, series, unit, hours, particles, options) {
+    const { label, outside, failed, mixed } = options;
+    const graph = this.historyChart(
+      panel, rows || series.map(() => []), series, unit, hours, particles,
+    );
+    const message = !rows
+      ? "Loading history…"
+      : failed
+        ? "History unavailable. Check Recorder."
+        : "";
+    return (
+      '<div class="history-content">' +
+      (message ? this.historyMessage(message) : graph) +
+      this.chartReadings(panel, label, outside) +
+      (mixed ? helpText("Readings with different units are shown in their rooms.") : "") +
+      "</div>"
+    );
+  }
+
+  historyMessage(message) {
+    return (
+      '<div class="studyGraph atmo-chart"><span class="history-status" role="status">' +
+      escapeHtml(message) + "</span></div>"
+    );
+  }
+
   // Turn the readings into axes, labeled lines or a range band. Keep the coordinate functions
   // for later inspection.
   historyChart(panel, rows, series, unit, hours, particles = false) {
@@ -525,7 +556,7 @@ class Inspector {
     const many = indoor.length >= 4;
     const band = many && !panel.allLines;
     const selected =
-      indoor[panel.selected] && points[panel.selected]?.length
+      indoor[panel.selected] && (!all.length || points[panel.selected]?.length)
         ? panel.selected
         : indoor.findIndex((seriesEntry, i) => points[i]?.length);
     const colors = series.map((seriesEntry, i) =>
@@ -554,7 +585,7 @@ class Inspector {
       unit,
       samples: points.map((row) => new Map(row.map((point) => [point.t, point.y]))),
     });
-    if (!all.length) return helpText("No recorded history available for this selection.");
+    if (!all.length) return this.historyMessage("No recorded history available for this selection.");
     const axisMarkup = this.historyAxes(chart, all, hour);
     const paths = this.historyPaths(chart, panel);
     const partial = points.some(
@@ -597,7 +628,7 @@ class Inspector {
       "</div>";
     if (indoor.length === 1) {
       html += '<div class="single-reading">' + escapeHtml(label) + sample(0) + "</div>";
-      if (points[0]?.length) html += this.atmoStats(points[0], suffix, particles);
+      html += this.atmoStats(points[0] || [], suffix, particles);
       return html;
     }
     if (many)

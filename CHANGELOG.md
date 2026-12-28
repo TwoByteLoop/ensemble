@@ -1,5 +1,13 @@
 # Ensemble releases
 
+## 0.12.2b2
+
+**Opt-in Atmosphere beta.** [Installation, test steps and rollback](RELEASE-v0.12.2b2.md).
+
+- Keep the panel, heading and controls in place as chart history loads. Show progress inside the graph and update the results when the matching request returns.
+- Follow the highlighted room across measurements even when sensors are shared or room order changes. Use an available line if the selected room lacks data.
+- Exercise delayed and out-of-order history replies in the full dashboard simulation.
+
 ## 0.12.2b1
 
 **Opt-in performance beta.** Keep your current profile and dashboard routes. [Measurements, installation, rollback and Android checklist](RELEASE-v0.12.2b1.md).

@@ -349,20 +349,10 @@ class Charts {
       const hours = this.rangeHours(panel, "air_quality");
       const [metric, id] = shown[0],
         unit = this.attr(id).unit_of_measurement || "";
-      let html = chips + this.rangeButtons(panel, hours, unit);
-      if (!this.plot) html += helpText("Loading history…");
-      else if (this.plotFailures) html += helpText("History unavailable. Check Recorder.");
-      else {
-        html += this.historyChart(
-          panel,
-          this.plot,
-          [{ names: [metric] }],
-          unit,
-          hours,
-          metric === "PM2.5",
-        );
-        html += this.chartReadings(panel, metric);
-      }
+      const html = chips + this.rangeButtons(panel, hours, unit) + this.historyContent(
+        panel, this.plot, [{ names: [metric] }], unit, hours, metric === "PM2.5",
+        { label: metric, failed: this.plotFailures },
+      );
       return [title, html, "Air Quality"];
     }
     const hours = this.trendHours(panel, days);

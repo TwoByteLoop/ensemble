@@ -184,9 +184,135 @@ def inspect(browser, path):
     tab.close()
 
 
+def check_chart_refresh(browser, path):
+    """Hold the Recorder reply to inspect the intermediate frame deterministically."""
+    errors = []
+    tab = make(
+        browser,
+        file=path,
+        w=412,
+        h=850,
+        observe=lambda p: p.on("pageerror", lambda error: errors.append(str(error))),
+    )
+    js = tab.evaluate
+    js("""async()=>{
+      ui.go("apps");
+      await ui.act("atmosphere");
+      await ui.act("floorPlot:Main:temp");
+      const call = ui.h.callWS.bind(ui.h);
+      window.pendingHistory = [];
+      ui.h.callWS = (message) => {
+        if (message.type !== "recorder/statistics_during_period") return call(message);
+        return new Promise((resolve,reject)=>pendingHistory.push({
+          finish:()=>resolve(call(message)), empty:()=>resolve({}), fail:()=>reject(Error("Offline"))
+        }));
+      };
+      window.geometryOfChart = () => [
+        "#sheet", ".sheetTop", ".chart-fields", ".chart-period", ".chart-date",
+        ".studyGraph", "[data-a=chartReset]", ".outside", "[data-a=band]"
+      ].map(selector=>{
+        const box=ui.$(selector).getBoundingClientRect();
+        return [box.x,box.y,box.width,box.height].map(Math.round);
+      });
+      window.refresh = action => {window.response=ui.act(action)};
+      window.complete = async (how="finish") => {
+        if (pendingHistory.length!==1) throw Error("Expected one Recorder request");
+        pendingHistory.shift()[how]();
+        await response;
+      };
+    }""")
+    for width, height in [(412, 850), (320, 568), (844, 390), (1280, 900)]:
+        tab.set_viewport_size({"width": width, "height": height})
+        tab.wait_for_timeout(160)
+        js("""async()=>{
+          const rooms=ui.stack.at(-1).chart.indoor;
+          const index=rooms.findIndex(s=>s.names.includes("Garage"));
+          if (index<1) throw Error("Select a non-default room");
+          await ui.act("highlight:"+index);
+          window.controls = [...ui.shadowRoot.querySelectorAll(
+            ".sheetTop button,.chart-fields button,.chart-period button,.chart-date button"
+          )];
+        }""")
+        for action in [
+            "outside:temp",
+            "floorPlot:Main:humidity",
+            "period:24",
+            "floorPlot:Main:dew",
+            "floorPlot:Main:temp",
+            "period:168",
+        ]:
+            before = js("geometryOfChart()")
+            js("a=>refresh(a)", action)
+            assert js("""pendingHistory.length===1 &&
+              !!ui.$('.studyGraph [role="status"]') && !ui.$('.studyGraph .chartArea') &&
+              !ui.$('.cursor') && ui.stack.at(-1)[0]==='floorPlot'""")
+            assert js("geometryOfChart()") == before, (width, action, "loading")
+            js("complete()")
+            assert js("geometryOfChart()") == before, (width, action, "loaded")
+            assert js("""controls.every(button=>button.isConnected) &&
+              !ui.$('.history-status') && !!ui.$('.cursor') &&
+              ui.$('.chart-rooms .selected strong').textContent==='Garage'""")
+    print(path.name, "PASS 24 delayed chart changes, stable layout, controls and room")
+
+    # One sensor may cover several rooms. A numeric position cannot identify
+    # the selection once a metric is missing, shared or ordered differently.
+    js("""()=>{
+      const rows=ui.d.pages.apps.climate.find(g=>g.name==='Main').rows;
+      const garage=rows.find(r=>r.name==='Garage');
+      const first=rows.find(r=>r.temp && r.humidity && r!==garage);
+      window.restoreRows=()=>{first.humidity=window.originalHumidity};
+      window.originalHumidity=first.humidity;
+      first.humidity=garage.humidity;
+      refresh("floorPlot:Main:humidity");
+    }""")
+    js("complete()")
+    assert js("""()=>{
+      const chart=ui.stack.at(-1).chart;
+      return chart.indoor[chart.selected].names.length>1 &&
+        chart.indoor[chart.selected].names.includes("Garage")
+    }""")
+    js("restoreRows();refresh('floorPlot:Main:dew')")
+    js("complete()")
+    assert js("ui.$('.chart-rooms .selected strong').textContent==='Garage'")
+    js("""async()=>{
+      refresh("floorPlot:Main:temp");
+      const older=response;
+      refresh("floorPlot:Main:humidity");
+      pendingHistory.pop().finish();
+      await response;
+      pendingHistory.pop().fail();
+      await older;
+    }""")
+    assert js("""ui.$('.chart-date > span').textContent==='%' &&
+      !ui.$('.history-status') && ui.$('.chart-rooms .selected strong').textContent==='Garage'""")
+    for status, message in [
+        ("fail", "History unavailable"),
+        ("empty", "No recorded history"),
+    ]:
+        js("refresh('period:24')")
+        js("how=>complete(how)", status)
+        assert message in js("ui.$('.history-status').textContent")
+        assert js("!ui.$('.studyGraph .chartArea')")
+    js("refresh('period:168')")
+    js("complete()")
+    assert js("!!ui.$('.cursor') && !ui.$('.history-status')")
+    js("refresh('period:24');ui.hide()")
+    js("complete()")
+    assert js(
+        "!ui.stack.length && !ui.$('.studyGraph') && !ui.$('#sheet').style.height"
+    )
+    print(
+        path.name,
+        "PASS shared sensors, stale replies, empty history, failure and dismissal",
+    )
+    assert not errors, errors
+    tab.close()
+
+
 if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = launch(pw)
         for name in sys.argv[1:]:
             inspect(browser, Path(name).resolve())
+            check_chart_refresh(browser, Path(name).resolve())
         browser.close()
