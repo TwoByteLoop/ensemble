@@ -53,23 +53,41 @@ async def async_setup(hass, config) -> bool:
     return True
 
 
-def av_changed(before, after) -> bool:
-    """Recompute choices on power, source and catalog changes, never on position ticks."""
-    return (
+def av_changed(before, after, config: Profile | None = None) -> bool:
+    """Request a fresh snapshot when AV state can affect the available controls."""
+    if (
         before is None
         or after is None
         or before.state != after.state
         or any(
             before.attributes.get(field) != after.attributes.get(field)
-            for field in (
-                "source",
-                "source_list",
-                "app_id",
-                "supported_features",
-                "restored",
-            )
+            for field in ("source", "app_id", "supported_features", "restored")
         )
-    )
+    ):
+        return True
+
+    old = before.attributes.get("source_list")
+    new = after.attributes.get("source_list")
+    if old == new:
+        return False
+
+    # Stay conservative for other devices and unexpected source formats.
+    if config is None or not any(
+        scene.get("av", {}).get("apple") == after.entity_id
+        for scene in config["scenes"].values()
+    ):
+        return True
+    for sources in (old, new):
+        if not isinstance(sources, (list, tuple)) or not all(
+            isinstance(name, str) for name in sources
+        ):
+            return True
+
+    # entertainment.capabilities uses exact membership of the Apple source
+    # label. Order, duplicates and unlisted apps cannot change those choices.
+    # Check the full active catalog so every user's allowed apps are covered.
+    changed = set(old).symmetric_difference(new)
+    return any(apple and apple in changed for _, apple, _ in config["catalog"].values())
 
 
 class Runtime:
@@ -243,7 +261,7 @@ class Runtime:
         event_data = event.data
         entity_id = event_data["entity_id"]
         old_state, new_state = event_data["old_state"], event_data["new_state"]
-        if entity_id in self.av_keys and av_changed(old_state, new_state):
+        if entity_id in self.av_keys and av_changed(old_state, new_state, self.config):
             self.changed()
         if entity_id in self.signals and self.hass.is_running:
             room, action, ids = self.signals[entity_id]

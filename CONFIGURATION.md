@@ -1,4 +1,4 @@
-# Configure Ensemble 0.12.1
+# Configure Ensemble 0.12.2
 
 **Edit your private copy in `/config/custom_components/ensemble/userdata/`.** Some editors call the same root `/homeassistant`. Changes inside `defaults/` are replaced on update. Export a backup before editing. Choose **Apps → Backstage → Reload configuration** when finished.
 
@@ -190,6 +190,8 @@ For Google TV or a player without focus feedback, select the search field on the
 Each catalog key in `common.yaml` has three values in order, the display name, Apple source and Android package ID. Leave unavailable destinations empty. Use the actual TV source strings.
 
 **Optional household artwork.** Public streaming tiles show the app name. The small playback tile uses a waveform, a TV or a broadcast symbol. An existing private profile can still supply its own images. You can add one service at a time.
+
+The steps below apply to schema 3 area profiles. If your profile has a `config/index.yaml` file, it uses the older indexed format. That format reads `config/marks.yaml` when `include_marks` is enabled in the index. It does not scan the logos folder.
 
 1. Find the service key in the catalog. For example, the key for YouTube in the demo is `youtube`.
 2. Save one still PNG, WebP or JPEG in `userdata/logos/` using that key, such as `youtube.png`. Use artwork you have permission to use. The launcher extends a solid background into the margins. Transparent artwork keeps the configured tile color.

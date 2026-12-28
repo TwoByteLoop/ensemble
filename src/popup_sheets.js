@@ -529,6 +529,53 @@ class Sheets {
       this.weatherScroll();
     }
   }
+  // Keep the live toolbar (including focus and pointer targets) while Recorder
+  // answers. A different route or set of measurements needs a fresh toolbar.
+  updateHistory(dialog, title, subtitle, content, back) {
+    const body = dialog.querySelector(".body");
+    const current = body.querySelector(".history-content");
+    if (
+      !current ||
+      dialog.querySelector("#sheetTitle").textContent !== title ||
+      !!dialog.querySelector('.sheetTop [data-a="back"]') !== !!back
+    )
+      return false;
+    const next = document.createElement("template");
+    next.innerHTML = content;
+    const replacement = next.content.querySelector(".history-content");
+    if (!replacement) return false;
+    const selector = ".atmo-tabs button,.chart-period button";
+    const buttons = [...body.querySelectorAll(selector)];
+    const options = next.content.querySelectorAll(selector);
+    if (
+      buttons.length !== options.length ||
+      buttons.some((button, i) => button.dataset.a !== options[i].dataset.a)
+    )
+      return false;
+
+    // The panel grows from the bottom. Keep its current height even if a
+    // metric has fewer rooms. A resize or a different panel releases it.
+    if (!dialog.style.height) dialog.style.height = dialog.getBoundingClientRect().height + "px";
+    const context = dialog.querySelector(".av-heading small");
+    if (context.textContent !== subtitle) context.textContent = subtitle;
+    buttons.forEach((button, i) => {
+      const selected = options[i].classList.contains("selected");
+      button.classList.toggle("selected", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
+    const date = body.querySelector(".chart-date");
+    const newDate = next.content.querySelector(".chart-date");
+    const button = date.querySelector("button");
+    const label = newDate.querySelector("button");
+    if (button.textContent !== label.textContent) {
+      button.replaceChildren(...label.childNodes);
+      button.setAttribute("aria-label", label.getAttribute("aria-label"));
+    }
+    date.querySelector("span").textContent = newDate.querySelector("span").textContent;
+    current.replaceWith(replacement);
+    return true;
+  }
+
   // Retain scroll position and expanded history rows during background updates.
   draw(preserve = false, preview = null) {
     // A draft lives only in the input. Keep that node when an unrelated HA
@@ -540,6 +587,13 @@ class Sheets {
     const dialog = this.$("#sheet"),
       kind = preview || this.stack.at(-1),
       [title, content, context] = this.describe(kind);
+    const updating =
+      !preview &&
+      kind.chart &&
+      !kind.editDate &&
+      dialog.dataset.panel === kind[0] &&
+      dialog.querySelector(".history-content");
+    if (updating) preserve = true;
     let scrollTop = preserve ? this.$(".body")?.scrollTop || 0 : kind.scroll || 0;
     // Preserve the first in-view record when an alert is inserted above it.
     const roomAnchor = kind[0] === "active";
@@ -576,30 +630,32 @@ class Sheets {
     const sideY = (preserve ? this.$(".companion")?.scrollTop : null) ?? kind.sideY ?? 0;
     dialog.dataset.panel = kind[0];
     this.$(".companion")?.remove();
-    dialog.innerHTML =
-      (nav ? "" : handle) +
-      '<div class="sheetTop">' +
-      back +
-      (kind[0] === "weather"
-        ? '<div class="wx-heading">'
-        : subtitle
-          ? '<div class="av-heading">'
-          : "") +
-      '<h2 id="sheetTitle">' +
-      escapeHtml(title) +
-      "</h2>" +
-      (kind[0] === "weather"
-        ? this.weatherLocationView() + "</div>"
-        : subtitle
-          ? "<small>" + escapeHtml(subtitle) + "</small></div>"
-          : "") +
-      renderButton("dismiss", renderIcon("close", 22), "round", "Close") +
-      '</div><div class="body">' +
-      content +
-      "</div>" +
-      (nav ? handle : "");
-    // A Back action restores both explicitly opened and explicitly closed groups
-    // before the scroll target is measured. Do not share state across panels.
+    if (!updating || !this.updateHistory(dialog, title, subtitle, content, back)) {
+      dialog.style.removeProperty("height");
+      dialog.innerHTML =
+        (nav ? "" : handle) +
+        '<div class="sheetTop">' +
+        back +
+        (kind[0] === "weather"
+          ? '<div class="wx-heading">'
+          : subtitle
+            ? '<div class="av-heading">'
+            : "") +
+        '<h2 id="sheetTitle">' +
+        escapeHtml(title) +
+        "</h2>" +
+        (kind[0] === "weather"
+          ? this.weatherLocationView() + "</div>"
+          : subtitle
+            ? "<small>" + escapeHtml(subtitle) + "</small></div>"
+            : "") +
+        renderButton("dismiss", renderIcon("close", 22), "round", "Close") +
+        '</div><div class="body">' +
+        content +
+        "</div>" +
+        (nav ? handle : "");
+    }
+    // Restore both expanded and collapsed groups before measuring the scroll target.
     this.arrangePanel(dialog, kind, preserve, preview, known, opened);
     if (!preview && kind.chart) this.syncInspector(kind);
     const body = this.$(".body");
@@ -685,6 +741,9 @@ class Sheets {
         parts.hours = prior.hours;
         parts.dates = prior.dates;
         parts.outside = prior.outside;
+        if (parts[0] === "floorPlot")
+          parts.selectedArea =
+            prior.selectedArea ?? prior.chart?.indoor[prior.chart.selected]?.areas[0];
         if (prior.inspected != null) parts.inspected = prior.inspected;
       }
     }
@@ -789,6 +848,7 @@ class Sheets {
     this.$("#veil").hidden = true;
     this.$(".companion")?.remove();
     this.graphAnchor = null;
+    this.$("#sheet").style.removeProperty("height");
     this.$("#sheet").classList.remove("comparison");
     this.$("#sheet").textContent = "";
     this.digits = "";

@@ -291,6 +291,66 @@ class ProfileUpdates(unittest.TestCase):
             av_changed(old, SimpleNamespace(state="off", attributes=old.attributes))
         )
 
+    def test_apple_source_refresh(self):
+        """Refresh when a configured app appears or disappears, including a swap."""
+        player = "media_player.demo"
+        profile = {
+            "scenes": {"one": {}, "two": {"av": {"apple": player}}},
+            "catalog": {
+                "movies": ["Movies", "Movie App", ""],
+                "sports": ["Sports", "Sports App", ""],
+                "other": ["Other", "", "example.google"],
+            },
+        }
+        calls = []
+        runtime = SimpleNamespace(
+            config=profile,
+            closed=False,
+            av_keys={player},
+            signals={},
+            occupancy=SimpleNamespace(owner={}),
+            contact_keys=set(),
+            changed=lambda: calls.append(True),
+        )
+
+        def send(sources, state="playing", **attrs):
+            calls.clear()
+            old = SimpleNamespace(
+                entity_id=player,
+                state="playing",
+                attributes={"source_list": ["Movie App", "Old"]},
+            )
+            new = SimpleNamespace(
+                entity_id=player,
+                state=state,
+                attributes={"source_list": sources, **attrs},
+            )
+            data = {"entity_id": player, "old_state": old, "new_state": new}
+            Runtime.handle(runtime, SimpleNamespace(data=data))
+            return len(calls)
+
+        same = ["New", "Movie App"]
+        self.assertEqual(send(same, media_position=5), 0)
+        self.assertEqual(send(["Old", "Movie App", "Movie App"]), 0)
+        self.assertEqual(send(["Movie App", "example.google"]), 0)
+        self.assertEqual(send(["Movie App", "Sports App"]), 1)
+        self.assertEqual(send(["Sports App", "Old"]), 1)
+        self.assertEqual(send(["movie app", "Old"]), 1)
+        self.assertEqual(send([]), 1)
+        self.assertEqual(send(None), 1)
+        self.assertEqual(send("Movie App"), 1)
+        self.assertEqual(send(["Movie App", {}]), 1)
+        self.assertEqual(send(same, state="unavailable"), 1)
+        for field in ("source", "app_id", "supported_features", "restored"):
+            with self.subTest(field=field):
+                self.assertEqual(send(same, **{field: 1}), 1)
+
+        # Reloading a profile can make a previously irrelevant label significant.
+        runtime.config = {**profile, "catalog": {"new": ["New app", "New", ""]}}
+        self.assertEqual(send(same), 1)
+        runtime.config = {**profile, "scenes": {"two": {"av": {"tv": player}}}}
+        self.assertEqual(send(same), 1)
+
 
 class TransactionTests(unittest.IsolatedAsyncioTestCase):
     """Hold an executor boundary open to test readers, write rollback and unload."""

@@ -12437,6 +12437,19 @@ button.mini {
   box-shadow: none;
   border-radius: 0;
 }
+/* Reserve the SVG footprint while Recorder responds, including in the wide pane. */
+#app .studyGraph.atmo-chart .history-status {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 346 / 214;
+  padding-inline: 12px;
+  background: #ffffff05;
+  color: #ded7d3;
+  font-size: var(--type-support);
+  text-align: center;
+  border-radius: 14px;
+}
 #app .studyGraph.atmo-chart .chartArea text {
   font-size: var(--type-section);
   font-weight: var(--type-regular);
@@ -12452,10 +12465,23 @@ button.mini {
 #app #sheet .history-readout time {
   font-weight: var(--type-bold);
 }
+/* A timestamp and a dash take different amounts of space. Give Reset and
+   Outside their own columns so neither control shifts when values arrive. */
 #app #sheet .history-readout:has(.outside) {
-  justify-content: flex-start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px min(41%, 9rem);
+}
+/* Reserve the second row even while the timestamp and reading are empty. */
+@container atmo-body (width < 20rem) {
+  #app #sheet .history-readout:has(.outside) {
+    grid-template-columns: minmax(0, 1fr) 44px;
+  }
+  #app #sheet .history-readout .outside {
+    grid-column: 1 / -1;
+  }
 }
 #app #sheet .history-readout .outside {
+  width: min(100%, 9rem);
   margin-left: auto;
   border-radius: 24px;
   border: 1px solid #ffffff42;
@@ -13347,14 +13373,74 @@ class Transport extends HTMLElement {
     // lets us skip a repaint when an unrelated device reports a change.
     if (
       this.d &&
-      (this.watch.some(
-        (entityId) => previous.states[entityId] !== homeAssistant.states[entityId],
-      ) ||
+      (this.watch.some((id) => {
+        const before = previous.states[id];
+        const after = homeAssistant.states[id];
+        return before !== after && !this.canSkipPlaybackRedraw(id, before, after, previous);
+      }) ||
         previous.services?.apple_tv?.set_keyboard_text !==
           homeAssistant.services?.apple_tv?.set_keyboard_text ||
         previous.services?.remote?.send_command !== homeAssistant.services?.remote?.send_command)
     )
       this.queue();
+  }
+
+  /** Apple TV choices depend on exact catalog labels, not list order or duplicates.
+   * Use this viewer's current catalog and fall back to drawing on unfamiliar data. */
+  sameAppleApps(id, before, after) {
+    if (id !== this.d.pages[this.page].av.apple || !this.d.catalog) return false;
+    for (const list of [before, after]) {
+      if (!Array.isArray(list) || !list.every((name) => typeof name === "string")) return false;
+    }
+    const oldApps = new Set(before);
+    const newApps = new Set(after);
+    return Object.values(this.d.catalog).every((row) => {
+      if (!Array.isArray(row) || typeof row[1] !== "string") return false;
+      return !row[1] || oldApps.has(row[1]) === newApps.has(row[1]);
+    });
+  }
+
+  /** These views show neither the playhead nor a raw Apple TV app list. Keep
+   * the live state and check other watched entities in the same HA update. */
+  canSkipPlaybackRedraw(id, before, after, previous) {
+    if (
+      !id.startsWith("media_player.") ||
+      before?.state !== "playing" ||
+      after?.state !== "playing" ||
+      before.entity_id !== after.entity_id ||
+      before.last_changed !== after.last_changed ||
+      previous.services !== this.h.services ||
+      previous.config !== this.h.config ||
+      previous.language !== this.h.language ||
+      !this.d.pages[this.page]?.av ||
+      (this.stack.length && !["pick", "remote", "playingInfo"].includes(this.stack.at(-1)[0]))
+    )
+      return false;
+
+    const old = before.attributes;
+    const next = after.attributes;
+    if (!old || !next) return false;
+    const moved = old.media_position !== next.media_position;
+    const listChanged = old.source_list !== next.source_list;
+    if (!moved && !listChanged) return false;
+    if (
+      (moved || Object.hasOwn(next, "media_position")) &&
+      (!Number.isFinite(next.media_position) || next.media_position < 0)
+    )
+      return false;
+
+    // Check both directions for added and removed attributes. A simultaneous
+    // title, artwork, input or other change must still reach the renderer.
+    for (const key of Object.keys(next)) {
+      if (key === "media_position" || key === "media_position_updated_at") continue;
+      if (key === "source_list" && listChanged && this.sameAppleApps(id, old[key], next[key]))
+        continue;
+      if (!Object.hasOwn(old, key) || !Object.is(old[key], next[key])) return false;
+    }
+    for (const key of Object.keys(old)) {
+      if (key !== "media_position_updated_at" && !Object.hasOwn(next, key)) return false;
+    }
+    return true;
   }
 
   /** Track the height available below the host toolbar. */
@@ -17055,20 +17141,10 @@ class Charts {
       const hours = this.rangeHours(panel, "air_quality");
       const [metric, id] = shown[0],
         unit = this.attr(id).unit_of_measurement || "";
-      let html = chips + this.rangeButtons(panel, hours, unit);
-      if (!this.plot) html += helpText("Loading history…");
-      else if (this.plotFailures) html += helpText("History unavailable. Check Recorder.");
-      else {
-        html += this.historyChart(
-          panel,
-          this.plot,
-          [{ names: [metric] }],
-          unit,
-          hours,
-          metric === "PM2.5",
-        );
-        html += this.chartReadings(panel, metric);
-      }
+      const html = chips + this.rangeButtons(panel, hours, unit) + this.historyContent(
+        panel, this.plot, [{ names: [metric] }], unit, hours, metric === "PM2.5",
+        { label: metric, failed: this.plotFailures },
+      );
       return [title, html, "Air Quality"];
     }
     const hours = this.trendHours(panel, days);
@@ -17639,9 +17715,10 @@ class Household {
       const ids = getIds(row, metric);
       const id = ids.join("|");
       if (!series.has(id))
-        series.set(id, { ids, names: [], outside: !!row.outside && !selected.includes(row) });
+        series.set(id, { ids, names: [], areas: [], outside: !!row.outside && !selected.includes(row) });
       const trace = series.get(id);
       trace.names.push(row.name);
+      trace.areas.push(row.area);
     }
     return {
       available,
@@ -17661,6 +17738,14 @@ class Household {
   async loadOverlay(parts) {
     const plan = this.overlayPlan(parts),
       ids = [...new Set(plan.series.flatMap((series) => series.ids))];
+    // Changing metrics can reorder rooms, omit a sensor or merge rooms sharing one
+    // sensor. Keep the preferred area through a temporary fallback or a slow reply.
+    if (parts.selectedArea) {
+      const index = plan.series.findIndex(
+        (series) => !series.outside && series.areas.includes(parts.selectedArea),
+      );
+      parts.selected = index < 0 ? undefined : index;
+    }
     parts.identity = JSON.stringify(plan);
     const request = (parts.request = (parts.request || 0) + 1);
     parts.failed = false;
@@ -17757,23 +17842,11 @@ class Household {
       tabs +
       "</div>" +
       this.rangeButtons(parts, plan.hours, plan.unit);
-    if (!parts.data) html += helpText("Loading history…");
-    else if (parts.failed) html += helpText("History unavailable. Check Recorder.");
-    else {
-      html += this.historyChart(
-        parts,
-        parts.data,
-        plan.series,
-        plan.unit,
-        plan.hours,
-        plan.metric === "pm25",
-      );
-      const label =
-        kind === "floorPlot" && indoor.length === 1 ? indoor[0].names.join(" · ") : metric;
-      html += this.chartReadings(parts, label, plan.available && plan.metric);
-    }
-    if (plan.mixedUnits)
-      html += helpText("Readings with different units are shown in their rooms.");
+    const label = kind === "floorPlot" && indoor.length === 1 ? indoor[0].names.join(" · ") : metric;
+    html += this.historyContent(
+      parts, parts.data, plan.series, plan.unit, plan.hours, plan.metric === "pm25",
+      { label, outside: plan.available && plan.metric, failed: parts.failed, mixed: plan.mixedUnits },
+    );
     return [plan.title, html, context];
   }
 
@@ -18987,6 +19060,53 @@ class Sheets {
       this.weatherScroll();
     }
   }
+  // Keep the live toolbar (including focus and pointer targets) while Recorder
+  // answers. A different route or set of measurements needs a fresh toolbar.
+  updateHistory(dialog, title, subtitle, content, back) {
+    const body = dialog.querySelector(".body");
+    const current = body.querySelector(".history-content");
+    if (
+      !current ||
+      dialog.querySelector("#sheetTitle").textContent !== title ||
+      !!dialog.querySelector('.sheetTop [data-a="back"]') !== !!back
+    )
+      return false;
+    const next = document.createElement("template");
+    next.innerHTML = content;
+    const replacement = next.content.querySelector(".history-content");
+    if (!replacement) return false;
+    const selector = ".atmo-tabs button,.chart-period button";
+    const buttons = [...body.querySelectorAll(selector)];
+    const options = next.content.querySelectorAll(selector);
+    if (
+      buttons.length !== options.length ||
+      buttons.some((button, i) => button.dataset.a !== options[i].dataset.a)
+    )
+      return false;
+
+    // The panel grows from the bottom. Keep its current height even if a
+    // metric has fewer rooms. A resize or a different panel releases it.
+    if (!dialog.style.height) dialog.style.height = dialog.getBoundingClientRect().height + "px";
+    const context = dialog.querySelector(".av-heading small");
+    if (context.textContent !== subtitle) context.textContent = subtitle;
+    buttons.forEach((button, i) => {
+      const selected = options[i].classList.contains("selected");
+      button.classList.toggle("selected", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
+    const date = body.querySelector(".chart-date");
+    const newDate = next.content.querySelector(".chart-date");
+    const button = date.querySelector("button");
+    const label = newDate.querySelector("button");
+    if (button.textContent !== label.textContent) {
+      button.replaceChildren(...label.childNodes);
+      button.setAttribute("aria-label", label.getAttribute("aria-label"));
+    }
+    date.querySelector("span").textContent = newDate.querySelector("span").textContent;
+    current.replaceWith(replacement);
+    return true;
+  }
+
   // Retain scroll position and expanded history rows during background updates.
   draw(preserve = false, preview = null) {
     // A draft lives only in the input. Keep that node when an unrelated HA
@@ -18998,6 +19118,13 @@ class Sheets {
     const dialog = this.$("#sheet"),
       kind = preview || this.stack.at(-1),
       [title, content, context] = this.describe(kind);
+    const updating =
+      !preview &&
+      kind.chart &&
+      !kind.editDate &&
+      dialog.dataset.panel === kind[0] &&
+      dialog.querySelector(".history-content");
+    if (updating) preserve = true;
     let scrollTop = preserve ? this.$(".body")?.scrollTop || 0 : kind.scroll || 0;
     // Preserve the first in-view record when an alert is inserted above it.
     const roomAnchor = kind[0] === "active";
@@ -19034,30 +19161,32 @@ class Sheets {
     const sideY = (preserve ? this.$(".companion")?.scrollTop : null) ?? kind.sideY ?? 0;
     dialog.dataset.panel = kind[0];
     this.$(".companion")?.remove();
-    dialog.innerHTML =
-      (nav ? "" : handle) +
-      '<div class="sheetTop">' +
-      back +
-      (kind[0] === "weather"
-        ? '<div class="wx-heading">'
-        : subtitle
-          ? '<div class="av-heading">'
-          : "") +
-      '<h2 id="sheetTitle">' +
-      escapeHtml(title) +
-      "</h2>" +
-      (kind[0] === "weather"
-        ? this.weatherLocationView() + "</div>"
-        : subtitle
-          ? "<small>" + escapeHtml(subtitle) + "</small></div>"
-          : "") +
-      renderButton("dismiss", renderIcon("close", 22), "round", "Close") +
-      '</div><div class="body">' +
-      content +
-      "</div>" +
-      (nav ? handle : "");
-    // A Back action restores both explicitly opened and explicitly closed groups
-    // before the scroll target is measured. Do not share state across panels.
+    if (!updating || !this.updateHistory(dialog, title, subtitle, content, back)) {
+      dialog.style.removeProperty("height");
+      dialog.innerHTML =
+        (nav ? "" : handle) +
+        '<div class="sheetTop">' +
+        back +
+        (kind[0] === "weather"
+          ? '<div class="wx-heading">'
+          : subtitle
+            ? '<div class="av-heading">'
+            : "") +
+        '<h2 id="sheetTitle">' +
+        escapeHtml(title) +
+        "</h2>" +
+        (kind[0] === "weather"
+          ? this.weatherLocationView() + "</div>"
+          : subtitle
+            ? "<small>" + escapeHtml(subtitle) + "</small></div>"
+            : "") +
+        renderButton("dismiss", renderIcon("close", 22), "round", "Close") +
+        '</div><div class="body">' +
+        content +
+        "</div>" +
+        (nav ? handle : "");
+    }
+    // Restore both expanded and collapsed groups before measuring the scroll target.
     this.arrangePanel(dialog, kind, preserve, preview, known, opened);
     if (!preview && kind.chart) this.syncInspector(kind);
     const body = this.$(".body");
@@ -19143,6 +19272,9 @@ class Sheets {
         parts.hours = prior.hours;
         parts.dates = prior.dates;
         parts.outside = prior.outside;
+        if (parts[0] === "floorPlot")
+          parts.selectedArea =
+            prior.selectedArea ?? prior.chart?.indoor[prior.chart.selected]?.areas[0];
         if (prior.inspected != null) parts.inspected = prior.inspected;
       }
     }
@@ -19247,6 +19379,7 @@ class Sheets {
     this.$("#veil").hidden = true;
     this.$(".companion")?.remove();
     this.graphAnchor = null;
+    this.$("#sheet").style.removeProperty("height");
     this.$("#sheet").classList.remove("comparison");
     this.$("#sheet").textContent = "";
     this.digits = "";
@@ -19386,6 +19519,7 @@ class Actions {
       if (kind === "band") panel.allLines = !panel.allLines;
       else {
         panel.selected = +targetKey;
+        panel.selectedArea = panel.chart?.indoor[panel.selected]?.areas?.[0];
         panel.hidden?.delete(+targetKey);
         panel.allLines = false;
       }
@@ -20887,13 +21021,16 @@ class Inspector {
     }
     const stats = [
       ["Low", low],
-      ["Average", sum / data.length],
+      ["Average", data.length ? sum / data.length : 0],
       ["High", high],
     ];
     return (
       '<span class="atmo-metrics">' +
       joinMarkup(stats, ([name, value]) =>
-        renderLabel(this.measurement(value, particles) + this.unitSuffix(unit), name),
+        renderLabel(
+          data.length ? this.measurement(value, particles) + this.unitSuffix(unit) : "—",
+          name,
+        ),
       ) +
       "</span>"
     );
@@ -21059,6 +21196,34 @@ class Inspector {
     });
     return bandMarkup + paths;
   }
+  // Reserve the graph and its readout even on the first request. Never display
+  // samples from a prior measurement under the newly selected units.
+  historyContent(panel, rows, series, unit, hours, particles, options) {
+    const { label, outside, failed, mixed } = options;
+    const graph = this.historyChart(
+      panel, rows || series.map(() => []), series, unit, hours, particles,
+    );
+    const message = !rows
+      ? "Loading history…"
+      : failed
+        ? "History unavailable. Check Recorder."
+        : "";
+    return (
+      '<div class="history-content">' +
+      (message ? this.historyMessage(message) : graph) +
+      this.chartReadings(panel, label, outside) +
+      (mixed ? helpText("Readings with different units are shown in their rooms.") : "") +
+      "</div>"
+    );
+  }
+
+  historyMessage(message) {
+    return (
+      '<div class="studyGraph atmo-chart"><span class="history-status" role="status">' +
+      escapeHtml(message) + "</span></div>"
+    );
+  }
+
   // Turn the readings into axes, labeled lines or a range band. Keep the coordinate functions
   // for later inspection.
   historyChart(panel, rows, series, unit, hours, particles = false) {
@@ -21073,7 +21238,7 @@ class Inspector {
     const many = indoor.length >= 4;
     const band = many && !panel.allLines;
     const selected =
-      indoor[panel.selected] && points[panel.selected]?.length
+      indoor[panel.selected] && (!all.length || points[panel.selected]?.length)
         ? panel.selected
         : indoor.findIndex((seriesEntry, i) => points[i]?.length);
     const colors = series.map((seriesEntry, i) =>
@@ -21102,7 +21267,7 @@ class Inspector {
       unit,
       samples: points.map((row) => new Map(row.map((point) => [point.t, point.y]))),
     });
-    if (!all.length) return helpText("No recorded history available for this selection.");
+    if (!all.length) return this.historyMessage("No recorded history available for this selection.");
     const axisMarkup = this.historyAxes(chart, all, hour);
     const paths = this.historyPaths(chart, panel);
     const partial = points.some(
@@ -21145,7 +21310,7 @@ class Inspector {
       "</div>";
     if (indoor.length === 1) {
       html += '<div class="single-reading">' + escapeHtml(label) + sample(0) + "</div>";
-      if (points[0]?.length) html += this.atmoStats(points[0], suffix, particles);
+      html += this.atmoStats(points[0] || [], suffix, particles);
       return html;
     }
     if (many)
@@ -23151,7 +23316,10 @@ class Adaptive {
       innerHeight - (viewport?.height || innerHeight) > 100;
     this.geometry = { width, height };
     this.trackScroll();
-    if (change) this.cancelInteraction();
+    if (change) {
+      this.cancelInteraction();
+      this.$("#sheet").style.removeProperty("height");
+    }
     this.style.setProperty("--available", height + "px");
     // A visual viewport may already exclude the navigation bar or keyboard.
     this.style.setProperty("--excluded-bottom", Math.max(0, innerHeight - bottom) + "px");

@@ -255,6 +255,19 @@
   box-shadow: none;
   border-radius: 0;
 }
+/* Reserve the SVG footprint while Recorder responds, including in the wide pane. */
+#app .studyGraph.atmo-chart .history-status {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 346 / 214;
+  padding-inline: 12px;
+  background: #ffffff05;
+  color: #ded7d3;
+  font-size: var(--type-support);
+  text-align: center;
+  border-radius: 14px;
+}
 #app .studyGraph.atmo-chart .chartArea text {
   font-size: var(--type-section);
   font-weight: var(--type-regular);
@@ -270,10 +283,23 @@
 #app #sheet .history-readout time {
   font-weight: var(--type-bold);
 }
+/* A timestamp and a dash take different amounts of space. Give Reset and
+   Outside their own columns so neither control shifts when values arrive. */
 #app #sheet .history-readout:has(.outside) {
-  justify-content: flex-start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px min(41%, 9rem);
+}
+/* Reserve the second row even while the timestamp and reading are empty. */
+@container atmo-body (width < 20rem) {
+  #app #sheet .history-readout:has(.outside) {
+    grid-template-columns: minmax(0, 1fr) 44px;
+  }
+  #app #sheet .history-readout .outside {
+    grid-column: 1 / -1;
+  }
 }
 #app #sheet .history-readout .outside {
+  width: min(100%, 9rem);
   margin-left: auto;
   border-radius: 24px;
   border: 1px solid #ffffff42;

@@ -115,6 +115,7 @@ class Actions {
       if (kind === "band") panel.allLines = !panel.allLines;
       else {
         panel.selected = +targetKey;
+        panel.selectedArea = panel.chart?.indoor[panel.selected]?.areas?.[0];
         panel.hidden?.delete(+targetKey);
         panel.allLines = false;
       }

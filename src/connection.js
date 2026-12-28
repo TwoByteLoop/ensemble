@@ -73,14 +73,74 @@ class Transport extends HTMLElement {
     // lets us skip a repaint when an unrelated device reports a change.
     if (
       this.d &&
-      (this.watch.some(
-        (entityId) => previous.states[entityId] !== homeAssistant.states[entityId],
-      ) ||
+      (this.watch.some((id) => {
+        const before = previous.states[id];
+        const after = homeAssistant.states[id];
+        return before !== after && !this.canSkipPlaybackRedraw(id, before, after, previous);
+      }) ||
         previous.services?.apple_tv?.set_keyboard_text !==
           homeAssistant.services?.apple_tv?.set_keyboard_text ||
         previous.services?.remote?.send_command !== homeAssistant.services?.remote?.send_command)
     )
       this.queue();
+  }
+
+  /** Apple TV choices depend on exact catalog labels, not list order or duplicates.
+   * Use this viewer's current catalog and fall back to drawing on unfamiliar data. */
+  sameAppleApps(id, before, after) {
+    if (id !== this.d.pages[this.page].av.apple || !this.d.catalog) return false;
+    for (const list of [before, after]) {
+      if (!Array.isArray(list) || !list.every((name) => typeof name === "string")) return false;
+    }
+    const oldApps = new Set(before);
+    const newApps = new Set(after);
+    return Object.values(this.d.catalog).every((row) => {
+      if (!Array.isArray(row) || typeof row[1] !== "string") return false;
+      return !row[1] || oldApps.has(row[1]) === newApps.has(row[1]);
+    });
+  }
+
+  /** These views show neither the playhead nor a raw Apple TV app list. Keep
+   * the live state and check other watched entities in the same HA update. */
+  canSkipPlaybackRedraw(id, before, after, previous) {
+    if (
+      !id.startsWith("media_player.") ||
+      before?.state !== "playing" ||
+      after?.state !== "playing" ||
+      before.entity_id !== after.entity_id ||
+      before.last_changed !== after.last_changed ||
+      previous.services !== this.h.services ||
+      previous.config !== this.h.config ||
+      previous.language !== this.h.language ||
+      !this.d.pages[this.page]?.av ||
+      (this.stack.length && !["pick", "remote", "playingInfo"].includes(this.stack.at(-1)[0]))
+    )
+      return false;
+
+    const old = before.attributes;
+    const next = after.attributes;
+    if (!old || !next) return false;
+    const moved = old.media_position !== next.media_position;
+    const listChanged = old.source_list !== next.source_list;
+    if (!moved && !listChanged) return false;
+    if (
+      (moved || Object.hasOwn(next, "media_position")) &&
+      (!Number.isFinite(next.media_position) || next.media_position < 0)
+    )
+      return false;
+
+    // Check both directions for added and removed attributes. A simultaneous
+    // title, artwork, input or other change must still reach the renderer.
+    for (const key of Object.keys(next)) {
+      if (key === "media_position" || key === "media_position_updated_at") continue;
+      if (key === "source_list" && listChanged && this.sameAppleApps(id, old[key], next[key]))
+        continue;
+      if (!Object.hasOwn(old, key) || !Object.is(old[key], next[key])) return false;
+    }
+    for (const key of Object.keys(old)) {
+      if (key !== "media_position_updated_at" && !Object.hasOwn(next, key)) return false;
+    }
+    return true;
   }
 
   /** Track the height available below the host toolbar. */

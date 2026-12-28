@@ -1,0 +1,26 @@
+{
+  "protocol": 1,
+  "revision": "05e7ba59a50bac732d57bfaede136c60042e1a18",
+  "version": "0.12.1",
+  "chromium": "143.0.7499.0",
+  "card_sha256": "3b5eddc03d854b8b8f915d62df58e1e8bb7d242b64f737e423bcb0174a198f95",
+  "metrics": {
+    "indexed position redraws": 44,
+    "indexed hidden redraws": 60,
+    "indexed identical replies": 26,
+    "indexed snapshot bytes": 524810,
+    "area position redraws": 43,
+    "area hidden redraws": 53,
+    "area identical replies": 26,
+    "area snapshot bytes": 812032,
+    "area artwork bytes": 1103284,
+    "area light commands": 1,
+    "390_idle feedback ms": 49.0,
+    "390_busy feedback ms": 47.4,
+    "844_idle feedback ms": 49.25,
+    "844_busy feedback ms": 48.4,
+    "neutral node growth": 0,
+    "art node growth": 0,
+    "chart node growth": 4032
+  }
+}

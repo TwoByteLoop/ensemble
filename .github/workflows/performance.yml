@@ -1,0 +1,25 @@
+name: Run performance benchmarks
+on:
+  workflow_dispatch:
+    inputs:
+      extended:
+        description: Include the sustained workloads and 20 reconnect cycles
+        type: boolean
+        default: true
+  push:
+    branches: ["beta", "release/**", "release-*"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+concurrency:
+  group: ensemble-performance-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    uses: ./.github/workflows/regression.yml
+    with:
+      benchmarks: true
+      extended: ${{ github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.extended) }}

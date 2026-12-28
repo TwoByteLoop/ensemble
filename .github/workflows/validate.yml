@@ -27,6 +27,12 @@ jobs:
           python3 build.py --check
           python3 tests/validate_release.py
           node --check custom_components/ensemble/frontend/ensemble-card.js
+      - name: Check benchmark contracts and browser probe syntax
+        run: |
+          python3 tests/performance/contracts.py
+          for probe in tests/performance/*.js; do
+            node --check "$probe"
+          done
   hassfest:
     runs-on: ubuntu-latest
     steps:
