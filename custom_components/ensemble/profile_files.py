@@ -14,6 +14,8 @@ from PIL import Image
 
 from . import schema
 
+# Bytes limit both transport and extracted contents. Pixels bound the memory needed to decode a
+# compressed image.
 LIMIT = 48_000_000
 MAX_FILES = 192
 MAX_PIXELS = 24_000_000
@@ -78,6 +80,8 @@ def snapshot(root: Path) -> dict[str, bytes]:
 def digest(files: dict[str, bytes]) -> str:
     """Bind a review to exact names and bytes regardless of ZIP ordering or dates."""
     key = hashlib.sha256()
+    # Use a fixed filename order. Two ZIPs of the same files can carry different timestamps and
+    # still describe the same settings.
     for name, data in sorted(files.items()):
         key.update(name.encode() + b"\0" + hashlib.sha256(data).digest())
     return key.hexdigest()

@@ -26,6 +26,8 @@ class Rooms:
         self.direct = frozenset(
             config["security"].get("groups", {}).get("occupancy", [])
         )
+        # Build a reverse lookup once. A new reading arrives with a sensor ID and we need to
+        # find its room quickly.
         self.owner = {e: area for area, g in self.groups.items() for e in g["sensors"]}
         self.values = {e: reading(hass.states.get(e)) for e in self.owner}
         self.confirmed = {}
@@ -35,10 +37,10 @@ class Rooms:
     def inherit(self, previous) -> None:
         """Only carry evidence for unchanged observations in the same area."""
         self.confirmed = {
-            eid: when
-            for eid, when in previous.confirmed.items()
-            if self.owner.get(eid) == previous.owner[eid]
-            and self.values.get(eid) == previous.values[eid]
+            entity_id: when
+            for entity_id, when in previous.confirmed.items()
+            if self.owner.get(entity_id) == previous.owner[entity_id]
+            and self.values.get(entity_id) == previous.values[entity_id]
         }
 
         self.uncertain = previous.uncertain.intersection(
@@ -54,40 +56,42 @@ class Rooms:
         """Combine fresh sensor readings for the requested area."""
         return combine([self.values[e] for e in self.groups[area]["sensors"]])
 
-    def update(self, rt, eid: str, state) -> None:
+    def update(self, runtime, entity_id: str, state) -> None:
         """Record transitions only between two confirmed states."""
-        area = self.owner[eid]
+        area = self.owner[entity_id]
         before = self.state(area)
-        old = self.values[eid]
-        fresh = self.values[eid] = reading(state)
+        old = self.values[entity_id]
+        fresh = self.values[entity_id] = reading(state)
         if {old, fresh} == {"on", "off"}:
-            self.confirmed[eid] = state.last_changed.isoformat()
-            self.uncertain.discard(eid)
+            self.confirmed[entity_id] = state.last_changed.isoformat()
+            self.uncertain.discard(entity_id)
         elif fresh == "unknown" and old != fresh:
-            self.confirmed.pop(eid, None)
-            self.uncertain.add(eid)
+            self.confirmed.pop(entity_id, None)
+            self.uncertain.add(entity_id)
+        # A second sensor can turn on while the first is already on. In that case only the
+        # individual sensor clock should change.
         after = self.state(area)
         if before == after:
             # Refresh the device list on a handoff without touching the room clock.
             if old != fresh or fresh == "unknown":
-                rt.changed()
+                runtime.changed()
             return
         if {before, after} == {"on", "off"} and state:
             self.uncertain_rooms.discard(area)
-            rt.contacts["@occupancy/" + area] = {
+            runtime.contacts["@occupancy/" + area] = {
                 "state": after,
                 "time": state.last_changed.isoformat(),
             }
-            if rt.config.get("schema_version") != 3:
-                rt.store.async_delay_save(lambda: dict(rt.contacts), 3)
+            if runtime.config.get("schema_version") != 3:
+                runtime.store.async_delay_save(lambda: dict(runtime.contacts), 3)
         else:
             if after == "unknown":
                 # Recorder may still be behind even if the sensor is back
                 # before this client has seen its unavailable state.
                 self.uncertain_rooms.add(area)
-            if last := rt.contacts.get("@occupancy/" + area):
+            if last := runtime.contacts.get("@occupancy/" + area):
                 last["uncertain"] = True
-        rt.changed()
+        runtime.changed()
 
     def add_to_snapshot(self, data, access, contacts: dict) -> None:
         """Expose derived occupancy only if every contributing sensor is visible."""
@@ -95,9 +99,9 @@ class Rooms:
         security = pages.get("security")
         data["occupancy"] = {}
         if security:
-            for eid in security["groups"].get("occupancy", []):
-                if eid in self.uncertain:
-                    security.setdefault("uncertain", {})[eid] = True
+            for entity_id in security["groups"].get("occupancy", []):
+                if entity_id in self.uncertain:
+                    security.setdefault("uncertain", {})[entity_id] = True
         for area, group in self.groups.items():
             if not access.area(area) or not all(
                 access.read(e) for e in group["sensors"]

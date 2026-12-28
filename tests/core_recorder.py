@@ -30,6 +30,7 @@ async def reload_history(hass):
 
 
 async def check(hass, entry, path):
+    """Exercise retained occupancy readings in local HA with its real Recorder."""
     from custom_components.ensemble.activity import collect
 
     recorder = get_instance(hass)
@@ -40,16 +41,20 @@ async def check(hass, entry, path):
     first = datetime.now(UTC) - timedelta(seconds=1)
 
     async def put(i, state):
+        """Post a reading for the indexed sensor in the simulated room."""
         hass.states.async_set(ids[i], state)
         await asyncio.sleep(0.08)
         return hass.states.get(ids[i]).last_changed
 
     async def inspect(start):
+        """Wait for Recorder to catch up before checking the current history response."""
         await recorder.async_block_till_done()
         return await recorder.async_add_executor_job(
             collect, hass, groups, start, datetime.now(UTC)
         )
 
+    # Clear all three sensors, then hand off occupancy between two of them. The room remains
+    # occupied while either sensor is active.
     await put(0, "off")
     await put(1, "off")
     await put(2, "off")

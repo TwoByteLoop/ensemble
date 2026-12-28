@@ -8,6 +8,7 @@ from playwright.sync_api import sync_playwright
 
 
 def verify(page, path):
+    """Verify that scene controls and room activity stay separate."""
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.route("https://**/*", lambda r: r.abort())
@@ -22,20 +23,24 @@ def verify(page, path):
         mock.callService=(domain,method,data)=>{sent.push({...data});return invoke(domain,method,data)}}""")
 
     def open_sheet(action):
+        """Return to the intended scene before opening a new sheet."""
         ev("async a=>{ui.hide();ui.go('mainstay');ui.size();await ui.act(a)}", action)
         wait(145)
         assert ev("ui.stack.at(-1)[0]") == action.split(":")[0]
 
     def tap(selector):
+        """Tap a visible control on the current page."""
         loc(selector).first.tap()
         wait(195)
 
     def no_overflow():
+        """Check that the content fits within its available width."""
         assert ev(
             """()=>[...ui.shadowRoot.querySelectorAll('#sheet .body, #sheet .device.row, #sheet .room-trigger, #sheet .activity-category summary, #sheet .active-heading')].every(n=> n.scrollWidth<=n.clientWidth+1)"""
         )
 
     def check(name, v):
+        """Log the preview name and measured value alongside each result."""
         print(Path(path).stem, name, v, flush=True)
         assert v, name
 

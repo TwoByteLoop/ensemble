@@ -7,6 +7,7 @@ from browser_helpers import launch, sync_playwright
 
 
 def verify(browser, path):
+    """Track which control owns a drag as the dashboard moves."""
     print(Path(path).name, flush=True)
     p = browser.new_page(
         viewport={"width": 390, "height": 844},
@@ -33,10 +34,12 @@ def verify(browser, path):
     wait(410)
 
     def go(key="mainstay", a=None):
+        """Open the requested starting page and optional sheet."""
         ev("async([k,a])=>{ui.hide();ui.go(k);if(a)await ui.act(a)}", [key, a])
         wait(375)
 
     def pos(selector, portion=0.5):
+        """Translate a fractional control position into a point on screen."""
         box = p.locator(selector).first.bounding_box()
         assert box, selector
         return round(box["x"] + portion * box["width"]), round(
@@ -44,16 +47,19 @@ def verify(browser, path):
         )
 
     def move(x, y, mode="touchMove"):
+        """Send one touch event at the specified coordinates."""
         client.send(
             "Input.dispatchTouchEvent",
             {"type": mode, "touchPoints": [{"x": x, "y": y}]},
         )
 
     def up():
+        """End the current touch sequence."""
         client.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
         wait(340)
 
     def drag(x, y, dx, dy=0, n=5):
+        """Move a simulated finger along the requested path."""
         move(x, y, "touchStart")
         for i in range(1, n + 1):
             move(round(x + dx * i / n), round(y + dy * i / n))

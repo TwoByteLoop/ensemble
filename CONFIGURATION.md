@@ -1,4 +1,4 @@
-# Configure Ensemble 0.12.0b2
+# Configure Ensemble 0.12.0b3
 
 **Edit your private copy in `/config/custom_components/ensemble/userdata/`.** Some editors call the same root `/homeassistant`. Changes inside `defaults/` are replaced on update. Export a backup before editing. Choose **Apps → Backstage → Reload configuration** when finished.
 

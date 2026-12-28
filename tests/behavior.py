@@ -8,6 +8,7 @@ with sync_playwright() as t:
     network = []
 
     def observe(page):
+        """Watch the entire run for script errors and unexpected network traffic."""
         page.on("pageerror", lambda exc: errors.append(str(exc)))
         page.on("websocket", lambda socket: network.append(socket.url))
         page.on(

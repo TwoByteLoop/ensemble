@@ -39,6 +39,7 @@ class ProfileUpdates(unittest.TestCase):
     """The starter, household upload and previous release all use the same validator."""
 
     def setUp(self):
+        """Copy the indexed example and remember its original file contents."""
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         base = Path(self.temp.name)
@@ -49,6 +50,7 @@ class ProfileUpdates(unittest.TestCase):
         self.original = profile_files.snapshot(self.root)
 
     def v1(self):
+        """Create an older index with comments and Windows line endings for migration."""
         # Versions 0.7 and 0.8 both use schema 1. Include comments and CRLF line endings.
         text = self.index.read_text(encoding="utf-8").replace(
             "schema_version: 2", "schema_version: 1  # personal edit"
@@ -60,11 +62,13 @@ class ProfileUpdates(unittest.TestCase):
         return profile_files.snapshot(self.root)
 
     def inspect(self, data, token=None, key=""):
+        """Review or apply the selected archive using the same file logic as the server."""
         return profile_api.inspect_profile(
             self.root, self.folder, data, key, "revision", token
         )
 
     def test_upgrade_skipping_a_release_and_second_boot(self):
+        """Upgrade a legacy index once and verify a second startup is read-only."""
         old = self.v1()
         config, key = migrations.load(self.root, self.folder)
         self.assertEqual(config, schema.load(PROFILE))
@@ -83,6 +87,7 @@ class ProfileUpdates(unittest.TestCase):
         self.assertEqual(profile_files.backups(self.folder), [key])
 
     def test_invalid_settings_do_not_commit(self):
+        """Keep the old settings when validation fails."""
         old = self.v1()
         for data in [
             b"ensemble: {schema_version: 777}",
@@ -102,6 +107,7 @@ class ProfileUpdates(unittest.TestCase):
         self.assertFalse(self.index.exists())
 
     def test_backup_failure_leaves_all_original_files(self):
+        """Abort the upgrade if the original profile cannot be backed up."""
         old = self.v1()
         with (
             patch.object(
@@ -113,6 +119,7 @@ class ProfileUpdates(unittest.TestCase):
         self.assertEqual(profile_files.snapshot(self.root), old)
 
     def test_zip_review_apply_restore_and_recover_interrupt(self):
+        """Check the complete review, replacement, restore and interrupted swap sequence."""
         previous = self.v1()
         archive = profile_files.pack(previous)
         self.index.write_bytes(self.original["config/index.yaml"])
@@ -136,6 +143,7 @@ class ProfileUpdates(unittest.TestCase):
         self.assertEqual(profile_files.snapshot(self.root), self.original)
 
     def test_reject_unsafe_archives_and_unrecognized_content(self):
+        """Refuse archives with unknown files or unsupported paths."""
         for name in [
             "../bad",
             "userdata/config/../file",
@@ -159,6 +167,7 @@ class ProfileUpdates(unittest.TestCase):
             profile_files.snapshot(self.root)
 
     def test_backup_retention_keeps_migration(self):
+        """Keep migration copies separate from the rolling set of routine backups."""
         first = profile_files.save_backup(self.folder, self.original, "migration")
         for _ in range(6):
             profile_files.save_backup(self.folder, self.original, "import")
@@ -210,6 +219,7 @@ class ProfileUpdates(unittest.TestCase):
             calls = []
 
             def fail_once(path, destination, calls=calls, point=point):
+                """Simulate a failure at one filesystem step and allow later recovery calls."""
                 calls.append(path)
                 if len(calls) == point:
                     raise OSError("Simulated interrupted rename")
@@ -286,6 +296,7 @@ class TransactionTests(unittest.IsolatedAsyncioTestCase):
     """Hold an executor boundary open to test readers, write rollback and unload."""
 
     async def asyncSetUp(self):
+        """Create a disposable runtime with a controllable file operation."""
         self.view = profile_api.ProfileView(
             SimpleNamespace(async_add_executor_job=self.job)
         )
@@ -318,9 +329,11 @@ class TransactionTests(unittest.IsolatedAsyncioTestCase):
         self.fail = None
 
     async def save(self, *_):
+        """Record when persistence occurs relative to publication and rollback."""
         self.operations.append("save")
 
     async def job(self, fn, *args):
+        """Pause the simulated file job until the test releases it."""
         if fn is profile_api.inspect_profile:
             self.start.set()
             await self.release.wait()
@@ -330,6 +343,7 @@ class TransactionTests(unittest.IsolatedAsyncioTestCase):
             raise OSError("commit")
 
     def stage(self, *_):
+        """Return callbacks that record whether a prepared configuration went live."""
         if self.fail == "activation":
             raise ValueError("activation")
         return lambda: self.operations.append(

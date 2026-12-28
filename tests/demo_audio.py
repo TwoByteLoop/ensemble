@@ -8,6 +8,7 @@ from playwright.sync_api import sync_playwright
 
 
 def verify(browser, file):
+    """Check volume commands and feedback in the offline media example."""
     page = browser.new_page(
         viewport={"width": 390, "height": 844},
         has_touch=True,
@@ -26,6 +27,7 @@ def verify(browser, file):
     )
 
     def testpanel(k, a):
+        """Open the chosen audio control and inspect its initial state."""
         js(
             "async ([k,a])=>{ui.hide();ui.go(k);ui.size();if(a)await ui.act(a+':'+k)}",
             [k, a],
@@ -38,6 +40,7 @@ def verify(browser, file):
     client = page.context.new_cdp_session(page)
 
     def drag(points):
+        """Move the pointer through the specified part of the slider."""
         box = slider.bounding_box()
         for i, fraction in enumerate(points):
             where = {
@@ -54,6 +57,7 @@ def verify(browser, file):
             page.wait_for_timeout(25)
 
     def release():
+        """Lift the simulated finger to commit a pending adjustment."""
         client.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
 
     drag([0.34 + i * 0.026 for i in range(11)])
@@ -113,6 +117,7 @@ def verify(browser, file):
     }""")
 
     def relative_drag(points, expected):
+        """Check a signed volume change and the return to the center position."""
         assert js("""() => {
             const input=ui.$('.volume input'), out=ui.$('.volume output');
             return input?.type==='range' && input.dataset.range==='volumeSteps:mainstay' &&

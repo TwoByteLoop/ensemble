@@ -220,6 +220,7 @@ async def checks(hass, entry, p):
         )
 
     async def reject(fn):
+        """Expect HA to reject a request that should never reach a device."""
         try:
             await fn
         except HomeAssistantError:
@@ -320,6 +321,7 @@ async def verify_http(admin, aiohttp, entry, hass, ir, normal, path, raw, rt):
     async with aiohttp.ClientSession() as session:
 
         async def get(url, who=None):
+            """Read an HTTP resource with the selected test identity."""
             async with session.get(
                 base + url,
                 headers={"Authorization": "Bearer " + await auth(who)} if who else {},
@@ -342,6 +344,7 @@ async def verify_http(admin, aiohttp, entry, hass, ir, normal, path, raw, rt):
         assert code == 200 and archive.startswith(b"PK")
 
         async def send(name, payload, who=admin, review=""):
+            """Send a profile request with a review token when required."""
             headers = {
                 "Authorization": "Bearer " + await auth(who),
                 "X-Ensemble-Review": review,
@@ -367,6 +370,7 @@ async def verify_http(admin, aiohttp, entry, hass, ir, normal, path, raw, rt):
         print("pass admin-only ZIP transfers, invalid archives and stale import guard")
 
         async def ws(user):
+            """Open the WebSocket for the specified temporary account."""
             async with session.ws_connect(base + "/api/websocket") as conn:
                 await conn.receive_json()
                 await conn.send_json({"type": "auth", "access_token": await auth(user)})
@@ -451,6 +455,7 @@ async def register_devices(act, admin, hass, registry, rt, websocket):
     print("pass fresh installation creates a label only on admin approval")
 
     def add(eid, area, dim=True):
+        """Register a test device with its label, capabilities and room."""
         if area not in areas:
             areas[area] = (
                 ar.async_get(hass).async_create(area.replace("_", " ").title()).id
@@ -472,6 +477,7 @@ async def register_devices(act, admin, hass, registry, rt, websocket):
     slow = asyncio.Event()
 
     async def fake(call):
+        """Record the service call and publish the simulated device response."""
         data = call.data
         sent.append(dict(data))
         eid = data["entity_id"]
@@ -563,9 +569,11 @@ async def verify_frontend(admin, aiohttp, auth, base, hass, json, normal, rt):
         # Only the indexed browser fixture starts without keyboard support.
         # Let the test introduce that capability after checking the disabled key.
         async def unexpected_text(call):
+            """Fail immediately if opening the keyboard submits text."""
             raise AssertionError("Opening the keyboard must not submit text")
 
         async def enable_keyboard(call):
+            """Check that a keyboard call preserves the signed-in user."""
             assert call.context.user_id == admin.id
             assert not hass.services.has_service("apple_tv", "set_keyboard_text")
             hass.services.async_register(
@@ -748,6 +756,7 @@ async def verify_approval(
     original = scene_path.read_text(encoding="utf-8")
 
     def current(user=admin):
+        """Build a current snapshot for the account being tested."""
         return websocket.snapshot(rt, registry.Access(rt, user))
 
     reg = er.async_get(hass)
@@ -796,6 +805,7 @@ async def verify_audio(
     from probatio import Invalid
 
     async def settings(details):
+        """Rewrite only the temporary scene before refreshing its audio mapping."""
         scene_path.write_text(
             original.replace(
                 "        channels: []", details + "\n        channels: []"
@@ -805,6 +815,7 @@ async def verify_audio(
         await act("reload")
 
     async def sound(command, **data):
+        """Send one audio instruction to the simulated scene."""
         await act("audio", room="atrium", command=command, **data)
 
     await reject(sound("up"))
@@ -847,6 +858,7 @@ async def verify_audio(
     hass.states.async_set(bar, "on", step_attributes)
 
     async def interrupt(call):
+        """Change the test conditions partway through a multi-step volume request."""
         await fake(call)
         if reason == "mapping":
             room_av["soundbar"] = {"player": bar}
@@ -961,6 +973,7 @@ async def verify_receivers(act, calls, hass, original, rt, scene_path, settings)
     hass.states.async_set(a["tv"], "on", {"source": "HDMI1"})
 
     async def receiver(state, app="receiver-only", delay=0.04):
+        """Simulate an incoming session and allow the receiver listener to run."""
         hass.states.async_set(a["cast"], state, {"app_id": app})
         await asyncio.sleep(delay)
 
@@ -1015,6 +1028,7 @@ async def verify_lighting(act, hass, reject, rt, sent, snap):
     """Exercise presets, restore, dimming and binary overrides."""
 
     async def light(op, **params):
+        """Apply a lighting operation through the normal service handler."""
         await act("set_lighting", operation=op, room="atrium", **params)
 
     # Exercise incorrect dimmer metadata even on binary counters.
@@ -1116,6 +1130,7 @@ async def verify_occupancy(
     assert count == 324
 
     def snapshot():
+        """Read current occupancy through the same projection used by the browser."""
         return websocket.snapshot(rt, registry.Access(rt, admin))
 
     key = "@occupancy/galley"
@@ -1132,6 +1147,7 @@ async def verify_occupancy(
     a1, a2, a3 = rt.occupancy.groups["galley"]["sensors"]
 
     async def occ(eid, state):
+        """Update or remove a test sensor and give its listeners a chance to run."""
         if state is None:
             hass.states.async_remove(eid)
         else:
@@ -1216,6 +1232,7 @@ async def verify_commands(a, act, admin, calls, hass, reject, rt, sent, slow):
     """Test remote commands, delayed devices, cancellation and media routing."""
 
     async def press(player, command, **kw):
+        """Send a remote key to the specified player in the test scene."""
         await act("remote", room="atrium", player=player, command=command, **kw)
 
     sample = "regression-search-42"
@@ -1258,6 +1275,7 @@ async def verify_commands(a, act, admin, calls, hass, reject, rt, sent, slow):
     from unittest.mock import patch
 
     async def fake_text(call):
+        """Record a local keyboard submission for routing and redaction checks."""
         sent.append(dict(call.data))
         assert call.context.user_id == admin.id
 

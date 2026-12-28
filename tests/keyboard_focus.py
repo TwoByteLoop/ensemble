@@ -7,6 +7,7 @@ from homeassistant.helpers import entity_registry as er
 
 
 def check_keyboard_focus(rt, owner, entry, label):
+    """Check how the integration identifies one eligible keyboard sensor."""
     from custom_components.ensemble import registry, websocket
 
     hass = rt.hass
@@ -31,6 +32,7 @@ def check_keyboard_focus(rt, owner, entry, label):
         key="keyboard_focused",
         config=entry,
     ):
+        """Register a candidate sensor on a simulated player."""
         eid = entities.async_get_or_create(
             domain,
             "apple_tv",

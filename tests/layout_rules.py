@@ -17,6 +17,8 @@ sizes = [
     (412, 760),
     (1360, 900),
 ]
+# Visit the same set of screens at each size so a wide layout cannot hide a problem on a narrow
+# phone.
 cases = [
     "mainstay",
     "retreat",
@@ -60,6 +62,8 @@ cases = [
     "~calendar",
     "~pick:mainstay+",
 ]
+# The browser knows the final dimensions after fonts and styles have loaded. Return those
+# measurements to Python for the report.
 inspect = """()=>{
  const root=ui.shadowRoot, sheet=ui.stack.length; const issues=new Set(), targets=[];
  const box=e=>{
@@ -100,6 +104,7 @@ inspect = """()=>{
 
 
 def run(browser, path):
+    """Measure spacing and touch targets across an assortment of viewport sizes."""
     page = make(browser, file=path)
     failures = []
     records = []

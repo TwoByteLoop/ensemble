@@ -10,11 +10,49 @@ COMPONENT = ROOT / "custom_components" / "ensemble"
 SOURCE = ROOT / "src"
 
 
+# CSS applies rules in reading order. For example, a layout rule for a short
+# phone can refine the earlier desktop layout. Keep these chapters in order.
+STYLE_PARTS = (
+    "theme.css",
+    "styles/dock-and-surfaces.css",
+    "styles/panels.css",
+    "styles/small-screens.css",
+    "styles/destinations.css",
+    "styles/destination-layout.css",
+    "styles/scrolling.css",
+    "styles/player-and-forecast.css",
+    "styles/quick-navigation.css",
+    "styles/remote-and-sliders.css",
+    "styles/viewport.css",
+    "styles/photos-and-contrast.css",
+    "styles/touch-targets.css",
+    "styles/entertainment.css",
+    "styles/room-and-sheet-controls.css",
+    "styles/studio-and-icons.css",
+    "styles/controls-and-playback.css",
+    "styles/household-status.css",
+    "styles/typography-and-fit.css",
+    "styles/dimmers-and-media.css",
+    "styles/forecast.css",
+    "styles/atmosphere-and-calendar.css",
+)
+
+
+def read_theme() -> str:
+    """Assemble the theme once, without making the browser fetch extra files."""
+    files = {path.relative_to(SOURCE).as_posix() for path in SOURCE.rglob("*.css")}
+    if len(STYLE_PARTS) != len(files) or set(STYLE_PARTS) != files:
+        raise ValueError("List each CSS file exactly once in STYLE_PARTS")
+    return "".join((SOURCE / name).read_text(encoding="utf-8") for name in STYLE_PARTS)
+
+
 def artifacts():
     """Maintain module order without introducing a package manager or browser imports."""
     version = json.loads((COMPONENT / "manifest.json").read_text(encoding="utf-8"))[
         "version"
     ]
+    # The browser loads one file. The order here ensures shared helpers exist before the card is
+    # registered.
     order = json.loads((SOURCE / "build_order.json").read_text(encoding="utf-8"))
     files = {p.name for p in SOURCE.glob("*.js")}
     if len(set(order)) != len(order) or set(order) != files:
@@ -26,7 +64,7 @@ def artifacts():
         or order[-1] != "register_card.js"
     ):
         raise ValueError("Load helpers and HA transport first. Register the card last.")
-    theme = (SOURCE / "theme.css").read_text(encoding="utf-8")
+    theme = read_theme()
     words = json.loads((SOURCE / "translations.json").read_text(encoding="utf-8"))
     # A template literal preserves line breaks for DevTools. Escape syntax so
     # CSS always stays data, including backslashes in generated content.
@@ -61,6 +99,8 @@ if __name__ == "__main__":
         "--check", action="store_true", help="Reject stale generated files."
     )
     check = parser.parse_args().check
+    # In check mode compare bytes without writing. A mismatch means a contributor changed a
+    # source and forgot to rebuild.
     for dest, text in artifacts():
         if check:
             if dest.read_bytes() != text.encode():

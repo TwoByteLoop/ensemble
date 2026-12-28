@@ -1,0 +1,222 @@
+
+/* Shared target and viewport rules for every profile and panel. */
+#app,
+#app * {
+  scrollbar-width: none !important;
+}
+#app::-webkit-scrollbar,
+#app *::-webkit-scrollbar,
+#app .scroll-mark {
+  display: none !important;
+  width: 0;
+  height: 0;
+}
+#app :is(main, .hero, .content, .results, .body, .companion) {
+  scroll-padding-block: 10px;
+}
+#app #dock {
+  gap: 8px;
+}
+#app #scene .hero :is(.readings, button.note) + .pager,
+#app #scene .hero .play-slot:empty + .pager {
+  margin-top: 8px;
+}
+#app.short #scene .primary main .hero .play-slot:not(:empty),
+#app #scene .primary main .hero .play-slot:not(:empty) {
+  margin-block: 8px;
+}
+#app #scene main .hero .play-slot:empty {
+  display: none;
+}
+#app #scene :is(.layout-status, .layout-tools) .content .service-grid {
+  gap: 12px;
+}
+#app #scene .layout-tools .app-group + .app-group {
+  margin-block-start: 20px;
+}
+#app #scene .layout-tools .app-group .section {
+  margin-block-start: 0;
+}
+#app #scene main > .hero > :is(button.note, .readings, .pager, .play-slot) {
+  flex-shrink: 0;
+}
+#app:is([data-size="wide"], [data-size="desktop"]) #scene .wrap {
+  padding-top: calc(var(--top) + 54px);
+}
+#app #sheet .sheetTop {
+  gap: 10px;
+  padding-bottom: 10px;
+}
+#app #sheet .sheetTop h2 {
+  min-width: 0;
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  line-height: 1.14;
+}
+#app #sheet .sheetTop .round {
+  margin: 0;
+  flex: 0 0 44px;
+  height: 44px;
+}
+#app #sheet[data-panel="nav"] :is(.jump-grid, .jump-utilities) {
+  gap: 10px;
+}
+#app #sheet[data-panel="nav"] .jump-utility {
+  min-width: 0;
+  padding-inline: 4px;
+}
+#app #sheet[data-panel="nav"] :is(.jump-utility, .jump-card) :is(strong, small) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.22;
+  overflow: visible;
+  height: auto;
+  display: block;
+}
+#app #sheet .body .hour-nav {
+  display: flex;
+  margin: 0;
+  gap: 10px;
+}
+#app #sheet .body .hour-nav button {
+  width: 44px;
+  height: 44px;
+}
+#app #sheet .body .section:has(.hour-nav) {
+  gap: 8px;
+  height: auto;
+  min-height: 44px;
+  margin-block: 10px;
+  flex-wrap: wrap;
+}
+#app #sheet .body .studio-scene {
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) repeat(3, 44px);
+}
+#app #sheet .body .studio-scene button {
+  min-height: 44px;
+  margin: 0;
+  width: auto;
+}
+#app #sheet .studio-form details[open] > :is(label, button, p, div) {
+  margin-top: 10px;
+}
+#app #sheet .studio-form details[open] label:not(.studio-choice) {
+  display: block;
+}
+#app #sheet .body :is(summary, .studio-choice) {
+  min-height: 44px;
+  align-content: center;
+}
+#app #sheet .studio-form .studio-choice {
+  padding-block: 8px;
+}
+#app
+  #sheet:is(
+    [data-panel="setup"],
+    [data-panel="profiles"],
+    [data-panel="history"],
+    [data-panel="profileReview"],
+    [data-panel="assign"],
+    [data-panel="studio"],
+    [data-panel="security"]
+  )
+  .body
+  .lines:has(> button) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+#app
+  #sheet:is(
+    [data-panel="setup"],
+    [data-panel="profiles"],
+    [data-panel="history"],
+    [data-panel="profileReview"],
+    [data-panel="assign"],
+    [data-panel="studio"],
+    [data-panel="security"]
+  )
+  .body
+  .lines
+  > button {
+  min-height: 56px;
+  border: none;
+  background: #ffffff0d;
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: inset 0 0 0 1px #ffffff0e;
+}
+#app #sheet .body .lines > button.line :is(strong, small) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#app #sheet .body :is(.grid, .btnrow, .tasks):has(> button.task) {
+  gap: 10px;
+}
+#app #sheet .body > .lines + :is(.grid, .btnrow, .tasks, details) {
+  margin-top: 12px;
+}
+#app [tabindex="-1"]:is(.section, h2):focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+/* Keep a clear gutter at both edges when the center pane scrolls. */
+#app #sheet:is([data-panel="pick"], [data-panel="remote"]) .body.scrollable + .av-controls {
+  margin-top: 8px;
+}
+#app #dock {
+  width: min(430px, max(var(--pageW), 100% - 24px));
+  grid-auto-columns: minmax(max-content, 1fr);
+  justify-content: stretch;
+}
+#app #dock button {
+  min-width: 48px;
+}
+#app #dock button span {
+  max-width: none;
+}
+#app #sheet .body .hourly .wx-hour {
+  flex: 0 0 auto;
+  padding: 14px 8px;
+  min-width: 70px;
+  white-space: nowrap;
+}
+#app #sheet .body .day-row > :is(b, strong, span) {
+  width: auto;
+  min-width: max-content;
+}
+#app #sheet .body .day-row {
+  gap: 8px;
+}
+#app #sheet .body .day-row .scale {
+  min-width: 12px;
+}
+#app #sheet .body details[data-run="scenes"][open] > summary {
+  margin-bottom: 10px;
+}
+/* An uncommitted drag must not redirect focus or consume the releasing tap. */
+#app #veil.revealing,
+#app #veil.revealing #sheet {
+  pointer-events: none;
+  animation: none;
+}
+#app:has(#veil:not([hidden])) #head {
+  visibility: hidden;
+}
+@media (min-width: 760px) and (max-height: 460px) {
+  #app.short #scene .primary main .hero .play-slot:not(:empty) {
+    padding-block: 0;
+    min-height: 48px;
+  }
+  #app.short #scene .primary main .hero {
+    padding-top: 2px;
+  }
+}
+#app #scene .directory .finder {
+  column-gap: 10px;
+}

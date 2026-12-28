@@ -24,9 +24,11 @@ def invalid(hass, reason=None) -> None:
     )
 
 
-async def issues(rt) -> list:
+async def issues(runtime) -> list:
     """Read active, visible repairs and format their translated titles for admins."""
-    reg = ir.async_get(rt.hass)
+    reg = ir.async_get(runtime.hass)
+    # Respect dismissals and hidden issues from HA. This page should show the same active repair
+    # choices as the administrator sees there.
     current = [
         i
         for i in reg.issues.values()
@@ -34,10 +36,12 @@ async def issues(rt) -> list:
     ]
     lines = []
     if current:
-        domains = {i.domain for i in current if i.domain in rt.hass.config.components}
+        domains = {
+            i.domain for i in current if i.domain in runtime.hass.config.components
+        }
         trans = (
             await async_get_translations(
-                rt.hass, rt.hass.config.language or "en", "issues", domains
+                runtime.hass, runtime.hass.config.language or "en", "issues", domains
             )
             if domains
             else {}
@@ -68,12 +72,13 @@ async def issues(rt) -> list:
                     "detail": f"{i.issue_domain or i.domain} · {i.severity or 'repair'}",
                 }
             )
-    for entry in rt.hass.config_entries.async_entries(
+    for entry in runtime.hass.config_entries.async_entries(
         include_ignore=False, include_disabled=False
     ):
         state = entry.state.value
         if state in ("migration_error", "setup_error", "failed_unload") or (
-            state in ("not_loaded", "setup_retry") and monotonic() - rt.started > 900
+            state in ("not_loaded", "setup_retry")
+            and monotonic() - runtime.started > 900
         ):
             lines.append(
                 {

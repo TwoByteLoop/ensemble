@@ -19,6 +19,7 @@ async def check_live_lighting(rt, owner, viewer, sent, fake):
     limits = dict(rt.config["limits"])
 
     async def command(user=owner, **data):
+        """Send a request through HA as the specified test user."""
         await hass.services.async_call(
             "ensemble",
             "set_lighting",
@@ -28,6 +29,7 @@ async def check_live_lighting(rt, owner, viewer, sent, fake):
         )
 
     def sample(n, step, value, *, final=False, device=None, user=owner, **args):
+        """Describe a single position in an identified dimming gesture."""
         target = (
             {"operation": "device", "device": device}
             if device
@@ -44,6 +46,7 @@ async def check_live_lighting(rt, owner, viewer, sent, fake):
         )
 
     async def denied(request):
+        """Require rejection and verify that no hardware calls were recorded."""
         count = len(sent)
         try:
             await request
@@ -53,11 +56,13 @@ async def check_live_lighting(rt, owner, viewer, sent, fake):
         raise AssertionError("Unexpectedly accepted a stale or unauthorized adjustment")
 
     def report(eid, n, ctx=None):
+        """Publish a simulated brightness percentage using HA’s 255-point scale."""
         attrs = dict(hass.states.get(eid).attributes)
         attrs["brightness"] = round(n * 255 / 100)
         hass.states.async_set(eid, "on" if n else "off", attrs, context=ctx)
 
     def mix():
+        """Read the test lights in a fixed order for an exact comparison."""
         return [lighting.level(rt, eid) for eid in (a, b, inactive, binary)]
 
     await command(room=room, operation="off")
@@ -143,6 +148,7 @@ async def check_live_lighting(rt, owner, viewer, sent, fake):
     ready = asyncio.Event()
 
     async def lag(call):
+        """Hold a command so the test can deliver the hardware report later."""
         pending.append(call)
         ready.set()
 

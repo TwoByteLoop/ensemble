@@ -16,12 +16,14 @@ class SourceLoader(yaml.SafeLoader):
     """Refuse ambiguous settings before generating a replacement."""
 
     def construct_mapping(self, node, deep=False):
+        """Reject two settings with the same key before one silently overwrites the other."""
         result = super().construct_mapping(node, deep)
         if len(result) != len(node.value):
             raise ValueError("Duplicate keys in original profile")
         return result
 
     def compose_node(self, parent, index):
+        """Require each setting to be written out in full before copying the profile."""
         if self.check_event(yaml.AliasEvent):
             raise ValueError("Remove YAML aliases before migration")
         return super().compose_node(parent, index)
@@ -60,6 +62,8 @@ def stage(source, destination):
         raise ValueError("Expected an installed Ensemble folder with userdata")
     with tempfile.TemporaryDirectory(dir=destination.parent) as temp:
         work = Path(temp)
+        # Save the original code and data together. The replacement combines only the new code
+        # with the old household files.
         shutil.copytree(source, work / "backup/ensemble")
         candidate = work / "candidate/custom_components/ensemble"
         shutil.copytree(

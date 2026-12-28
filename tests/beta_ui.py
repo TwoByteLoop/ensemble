@@ -11,6 +11,8 @@ with sync_playwright() as pw:
     js("ui.go(d.home)")
 
     def resize(width, height=844):
+        """Change the viewport and let the responsive layout catch up."""
+        # Resizing the same page also exercises the layout code that runs when a phone rotates.
         page.set_viewport_size({"width": width, "height": height})
         page.wait_for_timeout(80)
         js("ui.size()")
@@ -82,6 +84,7 @@ with sync_playwright() as pw:
     js("ui.h.config={...ui.h.config,time_zone:'America/New_York'}")
     for day, length in [("2025-03-09", 23), ("2025-11-02", 25)]:
         js("ui.act('dates:choose')")
+        # Select the year separately so this check also works near a calendar year boundary.
         page.locator("#chart-year").select_option(day[:4])
         page.locator("#chart-month").select_option(day[5:7])
         target = page.locator(f'[data-a="dates:day-{day}"]')

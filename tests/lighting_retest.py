@@ -7,6 +7,7 @@ from browser_helpers import launch, make, sync_playwright
 
 
 def open_sheet(page, action=""):
+    """Open the lighting menu in the supplied preview."""
     page.evaluate(
         """async action=>{
           ui.hide(); ui.go('mainstay'); ui.size();
@@ -18,6 +19,7 @@ def open_sheet(page, action=""):
 
 
 def keyboard(page):
+    """Exercise keyboard-only focus and activation of the lighting controls."""
     press = page.keyboard.press
     for key, trigger in [
         ("Shift+F10", ".quick.light .big"),
@@ -84,6 +86,7 @@ def keyboard(page):
 
 
 def offline(page):
+    """Check how the controls behave when the lamp becomes unavailable."""
     open_sheet(page)
     page.evaluate("""async ()=>{
       const id=Object.keys(d.pages.mainstay.lighting).find(x=>d.devices[x].area==='living_room');
@@ -120,6 +123,7 @@ def offline(page):
 
 
 def test_file(browser, path):
+    """Run the lighting checks against one supplied HTML file."""
     print(path.name, flush=True)
     errors = []
     page = make(

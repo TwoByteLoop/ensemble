@@ -34,6 +34,8 @@ def resolve(hass, scenes: dict, exclusions=()) -> None:
     candidates = defaultdict(list)
     blocked = set(exclusions)
     omit = lr.async_get(hass).async_get_label_by_name("Ensemble Exclude")
+    # Only collect candidates from areas used by scenes. This also avoids repeating a complete
+    # registry scan for every scene.
     requested = {s["area"] for s in scenes.values()}
     for entry in er.async_get(hass).entities.values():
         if entry.domain != "sensor":

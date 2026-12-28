@@ -1,0 +1,259 @@
+
+/* Phase 4 · Weather and Atmosphere */
+/* Weather E. Keep location visible while the forecasts scroll underneath. */
+#app #sheet[data-panel="weather"] .sheetTop {
+  align-items: flex-start;
+  padding-bottom: 8px;
+}
+#app #sheet .sheetTop .wx-heading {
+  flex: 1;
+  min-width: 0;
+}
+#app #sheet .sheetTop .wx-location {
+  display: flex;
+  align-items: center;
+  text-align: start;
+  gap: 4px;
+  max-width: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  margin-top: -5px;
+  padding: 0;
+  font-size: var(--type-support);
+  font-weight: var(--type-regular);
+  color: #e3deda;
+  overflow-wrap: anywhere;
+}
+#app #sheet .wx-location > svg,
+#app #sheet .wx-facts svg {
+  color: var(--gold);
+  flex-shrink: 0;
+}
+#app #sheet[data-panel="weather"] .body {
+  container-type: inline-size;
+  padding-bottom: 14px;
+}
+#app #sheet[data-panel="weather"] .body details[data-run="conditions"] {
+  background: linear-gradient(115deg, #80603c6b, #63483036);
+  box-shadow: inset 0 0 0 1px #ffdc9e22;
+  border-radius: 18px;
+}
+#app #sheet[data-panel="weather"] .body details[open]::details-content {
+  padding-inline-start: 0;
+  background: none;
+}
+#app #sheet[data-panel="weather"] .body .wx-now {
+  justify-content: flex-start;
+  min-height: 70px;
+  padding: 12px 13px;
+  gap: 10px;
+  background: none;
+  box-shadow: none;
+}
+#app #sheet[data-panel="weather"] .wx-temp {
+  font-size: min(var(--type-scene), 2.4375rem);
+  white-space: nowrap;
+  flex-shrink: 0;
+  letter-spacing: -0.05em;
+  font-weight: var(--type-regular);
+  line-height: 1;
+}
+#app #sheet .wx-now .wx-symbol {
+  margin-inline-end: 2px;
+}
+#app #sheet .wx-now .wx-symbol svg {
+  stroke-width: 1.5;
+}
+#app #sheet .wx-now .wx-quality {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  margin-inline-end: auto;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+#app #sheet .wx-quality :is(strong, small) {
+  margin: 0;
+  white-space: normal;
+}
+#app #sheet .wx-quality small {
+  color: #e4dfdb;
+}
+#app #sheet .wx-now .wx-range,
+#app #sheet .wx-range > span {
+  display: flex;
+  align-items: center;
+  margin: 0;
+}
+#app #sheet .wx-now .wx-range {
+  flex-wrap: wrap;
+  font-weight: var(--type-bold);
+  gap: 4px;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+#app #sheet .wx-range > span + span {
+  color: #d5d2cf;
+}
+#app #sheet .wx-now > svg {
+  color: #d7cbb8;
+}
+#app #sheet details[open] .wx-now > svg {
+  transform: rotate(180deg);
+}
+#app #sheet :is(.wx-facts, .wx-source) {
+  display: flex;
+  margin: 0 13px;
+  border-top: 1px solid #ffffff19;
+  padding: 12px 0;
+}
+#app #sheet .wx-facts .line {
+  flex: 1;
+  text-align: center;
+  border-top: 0;
+  padding: 0 4px;
+  min-width: 0;
+}
+#app #sheet .wx-facts .line + .line {
+  border-inline-start: 1px solid #ffffff19;
+}
+#app #sheet .wx-facts strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  letter-spacing: -0.02em;
+}
+#app #sheet .wx-source {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: var(--type-section);
+  color: #d4d0ce;
+  overflow-wrap: anywhere;
+}
+#app #sheet .wx-source > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#app #sheet[data-panel="weather"] .body .section {
+  margin: 0;
+  padding: 0 0 0 4px;
+  min-height: 42px;
+}
+#app #sheet[data-panel="weather"] .body .section:has(.hour-nav) {
+  margin-block: 8px 0;
+}
+#app #sheet[data-panel="weather"] .body :is(.hourly, .list) {
+  border-radius: 18px;
+  box-shadow: none;
+  background: #ffffff08;
+}
+#app #sheet[data-panel="weather"] .body .hourly .wx-hour {
+  gap: 4px;
+  padding-block: 10px;
+  background: none;
+  color: #eeeae4;
+  line-height: 1.15;
+}
+#app #sheet[data-panel="weather"] .wx-hour :is(strong, small) {
+  line-height: 1;
+  margin: 0;
+}
+#app #sheet[data-panel="weather"] :is(.wx-hour, .day-row) small {
+  color: #a7daff;
+}
+#app #sheet[data-panel="weather"] .body .list {
+  display: grid;
+  grid-template-columns: max-content 24px max-content max-content 1fr max-content;
+  gap: 0 6px;
+  padding-inline: 12px;
+}
+#app #sheet[data-panel="weather"] .body .day-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  gap: inherit;
+  min-height: 44px;
+  padding: 0;
+  letter-spacing: -0.02em;
+}
+#app #sheet[data-panel="weather"] .day-row + .day-row::before {
+  inset-inline: 0;
+}
+#app #sheet[data-panel="weather"] .body .day-row strong {
+  min-width: 51px;
+  font-size: var(--type-support);
+  font-weight: var(--type-regular);
+}
+#app #sheet[data-panel="weather"] .body .day-row > :is(span:not(.wx-symbol), b) {
+  min-width: 33px;
+}
+#app #sheet[data-panel="weather"] .day-row small {
+  margin: 0;
+  min-width: 39px;
+  text-align: center;
+}
+#app #sheet[data-panel="weather"] .day-row b {
+  font-weight: var(--type-bold);
+}
+#app #sheet[data-panel="weather"] .day-row i {
+  background: linear-gradient(90deg, #a6d2ed, #b8d3dd 31%, #f9d092);
+  min-width: 3px;
+}
+@container (max-width: 20.5rem) {
+  #app #sheet .wx-now .wx-range {
+    flex-direction: column;
+    gap: 2px;
+  }
+  #app #sheet[data-panel="weather"] .body .wx-now {
+    gap: 6px;
+    padding-inline: 10px;
+  }
+  #app #sheet[data-panel="weather"] .body .list {
+    column-gap: 5px;
+    padding-inline: 8px;
+  }
+  #app #sheet .wx-facts strong {
+    font-size: var(--type-support);
+  }
+}
+@container (max-width: 18rem) {
+  #app #sheet[data-panel="weather"] .body .day-row > :is(span:not(.wx-symbol), small, strong, b) {
+    min-width: max-content;
+  }
+  #app #sheet .wx-now .wx-symbol svg {
+    width: 25px;
+  }
+  #app #sheet[data-panel="weather"] .wx-temp {
+    font-size: 2rem;
+  }
+  #app #sheet .wx-quality strong {
+    font-size: var(--type-support);
+  }
+}
+/* Keep signed temperatures intact at enlarged text sizes on small phones. */
+@container (max-width: 15rem) {
+  #app #sheet[data-panel="weather"] .body .wx-now {
+    display: grid;
+    grid-template-columns: max-content max-content 1fr auto;
+  }
+  #app #sheet .wx-now .wx-quality {
+    grid-row: 2;
+    grid-column: 1 / 4;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+  }
+  #app #sheet .wx-now .wx-range {
+    grid-column: 3;
+    align-items: flex-end;
+  }
+  #app #sheet .wx-now > svg {
+    grid-column: 4;
+    grid-row: 1 / 3;
+  }
+}

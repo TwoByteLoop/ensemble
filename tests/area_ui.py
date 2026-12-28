@@ -8,6 +8,8 @@ from browser_helpers import launch, sync_playwright
 with sync_playwright() as p:
     browser = launch(p)
     for admin, token in zip((True, False), json.load(sys.stdin), strict=True):
+        # A new page gives this account its own copy of the dashboard and a fresh set of event
+        # listeners.
         tab = browser.new_page(
             viewport={"width": 390, "height": 844},
             has_touch=True,
@@ -30,6 +32,7 @@ with sync_playwright() as p:
         card.locator("#head").first.click(trial=True)
 
         def inspect(expression, card=card):
+            """Evaluate an assertion on the card inside the signed-in dashboard."""
             return card.evaluate("ui=>" + expression)
 
         assert inspect("ui.d.admin") is admin
@@ -61,6 +64,8 @@ with sync_playwright() as p:
         inspect("ui.hide()")
         inspect("ui.act('calendar')")
         if inspect("ui.d.pages.apps.calendar.entities.length"):
+            # The calendar is a separate HA element. Wait for the browser to attach it before
+            # checking its contents.
             card.locator("hui-calendar-card").wait_for(state="attached", timeout=10000)
         else:
             assert "calendar" in inspect("ui.$('.body').textContent.toLowerCase()")

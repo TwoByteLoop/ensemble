@@ -14,6 +14,7 @@ def verify_configuration(snapshot: dict) -> None:
     directory = HTML.parents[1] / "examples/demo/config"
 
     def read(stem):
+        """Read the example YAML independently of the embedded demo data."""
         return yaml.safe_load((directory / (stem + ".yaml")).read_bytes())["ensemble"]
 
     navigation = read("common")["navigation"]
@@ -46,6 +47,7 @@ def exercise(browser, width, height, touch):
     tab.set_default_timeout(6000)
 
     def serve(route):
+        """Serve only the packaged HTML under a synthetic site address."""
         if route.request.url == DEMO_URL:
             route.fulfill(path=HTML, content_type="text/html; charset=utf-8")
         else:

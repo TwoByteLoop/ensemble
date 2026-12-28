@@ -6,6 +6,7 @@ from pathlib import Path
 
 
 def render(p, data, backgrounds):
+    """Combine the production card, simulated states, images and notices in one HTML page."""
     d = data["d"]
     pictures = {
         k: base64.b64encode((backgrounds / x["background"]).read_bytes()).decode()

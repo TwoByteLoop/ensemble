@@ -5,6 +5,7 @@ from pathlib import Path
 
 from browser_helpers import launch, make, sync_playwright
 
+# Each row gives width, height and the bottom space reserved for phone navigation, in pixels.
 SIZES = [
     (320, 568, 0),
     (360, 740, 0),
@@ -16,6 +17,8 @@ SIZES = [
     (1280, 800, 0),
 ]
 
+# The browser applies the selected text scale and inset before measuring the labels and touch
+# targets.
 CHECK = """async ([scale,inset]) => {
   ui.hide();
   document.documentElement.style.fontSize=16*scale+'px';
@@ -64,6 +67,7 @@ CHECK = """async ([scale,inset]) => {
 
 
 def inspect(browser, path):
+    """Test each dock choice at the requested text scales and viewport sizes."""
     page = make(browser, path)
     errors = []
     page.on("pageerror", lambda fault: errors.append(str(fault)))

@@ -14,12 +14,14 @@ class Run:
     """Track a single action and its HA context until success, cancellation or error."""
 
     def __init__(
-        self, rt, access, context, room: str, action: str, item, *, transient=False
+        self, runtime, access, context, room: str, action: str, item, *, transient=False
     ) -> None:
         """Start timing the operation without recording the raw action payload."""
-        self.rt, self.access, self.ctx = rt, access, context
+        self.rt, self.access, self.ctx = runtime, access, context
         self.room = room
-        self.hass = rt.hass
+        self.hass = runtime.hass
+        # Use a monotonic clock to measure elapsed time even if the wall clock changes. The
+        # separate UTC start time is for display.
         self.t0 = monotonic()
         self.data = {
             "room": room,
@@ -82,32 +84,34 @@ class Run:
         """Abort promptly if a newer action or an unload superseded this run."""
         require(not self.stale and not self.rt.closed, "Superseded or unloaded")
 
-    def read(self, eid: str | None, attr=None):
+    def read(self, entity_id: str | None, attr=None):
         """Check read permission even when a value is used only for feedback."""
-        if not eid:
+        if not entity_id:
             return None if attr else "unknown"
-        require(self.access.read(eid))
-        s = self.hass.states.get(eid)
+        require(self.access.read(entity_id))
+        reported_state = self.hass.states.get(entity_id)
         return (
-            (s.attributes.get(attr) if s else None)
+            (reported_state.attributes.get(attr) if reported_state else None)
             if attr
-            else s.state
-            if s
+            else reported_state.state
+            if reported_state
             else "unknown"
         )
 
-    async def send(self, eid: str, action: str, **args) -> None:
+    async def send(self, entity_id: str, action: str, **args) -> None:
         """Issue a bounded service call in the original user context."""
         self.check()
-        require(self.access.control(eid))
+        require(self.access.control(entity_id))
         domain, name = action.split(".")
-        self.log(f"{action} · {eid}")
+        self.log(f"{action} · {entity_id}")
         try:
+            # Bound how long the integration waits. A timeout gives no proof that the physical
+            # device received or ignored a command.
             async with asyncio.timeout(15):
                 await self.hass.services.async_call(
                     domain,
                     name,
-                    {"entity_id": eid, **args},
+                    {"entity_id": entity_id, **args},
                     blocking=True,
                     context=self.ctx,
                 )

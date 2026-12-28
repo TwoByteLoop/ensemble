@@ -48,6 +48,7 @@ with sync_playwright() as p:
             wait(25)
 
     def diag():
+        """Print the relevant gesture state when a browser expectation fails."""
         print(
             js(
                 """({events:events.slice(-10), actions:actions.slice(-4),
@@ -59,6 +60,7 @@ with sync_playwright() as p:
         )
 
     def swipe(x, y, dx, dy, *, fast=False):
+        """Send a sequence of pointer positions between two points."""
         for i in range(8):
             client.send(
                 "Input.dispatchTouchEvent",
@@ -77,6 +79,7 @@ with sync_playwright() as p:
         wait_until("!ui.exit", 2000)
 
     def check(k, kind=None):
+        """Compare the current page and top sheet with the expected destination."""
         r = js("[ui.page,ui.stack.at(-1)?.[0]||null,ui.stack.length]")
         if r != [k, kind, int(bool(kind))]:
             diag()
@@ -84,6 +87,7 @@ with sync_playwright() as p:
         assert r == [k, kind, int(bool(kind))], (k, kind, r, errors)
 
     def snap(name):
+        """Capture the browser view in the local evidence directory."""
         page.screenshot(path=str(OUT / (name + ".png")))
 
     def watch_sheet_scroll():
@@ -96,6 +100,7 @@ with sync_playwright() as p:
         }""")
 
     def at(sel, dy, *, verify_target=False, fast=False):
+        """Convert a location within a control into viewport coordinates."""
         rect = page.locator(sel).last.bounding_box()
         assert rect, sel
         x = rect["x"] + rect["width"] * 0.56
@@ -111,6 +116,7 @@ with sync_playwright() as p:
         swipe(x, y, 0, dy, fast=fast)
 
     def tap(a):
+        """Tap the control identified by the card action."""
         page.locator('[data-a="' + a + '"]:visible').last.tap(timeout=2500)
         wait(390)
 
@@ -127,6 +133,7 @@ with sync_playwright() as p:
         assert js("historyRows.length") == commands
 
     def list_check(k):
+        """Verify that scrolling preserved the expected list."""
         assert js("ui.stack[0][1]") == k
         assert js('ui.$("#sheetTitle").innerText===ui.d.pages[ui.page].title')
         js(
@@ -275,6 +282,7 @@ with sync_playwright() as p:
     single_tap("#scene .ent", f"remote:{first}", first, "remote")
 
     def last(key):
+        """Compare the newest simulated command with the expected button."""
         assert js("historyRows[0].item") == key, (key, js("historyRows[0].item"))
 
     pad = page.locator(".pad")

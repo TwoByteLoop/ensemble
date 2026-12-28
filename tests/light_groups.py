@@ -10,6 +10,7 @@ from homeassistant.helpers import entity_registry as er
 
 
 async def check_light_groups(rt, owner, viewer, room, helper, members, omit, sent):
+    """Check group membership, permissions and supported commands in local HA."""
     from custom_components.ensemble import registry, schema, studio, websocket
 
     hass = rt.hass
@@ -21,6 +22,7 @@ async def check_light_groups(rt, owner, viewer, room, helper, members, omit, sen
     first, second = members
 
     def refresh():
+        """Refresh the discovered devices after a change to the group."""
         rt.devices = registry.inventory(hass, rt.config)
         data = websocket.snapshot(rt, user)
         row = next(x for x in data["review"][room] if x["id"] == helper)
@@ -28,6 +30,7 @@ async def check_light_groups(rt, owner, viewer, room, helper, members, omit, sen
         return row["status"]
 
     async def send(target=helper, denied=False):
+        """Clear earlier calls before testing a new light command."""
         sent.clear()
         try:
             await hass.services.async_call(
@@ -100,6 +103,7 @@ async def check_light_groups(rt, owner, viewer, room, helper, members, omit, sen
 
     # A change to another valid member list must still invalidate an in-progress drag.
     async def drag(step):
+        """Send a sample from an active brightness gesture."""
         await hass.services.async_call(
             "ensemble",
             "set_lighting",
@@ -190,6 +194,7 @@ async def check_onoff_group(rt, owner, room, helper, members, sent):
     dimmer = next(e for e, spec in group.items() if e != helper and spec["dim"])
 
     async def command(operation, **data):
+        """Record the calls from a single requested operation."""
         sent.clear()
         await hass.services.async_call(
             "ensemble",
@@ -200,6 +205,7 @@ async def check_onoff_group(rt, owner, room, helper, members, sent):
         )
 
     def check_power(expected):
+        """Compare the recorded power requests with the expected group targets."""
         assert [d for eid, d in sent if eid in ids] == [{"entity_id": helper}]
         assert hass.states.get(helper).state == expected
 

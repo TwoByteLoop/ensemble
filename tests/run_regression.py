@@ -16,6 +16,7 @@ def main() -> int:
     results = {}
 
     def run(name, python, script, *args, requires=None, **settings):
+        """Run one independent script and record success, failure or a missing prerequisite."""
         # Never reuse an old snapshot or HTML file after its producer failed.
         if requires and results[requires] != "PASS":
             results[name] = f"BLOCKED by {requires}"
@@ -41,6 +42,7 @@ def main() -> int:
 
     run("Build", sys.executable, "../build.py", "--check")
     run("Profiles", HA, "profiles.py")
+    run("Entertainment safeguards", HA, "av_protections.py")
     run("Profile updates", HA, "profile_updates.py")
     run("Schema 3 profiles", HA, "area_profiles.py")
     run("Studio transactions", HA, "studio_transactions.py")
@@ -62,6 +64,8 @@ def main() -> int:
     # This check uses the committed Pages demo, independent of the lab snapshot.
     run("Standalone demo", BROWSER, "preview_smoke.py")
     standalone = str(HERE.parent / "docs/index.html")
+    run("Maintenance and delayed replies", BROWSER, "maintenance.py")
+    run("Entertainment confirmations", BROWSER, "av_protections_ui.py", standalone)
     run("Demo audio", BROWSER, "demo_audio.py", standalone)
     run("Balanced typography", BROWSER, "typography_phase1.py", standalone)
     run("Enlarged dock", BROWSER, "dock_accessibility.py", standalone)

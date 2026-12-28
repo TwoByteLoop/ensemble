@@ -29,22 +29,28 @@ class Profiles(unittest.TestCase):
     """The starter must not rely on the demonstration profile."""
 
     def setUp(self):
+        """Create a temporary copy of the indexed profile."""
+        # Each test owns a separate folder. Editing a room or breaking a configuration here
+        # leaves the other tests alone.
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.data = Path(self.temp.name) / "test"
         schema.seed(self.data)
 
     def write(self, name, values):
+        """Write one edited file inside the isolated profile."""
         (self.data / "config" / (name + ".yaml")).write_text(
             yaml.safe_dump({"ensemble": values}, allow_unicode=True), encoding="utf-8"
         )
 
     def read(self, name):
+        """Read a configuration section from the test copy."""
         return yaml.safe_load(
             (self.data / "config" / (name + ".yaml")).read_text(encoding="utf-8")
         )["ensemble"]
 
     def test_clean_boot_and_edited_label(self):
+        """Load both the original profile and an edited label."""
         common = self.read("common")
         common["label"] = "Éclairage"
         self.write("common", common)
@@ -56,6 +62,7 @@ class Profiles(unittest.TestCase):
         self.assertFalse(role["controls"])
 
     def test_minimal_home(self):
+        """Check that the smallest supported page list can load."""
         import shutil
 
         shutil.copytree(ROOT / "tests/fixtures/starter2", self.data, dirs_exist_ok=True)
@@ -88,6 +95,7 @@ class Profiles(unittest.TestCase):
         )
 
     def test_eighth_page_and_portable_profile(self):
+        """Add an eighth page and verify it survives a portable copy."""
         work = Path(self.temp.name)
         source = work / "source"
         import shutil
@@ -136,6 +144,7 @@ class Profiles(unittest.TestCase):
             stage(source, work / "staging")
 
     def test_typo_and_duplicate_routes(self):
+        """Reject misspelled options and ambiguous source routing."""
         import shutil
 
         shutil.copytree(ROOT / "tests/fixtures/starter2", self.data, dirs_exist_ok=True)
@@ -154,6 +163,7 @@ class Profiles(unittest.TestCase):
             schema.load(self.data)
 
     def test_mixed_comparison(self):
+        """Exercise a comparison using different kinds of temperature sources."""
         import shutil
 
         shutil.copytree(ROOT / "tests/fixtures/starter2", self.data, dirs_exist_ok=True)
@@ -186,10 +196,13 @@ class Receiver(unittest.IsolatedAsyncioTestCase):
     """Simulate state transitions between each await in an AV sequence."""
 
     def setUp(self):
+        """Set up simulated media equipment and a list of outgoing commands."""
         self.profile = schema.load(PROFILE)
         self.endpoint = copy.deepcopy(
             self.profile["scenes"][self.profile["navigation"]["home"]]["av"]
         )
+        # The simulated receiver starts powered off so the test can tell whether a wake request
+        # was sent.
         self.state = "off"
         self.source = None
         self.commands = []
@@ -210,17 +223,19 @@ class Receiver(unittest.IsolatedAsyncioTestCase):
         self.room = "test"
 
     def read(self, eid, attr=None):
+        """Return the requested TV attribute or the simulated power state."""
         if eid == self.endpoint["tv"]:
             return self.state if not attr else self.source
         return ["YouTube"] if attr == "source_list" else "off"
 
     def log(self, *_):
-        pass
+        """Ignore trace output while this test examines device commands."""
 
     def check(self):
-        pass
+        """Model a run that has not been cancelled."""
 
     async def send(self, eid, service, **kwargs):
+        """Record the destination and service instead of contacting hardware."""
         self.commands.append((eid, service))
         if service == "media_player.turn_off":
             self.state = "unavailable"
@@ -228,17 +243,20 @@ class Receiver(unittest.IsolatedAsyncioTestCase):
             self.source = kwargs["source"]
 
     async def wait(self, label, test, *_):
+        """Simulate the state change during wake and evaluate the feedback condition."""
         if label == "Wake":
             self.state = "on"
         if not test():
             raise TimeoutError(label)
 
     def test_duplicate_port(self):
+        """Treat spelling and spacing variants of one HDMI input as duplicates."""
         self.endpoint["ports"]["google"] = " hdmi1 "
         with self.assertRaisesRegex(ValueError, "port"):
             schema.validate_av(self.endpoint, self.profile["catalog"])
 
     async def test_manual_and_explicit_wake(self):
+        """Compare manual wake with an explicitly configured wake device."""
         self.endpoint["wakeProxy"] = "manual"
         with self.assertRaises(HomeAssistantError):
             await av.execute(self, "live")
@@ -249,6 +267,7 @@ class Receiver(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.source, self.endpoint["ports"]["live"])
 
     async def test_protected_input_appears_during_wake(self):
+        """Stop a launch if a protected source appears while the TV wakes."""
         self.source = next(
             self.endpoint["ports"][k]
             for k, input_cfg in self.endpoint["inputs"].items()
@@ -279,6 +298,7 @@ class Receiver(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.source, self.endpoint["ports"]["live"])
 
     async def test_unreachable_is_not_off(self):
+        """A disconnected television by itself cannot confirm power off."""
         for old, policy in [
             ("unavailable", False),
             ("unavailable", True),
@@ -293,6 +313,7 @@ class Receiver(unittest.IsolatedAsyncioTestCase):
         await av.shutdown(self, self.endpoint)
 
     def test_sleeping_player_excluded(self):
+        """Exclude a sleeping player unless the configuration permits a wake request."""
         self.endpoint.update(
             adapter="player", wakePlayers=False, preferred=["apple", "google"]
         )

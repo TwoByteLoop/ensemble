@@ -45,12 +45,14 @@ with TemporaryDirectory() as td:
     assert changes == list(scenes)
 
     def run(data, backup="", token=None):
+        """Review or apply the temporary Studio archive through the profile API."""
         return api.inspect_profile(root, folder, data, backup, "1", token)
 
     review = run(package)
     assert files.snapshot(root) == before
 
     def reject(call):
+        """Verify that an invalid or stale edit cannot be applied."""
         try:
             call()
         except ValueError:

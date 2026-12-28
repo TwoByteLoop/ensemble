@@ -20,6 +20,8 @@ from .schema import photo, weather_area
 
 def watch_ids(data) -> list[str]:
     """Collect dependencies only from typed, authorized fields, never from text or paths."""
+    # Only changes to entities on this list need a local repaint. A set keeps each ID once even
+    # if several pages display it.
     ids = set(data["devices"]) | set(data["running"])
     if data["weather"]:
         ids.add(data["weather"])
@@ -51,65 +53,77 @@ def watch_ids(data) -> list[str]:
     return sorted(e for e in ids if e and not e.startswith("@"))
 
 
-def scene_page(rt, access, key: str, data, missing) -> dict:
+def scene_page(runtime, access, key: str, data, missing) -> dict:
     """Project only permitted area readings and complete groups of controllable lights."""
-    cfg = rt.config
+    configuration = runtime.config
     devices = data["devices"]
-    source = cfg["scenes"][key]
-    s = {
-        k: v
-        for k, v in source.items()
-        if not k.startswith("_")
-        and k not in ("lighting", "readings", "fan", "av", "nearby", "areas")
+    source = configuration["scenes"][key]
+    visible_page = {
+        field_id: field_value
+        for field_id, field_value in source.items()
+        if not field_id.startswith("_")
+        and field_id not in ("lighting", "readings", "fan", "av", "nearby", "areas")
     }
-    s["nearby"] = [a for a in source["nearby"] if access.area(a)]
+    visible_page["nearby"] = [a for a in source["nearby"] if access.area(a)]
     # Scene membership must survive partial labeling. Nearby is separate.
     areas = source.get(
-        "areas", [source["area"], *(v["area"] for v in source["lighting"].values())]
+        "areas",
+        [
+            source["area"],
+            *(field_value["area"] for field_value in source["lighting"].values()),
+        ],
     )
-    s["areas"] = [area for area in dict.fromkeys(areas) if access.area(area)]
-    s["readings"] = {
-        k: v
-        for k, v in source.get("_resolved_readings", source["readings"]).items()
-        if access.read(v)
+    visible_page["areas"] = [area for area in dict.fromkeys(areas) if access.area(area)]
+    visible_page["readings"] = {
+        field_id: field_value
+        for field_id, field_value in source.get(
+            "_resolved_readings", source["readings"]
+        ).items()
+        if access.read(field_value)
     }
     if (
         source.get("fan") in devices
         and devices[source["fan"]]["area"] == source["area"]
     ):
-        s["fan"] = source["fan"]
-    s["lighting"] = {
-        k: v
-        for k, v in source["lighting"].items()
-        if k in devices
-        and devices[k]["kind"] == "light"
-        and v["area"] == devices[k]["area"]
+        visible_page["fan"] = source["fan"]
+    visible_page["lighting"] = {
+        field_id: field_value
+        for field_id, field_value in source["lighting"].items()
+        if field_id in devices
+        and devices[field_id]["kind"] == "light"
+        and field_value["area"] == devices[field_id]["area"]
     }
-    if cfg.get("discovery"):
-        s["lighting"] = {
-            eid: {**item, "name": item["name"] or devices[eid]["name"]}
-            for eid, item in s["lighting"].items()
+    if configuration.get("discovery"):
+        visible_page["lighting"] = {
+            entity_id: {**item, "name": item["name"] or devices[entity_id]["name"]}
+            for entity_id, item in visible_page["lighting"].items()
         }
-    s["complete"] = (
-        bool(s["lighting"])
-        and len(s["lighting"]) == len(source["lighting"])
-        and all(devices[k]["control"] for k in s["lighting"])
+    visible_page["complete"] = (
+        bool(visible_page["lighting"])
+        and len(visible_page["lighting"]) == len(source["lighting"])
+        and all(devices[field_id]["control"] for field_id in visible_page["lighting"])
     )
-    s["presets"] = [p for p in source["presets"] if access.allowed("presets", p)]
+    visible_page["presets"] = [
+        p for p in source["presets"] if access.allowed("presets", p)
+    ]
     if access.admin:
-        missing.extend(k for k in source["lighting"] if k not in s["lighting"])
-        if "fan" in source and "fan" not in s:
+        missing.extend(
+            field_id
+            for field_id in source["lighting"]
+            if field_id not in visible_page["lighting"]
+        )
+        if "fan" in source and "fan" not in visible_page:
             missing.append(source["fan"])
     if (av := source.get("av")) and entertainment.readable(access, av):
-        attach_av(rt, access, key, av, s, data)
-    if key in rt.moods and rt.moods[key]["name"] in s["presets"]:
-        data["moods"][key] = rt.moods[key]["name"]
-    return s
+        attach_av(runtime, access, key, av, visible_page, data)
+    if key in runtime.moods and runtime.moods[key]["name"] in visible_page["presets"]:
+        data["moods"][key] = runtime.moods[key]["name"]
+    return visible_page
 
 
-def apple_keyboard_focus(rt, access, player: str) -> str | None:
+def apple_keyboard_focus(runtime, access, player: str) -> str | None:
     """Match HA's Apple TV keyboard sensor even after either entity is renamed."""
-    registry = er.async_get(rt.hass)
+    registry = er.async_get(runtime.hass)
     source = registry.async_get(player)
     if (
         not source
@@ -117,11 +131,11 @@ def apple_keyboard_focus(rt, access, player: str) -> str | None:
         or not source.config_entry_id
         or not source.device_id
         or source.disabled
-        or player in rt.config["rooms"]["exclude"]
+        or player in runtime.config["rooms"]["exclude"]
     ):
         return None
-    device = dr.async_get(rt.hass).async_get(source.device_id)
-    omit = lr.async_get(rt.hass).async_get_label_by_name("Ensemble Exclude")
+    device = dr.async_get(runtime.hass).async_get(source.device_id)
+    omit = lr.async_get(runtime.hass).async_get_label_by_name("Ensemble Exclude")
     if (
         not device
         or device.disabled_by
@@ -140,100 +154,118 @@ def apple_keyboard_focus(rt, access, player: str) -> str | None:
         and e.config_entry_id == source.config_entry_id
         and not e.disabled
         and not (omit and omit.label_id in e.labels)
-        and e.entity_id not in rt.config["rooms"]["exclude"]
+        and e.entity_id not in runtime.config["rooms"]["exclude"]
         and access.read(e.entity_id)
     ]
+    # One match gives a known keyboard target. Ambiguous matches leave the manual keyboard
+    # button available.
     return fields[0] if len(fields) == 1 else None
 
 
-def attach_av(rt, access, key: str, a, s, data):
+def attach_av(runtime, access, key: str, equipment, visible_page, data):
     """Expose AV display data, omitting receiver signals and hardware command strings."""
-    cfg = rt.config
-    s["av"] = {
-        k: v
-        for k, v in a.items()
-        if k not in ("airplaySignal", "castSignal", "receiverApps", "soundbar")
+    configuration = runtime.config
+    visible_page["av"] = {
+        option_id: option_value
+        for option_id, option_value in equipment.items()
+        if option_id not in ("airplaySignal", "castSignal", "receiverApps", "soundbar")
     }
-    av = s["av"]
-    av["equipment"] = [
+    allowed_av = visible_page["av"]
+    allowed_av["equipment"] = [
         player
         for player in ("tv", "apple", "google")
-        if a.get(player)
+        if equipment.get(player)
         and access.allowed("activities", player)
-        and access.control(a[player])
+        and access.control(equipment[player])
         and (
-            (player == "tv" and a.get("adapter") == "lg")
+            (player == "tv" and equipment.get("adapter") == "lg")
             or (
                 player != "tv"
-                and a.get(player + "Remote")
-                and access.control(a[player + "Remote"])
+                and equipment.get(player + "Remote")
+                and access.control(equipment[player + "Remote"])
             )
         )
     ]
     if access.allowed("activities", "live"):
-        av["favorites"] = setup_tools.favorites(rt, key, a)
+        allowed_av["favorites"] = setup_tools.favorites(runtime, key, equipment)
     else:
-        av["channels"] = []
-    target = soundbar.endpoint(a)
+        allowed_av["channels"] = []
+    target = soundbar.endpoint(equipment)
     if target and access.allowed("activities", "audio") and access.control(target):
-        mapping = a.get("soundbar", {})
-        av["audio"] = {
+        mapping = equipment.get("soundbar", {})
+        allowed_av["audio"] = {
             "entity": target,
-            "fallback": "soundbar" not in a,
+            "fallback": "soundbar" not in equipment,
             "ir": "remote" in mapping,
             "mute": bool(mapping.get("mute")),
         }
     if access.admin:
         # A missing, configured player can be reassigned in Studio. Do not
         # mistake an offline or sleeping player for a broken assignment.
-        player = a.get("soundbar", {}).get("player")
+        player = equipment.get("soundbar", {}).get("player")
         if (
             player
             and access.read(player)
-            and rt.hass.states.get(player) is None
-            and er.async_get(rt.hass).async_get(player) is None
+            and runtime.hass.states.get(player) is None
+            and er.async_get(runtime.hass).async_get(player) is None
         ):
-            av["audioMappingMissing"] = True
-        av["incoming"] = [
+            allowed_av["audioMappingMissing"] = True
+        allowed_av["incoming"] = [
             x
             for x in ("cast", "airplay")
-            if a.get(x + "Signal") or a.get("receiverApps", {}).get(x)
+            if equipment.get(x + "Signal") or equipment.get("receiverApps", {}).get(x)
         ]
 
-    def read(eid: str | None, attr=None):
+    def read(entity_id: str | None, attr=None):
         """Return only feedback the current viewer can read."""
-        state = rt.hass.states.get(eid) if eid else None
+        state = runtime.hass.states.get(entity_id) if entity_id else None
         if not state:
             return None if attr else "unknown"
         return state.attributes.get(attr) if attr else state.state
 
-    av.update(entertainment.capabilities(a, cfg["catalog"], access, read))
-    if "apple" in av["commands"] and (
-        focus := apple_keyboard_focus(rt, access, a["apple"])
+    allowed_av.update(
+        entertainment.capabilities(equipment, configuration["catalog"], access, read)
+    )
+    if "apple" in allowed_av["commands"] and (
+        focus := apple_keyboard_focus(runtime, access, equipment["apple"])
     ):
-        av["appleKeyboardFocus"] = focus
-    av["inputs"] = {k: v for k, v in a["inputs"].items() if k in av["sources"]}
-    av["ports"] = {k: v for k, v in a["ports"].items() if k in av["sources"]}
-    av["googleApps"] = [k for k in a["googleApps"] if access.allowed("activities", k)]
-    av.pop("wakeProxy", None)
-    data["catalog"] = {
-        k: v for k, v in cfg["catalog"].items() if access.allowed("activities", k)
+        allowed_av["appleKeyboardFocus"] = focus
+    allowed_av["inputs"] = {
+        option_id: option_value
+        for option_id, option_value in equipment["inputs"].items()
+        if option_id in allowed_av["sources"]
     }
-    if key in rt.pending and access.allowed("activities", rt.pending[key][1]):
-        data["pending"][key] = rt.pending[key][1]
-        av["stage"] = getattr(rt.pending[key][0], "stage", "")
-    if key in getattr(rt, "launch_ids", {}):
-        av["launchId"] = rt.launch_ids[key]
-    if key in rt.selected and access.allowed("activities", rt.selected[key]):
-        data["selected"][key] = rt.selected[key]
+    allowed_av["ports"] = {
+        option_id: option_value
+        for option_id, option_value in equipment["ports"].items()
+        if option_id in allowed_av["sources"]
+    }
+    allowed_av["googleApps"] = [
+        option_id
+        for option_id in equipment["googleApps"]
+        if access.allowed("activities", option_id)
+    ]
+    allowed_av.pop("wakeProxy", None)
+    data["catalog"] = {
+        option_id: option_value
+        for option_id, option_value in configuration["catalog"].items()
+        if access.allowed("activities", option_id)
+    }
+    if key in runtime.pending and access.allowed("activities", runtime.pending[key][1]):
+        data["pending"][key] = runtime.pending[key][1]
+        allowed_av["stage"] = getattr(runtime.pending[key][0], "stage", "")
+    if key in getattr(runtime, "launch_ids", {}):
+        allowed_av["launchId"] = runtime.launch_ids[key]
+    if key in runtime.selected and access.allowed("activities", runtime.selected[key]):
+        data["selected"][key] = runtime.selected[key]
 
 
-def utility_page(rt, access, key: str, data) -> dict:
+def utility_page(runtime, access, key: str, data) -> dict:
     """Utility pages share framing but never inherit other pages' private data."""
-    cfg = rt.config
-    src = cfg[key]
-    s = {
-        k: src[k]
+    configuration = runtime.config
+    source_page = configuration[key]
+    visible_page = {
+        k: source_page[k]
         for k in [
             "title",
             "background",
@@ -243,79 +275,97 @@ def utility_page(rt, access, key: str, data) -> dict:
             "focus_y",
             "wide_y",
         ]
-        if k in src
+        if k in source_page
     }
     if key == "security":
-        add_security(src, s, data, access, rt)
+        add_security(source_page, visible_page, data, access, runtime)
     elif key == "apps":
-        add_apps(src, s, data, access, rt)
-    return s
+        add_apps(source_page, visible_page, data, access, runtime)
+    return visible_page
 
 
-def add_security(src, s, data, access, rt) -> None:
+def add_security(source_page, visible_page, data, access, runtime) -> None:
     """Filter IDs first, then labels and transitions keyed by that approved set."""
-    s["groups"] = {
-        k: [i for i in ids if access.read(i)] for k, ids in src["groups"].items()
+    visible_page["groups"] = {
+        lookup_key: [sensor_id for sensor_id in ids if access.read(sensor_id)]
+        for lookup_key, ids in source_page["groups"].items()
     }
-    s["groups"] = {
-        k: v
-        for k, v in s["groups"].items()
-        if v
+    visible_page["groups"] = {
+        lookup_key: item_value
+        for lookup_key, item_value in visible_page["groups"].items()
+        if item_value
         or (
-            k == "occupancy"
+            lookup_key == "occupancy"
             and any(
                 access.area(area) and all(access.read(e) for e in g["sensors"])
-                for area, g in src["occupancy_sources"].items()
+                for area, g in source_page["occupancy_sources"].items()
             )
         )
     }
-    s["types"] = {k: src["types"].get(k, "activity") for k in s["groups"]}
-    visible = {e for ids in s["groups"].values() for e in ids}
-    s["labels"] = {k: v for k, v in src["labels"].items() if k in visible}
-    for field in ("classes", "native_icons"):
-        s[field] = {k: v for k, v in src.get(field, {}).items() if k in visible}
-    s["max_age_hours"] = src["max_age_hours"]
-    s["locations"] = {
-        eid: area
-        for eid, area in src.get("locations", {}).items()
-        if eid in visible and access.area(area)
+    visible_page["types"] = {
+        lookup_key: source_page["types"].get(lookup_key, "activity")
+        for lookup_key in visible_page["groups"]
     }
-    data["events"] = {k: v for k, v in rt.contacts.items() if k in visible}
+    visible = {e for ids in visible_page["groups"].values() for e in ids}
+    visible_page["labels"] = {
+        lookup_key: item_value
+        for lookup_key, item_value in source_page["labels"].items()
+        if lookup_key in visible
+    }
+    for field in ("classes", "native_icons"):
+        visible_page[field] = {
+            lookup_key: item_value
+            for lookup_key, item_value in source_page.get(field, {}).items()
+            if lookup_key in visible
+        }
+    visible_page["max_age_hours"] = source_page["max_age_hours"]
+    visible_page["locations"] = {
+        entity_id: area
+        for entity_id, area in source_page.get("locations", {}).items()
+        if entity_id in visible and access.area(area)
+    }
+    data["events"] = {
+        lookup_key: item_value
+        for lookup_key, item_value in runtime.contacts.items()
+        if lookup_key in visible
+    }
 
 
-def add_apps(src, s, data, access, rt) -> None:
+def add_apps(source_page, visible_page, data, access, runtime) -> None:
     """A hidden sheet must also withhold the rows that populate it."""
-    s["items"] = [
+    visible_page["items"] = [
         x
-        for x in src["items"]
+        for x in source_page["items"]
         if x.get("enabled", True)
         and (access.admin or (x.get("sheet") != "setup" and not x.get("admin")))
         and access.allowed("apps", x["name"])
     ]
-    sheets = {i.get("sheet") for i in s["items"]}
+    sheets = {i.get("sheet") for i in visible_page["items"]}
     if "active" in sheets:
-        data["running"] = running(rt, access)
+        data["running"] = running(runtime, access)
         from homeassistant.helpers import entity_registry as er
 
-        registry = er.async_get(rt.hass)
+        registry = er.async_get(runtime.hass)
         data["runningAreas"] = {
-            id: er.async_get_effective_area_id(rt.hass, registry.async_get(id))
+            id: er.async_get_effective_area_id(runtime.hass, registry.async_get(id))
             for id in data["running"]
         }
     if "calendar" in sheets:
-        calendar = src.get("calendar", {})
-        s["calendar"] = {
+        calendar = source_page.get("calendar", {})
+        visible_page["calendar"] = {
             **calendar,
             "entities": [
-                eid for eid in calendar.get("entities", []) if access.read(eid)
+                entity_id
+                for entity_id in calendar.get("entities", [])
+                if access.read(entity_id)
             ],
         }
     if "atmosphere" in sheets:
-        s["atmosphere"] = src["atmosphere"]
+        visible_page["atmosphere"] = source_page["atmosphere"]
         sheets.update(("climate", "air"))
-    s["comparison_days"] = src["comparison_days"]
-    s["climate"] = []
-    for g in src["climate"] if "climate" in sheets else []:
+    visible_page["comparison_days"] = source_page["comparison_days"]
+    visible_page["climate"] = []
+    for g in source_page["climate"] if "climate" in sheets else []:
         rows = []
         for row in g["rows"]:
             if row.get("area") and not access.area(row["area"]):
@@ -332,7 +382,10 @@ def add_apps(src, s, data, access, rt) -> None:
             if (
                 temp
                 or hum
-                or any(access.read(x) for x in src["air"].get(row["name"], {}).values())
+                or any(
+                    access.read(x)
+                    for x in source_page["air"].get(row["name"], {}).values()
+                )
             ):
                 rows.append(
                     {
@@ -346,49 +399,59 @@ def add_apps(src, s, data, access, rt) -> None:
                     }
                 )
         if rows:
-            s["climate"].append({"name": g["name"], "rows": rows})
+            visible_page["climate"].append({"name": g["name"], "rows": rows})
     blocked_air = {
         row["name"]
-        for g in src["climate"]
+        for g in source_page["climate"]
         for row in g["rows"]
         if row.get("area") and not access.area(row["area"])
     }
-    s["air"] = {
+    visible_page["air"] = {
         name: {k: v for k, v in vals.items() if access.read(v)}
-        for name, vals in src["air"].items()
+        for name, vals in source_page["air"].items()
         if "air" in sheets
         and name not in blocked_air
         and any(access.read(v) for v in vals.values())
     }
-    if "comparison_title" in src and sum(
-        r["compare"] and bool(r["temp"]) for g in s["climate"] for r in g["rows"]
-    ) == sum(r.get("compare", False) for g in src["climate"] for r in g["rows"]):
-        s["comparison_title"] = src["comparison_title"]
+    if "comparison_title" in source_page and sum(
+        r["compare"] and bool(r["temp"])
+        for g in visible_page["climate"]
+        for r in g["rows"]
+    ) == sum(
+        r.get("compare", False) for g in source_page["climate"] for r in g["rows"]
+    ):
+        visible_page["comparison_title"] = source_page["comparison_title"]
 
 
-def snapshot(rt, access: Access) -> Snapshot:
+def snapshot(runtime, access: Access) -> Snapshot:
     """Project identity and capabilities before filling individual page records."""
-    data = navigation_snapshot(rt, access)
-    populate_pages(rt, access, data)
-    finalize_snapshot(rt.config, data)
+    # Start with the allowed page order, fill in those pages, then restrict the remaining
+    # history and artwork to that same view.
+    data = navigation_snapshot(runtime, access)
+    populate_pages(runtime, access, data)
+    finalize_snapshot(runtime.config, data)
     return data
 
 
-def navigation_snapshot(rt, access: Access) -> Snapshot:
+def navigation_snapshot(runtime, access: Access) -> Snapshot:
     """Build the smallest payload allowed for this signed-in user."""
-    cfg = rt.config
-    devices = access.devices(rt)
-    for eid, device in devices.items():
+    configuration = runtime.config
+    devices = access.devices(runtime)
+    for entity_id, device in devices.items():
         if device.get("dim"):
-            device["min"], device["max"] = cfg.get("limits", {}).get(eid, (0, 100))
-    visible_areas = {v["area"] for v in devices.values()}
-    for k, scene in cfg["scenes"].items():
-        if k in access.pages:
+            device["min"], device["max"] = configuration.get("limits", {}).get(
+                entity_id, (0, 100)
+            )
+    visible_areas = {item_value["area"] for item_value in devices.values()}
+    for lookup_key, scene in configuration["scenes"].items():
+        if lookup_key in access.pages:
             visible_areas.update(
-                a for a in [scene["area"], *scene["nearby"]] if access.area(a)
+                area_id
+                for area_id in [scene["area"], *scene["nearby"]]
+                if access.area(area_id)
             )
     floors = {x["floor"] for x in devices.values()}
-    nav = cfg["navigation"]
+    navigation = configuration["navigation"]
 
     def visible_sheet(sheet: str) -> bool:
         """An app restriction also applies to the corresponding header shortcut."""
@@ -399,32 +462,44 @@ def navigation_snapshot(rt, access: Access) -> Snapshot:
             and item.get("enabled", True)
             and not item.get("admin")
             and access.allowed("apps", item["name"])
-            for item in cfg["apps"]["items"]
+            for item in configuration["apps"]["items"]
         )
 
     data = {
         "showActive": bool(
-            cfg["scenes"] or "rooms" in access.pages or "security" in access.pages
+            configuration["scenes"]
+            or "rooms" in access.pages
+            or "security" in access.pages
         )
         and visible_sheet("active"),
         "version": VERSION,
-        "revision": rt.revision,
+        "revision": runtime.revision,
         "admin": access.admin,
-        "schema": cfg.get("schema_version", 2),
+        "schema": configuration.get("schema_version", 2),
         "controls": access.controls,
         "order": access.pages,
-        "home": nav["home"]
-        if nav["home"] in access.pages
+        "home": navigation["home"]
+        if navigation["home"] in access.pages
         else next(iter(access.pages), None),
-        "dock": [k for k in nav["dock"] if k == "home" or k in access.pages],
-        "resumeMinutes": nav.get("resume_minutes", 30),
-        "homeLabel": nav["home_label"],
-        "homeIcon": nav["home_icon"],
-        "icons": {a: i for a, i in cfg["rooms"]["icons"].items() if a in visible_areas},
-        "label": cfg["label"] if access.pages else "",
-        "appearance": cfg["appearance"],
-        "weather": cfg["weather"]
-        if access.pages and visible_sheet("weather") and access.read(cfg.get("weather"))
+        "dock": [
+            lookup_key
+            for lookup_key in navigation["dock"]
+            if lookup_key == "home" or lookup_key in access.pages
+        ],
+        "resumeMinutes": navigation.get("resume_minutes", 30),
+        "homeLabel": navigation["home_label"],
+        "homeIcon": navigation["home_icon"],
+        "icons": {
+            area_id: area_icon
+            for area_id, area_icon in configuration["rooms"]["icons"].items()
+            if area_id in visible_areas
+        },
+        "label": configuration["label"] if access.pages else "",
+        "appearance": configuration["appearance"],
+        "weather": configuration["weather"]
+        if access.pages
+        and visible_sheet("weather")
+        and access.read(configuration.get("weather"))
         else None,
         "devices": devices,
         "running": {},
@@ -435,147 +510,176 @@ def navigation_snapshot(rt, access: Access) -> Snapshot:
         "moods": {},
         "events": {},
         "floor_order": [
-            x for x in cfg["rooms"]["floor_order"] if x in floors or access.admin
+            x
+            for x in configuration["rooms"]["floor_order"]
+            if x in floors or access.admin
         ],
-        "names": {a: n for a, n in cfg["rooms"]["names"].items() if a in visible_areas},
+        "names": {
+            area_id: display_name
+            for area_id, display_name in configuration["rooms"]["names"].items()
+            if area_id in visible_areas
+        },
     }
     if data["weather"]:
-        weather_state = rt.hass.states.get(data["weather"])
-        data["weatherLocation"] = cfg.get("weather_location", "")
+        weather_state = runtime.hass.states.get(data["weather"])
+        data["weatherLocation"] = configuration.get("weather_location", "")
         data["weatherArea"] = (
             weather_area(weather_state.attributes) if weather_state else ""
         )
-    if cfg.get("discovery"):
+    if configuration.get("discovery"):
         from homeassistant.helpers import area_registry as ar
 
-        areas = ar.async_get(rt.hass)
+        areas = ar.async_get(runtime.hass)
         data["discovery"] = True
         data["names"] = {
             aid: area.name
             for aid in visible_areas
             if aid and (area := areas.async_get_area(aid))
         }
-    if cfg.get("directory") and "rooms" in access.pages:
-        directory = {k: v for k, v in cfg["directory"].items() if access.area(k)}
+    if configuration.get("directory") and "rooms" in access.pages:
+        directory = {
+            lookup_key: item_value
+            for lookup_key, item_value in configuration["directory"].items()
+            if access.area(lookup_key)
+        }
         data["directory"] = directory
-        data["names"].update({k: v["name"] for k, v in directory.items()})
+        data["names"].update(
+            {
+                lookup_key: item_value["name"]
+                for lookup_key, item_value in directory.items()
+            }
+        )
         data["icons"] = {
-            k: v for k, v in cfg["rooms"]["icons"].items() if k in directory
+            lookup_key: item_value
+            for lookup_key, item_value in configuration["rooms"]["icons"].items()
+            if lookup_key in directory
         }
         data["floor_order"] = [
             f
-            for f in cfg["rooms"]["floor_order"]
-            if any(v["floor"] == f for v in directory.values())
+            for f in configuration["rooms"]["floor_order"]
+            if any(item_value["floor"] == f for item_value in directory.values())
         ]
     if not access.admin:
         for device in devices.values():
             device.pop("original_name", None)
     if access.admin:
-        data["inactive"] = cfg.get("inactive", [])
+        data["inactive"] = configuration.get("inactive", [])
     return data
 
 
-def populate_pages(rt, access: Access, data: Snapshot) -> None:
+def populate_pages(runtime, access: Access, data: Snapshot) -> None:
     """Apply access checks to each page and its optional admin-only diagnostics."""
-    cfg = rt.config
+    configuration = runtime.config
     missing = []
     for key in access.pages:
         data["pages"][key] = (
-            scene_page(rt, access, key, data, missing)
-            if key in cfg["scenes"]
-            else utility_page(rt, access, key, data)
+            scene_page(runtime, access, key, data, missing)
+            if key in configuration["scenes"]
+            else utility_page(runtime, access, key, data)
         )
     if access.admin:
-        data["history_limit"] = rt.history.maxlen
-        data["review"] = {k: setup_tools.review(rt, access, k) for k in cfg["scenes"]}
-        data.update(missing=missing, label=cfg["label"], error=rt.error)
-        if cfg.get("discovery"):
+        data["history_limit"] = runtime.history.maxlen
+        data["review"] = {
+            k: setup_tools.review(runtime, access, k) for k in configuration["scenes"]
+        }
+        data.update(missing=missing, label=configuration["label"], error=runtime.error)
+        if configuration.get("discovery"):
             # The same eligible extras appear under Other Lights and in the
             # administrator inventory, including scenes without custom zones.
             data["unassigned"] = {
                 key: [
-                    eid
-                    for eid, dev in data["devices"].items()
+                    entity_id
+                    for entity_id, dev in data["devices"].items()
                     if dev["area"] in page["areas"]
                     and dev["kind"] in ("light", "fan")
-                    and eid not in page["lighting"]
-                    and eid != page.get("fan")
+                    and entity_id not in page["lighting"]
+                    and entity_id != page.get("fan")
                 ]
                 for key, page in data["pages"].items()
-                if key in cfg["scenes"]
+                if key in configuration["scenes"]
             }
     if data.get("running"):
         from homeassistant.helpers import entity_registry as er
 
-        registry = er.async_get(rt.hass)
+        registry = er.async_get(runtime.hass)
         appliances = {}
         icons = data["runningIcons"] = {}
-        for eid in sorted(data["running"]):
-            if entry := registry.async_get(eid):
+        for entity_id in sorted(data["running"]):
+            if entry := registry.async_get(entity_id):
                 if entry.device_id:
-                    appliances.setdefault(entry.device_id, []).append(eid)
+                    appliances.setdefault(entry.device_id, []).append(entity_id)
                 if icon := entry.icon or entry.original_icon:
-                    icons[eid] = icon
+                    icons[entity_id] = icon
         data["applianceSources"] = {
-            eid: appliances[e.device_id]
-            for eid, device in data["devices"].items()
+            entity_id: appliances[e.device_id]
+            for entity_id, device in data["devices"].items()
             if device["kind"] == "switch"
-            and (e := registry.async_get(eid))
+            and (e := registry.async_get(entity_id))
             and e.device_id in appliances
         }
         # Older frontends know only an unambiguous switch-to-source mapping.
         data["applianceOutlets"] = {
-            eid: ids[0]
-            for eid, ids in data["applianceSources"].items()
+            entity_id: ids[0]
+            for entity_id, ids in data["applianceSources"].items()
             if len(ids) == 1
         }
-    rt.occupancy.add_to_snapshot(data, access, rt.contacts)
+    runtime.occupancy.add_to_snapshot(data, access, runtime.contacts)
     if (
         security_page := data["pages"].get("security")
     ) and "occupancy" in security_page["groups"]:
         security_page["types"]["occupancy"] = "occupancy"
-        for area in rt.occupancy.groups:
-            eid = "@occupancy/" + area
-            if eid in security_page["groups"]["occupancy"]:
-                security_page["locations"][eid] = area
+        for area in runtime.occupancy.groups:
+            entity_id = "@occupancy/" + area
+            if entity_id in security_page["groups"]["occupancy"]:
+                security_page["locations"][entity_id] = area
     if security_page:
         security_page["areaInfo"] = {
-            aid: cfg.get("directory", {}).get(aid, {})
+            aid: configuration.get("directory", {}).get(aid, {})
             for aid in set(security_page["locations"].values())
         }
 
 
-def finalize_snapshot(cfg: Profile, data: Snapshot) -> None:
+def finalize_snapshot(configuration: Profile, data: Snapshot) -> None:
     """Project only active history and artwork for visible app destinations."""
     # Preserve older active starts independently from the recent-event feed.
     from datetime import UTC, datetime, timedelta
 
-    cutoff = datetime.now(UTC) - timedelta(hours=cfg["security"]["max_age_hours"])
+    cutoff = datetime.now(UTC) - timedelta(
+        hours=configuration["security"]["max_age_hours"]
+    )
     # Keep the current clear interval independent of Recent Activity's window.
     rooms = data["pages"].get("security", {}).get("groups", {}).get("occupancy", [])
     data["events"] = {
-        k: v
-        for k, v in data["events"].items()
-        if v["state"] == "on"
-        or k in rooms
-        or datetime.fromisoformat(v["time"]) >= cutoff
+        resource_id: resource_value
+        for resource_id, resource_value in data["events"].items()
+        if resource_value["state"] == "on"
+        or resource_id in rooms
+        or datetime.fromisoformat(resource_value["time"]) >= cutoff
     }
     data["playerPaths"] = {
-        k: v
-        for k, v in cfg["player_paths"].items()
+        resource_id: resource_value
+        for resource_id, resource_value in configuration["player_paths"].items()
         if any(
-            k in page.get("av", {}).get("sources", [])
+            resource_id in page.get("av", {}).get("sources", [])
             for page in data["pages"].values()
         )
     }
-    data["artwork"] = {k: v for k, v in cfg["artwork"].items() if k in data["catalog"]}
+    data["artwork"] = {
+        resource_id: resource_value
+        for resource_id, resource_value in configuration["artwork"].items()
+        if resource_id in data["catalog"]
+    }
     icons = {
-        k: v for k, v in cfg.get("playback_art", {}).items() if k in data["catalog"]
+        resource_id: resource_value
+        for resource_id, resource_value in configuration.get("playback_art", {}).items()
+        if resource_id in data["catalog"]
     }
     if icons:
         data["playbackArt"] = icons
     data["tileColors"] = {
-        k: v for k, v in cfg["tile_colors"].items() if k in data["catalog"]
+        resource_id: resource_value
+        for resource_id, resource_value in configuration["tile_colors"].items()
+        if resource_id in data["catalog"]
     }
     data["watch"] = watch_ids(data)
 
@@ -584,8 +688,8 @@ def finalize_snapshot(cfg: Profile, data: Snapshot) -> None:
 @websocket_api.async_response
 async def ws_snapshot(hass, connection, msg: dict) -> None:
     """Return one authorized snapshot. Only administrators receive HA repair details."""
-    rt = hass.data.get(DOMAIN)
-    if not rt:
+    runtime = hass.data.get(DOMAIN)
+    if not runtime:
         connection.send_error(
             msg["id"], "not_ready", "Ensemble is not loaded. Check Devices & services."
         )
@@ -593,7 +697,7 @@ async def ws_snapshot(hass, connection, msg: dict) -> None:
     issues = []
     if connection.user.is_admin:
         try:
-            issues = await repairs.issues(rt)
+            issues = await repairs.issues(runtime)
         except Exception:
             logging.getLogger(__name__).exception(
                 "Reading Home Assistant repairs failed"
@@ -604,7 +708,7 @@ async def ws_snapshot(hass, connection, msg: dict) -> None:
                     "detail": "Check Home Assistant logs",
                 }
             ]
-    data = snapshot(rt, Access(rt, connection.user))
+    data = snapshot(runtime, Access(runtime, connection.user))
     if data["admin"]:
         data["issues"] = issues
     connection.send_result(msg["id"], data)
@@ -614,13 +718,13 @@ async def ws_snapshot(hass, connection, msg: dict) -> None:
 @callback
 def ws_history(hass, connection, msg: dict) -> None:
     """Send transient execution traces only to an administrator."""
-    rt = hass.data.get(DOMAIN)
-    if not rt or not connection.user.is_admin:
+    runtime = hass.data.get(DOMAIN)
+    if not runtime or not connection.user.is_admin:
         connection.send_error(
             msg["id"], "unauthorized", "Administrator access required"
         )
         return
-    connection.send_result(msg["id"], list(rt.history))
+    connection.send_result(msg["id"], list(runtime.history))
 
 
 class Background(HomeAssistantView):
@@ -636,17 +740,23 @@ class Background(HomeAssistantView):
 
     async def get(self, request: web.Request, page) -> web.Response:
         """Authorize the requested page before loading its private image."""
-        rt = self.hass.data.get(DOMAIN)
-        if rt is None:
+        runtime = self.hass.data.get(DOMAIN)
+        if runtime is None:
             raise web.HTTPNotFound()
 
         # Resolve the page and read its bytes from the same generation. During a
         # replacement the incoming profile may reuse a filename with a new image.
-        async with rt.file_lock:
+        async with runtime.file_lock:
             user = request[KEY_HASS_USER]
-            if rt.closed or not user.is_active or page not in Access(rt, user).pages:
+            if (
+                runtime.closed
+                or not user.is_active
+                or page not in Access(runtime, user).pages
+            ):
                 raise web.HTTPNotFound()
-            filename = (rt.config["scenes"].get(page) or rt.config[page])["background"]
+            filename = (runtime.config["scenes"].get(page) or runtime.config[page])[
+                "background"
+            ]
             try:
                 body = await self.hass.async_add_executor_job(photo, filename)
             except (ValueError, OSError) as ex:

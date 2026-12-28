@@ -42,6 +42,8 @@ def to_v2(root: Path) -> None:
         if key.value == "marks":
             quote = key.style or ""
             edits.append((key, quote + "include_marks" + quote))
+    # Change text from the end toward the beginning. Earlier character positions stay valid even
+    # if a replacement makes the file longer.
     for node, replacement in reversed(edits):
         text = text[: node.start_mark.index] + replacement + text[node.end_mark.index :]
     index.write_bytes(text.encode("utf-8"))

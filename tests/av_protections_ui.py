@@ -7,11 +7,14 @@ with sync_playwright() as playwright:
     errors = []
 
     def observe(page):
+        """Record script errors and stop the offline preview from contacting a network host."""
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.route("http://**/*", lambda route: route.abort())
         page.route("https://**/*", lambda route: route.abort())
 
     page = make(browser, w=390, h=844, observe=observe)
+    # Run this JavaScript inside the page. The simulated service records what the card would
+    # have sent to a real player.
     result = page.evaluate(
         """async () => {
         const results = [], key = ui.d.order[0], av = ui.d.pages[key].av;
@@ -115,6 +118,7 @@ with sync_playwright() as playwright:
         return results;
         }"""
     )
+    # Keep the label for every check so one failed action does not hide the remaining results.
     for label, ok in result:
         print("PASS" if ok else "FAIL", label)
         if not ok:

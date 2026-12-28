@@ -10,6 +10,8 @@ from . import receivers
 from .const import DATA, INDEXED_VERSION, ROOT, SCHEMA_VERSION
 from .contracts import Profile
 
+# R marks required YAML keys. O marks optional keys, many with defaults. A slug is a short
+# machine-readable name such as living_room.
 R, O = v.Required, v.Optional
 slug = v.Match(r"^[a-z][a-z0-9_]{0,62}$")
 text = v.All(str, v.Length(min=1, max=160))
@@ -33,6 +35,7 @@ def weather_area(attrs):
     """Use explicit geography only, never a station, site name or coordinates."""
 
     def place(*fields):
+        """Choose the first printable geographic label in provider field order."""
         for field in fields:
             value = attrs.get(field)
             if not isinstance(value, str) or not value.isprintable():
@@ -132,6 +135,8 @@ common = {
         },
     },
 }
+# R marks a required field and O an optional one. These rules describe one light in an indexed
+# profile.
 lighting = {
     R("area"): slug,
     R("zone"): text,
@@ -161,6 +166,8 @@ av = {
     O("inputs", default={}): {
         slug: {R("name"): text, R("icon"): slug, O("protect", default=False): bool}
     },
+    # An audio endpoint can be a media player with feedback or a remote that sends individual
+    # infrared commands.
     O("soundbar"): v.Any(
         {R("player"): entity("media_player")},
         {
@@ -221,7 +228,7 @@ area_scene = {
 }
 
 
-def expand_scene(page: dict, cfg: dict) -> None:
+def expand_scene(page: dict, configuration: dict) -> None:
     """Translate one row per light to the existing, validated command format.
 
     Only listed lights join a group. Missing preset keys mean leave unchanged.
@@ -245,14 +252,14 @@ def expand_scene(page: dict, cfg: dict) -> None:
         if zone and not zone.strip():
             raise ValueError("A zone needs a name")
         for row in lights:
-            eid = row["entity"]
-            if eid in group:
-                raise ValueError(f"Duplicate light {eid}")
-            group[eid] = {
+            entity_id = row["entity"]
+            if entity_id in group:
+                raise ValueError(f"Duplicate light {entity_id}")
+            group[entity_id] = {
                 "area": "",
                 "zone": zone,
                 "name": row.get("name", ""),
-                "dim": eid not in cfg["on_off_only"],
+                "dim": entity_id not in configuration["on_off_only"],
                 "starter": row.get("default"),
                 "max": row.get("max", 100),
                 "min": row.get("min", 0),
@@ -272,6 +279,8 @@ def expand_scene(page: dict, cfg: dict) -> None:
             raise ValueError("Use a climate entity for the thermostat")
 
 
+# The utility pages share the base page settings. The two stars insert those common rules into
+# each dictionary.
 rooms = {
     O("icons", default={}): {slug: slug},
     **base,
@@ -505,11 +514,11 @@ def validate_av(a, catalog: dict) -> None:
             raise ValueError("Missing receiver for " + mode)
 
 
-def normalize(page, cfg, flags: dict) -> None:
+def normalize(page, configuration, flags: dict) -> None:
     """Resolve optional controls. All preset operations must cover their entire circuit set."""
     lamps = page["lighting"]
     if "av" in page:
-        validate_av(page["av"], cfg["catalog"])
+        validate_av(page["av"], configuration["catalog"])
     controls = page.setdefault(
         "controls", (["lights"] if lamps else []) + (["fan"] if page.get("fan") else [])
     )
@@ -528,9 +537,9 @@ def normalize(page, cfg, flags: dict) -> None:
         or (not lamps and (presets or "lights" in controls))
     ):
         raise ValueError("Controls or presets do not match this scene")
-    for eid, circuit in lamps.items():
-        if flags.setdefault(eid, circuit["dim"]) != circuit["dim"]:
-            raise ValueError(f"Conflicting dimming settings for {eid}")
+    for entity_id, circuit in lamps.items():
+        if flags.setdefault(entity_id, circuit["dim"]) != circuit["dim"]:
+            raise ValueError(f"Conflicting dimming settings for {entity_id}")
         if not set(presets) <= circuit.keys():
             raise ValueError("Each circuit needs all selected preset levels")
         if not circuit["dim"] and any(
@@ -551,6 +560,8 @@ def load(root: Path = DATA) -> Profile:
         )
     files = idx["scenes"]
     utilities = idx["utilities"]
+    # A utility page and a room cannot use the same identifier. The browser uses that identifier
+    # for both navigation and background requests.
     reserved = set(UTILITIES) | {"marks", "index", "common", "home"}
     if (
         (files.keys() | set(files.values())) & reserved
@@ -568,31 +579,33 @@ def load(root: Path = DATA) -> Profile:
         extras.discard("marks")
     if extras:
         raise ValueError("Unlisted YAML file. Check index.yaml for " + min(extras))
-    cfg = read(root, "common", common)
-    cfg.update(
+    configuration = read(root, "common", common)
+    configuration.update(
         read(root, "marks", MARKS)
         if idx["include_marks"]
         else {"tile_colors": {}, "artwork": {}, "player_paths": {}}
     )
-    validate_navigation(cfg, files, utilities)
-    load_pages(root, cfg, files, utilities)
-    validate_references(cfg)
+    validate_navigation(configuration, files, utilities)
+    load_pages(root, configuration, files, utilities)
+    validate_references(configuration)
 
     # This index is private runtime data. Derive it before any backup rotation,
     # including when a v1 profile is being reviewed in a temporary directory.
-    cfg["receiver_map"] = receivers.mapping(cfg)
-    return cfg
+    configuration["receiver_map"] = receivers.mapping(configuration)
+    return configuration
 
 
-def validate_navigation(cfg: dict, files: dict[str, str], utilities: list[str]) -> None:
+def validate_navigation(
+    configuration: dict, files: dict[str, str], utilities: list[str]
+) -> None:
     """Reject dangling routes or grants before resolving device references."""
-    nav = cfg["navigation"]
+    navigation = configuration["navigation"]
     pages = [*files, *utilities]
-    access = cfg["access"]
+    access = configuration["access"]
     if (
-        sorted(nav["swipe_order"]) != sorted(pages)
-        or nav["home"] not in pages
-        or len(set(nav["dock"])) != len(nav["dock"])
+        sorted(navigation["swipe_order"]) != sorted(pages)
+        or navigation["home"] not in pages
+        or len(set(navigation["dock"])) != len(navigation["dock"])
     ):
         raise ValueError("Check home, dock and swipe_order")
     if not {access["default"], *access["users"].values()} <= access[
@@ -604,10 +617,10 @@ def validate_navigation(cfg: dict, files: dict[str, str], utilities: list[str]) 
 
 
 def load_pages(
-    root: Path, cfg: dict, files: dict[str, str], utilities: list[str]
+    root: Path, configuration: dict, files: dict[str, str], utilities: list[str]
 ) -> None:
     """Read scene files by stable ID and provide neutral defaults for absent pages."""
-    cfg.update(
+    configuration.update(
         scenes={},
         rooms={
             "names": {},
@@ -629,30 +642,30 @@ def load_pages(
     for key, fn in files.items():
         page = (
             flat_scene(root, key)
-            if cfg.get("schema_version") == 3
+            if configuration.get("schema_version") == 3
             else read(root, fn, {R("scenes"): {R(key): v.Any(scene, area_scene)}})[
                 "scenes"
             ][key]
         )
         try:
             if "areas" in page:
-                expand_scene(page, cfg)
-            normalize(page, cfg, flags)
+                expand_scene(page, configuration)
+            normalize(page, configuration, flags)
             photo(page["background"], root)
         except ValueError as ex:
             raise ValueError(f"{fn}.yaml · {ex}") from ex
-        cfg["scenes"][key] = page
-    modes = {"_areas" in page for page in cfg["scenes"].values()}
+        configuration["scenes"][key] = page
+    modes = {"_areas" in page for page in configuration["scenes"].values()}
     if len(modes) > 1:
         raise ValueError("All scenes must use the same discovery mode")
-    cfg["discovery"] = True in modes
+    configuration["discovery"] = True in modes
     for key in utilities:
-        if cfg.get("schema_version") == 3:
+        if configuration.get("schema_version") == 3:
             if key == "apps":
                 page = grouped_apps(root)
             elif key == "rooms":
                 page = {
-                    **cfg[key],
+                    **configuration[key],
                     **read(
                         root,
                         key,
@@ -661,7 +674,7 @@ def load_pages(
                 }
             else:
                 page = {
-                    **cfg[key],
+                    **configuration[key],
                     "labels": {},
                     "max_age_hours": 48,
                     **read(
@@ -680,14 +693,14 @@ def load_pages(
         else:
             page = read(root, key, {R(key): UTILITIES[key]})[key]
         photo(page["background"], root)
-        cfg[key] = page
+        configuration[key] = page
 
 
-def validate_references(cfg: Profile) -> None:
+def validate_references(configuration: Profile) -> None:
     """Check cross-page data sources that individual YAML schemas cannot see."""
-    if any(("sheet" in x) == ("path" in x) for x in cfg["apps"]["items"]):
+    if any(("sheet" in x) == ("path" in x) for x in configuration["apps"]["items"]):
         raise ValueError("Each app needs exactly one sheet or path")
-    for group in cfg["apps"]["climate"]:
+    for group in configuration["apps"]["climate"]:
         for row in group["rows"]:
             if (
                 sum(k in row for k in ("stem", "temperature", "thermostat")) > 1
@@ -696,14 +709,14 @@ def validate_references(cfg: Profile) -> None:
                 raise ValueError(
                     "Choose a single temperature source or a humidity sensor"
                 )
-    security_cfg = cfg["security"]
+    security_cfg = configuration["security"]
     used = set(security_cfg["groups"].get("occupancy", []))
     for area, group in security_cfg["occupancy_sources"].items():
-        for eid in group["sensors"]:
-            if eid in used:
-                raise ValueError(f"Duplicate occupancy source {eid}")
-            used.add(eid)
-            cfg["ownership"].setdefault(eid, area)
+        for entity_id in group["sensors"]:
+            if entity_id in used:
+                raise ValueError(f"Duplicate occupancy source {entity_id}")
+            used.add(entity_id)
+            configuration["ownership"].setdefault(entity_id, area)
 
 
 # A v3 page is identified by its file. Resolve IDs once and pass the same
@@ -824,9 +837,9 @@ def load_flat(root: Path):
             O("catalog", default={}): common["catalog"],
         }
     )
-    cfg = read(root, "common", spec)
+    configuration = read(root, "common", spec)
     flat_version(root)
-    order = cfg["navigation"]["swipe_order"]
+    order = configuration["navigation"]["swipe_order"]
     reserved = {"home", "common", "marks", "index", "scenes"}
     if not order or set(order) & reserved or len(order) != len(set(order)):
         raise ValueError("Empty, duplicate or reserved page in swipe_order")
@@ -838,9 +851,9 @@ def load_flat(root: Path):
     available = {p.stem for p in (root / "config/scenes").glob("*.yaml")}
     if available & (reserved | set(UTILITIES)):
         raise ValueError("Reserved scene filename")
-    cfg["inactive"] = sorted(available - scenes.keys())
-    cfg["ownership"] = {}
-    cfg.update(
+    configuration["inactive"] = sorted(available - scenes.keys())
+    configuration["ownership"] = {}
+    configuration.update(
         read(root, "marks", MARKS)
         if (root / "config/marks.yaml").exists()
         else {"tile_colors": {}, "artwork": {}, "player_paths": {}}
@@ -856,7 +869,7 @@ def load_flat(root: Path):
         # A hyphen cannot occur in a catalog ID, so the optional companion
         # file is unambiguous and never replaces the wide launcher artwork.
         app = path.stem.removesuffix("-icon")
-        if app not in cfg["catalog"]:
+        if app not in configuration["catalog"]:
             continue
         icon = app != path.stem
         blob = photo(path.name, root, "logos")
@@ -879,13 +892,19 @@ def load_flat(root: Path):
                     max(channel) - min(channel) <= 4
                     for channel in zip(*corners, strict=True)
                 ):
-                    cfg["tile_colors"][app] = "#" + bytes(corners[0][:3]).hex()
+                    configuration["tile_colors"][app] = (
+                        "#" + bytes(corners[0][:3]).hex()
+                    )
             pixels.save(out, "PNG")
-            target = cfg.setdefault("playback_art", {}) if icon else cfg["artwork"]
+            target = (
+                configuration.setdefault("playback_art", {})
+                if icon
+                else configuration["artwork"]
+            )
             target[app] = base64.b64encode(out.getvalue()).decode("ascii")
     # The neutral installer contains only the admin setup shortcut.
     starter = order == ["apps"]
-    cfg["access"] = {
+    configuration["access"] = {
         "default": "household",
         "users": {},
         "roles": {
@@ -896,24 +915,28 @@ def load_flat(root: Path):
             }
         },
     }
-    validate_navigation(cfg, scenes, utilities)
-    load_pages(root, cfg, scenes, utilities)
-    if starter and any(not item.get("admin") for item in cfg["apps"]["items"]):
+    validate_navigation(configuration, scenes, utilities)
+    load_pages(root, configuration, scenes, utilities)
+    if starter and any(
+        not item.get("admin") for item in configuration["apps"]["items"]
+    ):
         starter = False
-        cfg["access"]["roles"]["household"].update(
+        configuration["access"]["roles"]["household"].update(
             pages=order, areas=["*"], controls=True
         )
-    cfg["discovery"] = not starter
-    cfg["starter"] = starter
+    configuration["discovery"] = not starter
+    configuration["starter"] = starter
     limits = {}
-    for page in cfg["scenes"].values():
-        for eid, rule in page["lighting"].items():
+    for page in configuration["scenes"].values():
+        for entity_id, rule in page["lighting"].items():
             bound = (rule["min"], rule["max"])
-            if eid in cfg["on_off_only"] and bound != (0, 100):
-                raise ValueError(f"Remove brightness limits on binary light {eid}")
-            if limits.setdefault(eid, bound) != bound:
-                raise ValueError(f"Conflicting minimum or maximum for {eid}")
-    cfg["limits"] = limits
-    validate_references(cfg)
-    cfg["receiver_map"] = receivers.mapping(cfg)
-    return cfg
+            if entity_id in configuration["on_off_only"] and bound != (0, 100):
+                raise ValueError(
+                    f"Remove brightness limits on binary light {entity_id}"
+                )
+            if limits.setdefault(entity_id, bound) != bound:
+                raise ValueError(f"Conflicting minimum or maximum for {entity_id}")
+    configuration["limits"] = limits
+    validate_references(configuration)
+    configuration["receiver_map"] = receivers.mapping(configuration)
+    return configuration

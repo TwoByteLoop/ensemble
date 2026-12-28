@@ -1,5 +1,12 @@
+/*
+ * Home Assistant describes a device with a state such as on and attributes such as brightness.
+ * The methods here translate those reports into labels, levels and available buttons. Device
+ * permission and device readiness are checked independently.
+ */
 /** Read the live HA state without mutating the shared snapshot. */
 // Home Assistant MediaPlayerEntityFeature values supplied by supported_features.
+// One number can describe several features. The & operator tests a single flag. For example, 12
+// contains both 4 for level control and 8 for mute.
 const VOLUME_SET = 4;
 const VOLUME_MUTE = 8;
 const VOLUME_STEP = 1024;
@@ -7,6 +14,8 @@ const VOLUME_STEP = 1024;
 class State {
   /** Prefer derived room occupancy over individual entity states. */
   state(id) {
+    // An entity ID is a lookup key such as light.demo_panel. Some entries represent several
+    // sensors and get their combined state from Ensemble.
     const entity = this.h.states[id];
     return (
       this.d?.occupancy?.[id] ?? (entity?.attributes?.restored ? "unavailable" : entity?.state)
@@ -27,20 +36,25 @@ class State {
 
   /** Format a reading with its reported unit and unavailable-state fallback. */
   value(id) {
-    const a = this.attr(id),
-      s = id?.startsWith("climate.") ? a.current_temperature : this.state(id);
+    const attributes = this.attr(id),
+      reading = id?.startsWith("climate.") ? attributes.current_temperature : this.state(id);
     if (id?.startsWith("@occupancy/"))
-      return s === "on" ? "Occupied" : s === "off" ? "Clear" : "Unknown";
-    if (offline(String(s ?? ""))) return s === "unavailable" ? "N/A" : "—";
-    const pm =
-      a.device_class === "pm25" ||
+      return reading === "on" ? "Occupied" : reading === "off" ? "Clear" : "Unknown";
+    if (offline(String(reading ?? ""))) return reading === "unavailable" ? "N/A" : "—";
+    const isParticulate =
+      attributes.device_class === "pm25" ||
       (this.d.pages.apps?.air &&
-        Object.values(this.d.pages.apps.air).some((m) => m["PM2.5"] === id));
-    return (Number.isFinite(+s) ? this.measurement(s, pm) : s) + (a.unit_of_measurement || "");
+        Object.values(this.d.pages.apps.air).some((metrics) => metrics["PM2.5"] === id));
+    return (
+      (Number.isFinite(+reading) ? this.measurement(reading, isParticulate) : reading) +
+      (attributes.unit_of_measurement || "")
+    );
   }
 
   /** Honor binary-only overrides even when the device advertises brightness. */
   level(id) {
+    // HA uses 0 through 255 for brightness. Convert to percent and keep even the dimmest lamp
+    // above zero while its power state is on.
     if (this.d?.devices?.[id]?.on_off_only) return this.state(id) === "on" ? 100 : 0;
     return this.state(id) === "on"
       ? Math.max(1, Math.round(((this.attr(id).brightness ?? 255) * 100) / 255))
@@ -48,38 +62,52 @@ class State {
   }
 
   /** Resolve area names from the authorized catalog or visible controls. */
-  label(a) {
+  label(areaId) {
     return (
-      this.d.names[a] || Object.values(this.d.devices).find((x) => x.area === a)?.room || cap(a)
+      this.d.names[areaId] ||
+      Object.values(this.d.devices).find((device) => device.area === areaId)?.room ||
+      displayTitle(areaId)
     );
   }
 
   /** Select the current page or area controls. */
-  ids(a) {
-    return Object.keys(this.d.devices).filter((k) => this.d.devices[k].area === a);
+  ids(areaId) {
+    return Object.keys(this.d.devices).filter(
+      (deviceId) => this.d.devices[deviceId].area === areaId,
+    );
   }
 
   /** Read current conditions without a separate forecast request. */
   weather() {
-    const a = this.attr(this.d.weather),
-      s = a.restored ? "unknown" : this.state(this.d.weather);
-    const value = !offline(s) && Number.isFinite(a.temperature) ? a.temperature : null;
+    const attributes = this.attr(this.d.weather),
+      condition = attributes.restored ? "unknown" : this.state(this.d.weather);
+    const value =
+      !offline(condition) && Number.isFinite(attributes.temperature)
+        ? attributes.temperature
+        : null;
     return {
-      icon: s === "sunny" ? "sun" : s === "clear-night" ? "moon" : s === "rainy" ? "rain" : "cloud",
+      icon:
+        condition === "sunny"
+          ? "sun"
+          : condition === "clear-night"
+            ? "moon"
+            : condition === "rainy"
+              ? "rain"
+              : "cloud",
       temp: value !== null ? Math.round(value) + "°" : "—",
       value,
-      unit: a.temperature_unit || this.h.config?.unit_system?.temperature || "",
-      s,
+      unit: attributes.temperature_unit || this.h.config?.unit_system?.temperature || "",
+      s: condition,
     };
   }
 
   /** Choose the configured area icon with a neutral fallback. */
-  areaIcon(a) {
-    const area = this.d.directory?.[a];
+  areaIcon(areaId) {
+    const area = this.d.directory?.[areaId];
     if (isNativeIcon(area?.icon)) return area.icon;
-    const configured = this.d.icons?.[a];
+    const configured = this.d.icons?.[areaId];
     const symbol =
-      configured || (!area && Object.values(this.d.devices).find((x) => x.area === a)?.icon);
+      configured || (!area && Object.values(this.d.devices).find((x) => x.area === areaId)?.icon);
     return isNativeIcon(symbol) || Object.hasOwn(glyphs, symbol) ? symbol : "house";
   }
 
@@ -91,13 +119,15 @@ class State {
   }
 
   /** Use the configured label for an input or destination. */
-  source(k, id) {
-    return this.d.pages[k]?.av?.inputs?.[id]?.name || sources[id];
+  source(sceneId, id) {
+    return this.d.pages[sceneId]?.av?.inputs?.[id]?.name || sources[id];
   }
 
   // Only inert images are allowed. No profile-supplied markup enters the shadow tree.
   serviceColor(id) {
     if (this.d.artwork?.[id] || !this.d.discovery) return this.d.tileColors[id] || "";
+    // Each pair supplies the two ends of a background gradient for an app without custom
+    // artwork.
     const tones = {
       youtube: ["#873d39", "#592426"],
       paramount: ["#355482", "#172d5a"],
@@ -115,11 +145,12 @@ class State {
     return colors ? "linear-gradient(135deg," + colors.join(",") + ")" : "";
   }
 
+  // Make the app tile from its local artwork or fall back to the catalog name.
   mark(id) {
     const image = this.d.artwork?.[id],
       title = this.d.catalog[id]?.[0];
     if (!title) return "";
-    if (!image) return '<span class="service-name">' + esc(title) + "</span>";
+    if (!image) return '<span class="service-name">' + escapeHtml(title) + "</span>";
     // The square Tablo tile has a horizontal wordmark at its center.
     // Leave the full square visible in the playback row.
     const bounds =
@@ -132,7 +163,7 @@ class State {
       ' href="data:image/' +
       (logoType(image) || "svg+xml") +
       ";base64," +
-      esc(image) +
+      escapeHtml(image) +
       '"/>';
     return '<svg class="wordmark" aria-hidden="true" viewBox="0 0 120 50">' + body + "</svg>";
   }
@@ -142,28 +173,31 @@ class State {
     return !!id && !offline(this.state(id)) && !this.attr(id).restored;
   }
 
-  canRemote(k, player) {
-    const a = this.d?.pages[k]?.av;
-    if (!a || !this.d.controls || !a.commands.includes(player)) return false;
-    const m = this.media(k);
-    if (m.pending || m.dest !== player) return false;
-    if (player === "live") return this.avAvailable(a.tv);
+  // Enable a remote only for an authorized, available player on the active input after any
+  // switch finishes.
+  canRemote(sceneId, player) {
+    const equipment = this.d?.pages[sceneId]?.av;
+    if (!equipment || !this.d.controls || !equipment.commands.includes(player)) return false;
+    const playback = this.media(sceneId);
+    if (playback.pending || playback.dest !== player) return false;
+    if (player === "live") return this.avAvailable(equipment.tv);
     return (
-      this.avAvailable(a[player]) &&
-      awake(this.state(a[player])) &&
-      this.avAvailable(a[player + "Remote"])
+      this.avAvailable(equipment[player]) &&
+      awake(this.state(equipment[player])) &&
+      this.avAvailable(equipment[player + "Remote"])
     );
   }
 
   /** The same remote may have one service temporarily unavailable. */
-  canKey(k, player, command) {
-    if (!this.canRemote(k, player)) return false;
+  canKey(sceneId, player, command) {
+    if (!this.canRemote(sceneId, player)) return false;
     if (player === "live") return ["channel_up", "channel_down", "channel"].includes(command);
     if (!["apple", "google"].includes(player)) return false;
+    // A remote can support arrows even if a separate service needed for keyboard text is absent.
     const services = this.h.services;
     if (command === "play") {
-      const a = this.d.pages[k].av;
-      const flags = this.attr(a[player]).supported_features;
+      const equipment = this.d.pages[sceneId].av;
+      const flags = this.attr(equipment[player]).supported_features;
       // An absent feature mask is not evidence of missing support.
       return (
         (!services || !!services.media_player?.media_play_pause) &&
@@ -178,39 +212,48 @@ class State {
     );
   }
 
-  canPower(k, player) {
-    const a = this.d?.pages[k]?.av;
+  // Check that this individual device can be managed from Devices, including its remote where
+  // required.
+  canPower(sceneId, player) {
+    const equipment = this.d?.pages[sceneId]?.av;
     return !!(
       this.d?.controls &&
-      a?.equipment?.includes(player) &&
-      !this.media(k).pending &&
-      this.avAvailable(a[player]) &&
-      (player === "tv" || this.avAvailable(a[player + "Remote"]))
+      equipment?.equipment?.includes(player) &&
+      !this.media(sceneId).pending &&
+      this.avAvailable(equipment[player]) &&
+      (player === "tv" || this.avAvailable(equipment[player + "Remote"]))
     );
   }
 
-  shutdownConfirmed(k) {
-    const a = this.d?.pages[k]?.av;
-    if (!a || this.d.pending[k]) return false;
+  // Wait for actual off or standby reports. An unreachable TV alone cannot confirm shutdown.
+  shutdownConfirmed(sceneId) {
+    const equipment = this.d?.pages[sceneId]?.av;
+    if (!equipment || this.d.pending[sceneId]) return false;
     const asleep = (id) => this.avAvailable(id) && ["off", "standby"].includes(this.state(id));
     return (
-      (a.adapter !== "lg" || asleep(a.tv)) &&
-      a.preferred.every((player) => asleep(a[player])) &&
-      !["playing", "paused", "buffering"].includes(this.state(a.cast))
+      (equipment.adapter !== "lg" || asleep(equipment.tv)) &&
+      equipment.preferred.every((player) => asleep(equipment[player])) &&
+      !["playing", "paused", "buffering"].includes(this.state(equipment.cast))
     );
   }
 
   // Resolve identity once for the scene, Remote, details and app chooser.
   // App name and Apple source can arrive in separate HA state updates.
-  mediaSample(a, dest, previous) {
+  mediaSample(equipment, dest, previous) {
     const cast =
       dest === "google" &&
-      (this.state(a.cast) === "playing" ||
-        (this.state(a.cast) === "paused" && this.state(a.google) !== "playing"));
+      (this.state(equipment.cast) === "playing" ||
+        (this.state(equipment.cast) === "paused" && this.state(equipment.google) !== "playing"));
     const player = dest === "apple" || dest === "google";
-    const eid = cast ? a.cast : player ? a[dest] : dest === "live" ? a.tv : null;
+    const eid = cast
+      ? equipment.cast
+      : player
+        ? equipment[dest]
+        : dest === "live"
+          ? equipment.tv
+          : null;
     const state = eid && this.state(eid);
-    const x = awake(state) ? this.attr(eid) : {};
+    const attributes = awake(state) ? this.attr(eid) : {};
     const friendly = (value) => {
       if (typeof value !== "string") return "";
       const text = value.trim();
@@ -223,9 +266,9 @@ class State {
         return "";
       return text;
     };
-    const appName = friendly(x.app_name);
-    const source = dest === "apple" ? friendly(x.source) : "";
-    const pkg = dest === "google" && !cast ? x.app_id || "" : "";
+    const appName = friendly(attributes.app_name);
+    const source = dest === "apple" ? friendly(attributes.source) : "";
+    const pkg = dest === "google" && !cast ? attributes.app_id || "" : "";
     const sameName = previous && previous.eid === eid && appName === previous.appName;
     const preferSource = sameName && (source !== previous.source || previous.preferSource);
     // Google may publish the new package while still naming the old app.
@@ -236,7 +279,7 @@ class State {
         ? preferSource
           ? source || appName
           : appName || source
-        : friendly(x.media_channel);
+        : friendly(attributes.media_channel);
     const home = /^(?:(?:Apple |Google |Android )?TV )?Home(?: Screen)?$/i.test(label);
     const catalog = Object.entries(this.d.catalog);
     const byPackage = pkg && catalog.find(([, row]) => row[2] === pkg);
@@ -253,8 +296,8 @@ class State {
         ));
     const appId = match?.[0] || null;
     const app = home ? "" : match?.[1]?.[0] || label;
-    const season = String(x.media_season ?? "");
-    const episode = String(x.media_episode ?? "");
+    const season = String(attributes.media_season ?? "");
+    const episode = String(attributes.media_episode ?? "");
     return {
       eid,
       state,
@@ -267,8 +310,8 @@ class State {
       staleName,
       home,
       identity: appId || pkg || app,
-      title: friendly(x.media_title),
-      series: friendly(x.media_series_title),
+      title: friendly(attributes.media_title),
+      series: friendly(attributes.media_series_title),
       episode: /^\d+$/.test(episode)
         ? (/^\d+$/.test(season) ? "S" + season + " " : "") + "E" + episode
         : friendly(episode),
@@ -277,40 +320,42 @@ class State {
 
   // The source command is acknowledged before playback metadata is verified.
   // Never combine the new app's mark with the previous program or episode.
-  mediaDetails(k, a, dest, pending, name) {
+  mediaDetails(sceneId, equipment, dest, pending, name) {
     this.mediaRecords ??= new Map();
-    if (!this.mediaRecords.has(k)) this.mediaRecords.set(k, {});
-    const record = this.mediaRecords.get(k);
+    if (!this.mediaRecords.has(sceneId)) this.mediaRecords.set(sceneId, {});
+    const record = this.mediaRecords.get(sceneId);
     const previous = record.sample;
     const blank = { title: "", context: "", playing: false, paused: false };
     if (pending) {
       const appId = this.d.catalog[pending] ? pending : null;
-      const job = this.starting[k];
+      const job = this.starting[sceneId];
       if (!appId) record.choice = null;
       else if (record.choice?.id !== appId || record.choice?.token !== job?.launchId) {
         const target = job?.target || dest;
         record.choice = {
           id: appId,
           token: job?.launchId,
-          priorToken: a.launchId,
+          priorToken: equipment.launchId,
           target,
           visible: previous,
-          before: this.mediaSample(a, target, previous),
+          before: this.mediaSample(equipment, target, previous),
         };
       }
       return { ...blank, appId, active: appId, app: this.d.catalog[appId]?.[0] || "" };
     }
-    const sample = this.mediaSample(a, dest, previous);
+    const sample = this.mediaSample(equipment, dest, previous);
     let { app, appId } = sample;
     let verified =
       !sample.home && (dest === "live" || ["playing", "paused"].includes(sample.state));
     const choice = record.choice;
     const accepted =
       choice &&
-      a.launchId &&
+      equipment.launchId &&
       choice.target === dest &&
       awake(sample.state) &&
-      (choice.token ? a.launchId === choice.token : a.launchId !== choice.priorToken);
+      (choice.token
+        ? equipment.launchId === choice.token
+        : equipment.launchId !== choice.priorToken);
     const changed =
       previous && (sample.eid !== previous.eid || sample.identity !== previous.identity);
     let block;
@@ -374,46 +419,51 @@ class State {
   }
 
   // Prefer the confirmed HDMI input. A pending operation never proves playback.
-  media(k) {
-    const a = this.d.pages[k]?.av;
-    if (!a) return {};
-    const lg = a.adapter === "lg",
-      tv = this.state(a.tv);
+  media(sceneId) {
+    const equipment = this.d.pages[sceneId]?.av;
+    if (!equipment) return {};
+    const hasLgTv = equipment.adapter === "lg",
+      tvState = this.state(equipment.tv);
     let dest;
     const mapped =
-      lg && awake(tv)
-        ? Object.keys(a.ports).find((x) => a.ports[x] === this.attr(a.tv).source)
+      hasLgTv && awake(tvState)
+        ? Object.keys(equipment.ports).find(
+            (x) => equipment.ports[x] === this.attr(equipment.tv).source,
+          )
         : null;
-    const unmapped = lg && awake(tv) && !mapped;
-    if (lg && awake(tv)) dest = mapped || "tv";
-    if (!lg) {
-      const order = [...a.preferred].sort(
-        (x, y) => Number(y === this.d.selected[k]) - Number(x === this.d.selected[k]),
+    const unmapped = hasLgTv && awake(tvState) && !mapped;
+    if (hasLgTv && awake(tvState)) dest = mapped || "tv";
+    if (!hasLgTv) {
+      const order = [...equipment.preferred].sort(
+        (x, y) => Number(y === this.d.selected[sceneId]) - Number(x === this.d.selected[sceneId]),
       );
       dest =
         order.find(
           (x) =>
-            this.state(a[x]) === "playing" || (x === "google" && this.state(a.cast) === "playing"),
-        ) || order.find((x) => awake(this.state(a[x])));
+            this.state(equipment[x]) === "playing" ||
+            (x === "google" && this.state(equipment.cast) === "playing"),
+        ) || order.find((x) => awake(this.state(equipment[x])));
     }
-    const name = unmapped ? "Unknown input" : this.source(k, dest) || "TV",
-      pending = this.starting?.[k]?.label || this.d.pending[k];
-    const unavailable = lg
-      ? offline(tv)
-      : offline(this.state(a.apple)) && offline(this.state(a.google));
+    const name = unmapped ? "Unknown input" : this.source(sceneId, dest) || "TV",
+      pending = this.starting?.[sceneId]?.label || this.d.pending[sceneId];
+    const unavailable = hasLgTv
+      ? offline(tvState)
+      : offline(this.state(equipment.apple)) && offline(this.state(equipment.google));
     const status = pending
       ? pending === "off"
         ? "Stopping…"
-        : this.starting?.[k]?.details && a.stage
-          ? a.stage
-          : "Starting " + (this.d.catalog[pending]?.[0] || this.source(k, pending) || pending) + "…"
+        : this.starting?.[sceneId]?.details && equipment.stage
+          ? equipment.stage
+          : "Starting " +
+            (this.d.catalog[pending]?.[0] || this.source(sceneId, pending) || pending) +
+            "…"
       : dest
         ? name
         : unavailable
           ? "Unavailable"
           : "Off";
     return {
-      ...this.mediaDetails(k, a, dest, pending, name),
+      ...this.mediaDetails(sceneId, equipment, dest, pending, name),
       dest,
       origin: unmapped ? "@unmapped" : dest || "@idle",
       status,
@@ -424,46 +474,54 @@ class State {
   }
 
   /** Offer only operations supported by the selected audio endpoint. */
-  volume(k) {
-    const endpoint = this.d.pages[k]?.av?.audio;
+  volume(sceneId) {
+    const endpoint = this.d.pages[sceneId]?.av?.audio;
     if (!endpoint || !this.d.controls) return "";
     const id = endpoint.entity,
-      x = this.attr(id),
+      attributes = this.attr(id),
       label = endpoint.fallback ? "TV volume" : "Volume",
-      available = awake(this.state(id)) && !x.restored;
+      available = awake(this.state(id)) && !attributes.restored;
     const flags =
-      Number.isInteger(x.supported_features) && x.supported_features > 0 ? x.supported_features : 0;
+      Number.isInteger(attributes.supported_features) && attributes.supported_features > 0
+        ? attributes.supported_features
+        : 0;
     const hasLevel =
-      !endpoint.ir && Number.isFinite(x.volume_level) && x.volume_level >= 0 && x.volume_level <= 1;
+      !endpoint.ir &&
+      Number.isFinite(attributes.volume_level) &&
+      attributes.volume_level >= 0 &&
+      attributes.volume_level <= 1;
     const set = hasLevel && flags & VOLUME_SET;
     const mute = endpoint.ir
       ? endpoint.mute
-      : flags & VOLUME_MUTE && typeof x.is_volume_muted === "boolean";
+      : flags & VOLUME_MUTE && typeof attributes.is_volume_muted === "boolean";
     const step = endpoint.ir || flags & VOLUME_STEP;
     if (!endpoint.ir && available && !(flags & (VOLUME_SET | VOLUME_MUTE | VOLUME_STEP))) return "";
-    const pending = this.media(k).pending;
+    const pending = this.media(sceneId).pending;
     if (!pending && available && (set || step || mute)) {
-      const cmd = "audio:" + k + ":";
-      const muted = !endpoint.ir && x.is_volume_muted === true;
-      const pct = hasLevel ? Math.round(x.volume_level * 100) : null;
+      const cmd = "audio:" + sceneId + ":";
+      const muted = !endpoint.ir && attributes.is_volume_muted === true;
+      const pct = hasLevel ? Math.round(attributes.volume_level * 100) : null;
       const idle = muted ? "Muted" : hasLevel ? pct + "%" : volumeStepText(0);
       return (
         '<div class="volume' +
         (muted ? " is-muted" : "") +
         '">' +
         (mute
-          ? B(
+          ? renderButton(
               cmd + "mute",
-              I(muted || endpoint.ir ? "mute" : "volume", 22) +
+              renderIcon(muted || endpoint.ir ? "mute" : "volume", 22) +
                 (!set && !step ? (muted ? "Unmute" : "Mute") : ""),
               muted ? "muted" : "",
               muted ? "Unmute" : endpoint.ir ? "Toggle mute" : "Mute",
             )
           : "") +
         (set
-          ? range("volume:" + k, pct, label) + '<output aria-hidden="true">' + idle + "</output>"
+          ? range("volume:" + sceneId, pct, label) +
+            '<output aria-hidden="true">' +
+            idle +
+            "</output>"
           : step
-            ? volumeStepRange(k, label, idle)
+            ? volumeStepRange(sceneId, label, idle)
             : "") +
         "</div>"
       );
@@ -478,7 +536,7 @@ class State {
         : "Volume temporarily unavailable · Check " + recovery;
     return (
       '<div class="audio-status" role="status" aria-disabled="true">' +
-      I("volume", 20) +
+      renderIcon("volume", 20) +
       "<span>" +
       notice +
       "</span></div>"
@@ -486,12 +544,12 @@ class State {
   }
 
   /** Reuse the same verified identity for the scene, Remote and details. */
-  mediaIcon(m) {
-    const id = m.appId,
-      name = this.d.catalog[id]?.[0]?.toLowerCase(),
-      image = id && (this.d.playbackArt?.[id] || this.d.artwork?.[id]),
+  mediaIcon(playback) {
+    const appId = playback.appId,
+      name = this.d.catalog[appId]?.[0]?.toLowerCase(),
+      image = appId && (this.d.playbackArt?.[appId] || this.d.artwork?.[appId]),
       symbol = Object.hasOwn(playbackSymbols, name) && playbackSymbols[name],
-      player = name === "apple tv" ? "apple" : m.dest;
+      player = name === "apple tv" ? "apple" : playback.dest;
     let art;
     if (logoType(image))
       art = playbackArt(
@@ -499,11 +557,11 @@ class State {
         '<image width="48" height="48" href="data:image/' +
           logoType(image) +
           ";base64," +
-          esc(image) +
+          escapeHtml(image) +
           '"/>',
       );
     else if (symbol) art = playbackArt(...symbol);
-    else if (image && name !== "apple tv") art = this.mark(id);
+    else if (image && name !== "apple tv") art = this.mark(appId);
     else if (player === "live")
       art = playbackArt(
         "#872a3d",
@@ -519,32 +577,36 @@ class State {
         "#111114",
         '<path d="M14 10v20q0 8 7 6M8 19h12m3-1 8 18 8-18" stroke="white" stroke-width="4.5" stroke-linejoin="round" fill="none"/>',
       );
-    else art = I(this.deviceGlyph(["apple", "google"].includes(player) ? player : "tv"), 24);
+    else
+      art = renderIcon(this.deviceGlyph(["apple", "google"].includes(player) ? player : "tv"), 24);
     return (
       '<i class="media-icon word' +
-      (m.paused ? " paused" : "") +
+      (playback.paused ? " paused" : "") +
       '" data-app="' +
-      esc(id || "") +
+      escapeHtml(appId || "") +
       '" data-source="' +
-      esc(player || "tv") +
+      escapeHtml(player || "tv") +
       '" aria-hidden="true">' +
       art +
       "</i>"
     );
   }
 
-  caption(k, m) {
-    const title = m.pending && m.appId ? m.status : m.title;
-    if (!title || (!m.dest && !m.appId)) return "";
-    const subtitle = [m.paused && "Paused", m.context].filter(Boolean).join(" · ");
-    return B(
-      "remote:" + k,
-      this.mediaIcon(m) + txt(title, subtitle) + (m.pending ? "" : I("next", 15)),
+  // Put the latest verified title and source in the scene's playback row.
+  caption(sceneId, playback) {
+    const title = playback.pending && playback.appId ? playback.status : playback.title;
+    if (!title || (!playback.dest && !playback.appId)) return "";
+    const subtitle = [playback.paused && "Paused", playback.context].filter(Boolean).join(" · ");
+    return renderButton(
+      "remote:" + sceneId,
+      this.mediaIcon(playback) +
+        renderLabel(title, subtitle) +
+        (playback.pending ? "" : renderIcon("next", 15)),
       "playing",
-      m.pending
+      playback.pending
         ? title
-        : "Now playing · " + title + (m.paused ? " · Paused" : "") + " · Open remote",
-      !!m.pending,
+        : "Now playing · " + title + (playback.paused ? " · Paused" : "") + " · Open remote",
+      !!playback.pending,
     );
   }
 }

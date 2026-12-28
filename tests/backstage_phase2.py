@@ -7,9 +7,12 @@ from browser_helpers import launch, make, sync_playwright
 
 
 def exercise(browser, path):
+    """Check administrator guidance for missing, hidden and unavailable lights."""
     page = make(browser, path, w=390, h=844)
     errors = []
     page.on("pageerror", lambda err: errors.append(str(err)))
+    # The changes below affect a temporary review in the browser. Closing this page discards the
+    # simulated assignments.
     check = page.evaluate("""async () => {
       ui.go("apps");
       await ui.act("setup");

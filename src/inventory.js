@@ -1,6 +1,14 @@
+/*
+ * The inventory connects a person’s physical rooms to the devices the server says they can see.
+ * It powers All Rooms, What's On and the administrator's Backstage view. A Map pairs keys with
+ * values. A Set collects unique items, so one device can appear in two scenes and count only
+ * once in a room.
+ */
 /** One view of the backend's permission-filtered inventory. Counts use actual
  * states, never a shortcut, an availability guess or an inferred load. */
 class Inventory {
+  // After rendering, set accessible button states and decide how many groups fit in the visible
+  // space.
   annotate(root, panel = this.stack.at(-1)) {
     if (root.dataset?.panel === "active") {
       const body = root.querySelector(".body");
@@ -23,46 +31,62 @@ class Inventory {
           }
       }
     }
-    for (const el of root.querySelectorAll("button[data-a]")) {
-      const a = el.dataset.a;
-      if (a.startsWith("dev:") || a.startsWith("light:") || a.startsWith("zlight:")) {
-        const id = a.split(":")[1],
+    for (const element of root.querySelectorAll("button[data-a]")) {
+      const action = element.dataset.a;
+      if (
+        action.startsWith("dev:") ||
+        action.startsWith("light:") ||
+        action.startsWith("zlight:")
+      ) {
+        const id = action.split(":")[1],
           state = this.state(id);
-        if (a.startsWith("dev:") && offline(state)) {
-          el.classList.add("unavailable");
-          el.setAttribute(
+        if (action.startsWith("dev:") && offline(state)) {
+          element.classList.add("unavailable");
+          element.setAttribute(
             "aria-label",
-            (el.getAttribute("aria-label") || el.textContent) + " · Unavailable",
+            (element.getAttribute("aria-label") || element.textContent) + " · Unavailable",
           );
-        } else if (a.startsWith("dev:") || el.matches(".big,.group-toggle:enabled")) {
-          el.setAttribute(
+        } else if (action.startsWith("dev:") || element.matches(".big,.group-toggle:enabled")) {
+          element.setAttribute(
             "aria-pressed",
-            String(a.startsWith("dev:") ? state === "on" : !!el.closest(".lit,.engaged,.group-on")),
+            String(
+              action.startsWith("dev:")
+                ? state === "on"
+                : !!element.closest(".lit,.engaged,.group-on"),
+            ),
           );
         }
       }
-      if (el.closest(".moods:not(.lamp-adjust)"))
-        el.setAttribute("aria-pressed", String(el.classList.contains("selected")));
-      if (el.matches(".selected,.chosen"))
-        el.setAttribute(
-          el.closest("#dock,[data-panel=nav]") ? "aria-current" : "aria-pressed",
+      if (element.closest(".moods:not(.lamp-adjust)"))
+        element.setAttribute("aria-pressed", String(element.classList.contains("selected")));
+      if (element.matches(".selected,.chosen"))
+        element.setAttribute(
+          element.closest("#dock,[data-panel=nav]") ? "aria-current" : "aria-pressed",
           "true",
         );
     }
   }
+  // Build a button that expands a list. Its expanded flag tells a screen reader whether the
+  // contents are visible.
   disclose(key, title, open) {
-    return B(
+    return renderButton(
       "fold:" + encodeURIComponent(key),
-      I(open ? "down" : "next", 18),
+      renderIcon(open ? "down" : "next", 18),
       "disclose",
       title + " details",
     ).replace("<button", '<button aria-expanded="' + !!open + '"');
   }
+  // Count a current on report. A restored state from the last HA session is too old to establish
+  // activity.
   activeSource(id) {
     return this.state(id) === "on" && !this.attr(id).restored;
   }
+  // Group active items by area and device type. The optional flag narrows the light list to
+  // devices this user can control.
   inventory(actionableLights = false) {
     const groupsByRoom = new Map();
+    // For each active item, find its room, then its category, then add its ID to the set for
+    // that category.
     const put = (area, kind, id) => {
       if (!area || !this.activeSource(id)) return;
       if (!groupsByRoom.has(area)) groupsByRoom.set(area, new Map());
@@ -70,15 +94,15 @@ class Inventory {
       if (!room.has(kind)) room.set(kind, new Set());
       room.get(kind).add(id);
     };
-    for (const [id, d] of Object.entries(this.d.devices))
+    for (const [id, device] of Object.entries(this.d.devices))
       if (
-        !d.hidden &&
-        (!actionableLights || d.kind !== "light" || (this.d.controls && d.control)) &&
+        !device.hidden &&
+        (!actionableLights || device.kind !== "light" || (this.d.controls && device.control)) &&
         !(this.d.applianceSources?.[id] ?? [this.d.applianceOutlets?.[id]]).some(
           (source) => source && this.activeSource(source),
         )
       )
-        put(d.area, d.kind, id);
+        put(device.area, device.kind, id);
     for (const id of Object.keys(this.d.running || {}))
       put(this.d.runningAreas?.[id], "running", id);
     const sec = this.d.pages.security;
@@ -89,6 +113,7 @@ class Inventory {
     }
     return groupsByRoom;
   }
+  // Turn per-category counts into the small summary symbols next to a room.
   badges(room, controls = false) {
     const kinds = {
       light: ["bulb", "lights"],
@@ -101,38 +126,40 @@ class Inventory {
       water: ["drop", "leaks"],
     };
     const rows = Object.keys(kinds).filter(
-      (k) => room?.get(k)?.size && (!controls || ["light", "fan", "switch"].includes(k)),
+      (category) =>
+        room?.get(category)?.size && (!controls || ["light", "fan", "switch"].includes(category)),
     );
     return rows.length
       ? '<span class="counts" style="--cols:' +
           (rows.length > 6 ? 4 : rows.length > 4 ? 3 : rows.length) +
           '">' +
-          join(rows, (k) => {
-            const n = room.get(k).size;
+          joinMarkup(rows, (category) => {
+            const count = room.get(category).size;
             return (
               '<span class="count ' +
-              k +
+              category +
               '" aria-label="' +
-              n +
+              count +
               " " +
-              kinds[k][1] +
+              kinds[category][1] +
               '">' +
-              n +
-              I(localIcon(kinds[k][0]), 18) +
+              count +
+              renderIcon(localIcon(kinds[category][0]), 18) +
               "</span>"
             );
           }) +
           "</span>"
       : "";
   }
-  roomCard(a, inventory) {
-    const room = inventory.get(a),
-      missing = this.visibleDevices(a).filter((x) => offline(this.state(x))).length;
-    return B(
-      "room:" + a,
-      I(localIcon(this.areaIcon(a)), 24) +
+  // Build a directory entry with the room name, picture and activity summary.
+  roomCard(areaId, inventory) {
+    const room = inventory.get(areaId),
+      missing = this.visibleDevices(areaId).filter((x) => offline(this.state(x))).length;
+    return renderButton(
+      "room:" + areaId,
+      renderIcon(localIcon(this.areaIcon(areaId)), 24) +
         '<span class="room-label"><strong>' +
-        esc(this.label(a)) +
+        escapeHtml(this.label(areaId)) +
         "</strong>" +
         this.badges(room) +
         (missing ? "<small>" + missing + " offline</small>" : "") +
@@ -150,17 +177,18 @@ class Inventory {
     if (!this.d.controls || !lights.every((id) => this.d.devices[id].control)) return "";
     const same = (ids) => ids.length === lights.length && ids.every((id) => lights.includes(id));
     for (const key of scene ? [scene] : this.d.order) {
-      const p = this.d.pages[key];
-      if (!p?.complete || !p.lighting) continue;
-      const ids = Object.keys(p.lighting);
+      const scenePage = this.d.pages[key];
+      if (!scenePage?.complete || !scenePage.lighting) continue;
+      const ids = Object.keys(scenePage.lighting);
       if (same(ids)) return this.lightingToggle(key, title, null, true);
-      const zone = p.lighting[lights[0]]?.zone;
-      if (zone && same(ids.filter((id) => p.lighting[id].zone === zone)))
+      const zone = scenePage.lighting[lights[0]]?.zone;
+      if (zone && same(ids.filter((id) => scenePage.lighting[id].zone === zone)))
         return this.lightingToggle(key, title, zone, true);
     }
     return "";
   }
 
+  // Find the temperature, humidity and other measurements available for this physical room.
   roomMetrics(area, sensorOnly) {
     const row = this.atmoRow(area);
     if (!row) return "";
@@ -173,33 +201,33 @@ class Inventory {
       ["VOC", air.VOC],
     ];
     const render = (fields) =>
-      join(
+      joinMarkup(
         fields.filter(([, id]) => id),
         ([field, id]) => {
           const climate = field === "temp" || field === "drop";
-          const v = this.state(id);
+          const reading = this.state(id);
           const value = climate
             ? this.value(id)
-            : offline(v)
-              ? v === "unavailable"
+            : offline(reading)
+              ? reading === "unavailable"
                 ? "N/A"
                 : "—"
-              : this.measurement(v, field === "PM₂.₅");
+              : this.measurement(reading, field === "PM₂.₅");
           return (
             "<span>" +
-            esc(value) +
-            (climate ? I(field, 18) : "<small>" + field + "</small>") +
+            escapeHtml(value) +
+            (climate ? renderIcon(field, 18) : "<small>" + field + "</small>") +
             "</span>"
           );
         },
       );
-    const data = join(
+    const data = joinMarkup(
       [render(fields.slice(0, 2)), render(fields.slice(2))].filter(Boolean),
       (items) => '<span class="reading-set">' + items + "</span>",
     );
-    const lead = B(
+    const lead = renderButton(
       this.roomRoute(row),
-      '<span class="quick-values">' + (data || "Atmosphere") + "</span>" + I("next", 18),
+      '<span class="quick-values">' + (data || "Atmosphere") + "</span>" + renderIcon("next", 18),
       "room-readings",
       "Atmosphere for " + this.label(area),
     );
@@ -212,26 +240,27 @@ class Inventory {
     return lead + list(dew + aqi);
   }
 
+  // Combine room readings and device controls with links to the scenes that use this room.
   roomPanel(area) {
     const ids = this.visibleDevices(area),
       lights = ids.filter((id) => this.d.devices[id].kind === "light");
     const key = "room-" + area;
-    let h = this.roomMetrics(area, !ids.length);
-    if (lights.length === 1) h += this.devices(lights);
+    let markup = this.roomMetrics(area, !ids.length);
+    if (lights.length === 1) markup += this.devices(lights);
     if (lights.length > 1) {
       const expanded = this.expanded?.has(key);
       const group = this.physicalLighting(lights);
-      h +=
+      markup +=
         '<div class="zone-row">' +
         (group
           ? group + this.disclose(key, "Lighting", expanded)
-          : B(
+          : renderButton(
               "fold:" + encodeURIComponent(key),
               disc(localIcon("bulb"), lights.some((x) => this.level(x)) ? "gold" : "", 24) +
                 '<span class="group-label">Lighting</span><span class="sensor-count">' +
                 lights.length +
                 "</span>" +
-                I(expanded ? "down" : "next", 18),
+                renderIcon(expanded ? "down" : "next", 18),
               "area-lighting disclose",
               "Lighting details",
             ).replace("<button", '<button aria-expanded="' + !!expanded + '"')) +
@@ -243,26 +272,27 @@ class Inventory {
       ["switch", "Outlets"],
     ]) {
       const items = ids.filter((id) => this.d.devices[id].kind === type);
-      if (items.length) h += section(label) + this.devices(items, null, true);
+      if (items.length) markup += section(label) + this.devices(items, null, true);
     }
     const sec = this.d.pages.security;
     let signals = "";
-    for (const [g, items] of Object.entries(sec?.groups || {})) {
+    for (const [groupName, items] of Object.entries(sec?.groups || {})) {
       const contacts = items.filter((id) => sec.locations[id] === area);
       if (contacts.length)
         signals += list(
-          join(contacts, (id) =>
+          joinMarkup(contacts, (id) =>
             line(
-              this.sensorIcon(sec, g, id),
-              sec.types[g] === "occupancy" && this.sensorName(sec, id, true) === this.label(area)
+              this.sensorIcon(sec, groupName, id),
+              sec.types[groupName] === "occupancy" &&
+                this.sensorName(sec, id, true) === this.label(area)
                 ? "Occupancy"
                 : this.sensorName(sec, id, true),
-              this.statusLabel(sec.types[g], this.state(id)),
+              this.statusLabel(sec.types[groupName], this.state(id)),
               "",
               this.state(id) === "on"
-                ? ["door", "window", "garage"].includes(sec.types[g])
+                ? ["door", "window", "garage"].includes(sec.types[groupName])
                   ? "blue"
-                  : sec.types[g] === "occupancy"
+                  : sec.types[groupName] === "occupancy"
                     ? "gold"
                     : "peach"
                 : "",
@@ -270,74 +300,86 @@ class Inventory {
           ),
         );
     }
-    if (signals) h += section("Sensors") + signals;
+    if (signals) markup += section("Sensors") + signals;
     const scenes = this.d.order.filter((id) => {
-      const p = this.d.pages[id];
-      return p.area === area || p.areas?.includes(area);
+      const scene = this.d.pages[id];
+      return scene.area === area || scene.areas?.includes(area);
     });
-    if (scenes.length) h += section("Related scenes");
+    if (scenes.length) markup += section("Related scenes");
     return (
-      h +
-        list(join(scenes, (k) => line("house", this.d.pages[k].title, "Open scene", "go:" + k))) ||
-      help("No visible controls or readings assigned to this area.")
+      markup +
+        list(
+          joinMarkup(scenes, (sceneId) =>
+            line("house", this.d.pages[sceneId].title, "Open scene", "go:" + sceneId),
+          ),
+        ) || helpText("No visible controls or readings assigned to this area.")
     );
   }
-  active(top = this.stack.at(-1) || {}) {
-    const d = this.d,
-      sec = d.pages.security,
-      inventory = this.inventory(true);
-    let h = "";
-    const priorities = [];
-    // Each priority summary retains a breakdown even while collapsed.
-    const summary = (title, kind, icon, items, badge) => {
-      if (!items.length) {
-        top.categories?.delete("activity-" + kind);
-        return "";
-      }
-      const counts = new Map();
-      for (const { symbol, label } of items) {
-        const entry = counts.get(symbol) || { count: 0, label };
-        entry.count++;
-        counts.set(symbol, entry);
-      }
-      const key = "activity-" + kind;
-      const expanded = top.categories?.get(key) ?? kind === "safety";
-      priorities.push([key, expanded, items.map(({ symbol, label }) => [symbol, label])]);
-      return (
-        '<details class="activity-category ' +
-        kind +
-        '" data-run="' +
-        key +
-        '"' +
-        (expanded ? " open" : "") +
-        "><summary>" +
-        disc(icon, kind === "safety" ? "peach" : kind === "security" ? "blue" : "gold", 24) +
-        '<div class="priority"><div><strong>' +
-        esc(title) +
-        "</strong><span>" +
-        items.length +
-        " " +
-        badge +
-        '</span></div><div class="activity-types">' +
-        join(
-          [...counts],
-          ([symbol, { count, label }]) =>
-            '<span aria-label="' +
-            count +
-            " " +
-            esc(label) +
-            '">' +
-            count +
-            I(localIcon(symbol), 18) +
-            "</span>",
-        ) +
-        "</div></div>" +
-        I("next", 18) +
-        "</summary>" +
-        list(join(items, ({ row }) => row)) +
-        "</details>"
-      );
-    };
+
+  /**
+   * Create one expandable category for What’s On. Remember the expanded categories in the panel
+   * and count higher priority sections before deciding which rooms fit.
+   */
+  activityCategory(top, priorities, title, kind, icon, items, badge) {
+    if (!items.length) {
+      top.categories?.delete("activity-" + kind);
+      return "";
+    }
+    // Count each symbol separately so several open doors share one summary.
+    const counts = new Map();
+    for (const { symbol, label } of items) {
+      const entry = counts.get(symbol) || { count: 0, label };
+      entry.count++;
+      counts.set(symbol, entry);
+    }
+    const key = "activity-" + kind;
+    const expanded = top.categories?.get(key) ?? kind === "safety";
+    priorities.push([key, expanded, items.map(({ symbol, label }) => [symbol, label])]);
+    return (
+      '<details class="activity-category ' +
+      kind +
+      '" data-run="' +
+      key +
+      '"' +
+      (expanded ? " open" : "") +
+      "><summary>" +
+      disc(icon, kind === "safety" ? "peach" : kind === "security" ? "blue" : "gold", 24) +
+      '<div class="priority"><div><strong>' +
+      escapeHtml(title) +
+      "</strong><span>" +
+      items.length +
+      " " +
+      badge +
+      '</span></div><div class="activity-types">' +
+      joinMarkup(
+        [...counts],
+        ([symbol, { count, label }]) =>
+          '<span aria-label="' +
+          count +
+          " " +
+          escapeHtml(label) +
+          '">' +
+          count +
+          renderIcon(localIcon(symbol), 18) +
+          "</span>",
+      ) +
+      "</div></div>" +
+      renderIcon("next", 18) +
+      "</summary>" +
+      list(joinMarkup(items, ({ row }) => row)) +
+      "</details>"
+    );
+  }
+
+  /**
+   * Build the safety, security and appliance summaries first. Each uses the same category
+   * renderer so the following rooms know how much space is already taken.
+   */
+  activityPriorities(top, priorities, sec, dashboard) {
+    let markup = "";
+    const summary = (title, kind, icon, items, badge) =>
+      this.activityCategory(top, priorities, title, kind, icon, items, badge);
+    // Pair each known class of alarm with an icon and a short name for the summary.
     const symbols = {
       smoke: ["flame", "smoke"],
       carbon_monoxide: ["carbonMonoxide", "carbon monoxide"],
@@ -354,8 +396,9 @@ class Inventory {
       for (const type of types)
         for (const g of Object.keys(sec?.groups || {}).filter((g) => sec.types[g] === type)) {
           for (const id of sec.groups[g].filter((id) => this.activeSource(id))) {
-            const co = (sec.classes?.[id] || this.attr(id).device_class) === "carbon_monoxide";
-            const [symbol, label] = symbols[co ? "carbon_monoxide" : type];
+            const isCarbonMonoxide =
+              (sec.classes?.[id] || this.attr(id).device_class) === "carbon_monoxide";
+            const [symbol, label] = symbols[isCarbonMonoxide ? "carbon_monoxide" : type];
             items.push({
               symbol,
               label,
@@ -369,44 +412,55 @@ class Inventory {
             });
           }
         }
-      h +=
+      markup +=
         title === "Safety"
           ? summary(title, "safety", "flame", items, items.length === 1 ? "alert" : "alerts")
           : summary(title, "security", "security", items, "open");
     }
-    const running = Object.keys(d.running || {})
+    // Only list an appliance when the current reading indicates that it is running.
+    const running = Object.keys(dashboard.running || {})
       .filter((id) => this.activeSource(id))
       .map((id) => {
-        const symbol = d.runningIcons?.[id] || this.attr(id).icon || "laundry";
-        const label = this.displayName(d.running[id], "Appliance");
+        const symbol = dashboard.runningIcons?.[id] || this.attr(id).icon || "laundry";
+        const label = this.displayName(dashboard.running[id], "Appliance");
         return {
           symbol,
           label,
           row: line(
             symbol,
             label,
-            d.runningAreas?.[id] ? this.label(d.runningAreas[id]) : "Running",
+            dashboard.runningAreas?.[id] ? this.label(dashboard.runningAreas[id]) : "Running",
             "",
             "gold",
           ),
         };
       });
-    h += summary("Appliances", "running", running[0]?.symbol, running, "running");
+    markup += summary("Appliances", "running", running[0]?.symbol, running, "running");
+    return markup;
+  }
+  // Build What's On from current reports. Remember the sections the user expanded as the list
+  // changes.
+  active(top = this.stack.at(-1) || {}) {
+    const dashboard = this.d,
+      sec = dashboard.pages.security,
+      inventory = this.inventory(true);
+    const priorities = [];
+    let markup = this.activityPriorities(top, priorities, sec, dashboard);
     const rooms = [];
     for (const [area, room] of inventory) {
-      const ids = ["light", "fan", "switch"].flatMap((k) => [...(room.get(k) || [])]);
+      const ids = ["light", "fan", "switch"].flatMap((category) => [...(room.get(category) || [])]);
       if (ids.length) rooms.push({ area, ids, room });
     }
     const listed = this.listedLights();
     if (listed.length)
-      h +=
+      markup +=
         '<div class="activity-tools">' +
         section(
           "Lights on · " + listed.length,
-          B("checklist", "Turn off listed lights", "text-action"),
+          renderButton("checklist", "Turn off listed lights", "text-action"),
         ) +
         "</div>";
-    else if (rooms.length) h += section("By room");
+    else if (rooms.length) markup += section("By room");
     top.rooms ??= new Map();
     // Reconsider the automatic default on a real size or inventory change.
     // Deliberately opened and closed rooms take precedence.
@@ -423,47 +477,58 @@ class Inventory {
     // Skip a large transient render when even the minimum height cannot fit.
     if (
       top.autoOpen === undefined &&
-      rooms.reduce((n, r) => n + 56 * (1 + r.ids.length), 0) > this.clientHeight
+      rooms.reduce((height, roomGroup) => height + 56 * (1 + roomGroup.ids.length), 0) >
+        this.clientHeight
     )
       top.autoOpen = false;
     const fits = top.autoOpen ?? true;
     for (const area of top.rooms.keys())
-      if (!rooms.some((r) => r.area === area)) top.rooms.delete(area);
+      if (!rooms.some((roomGroup) => roomGroup.area === area)) top.rooms.delete(area);
     for (const { area, ids, room } of rooms) {
       const open = top.rooms.get(area) ?? fits;
-      h +=
-        B(
+      markup +=
+        renderButton(
           "activeRoom:" + area,
           "<strong>" +
-            esc(this.label(area)) +
+            escapeHtml(this.label(area)) +
             "</strong>" +
             this.badges(room, true) +
-            I("next", 18),
+            renderIcon("next", 18),
           "active-heading",
         ).replace("<button", '<button aria-expanded="' + open + '"') +
         (open ? this.devices(ids, null, false, true) : "");
     }
     const missing = [
-      ...Object.keys(d.devices).filter((id) => !d.devices[id].hidden),
-      ...Object.keys(d.running || {}),
+      ...Object.keys(dashboard.devices).filter((id) => !dashboard.devices[id].hidden),
+      ...Object.keys(dashboard.running || {}),
       ...Object.values(sec?.groups || {}).flat(),
     ].filter((id) => offline(this.state(id)));
-    if (missing.length) h += help(missing.length + " controls or sensors have no current reading.");
-    return h || help("No activity reported.");
+    if (missing.length)
+      markup += helpText(missing.length + " controls or sensors have no current reading.");
+    return markup || helpText("No activity reported.");
   }
+  // Use a short fallback if a readable label is missing or looks like a raw entity ID.
   displayName(name, fallback) {
     return !name || /^[a-z_]+\.[a-z0-9_]+$/.test(name) ? fallback : name;
   }
   // A Studio shortcut is useful only when the mapping itself needs repair.
   // Offline equipment, access restrictions and HA alerts need a different fix.
   configurationRepairs(key) {
-    const d = this.d,
-      p = d.pages[key];
+    const dashboard = this.d,
+      scene = dashboard.pages[key];
     const fixes = [];
-    if (!d.admin || !d.discovery || !p?.area || !Object.hasOwn(d.review || {}, key)) return fixes;
-    if (d.review[key].some((x) => x.id.startsWith("light.") && x.status === "Missing entity"))
+    if (
+      !dashboard.admin ||
+      !dashboard.discovery ||
+      !scene?.area ||
+      !Object.hasOwn(dashboard.review || {}, key)
+    )
+      return fixes;
+    if (
+      dashboard.review[key].some((x) => x.id.startsWith("light.") && x.status === "Missing entity")
+    )
       fixes.push(["fixLighting", "Replace a missing light", "Scene controls"]);
-    if (p.av?.audioMappingMissing)
+    if (scene.av?.audioMappingMissing)
       fixes.push(["fixAudio", "Replace a missing audio player", "Entertainment"]);
     return fixes;
   }
@@ -475,29 +540,32 @@ class Inventory {
     return isNativeIcon(icon) ? icon : localIcon(id.startsWith("fan.") ? "fan" : "bulb");
   }
 
-  assignmentInfo(k, x) {
-    const d = this.d;
+  // Pair the configured name with the current assignment result. An assigned device may still be
+  // offline.
+  assignmentInfo(sceneId, assignment) {
+    const dashboard = this.d;
     const name =
-      d.devices[x.id]?.name ||
-      x.name ||
-      d.pages[k].lighting?.[x.id]?.name ||
-      (x.status !== "Permission needed" && this.attr(x.id).friendly_name);
-    const label = this.displayName(name, x.id.startsWith("fan.") ? "Fan" : "Light");
+      dashboard.devices[assignment.id]?.name ||
+      assignment.name ||
+      dashboard.pages[sceneId].lighting?.[assignment.id]?.name ||
+      (assignment.status !== "Permission needed" && this.attr(assignment.id).friendly_name);
+    const label = this.displayName(name, assignment.id.startsWith("fan.") ? "Fan" : "Light");
     const state =
-      x.status === "Assigned"
-        ? offline(this.state(x.id)) || this.attr(x.id).restored
+      assignment.status === "Assigned"
+        ? offline(this.state(assignment.id)) || this.attr(assignment.id).restored
           ? "Offline"
           : "Ready"
-        : x.status;
-    return { ...x, label, state };
+        : assignment.status;
+    return { ...assignment, label, state };
   }
 
+  // Collect setup problems from visible scenes for the administrator's warning indicator.
   assignmentIssues() {
-    const d = this.d;
-    if (!d?.admin || !d.discovery) return [];
+    const dashboard = this.d;
+    if (!dashboard?.admin || !dashboard.discovery) return [];
     const issues = [];
-    for (const [key, items] of Object.entries(d.review || {})) {
-      if (!d.pages[key]?.area) continue;
+    for (const [key, items] of Object.entries(dashboard.review || {})) {
+      if (!dashboard.pages[key]?.area) continue;
       for (const item of items) {
         const info = this.assignmentInfo(key, item);
         if (info.state !== "Ready") issues.push({ key, ...info });
@@ -506,7 +574,10 @@ class Inventory {
     return issues;
   }
 
+  // Match a particular warning to the place where the administrator can address it.
   assignmentNotice({ key, id, label, state, nativeIcon }) {
+    // A missing light can be replaced in Studio. An offline light still exists and may just need
+    // to reconnect.
     const missing = state === "Missing entity" && id.startsWith("light.");
     const guidance =
       {
@@ -540,35 +611,42 @@ class Inventory {
     );
   }
 
-  inventoryScene(k, items) {
-    const d = this.d,
-      p = d.pages[k];
-    const info = items.map((x) => this.assignmentInfo(k, x));
+  // Show assignments and any relevant repairs for one configured scene.
+  inventoryScene(sceneId, items) {
+    const dashboard = this.d,
+      scene = dashboard.pages[sceneId];
+    const info = items.map((x) => this.assignmentInfo(sceneId, x));
     const ready = info.filter((x) => x.state === "Ready").length;
-    const names = (p.areas || [p.area]).map((a) => this.label(a)).join(" · ");
-    const available = (d.unassigned?.[k] || []).filter((id) => d.devices[id]);
-    const heading = disc(p.icon) + txt(p.title, ready + " of " + items.length + " ready");
-    if (!d.discovery)
+    const names = (scene.areas || [scene.area]).map((areaId) => this.label(areaId)).join(" · ");
+    const available = (dashboard.unassigned?.[sceneId] || []).filter((id) => dashboard.devices[id]);
+    const heading =
+      disc(scene.icon) + renderLabel(scene.title, ready + " of " + items.length + " ready");
+    if (!dashboard.discovery)
       return line(
-        p.icon,
-        p.title,
+        scene.icon,
+        scene.title,
         names + " · " + ready + " of " + items.length + " ready",
-        "assign:" + k,
+        "assign:" + sceneId,
       );
     return (
       '<details class="scene-audit" data-run="scene-' +
-      esc(k) +
+      escapeHtml(sceneId) +
       '"><summary>' +
       heading +
-      I("next", 17) +
+      renderIcon("next", 17) +
       "</summary>" +
       '<div class="audit-name">' +
-      txt("Areas", names) +
-      B("studio:scene:" + k, I("edit", 20), "edit-scene", "Edit scene · " + p.title) +
+      renderLabel("Areas", names) +
+      renderButton(
+        "studio:scene:" + sceneId,
+        renderIcon("edit", 20),
+        "edit-scene",
+        "Edit scene · " + scene.title,
+      ) +
       "</div>" +
       (info.length
         ? list(
-            join(info, (x) =>
+            joinMarkup(info, (x) =>
               line(
                 this.assignmentIcon(x.id, x.nativeIcon),
                 x.label,
@@ -576,17 +654,17 @@ class Inventory {
               ),
             ),
           )
-        : help("No light or fan assignments.")) +
-      (p.av
+        : helpText("No light or fan assignments.")) +
+      (scene.av
         ? list(
             line(
               "tv",
               "Entertainment",
-              p.av.audioMappingMissing
+              scene.av.audioMappingMissing
                 ? "Check audio assignment"
-                : p.av.audio?.fallback
+                : scene.av.audio?.fallback
                   ? "TV audio"
-                  : p.av.audio
+                  : scene.av.audio
                     ? "Audio assigned"
                     : "Configured",
             ),
@@ -595,19 +673,25 @@ class Inventory {
       (available.length
         ? section("Available to add") +
           list(
-            join(available, (id) =>
-              line(this.assignmentIcon(id), d.devices[id].name, this.label(d.devices[id].area)),
+            joinMarkup(available, (id) =>
+              line(
+                this.assignmentIcon(id),
+                dashboard.devices[id].name,
+                this.label(dashboard.devices[id].area),
+              ),
             ),
           )
         : "") +
-      (info.length || available.length || p.av
+      (info.length || available.length || scene.av
         ? '<details class="technical" data-run="technical-' +
-          esc(k) +
+          escapeHtml(sceneId) +
           '"><summary>Technical details</summary>' +
           list(
-            join(info, (x) => line("layers", x.label, x.id)) +
-              join(available, (id) => line("layers", d.devices[id].name + " · Available", id)) +
-              (p.av ? this.avDiagnostics(p.av) : ""),
+            joinMarkup(info, (x) => line("layers", x.label, x.id)) +
+              joinMarkup(available, (id) =>
+                line("layers", dashboard.devices[id].name + " · Available", id),
+              ) +
+              (scene.av ? this.avDiagnostics(scene.av) : ""),
           ) +
           "</details>"
         : "") +
@@ -615,42 +699,45 @@ class Inventory {
     );
   }
 
+  // Assemble administrator tools, integration details and the per-scene inventory.
   backstage() {
-    const d = this.d;
-    if (!d.admin) return "";
-    const rows = Object.entries(d.review || {}).filter(([k]) => d.pages[k]?.area);
-    let h = list(line("ha", "Home Assistant", "Open dashboard", "openHA"));
-    const repairs = join(rows, ([k]) =>
-      join(
-        this.configurationRepairs(k).filter(([route]) => route !== "fixLighting"),
+    const dashboard = this.d;
+    if (!dashboard.admin) return "";
+    const rows = Object.entries(dashboard.review || {}).filter(
+      ([sceneId]) => dashboard.pages[sceneId]?.area,
+    );
+    let markup = list(line("ha", "Home Assistant", "Open dashboard", "openHA"));
+    const repairs = joinMarkup(rows, ([sceneId]) =>
+      joinMarkup(
+        this.configurationRepairs(sceneId).filter(([route]) => route !== "fixLighting"),
         ([route, title, step]) =>
           line(
             "bell",
             title,
-            d.pages[k].title + " · " + step,
-            "studio:" + route + ":" + k,
+            dashboard.pages[sceneId].title + " · " + step,
+            "studio:" + route + ":" + sceneId,
             "peach",
           ),
       ),
     );
     const notices =
-      join(this.assignmentIssues(), (item) => this.assignmentNotice(item)) +
-      join(d.issues || [], (x) => line("bell", x.name, x.detail, "", "peach")) +
-      (d.error ? help(d.error) : "");
-    if (repairs || notices) h += section("Needs attention") + list(repairs + notices);
+      joinMarkup(this.assignmentIssues(), (item) => this.assignmentNotice(item)) +
+      joinMarkup(dashboard.issues || [], (x) => line("bell", x.name, x.detail, "", "peach")) +
+      (dashboard.error ? helpText(dashboard.error) : "");
+    if (repairs || notices) markup += section("Needs attention") + list(repairs + notices);
     if (!rows.length)
-      h += help(
+      markup += helpText(
         "Welcome. Open Home Studio to choose your first area. You can also import an existing profile.",
       );
     else
-      h +=
+      markup +=
         '<details data-run="scenes"><summary>Scene inventory · ' +
         rows.length +
         "</summary>" +
-        join(rows, ([k, items]) => this.inventoryScene(k, items)) +
+        joinMarkup(rows, ([sceneId, items]) => this.inventoryScene(sceneId, items)) +
         "</details>";
     return (
-      h +
+      markup +
       section("Diagnostics") +
       list(
         line("history", "Execution History", "Recent actions and failures", "history") +
@@ -663,80 +750,103 @@ class Inventory {
           line("layers", "Reload configuration", "Validate household files", "reload"),
       ) +
       section("About") +
-      help("Ensemble " + d.version + " · Schema " + (d.schema || (d.discovery ? 3 : 2)))
+      helpText(
+        "Ensemble " +
+          dashboard.version +
+          " · Schema " +
+          (dashboard.schema || (dashboard.discovery ? 3 : 2)),
+      )
     );
   }
   // Only the administrator inventory shows HA entity IDs.
-  avDiagnostics(a) {
+  avDiagnostics(equipment) {
     if (!this.d.admin) return "";
     const targets = [
-      ["Apple TV remote", a.appleRemote],
-      ["Google TV remote", a.googleRemote],
-      ["Apple TV keyboard focus", a.appleKeyboardFocus],
-      ["Cast", a.cast],
-      [a.audio?.fallback ? "TV audio" : "Audio player", a.audio?.entity],
+      ["Apple TV remote", equipment.appleRemote],
+      ["Google TV remote", equipment.googleRemote],
+      ["Apple TV keyboard focus", equipment.appleKeyboardFocus],
+      ["Cast", equipment.cast],
+      [equipment.audio?.fallback ? "TV audio" : "Audio player", equipment.audio?.entity],
     ];
-    return join(
+    return joinMarkup(
       targets.filter(([, id]) => id),
-      ([label, id]) => line("layers", label + " · " + cap(this.state(id) || "Unavailable"), id),
+      ([label, id]) =>
+        line("layers", label + " · " + displayTitle(this.state(id) || "Unavailable"), id),
     );
   }
 
-  equipment(k) {
-    const a = this.d.pages[k].av,
-      m = this.media(k);
-    const state = (id) => cap(this.state(id) || "Unavailable");
+  // Group equipment controls and availability warnings by device on the Devices sheet.
+  equipment(sceneId) {
+    const equipment = this.d.pages[sceneId].av,
+      playback = this.media(sceneId);
+    const state = (id) => displayTitle(this.state(id) || "Unavailable");
     const header = (name, glyph, detail, action = "") =>
-      '<div class="device-head">' + disc(glyph, "gold", 22) + txt(name, detail) + action + "</div>";
-    const items = ["tv", ...a.preferred].filter((id) => a[id]);
-    const rows = join(items, (id) => {
-      const tv = id === "tv",
-        awakeNow = awake(this.state(a[id])),
-        name = tv ? "TV" : this.source(k, id);
-      const active = !m.pending && m.dest === id;
-      const casting = active && id === "google" && this.state(a.cast) === "playing";
-      const context = tv ? (m.dest ? m.name : "") : active ? m.app : "";
-      const detail = [state(a[id]), casting && "Casting", context !== name && context]
+      '<div class="device-head">' +
+      disc(glyph, "gold", 22) +
+      renderLabel(name, detail) +
+      action +
+      "</div>";
+    const items = ["tv", ...equipment.preferred].filter((id) => equipment[id]);
+    const rows = joinMarkup(items, (id) => {
+      const isTelevision = id === "tv",
+        awakeNow = awake(this.state(equipment[id])),
+        name = isTelevision ? "TV" : this.source(sceneId, id);
+      const active = !playback.pending && playback.dest === id;
+      const casting = active && id === "google" && this.state(equipment.cast) === "playing";
+      const context = isTelevision
+        ? playback.dest
+          ? playback.name
+          : ""
+        : active
+          ? playback.app
+          : "";
+      const detail = [state(equipment[id]), casting && "Casting", context !== name && context]
         .filter(Boolean)
         .join(" · ");
       // A sleeping remote is still connected. Only flag a missing response
       // on the device that depends on it, without exposing a technical ID.
-      const remote = !tv && a[id + "Remote"];
-      const warning = !this.avAvailable(a[id])
+      const remote = !isTelevision && equipment[id + "Remote"];
+      const warning = !this.avAvailable(equipment[id])
         ? "Check the " + name + " connection."
         : remote && !this.avAvailable(remote)
           ? "Remote unavailable. Check the " + name + " connection."
           : "";
-      const verb = tv ? (awakeNow ? "Turn off" : "Turn on") : awakeNow ? "Sleep" : "Wake";
+      const verb = isTelevision ? (awakeNow ? "Turn off" : "Turn on") : awakeNow ? "Sleep" : "Wake";
       const power =
-        a.equipment?.includes(id) && this.d.controls && this.avAvailable(a[id])
-          ? B(
-              "hardware:" + k + ":" + id + ":" + (awakeNow ? "sleep" : "wake"),
-              I("power", 18) + verb,
-              "equipment-power" + (tv && awakeNow ? " danger" : ""),
+        equipment.equipment?.includes(id) && this.d.controls && this.avAvailable(equipment[id])
+          ? renderButton(
+              "hardware:" + sceneId + ":" + id + ":" + (awakeNow ? "sleep" : "wake"),
+              renderIcon("power", 18) + verb,
+              "equipment-power" + (isTelevision && awakeNow ? " danger" : ""),
               verb + " " + name,
-              !this.canPower(k, id),
+              !this.canPower(sceneId, id),
             )
           : "";
 
       const actions =
-        !tv && active && a.commands.includes(id) && this.d.controls
+        !isTelevision && active && equipment.commands.includes(id) && this.d.controls
           ? '<div class="device-actions">' +
-            B(
-              "key:" + k + ":" + id + ":play",
-              I(m.playing ? "pause" : "play", 18) + (m.playing ? "Pause" : "Play"),
+            renderButton(
+              "key:" + sceneId + ":" + id + ":play",
+              renderIcon(playback.playing ? "pause" : "play", 18) +
+                (playback.playing ? "Pause" : "Play"),
               "",
-              m.playing ? "Pause" : "Play",
-              !this.canKey(k, id, "play"),
+              playback.playing ? "Pause" : "Play",
+              !this.canKey(sceneId, id, "play"),
             ) +
-            B(
-              "key:" + k + ":" + id + ":home",
-              I("house", 18) + "Home",
+            renderButton(
+              "key:" + sceneId + ":" + id + ":home",
+              renderIcon("house", 18) + "Home",
               "",
               "Home",
-              !this.canKey(k, id, "home"),
+              !this.canKey(sceneId, id, "home"),
             ) +
-            B("remote:" + k, I("remote", 18) + "Remote", "", "Open Remote") +
+            renderButton(
+              "remote:" + sceneId,
+              renderIcon("remote", 18) + "Remote",
+              "",
+              "Open Remote",
+            ) +
             "</div>"
           : "";
       return (
@@ -745,7 +855,10 @@ class Inventory {
         '">' +
         header(name, this.deviceGlyph(id), detail, power) +
         (warning
-          ? '<p class="equipment-warning" role="status">' + I("bell", 17) + esc(warning) + "</p>"
+          ? '<p class="equipment-warning" role="status">' +
+            renderIcon("bell", 17) +
+            escapeHtml(warning) +
+            "</p>"
           : "") +
         actions +
         "</section>"

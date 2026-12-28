@@ -12,9 +12,11 @@ def exercise(browser):
     client = tab.context.new_cdp_session(tab)
 
     def shot(name):
+        """Save a local screenshot of the current dashboard state."""
         tab.screenshot(path=str(OUT / ("review-" + name + ".png")))
 
     def drag(selector, axis, start, end):
+        """Wait for any earlier gesture to finish before beginning this drag."""
         tab.wait_for_function("() => !ui.update && !ui.busy")
         tab.wait_for_timeout(140)
         control = tab.locator(selector).first

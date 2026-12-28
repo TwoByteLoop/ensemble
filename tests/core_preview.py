@@ -5,6 +5,8 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+# The Python runner passes this string to the browser. JavaScript makes a separate card-like
+# object and gives it a small set of fictional sensors.
 PROBES = r"""() => {
  const fixture=Object.create(ui), sec=structuredClone(ui.d.pages.security);
  const d={...ui.d,pages:{...ui.d.pages,security:sec},devices:{},running:{},names:{x:"Kitchen"}};
@@ -68,6 +70,7 @@ PROBES = r"""() => {
 
 
 def run(browser, path, card=None):
+    """Replay household state changes in a fresh offline browser page."""
     page = browser.new_page(
         viewport={"width": 390, "height": 844}, reduced_motion="reduce"
     )
@@ -86,6 +89,8 @@ def run(browser, path, card=None):
         page.set_content(html[:start] + card.read_text() + html[end:])
     else:
         page.goto(path.resolve().as_uri())
+    # Opening a file completes before its dashboard is ready. Wait for the first snapshot before
+    # asking the card for readings.
     page.wait_for_function('()=>typeof ui!=="undefined"&&ui?.d?.version', timeout=5000)
     result = page.evaluate(PROBES)
     page.close()

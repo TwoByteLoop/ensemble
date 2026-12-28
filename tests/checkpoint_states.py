@@ -10,6 +10,7 @@ errors = []
 
 
 def check(key, test):
+    """Report a state transition and track any unmet expectation."""
     print("PASS" if test else "FAIL", f.name, key, flush=True)
     if not test:
         errors.append((f.name, key))

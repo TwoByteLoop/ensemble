@@ -17,32 +17,37 @@ from . import profile_files as files
 from . import registry, schema
 
 
-def inventory(rt, user):
+def inventory(runtime, user):
     """Scan without changing labels, power, HA area assignments or registry names."""
-    if not user.is_active or not user.is_admin or rt.closed:
+    if not user.is_active or not user.is_admin or runtime.closed:
         raise ValueError("Administrator access required.")
-    hass = rt.hass
+    hass = runtime.hass
     # The initial admin-only setup has no published controls. Inspect the
     # same light helpers without mutating that starter profile or its grants.
-    cfg, controls = rt.config, rt.devices
-    if cfg.get("starter"):
-        cfg = deepcopy(cfg)
-        controls = registry.area_inventory(hass, cfg)
-    access = registry.Access(SimpleNamespace(config=cfg, hass=hass), user)
-    areas = {a.id: a.name for a in ar.async_get(hass).async_list_areas()}
+    configuration, controls = runtime.config, runtime.devices
+    if configuration.get("starter"):
+        configuration = deepcopy(configuration)
+        controls = registry.area_inventory(hass, configuration)
+    access = registry.Access(SimpleNamespace(config=configuration, hass=hass), user)
+    areas = {
+        area_entry.id: area_entry.name
+        for area_entry in ar.async_get(hass).async_list_areas()
+    }
     devices = dr.async_get(hass)
     labels = lr.async_get(hass)
     omit = labels.async_get_label_by_name("Ensemble Exclude")
-    grant = labels.async_get_label_by_name(rt.config["label"])
+    grant = labels.async_get_label_by_name(runtime.config["label"])
     result = {}
     covered = {
-        member for ids in cfg.get("_group_members", {}).values() for member in ids
+        member
+        for ids in configuration.get("_group_members", {}).values()
+        for member in ids
     }
-    for e in er.async_get(hass).entities.values():
-        eid = e.entity_id
+    for registry_entry in er.async_get(hass).entities.values():
+        entity_id = registry_entry.entity_id
         if (
-            eid in covered
-            or e.domain
+            entity_id in covered
+            or registry_entry.domain
             not in (
                 "fan",
                 "light",
@@ -53,52 +58,70 @@ def inventory(rt, user):
                 "media_player",
                 "weather",
             )
-            or not access.read(eid)
+            or not access.read(entity_id)
         ):
             continue
-        state = hass.states.get(eid)
+        state = hass.states.get(entity_id)
         attrs = state.attributes if state else {}
-        kind = e.device_class or e.original_device_class or attrs.get("device_class")
-        if e.domain == "sensor" and kind not in (
+        kind = (
+            registry_entry.device_class
+            or registry_entry.original_device_class
+            or attrs.get("device_class")
+        )
+        if registry_entry.domain == "sensor" and kind not in (
             "temperature",
             "humidity",
             "illuminance",
         ):
             continue
-        if e.domain == "binary_sensor" and kind != "running":
+        if registry_entry.domain == "binary_sensor" and kind != "running":
             continue
-        area = er.async_get_effective_area_id(hass, e)
+        area = er.async_get_effective_area_id(hass, registry_entry)
         reason = ""
-        device = devices.async_get(e.device_id) if e.device_id else None
-        if e.disabled:
+        # An entity can have its own area or inherit its device’s area. Some entities have no
+        # parent device.
+        device = (
+            devices.async_get(registry_entry.device_id)
+            if registry_entry.device_id
+            else None
+        )
+        if registry_entry.disabled:
             reason = "Disabled in Home Assistant"
         elif device and device.disabled_by:
             reason = "Device disabled in Home Assistant"
-        elif e.platform == "group" and e.domain != "light":
+        elif registry_entry.platform == "group" and registry_entry.domain != "light":
             reason = "Group · choose its individual devices"
-        elif e.hidden_by:
+        elif registry_entry.hidden_by:
             reason = "Hidden in Home Assistant"
-        elif registry.excluded(e, device, omit, allow_light_group=True):
+        elif registry.excluded(registry_entry, device, omit, allow_light_group=True):
             reason = "Ensemble Exclude label"
-        elif eid in rt.config["rooms"]["exclude"]:
+        elif entity_id in runtime.config["rooms"]["exclude"]:
             reason = "Excluded by the household profile"
-        elif e.domain in ("switch", "binary_sensor") and (
-            not grant or grant.label_id not in e.labels
+        elif registry_entry.domain in ("switch", "binary_sensor") and (
+            not grant or grant.label_id not in registry_entry.labels
         ):
-            reason = "Needs the individual " + rt.config["label"] + " label"
-        elif not area and e.domain in ("light", "fan", "switch", "binary_sensor"):
+            reason = "Needs the individual " + runtime.config["label"] + " label"
+        elif not area and registry_entry.domain in (
+            "light",
+            "fan",
+            "switch",
+            "binary_sensor",
+        ):
             reason = "Assign an area"
-        elif e.platform == "group" and (
-            eid not in controls or not access.current_target(eid, controls[eid])
+        elif registry_entry.platform == "group" and (
+            entity_id not in controls
+            or not access.current_target(entity_id, controls[entity_id])
         ):
-            reason = cfg.get("_group_reasons", {}).get(eid, "Check group membership")
-        elif e.domain in (
+            reason = configuration.get("_group_reasons", {}).get(
+                entity_id, "Check group membership"
+            )
+        elif registry_entry.domain in (
             "light",
             "fan",
             "switch",
             "remote",
             "media_player",
-        ) and not access.control(eid):
+        ) and not access.control(entity_id):
             reason = "No control permission"
         elif (
             not state
@@ -106,27 +129,29 @@ def inventory(rt, user):
             or attrs.get("restored")
         ):
             reason = "Offline"
-        result[eid] = {
+        result[entity_id] = {
             "area": area,
-            "kind": kind or e.domain,
-            "name": e.name
+            "kind": kind or registry_entry.domain,
+            "name": registry_entry.name
             or attrs.get("friendly_name")
-            or e.original_name
-            or e.domain.capitalize(),
+            or registry_entry.original_name
+            or registry_entry.domain.capitalize(),
             "reason": reason,
         }
-        if e.domain == "weather":
-            result[eid]["weatherArea"] = schema.weather_area(attrs)
-    return {"areas": areas, "entities": result, "revision": rt.revision}
+        if registry_entry.domain == "weather":
+            result[entity_id]["weatherArea"] = schema.weather_area(attrs)
+    return {"areas": areas, "entities": result, "revision": runtime.revision}
 
 
 def documents(tree):
+    """Read editable pages and the original file digest from one profile snapshot."""
     if "config/index.yaml" in tree:
         raise ValueError(
             "Indexed profiles are read-only here. Keep using Profile Management."
         )
 
     def read(path, key):
+        """Open one approved YAML section from the in-memory file list."""
         return yaml.load(tree[path], Loader=schema.StrictLoader)["ensemble"][key]
 
     common = yaml.load(tree["config/common.yaml"], Loader=schema.StrictLoader)[
@@ -139,23 +164,32 @@ def documents(tree):
         "digest": files.digest(tree),
         "common": common,
         "scenes": {
-            k: read(f"config/scenes/{k}.yaml", "scene")
-            for k in order
-            if k not in schema.UTILITIES
+            scene_id: read(f"config/scenes/{scene_id}.yaml", "scene")
+            for scene_id in order
+            if scene_id not in schema.UTILITIES
         },
         "photos": [
-            p.split("/")[1] for p in sorted(tree) if p.startswith("backgrounds/")
+            filename.split("/")[1]
+            for filename in sorted(tree)
+            if filename.startswith("backgrounds/")
         ],
         "apps": read("config/apps.yaml", "apps") if "apps" in order else None,
     }
 
 
 def load(root):
+    """Take one copy of the files so the draft describes a single revision."""
     return documents(files.snapshot(root))
 
 
 def stage(root, request, scan):
-    """Only change explicitly reviewed files. Refuse stale and ambiguous edits."""
+    """Build a proposed ZIP and change list without writing to the active profile.
+
+    The request describes the form the administrator saw. The scan describes the
+    currently available devices. Both must still agree with the reviewed files.
+    """
+    # Build the review against a fresh copy. The digest checks the files and the revision
+    # identifies the active set of listeners and devices.
     tree = files.snapshot(root)
     original = documents(tree)
     if (
@@ -165,16 +199,50 @@ def stage(root, request, scan):
         raise ValueError("The profile changed. Reopen Home Studio before saving.")
 
     def write(path, value):
+        """Replace one file in the proposed ZIP. The running profile stays untouched."""
         tree[path] = yaml.safe_dump(
             {"ensemble": value}, sort_keys=False, allow_unicode=True
         ).encode()
 
     common = deepcopy(original["common"])
-    old = common.get("weather")
-    source = request.get("weather", old)
+    source = _update_weather(common, request, scan)
+    if request.get("weather_only") is True:
+        # A shortcut can never submit unrelated edits, even from an old tab.
+        if not source:
+            raise ValueError("Choose a weather source.")
+        if common != original["common"]:
+            write("config/common.yaml", common)
+        return files.pack(tree), ["Weather"] if common != original["common"] else []
+
+    scenes = _ordered_scenes(request)
+    navigation = common["navigation"]
+    starter = navigation["swipe_order"] == ["apps"] and not original["scenes"]
+    changed = _stage_scenes(scenes, original, scan, tree, write)
+    _add_pictures(tree, request)
+    _update_navigation(navigation, request, scenes)
+
+    if "catalog" in request and request["catalog"] != common.get("catalog", {}):
+        common["catalog"] = request["catalog"]
+    apps = deepcopy(original["apps"])
+    # Only the very first setup needs to create the utility pages.
+    if starter:
+        _create_starter_pages(navigation, apps, request, tree, write)
+    _apply_app_access(request, apps, original, write)
+    if common != original["common"]:
+        write("config/common.yaml", common)
+
+    # Packing prepares review data. The separate Apply action commits it.
+    return files.pack(tree), changed
+
+
+def _update_weather(common, request, scan):
+    """Edit the draft forecast and return the selected source, if any."""
+    previous_source = common.get("weather")
+    source = request.get("weather", previous_source)
     if source is not None and not isinstance(source, str):
         raise ValueError("Choose a weather source.")
-    if source != old:
+    # A custom location describes the previous provider. A replacement starts fresh.
+    if source != previous_source:
         common.pop("weather_location", None)
         if source:
             if (
@@ -194,14 +262,11 @@ def stage(root, request, scan):
             common["weather_location"] = label
         else:
             common.pop("weather_location", None)
-    if request.get("weather_only") is True:
-        # A shortcut can never submit unrelated edits, even from an old tab.
-        if not source:
-            raise ValueError("Choose a weather source.")
-        if common != original["common"]:
-            write("config/common.yaml", common)
-        return files.pack(tree), ["Weather"] if common != original["common"] else []
+    return source
 
+
+def _ordered_scenes(request):
+    """Require one position for every scene, with no omissions or repeats."""
     scenes = request["scenes"]
     if not isinstance(scenes, dict) or not scenes:
         raise ValueError("Keep at least one scene.")
@@ -211,8 +276,11 @@ def stage(root, request, scan):
         or len(request["order"]) != len(scenes)
     ):
         raise ValueError("Check scene order.")
-    nav = common["navigation"]
-    starter = nav["swipe_order"] == ["apps"] and not original["scenes"]
+    return scenes
+
+
+def _stage_scenes(scenes, original, scan, tree, write):
+    """Validate changed scenes and list both edits and deactivations."""
     changed = []
     for key, scene in scenes.items():
         if (
@@ -223,56 +291,82 @@ def stage(root, request, scan):
             raise ValueError("Invalid scene.")
         path = f"config/scenes/{key}.yaml"
         prior = original["scenes"].get(key)
+        # Leave unchanged YAML alone so its comments, spacing and ordering survive the edit.
         if prior == scene:
             continue
         if prior is None and path in tree:
             raise ValueError("Inactive scene already uses this name.")
-        areas = list(scene.get("areas", []))
-        eligible = {k for k, v in scan["areas"].items() if k in areas or v in areas}
-        if not areas or len(eligible) != len(areas):
-            raise ValueError("Verify the selected areas.")
-        ids = [r["entity"] for r in scene.get("lights", [])]
-        ids.extend(
-            r["entity"] for group in scene.get("zones", {}).values() for r in group
-        )
-        if scene.get("fan"):
-            ids.append(scene["fan"])
-        if not ids and not scene.get("av"):
-            raise ValueError("Select a working light, fan or entertainment system.")
-        for eid in ids:
-            item = scan["entities"].get(eid)
-            if not item or item["reason"] or item["area"] not in eligible:
-                raise ValueError("Check area, permission and availability for " + eid)
-            if eid.startswith("fan.") and areas[0] not in (
-                item["area"],
-                scan["areas"][item["area"]],
-            ):
-                raise ValueError("Choose a fan in the primary area.")
-        av = scene.get("av", {})
-        old = (prior or {}).get("av", {})
-        for field in ("apple", "google", "cast", "tv", "appleRemote", "googleRemote"):
-            if (
-                (eid := av.get(field))
-                and eid != old.get(field)
-                and scan["entities"].get(eid, {}).get("reason") != ""
-            ):
-                raise ValueError("Check media permissions and availability for " + eid)
-        audio = av.get("soundbar") or {}
-        previous_audio = old.get("soundbar") or {}
-        for field in ("player", "remote"):
-            eid = audio.get(field)
-            if (
-                eid
-                and eid != previous_audio.get(field)
-                and scan["entities"].get(eid, {}).get("reason") != ""
-            ):
-                raise ValueError("Check audio permissions and availability for " + eid)
+        _validate_room_controls(scene, scan)
+        _validate_playback_targets(scene, prior, scan)
         write(path, {"scene": scene})
         changed.append(key)
     removed = sorted(set(original["scenes"]) - set(scenes))
     for key in removed:
         # Retain the original bytes as an inactive file for recovery.
         changed.append(key + " (deactivate)")
+    return changed
+
+
+def _validate_room_controls(scene, scan):
+    """Check every light and fan against current area membership."""
+    areas = list(scene.get("areas", []))
+    # Profiles may refer to a room by its ID or the name displayed by HA.
+    eligible = {
+        area_id
+        for area_id, area_name in scan["areas"].items()
+        if area_id in areas or area_name in areas
+    }
+    if not areas or len(eligible) != len(areas):
+        raise ValueError("Verify the selected areas.")
+    ids = [light["entity"] for light in scene.get("lights", [])]
+    ids.extend(
+        light["entity"] for group in scene.get("zones", {}).values() for light in group
+    )
+    if scene.get("fan"):
+        ids.append(scene["fan"])
+    if not ids and not scene.get("av"):
+        raise ValueError("Select a working light, fan or entertainment system.")
+    for entity_id in ids:
+        item = scan["entities"].get(entity_id)
+        if not item or item["reason"] or item["area"] not in eligible:
+            raise ValueError("Check area, permission and availability for " + entity_id)
+        if entity_id.startswith("fan.") and areas[0] not in (
+            item["area"],
+            scan["areas"][item["area"]],
+        ):
+            raise ValueError("Choose a fan in the primary area.")
+
+
+def _validate_playback_targets(scene, prior, scan):
+    """Check new media assignments while preserving existing equipment."""
+    equipment = scene.get("av", {})
+    # Editing a lamp should not require an unchanged TV to be online.
+    prior_equipment = (prior or {}).get("av", {})
+    for field in ("apple", "google", "cast", "tv", "appleRemote", "googleRemote"):
+        if (
+            (entity_id := equipment.get(field))
+            and entity_id != prior_equipment.get(field)
+            and scan["entities"].get(entity_id, {}).get("reason") != ""
+        ):
+            raise ValueError(
+                "Check media permissions and availability for " + entity_id
+            )
+    audio = equipment.get("soundbar") or {}
+    previous_audio = prior_equipment.get("soundbar") or {}
+    for field in ("player", "remote"):
+        entity_id = audio.get(field)
+        if (
+            entity_id
+            and entity_id != previous_audio.get(field)
+            and scan["entities"].get(entity_id, {}).get("reason") != ""
+        ):
+            raise ValueError(
+                "Check audio permissions and availability for " + entity_id
+            )
+
+
+def _add_pictures(tree, request):
+    """Add new image bytes without overwriting any existing background."""
     for name, data in request.get("pictures", {}).items():
         if (
             not re.fullmatch(r"[a-z][a-z0-9_]{0,62}\.(jpg|png|webp|jpeg)", name)
@@ -280,55 +374,71 @@ def stage(root, request, scan):
         ):
             raise ValueError("Choose a new image name.")
         tree["backgrounds/" + name] = base64.b64decode(data, validate=True)
+
+
+def _update_navigation(navigation, request, scenes):
+    """Reorder scene slots while keeping utility pages in their old positions."""
     order = iter(request["order"])
     final = []
-    for k in nav["swipe_order"]:
-        if k in schema.UTILITIES:
-            final.append(k)
+    for page_id in navigation["swipe_order"]:
+        if page_id in schema.UTILITIES:
+            final.append(page_id)
         elif current := next(order, None):
             final.append(current)
+    # If more scenes were added than slots existed, insert the extras after
+    # the last scene, before any trailing utility pages.
     remaining = list(order)
     if remaining:
-        at = max((i + 1 for i, x in enumerate(final) if x in scenes), default=0)
-        final[at:at] = remaining
-    nav["swipe_order"] = final
+        insertion_point = max(
+            (
+                index + 1
+                for index, candidate_id in enumerate(final)
+                if candidate_id in scenes
+            ),
+            default=0,
+        )
+        final[insertion_point:insertion_point] = remaining
+    navigation["swipe_order"] = final
     if request["home"] not in scenes:
         raise ValueError("Choose an available Home scene.")
-    nav["home"] = request["home"]
-    if request.get("resume", 30) != nav.get("resume_minutes", 30):
-        nav["resume_minutes"] = request["resume"]
-    # Leave old feedback settings untouched on profile edits.
-    if "catalog" in request and request["catalog"] != common.get("catalog", {}):
-        common["catalog"] = request["catalog"]
-    apps = deepcopy(original["apps"])
-    if starter:
-        nav["sidebar"] = True
-        if "config/rooms.yaml" in tree or "config/security.yaml" in tree:
-            raise ValueError("Review inactive utility pages before enabling them.")
-        nav["swipe_order"] = [*request["order"], "rooms", "apps", "security"]
-        for key, title in (("rooms", "All Rooms"), ("security", "Security")):
-            write(
-                "config/" + key + ".yaml",
-                {key: {"title": title, "background": apps["background"]}},
-            )
-        apps["groups"].setdefault(
-            "Residence",
-            [
-                {"name": "Atmosphere", "sheet": "atmosphere", "icon": "thermo"},
-                {"name": "What’s On", "sheet": "active", "icon": "activity"},
-            ],
+    navigation["home"] = request["home"]
+    if request.get("resume", 30) != navigation.get("resume_minutes", 30):
+        navigation["resume_minutes"] = request["resume"]
+
+
+def _create_starter_pages(navigation, apps, request, tree, write):
+    """Add the initial directory, security page and administration shortcuts."""
+    navigation["sidebar"] = True
+    if "config/rooms.yaml" in tree or "config/security.yaml" in tree:
+        raise ValueError("Review inactive utility pages before enabling them.")
+    navigation["swipe_order"] = [*request["order"], "rooms", "apps", "security"]
+    for key, title in (("rooms", "All Rooms"), ("security", "Security")):
+        write(
+            "config/" + key + ".yaml",
+            {key: {"title": title, "background": apps["background"]}},
         )
-        mgmt = apps["groups"].setdefault("Management", [])
-        if not any(i.get("path") == "/lovelace" for i in mgmt):
-            mgmt.insert(
-                0,
-                {
-                    "name": "Home Assistant",
-                    "path": "/lovelace",
-                    "icon": "ha",
-                    "admin": True,
-                },
-            )
+    apps["groups"].setdefault(
+        "Residence",
+        [
+            {"name": "Atmosphere", "sheet": "atmosphere", "icon": "thermo"},
+            {"name": "What’s On", "sheet": "active", "icon": "activity"},
+        ],
+    )
+    management = apps["groups"].setdefault("Management", [])
+    if not any(shortcut.get("path") == "/lovelace" for shortcut in management):
+        management.insert(
+            0,
+            {
+                "name": "Home Assistant",
+                "path": "/lovelace",
+                "icon": "ha",
+                "admin": True,
+            },
+        )
+
+
+def _apply_app_access(request, apps, original, write):
+    """Validate the entire set of access choices before editing any of them."""
     access = request.get("appAccess", {})
     editable = {
         group + "/" + str(index): item
@@ -346,12 +456,10 @@ def stage(root, request, scan):
             editable[ref]["admin"] = flag
         if apps != original["apps"]:
             write("config/apps.yaml", {"apps": apps})
-    if common != original["common"]:
-        write("config/common.yaml", common)
-    return files.pack(tree), changed
 
 
 def build(root, raw, scan):
+    """Turn the submitted form into a candidate ZIP and a list of changes."""
     try:
         request = json.loads(raw)
         archive, changes = stage(root, request, scan)

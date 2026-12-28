@@ -7,6 +7,7 @@ from browser_helpers import launch, make, sync_playwright
 
 
 def verify(browser, path):
+    """Check media labels and the commands that generated them."""
     errors = []
     p = make(browser, file=path.resolve(), w=390, h=844)
     p.on("pageerror", lambda e: errors.append(str(e)))
@@ -14,6 +15,7 @@ def verify(browser, path):
     ok_count = 0
 
     def check(topic, passed, detail=None):
+        """Count successful comparisons and retain the failures for review."""
         nonlocal ok_count
         if passed:
             ok_count += 1
@@ -22,6 +24,7 @@ def verify(browser, path):
         print(path.name, "PASS" if passed else "FAIL", topic, detail or "", flush=True)
 
     def act(action):
+        """Issue an action through the same handler used by a tap."""
         js("a=>ui.act(a)", action)
         p.wait_for_timeout(80)
 
@@ -51,6 +54,8 @@ def verify(browser, path):
     p.locator(".playing").tap()
     p.wait_for_timeout(110)
     check("13C tap metadata to Remote", js("probe.panel()==='remote'"))
+    # Width and height are in browser pixels. Include both orientations because the controls
+    # reflow in landscape.
     for w, h in [
         (320, 568),
         (360, 740),

@@ -86,6 +86,7 @@ MEASURE = """async ([scale, inset]) => {
 
 
 def exercise(browser, file):
+    """Measure how scenes fit at different heights and text settings."""
     page = make(browser, file)
     errors = []
     page.on("pageerror", lambda err: errors.append(str(err)))

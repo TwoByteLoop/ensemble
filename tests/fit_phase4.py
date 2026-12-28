@@ -8,6 +8,7 @@ from playwright.sync_api import sync_playwright
 
 
 def run(browser, preview):
+    """Exercise a change of viewport while a comparison is open."""
     p = browser.new_page(
         viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True
     )
@@ -16,6 +17,7 @@ def run(browser, preview):
     fails = []
 
     def check(name, ok, detail=""):
+        """Log the result with the name of the preview under test."""
         print(preview.name, "PASS" if ok else "FAIL", name, detail, flush=True)
         if not ok:
             fails.append(name)
@@ -29,11 +31,13 @@ def run(browser, preview):
     wait(400)
 
     def size(w, h):
+        """Resize the page and wait for the new layout."""
         p.set_viewport_size({"width": w, "height": h})
         wait(120)
         ev("ui.size()")
 
     def go(k="mainstay", a=""):
+        """Choose a starting page and optionally open an overlay."""
         ev("async ([k,a])=>{ui.hide();ui.go(k);if(a)await ui.act(a)}", [k, a])
         wait(360)
 

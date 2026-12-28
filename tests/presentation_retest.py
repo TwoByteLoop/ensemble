@@ -7,6 +7,7 @@ from browser_helpers import launch, make, sync_playwright
 
 
 def show(page, key="mainstay", action=""):
+    """Show one of the views selected for visual comparison."""
     page.evaluate(
         """async ([k,a])=>{ui.hide();ui.go(k);ui.size();if(a) await ui.act(a)}""",
         [key, action],
@@ -15,6 +16,7 @@ def show(page, key="mainstay", action=""):
 
 
 def measure_guide(page, selector, factor):
+    """Measure the alignment of the vertical guide next to an expanded list."""
     values = page.evaluate(
         """([selector,factor])=>{
           const group=ui.$(selector), parent=group.previousElementSibling;
@@ -43,7 +45,10 @@ def measure_guide(page, selector, factor):
 
 
 def inspect(page):
+    """Check the supplied preview at the selected screen size."""
+
     def tap(selector):
+        """Activate the matching control before measuring the result."""
         page.locator(selector).first.tap()
         page.wait_for_timeout(300)
 

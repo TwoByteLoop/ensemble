@@ -8,6 +8,7 @@ from playwright.sync_api import sync_playwright
 
 
 def exercise(browser, path):
+    """Test browser history in isolated copies of a simulated dashboard."""
     context = browser.new_context(
         viewport={"width": 390, "height": 844},
         is_mobile=True,
@@ -19,14 +20,18 @@ def exercise(browser, path):
     content = path.read_bytes()
 
     def serve(route):
+        """Serve the local preview for a document request without contacting a server."""
         if route.request.resource_type == "document":
             route.fulfill(status=200, body=content, content_type="text/html")
         else:
             route.abort()
 
+    # Intercept every URL so the browser can exercise navigation and local storage with no
+    # request leaving the test.
     context.route("**/*", serve)
 
     def page_for(dash="sample", isolated=None):
+        """Open a simulated dashboard in the selected browser context."""
         p = (isolated or context).new_page()
         p.on("pageerror", lambda exc: errors.append(str(exc)))
         p.set_default_timeout(3500)
@@ -38,6 +43,7 @@ def exercise(browser, path):
         return p
 
     def check(name, ok):
+        """Save a diagnostic when a navigation expectation fails."""
         if not ok:
             misses.append(name)
         print(path.name, "PASS" if ok else "FAIL", name, flush=True)
@@ -47,18 +53,22 @@ def exercise(browser, path):
     wait = p.wait_for_timeout
 
     def tap(q):
+        """Tap the requested navigation control."""
         p.locator(q).first.tap()
         wait(100)
 
     def go(key):
+        """Select a dashboard page using its stable key."""
         ev("k=>ui.go(k)", key)
         wait(110)
 
     def nav():
+        """Open Quick Navigation through the card action handler."""
         ev("ui.act('nav')")
         wait(110)
 
     def valid():
+        """Check that the displayed navigation state is consistent."""
         return ev("""()=>{
           const $=ui.$,all=q=>[...ui.shadowRoot.querySelectorAll(q)], d=ui.d,key=ui.page;
           const active=$('#sheet .selected'), track=$('.position');
@@ -78,6 +88,7 @@ def exercise(browser, path):
            !all('button').some(b=>b.innerText.trim()==='Scenes')
         }""")
 
+    # Use the page order in this particular profile. The next destination depends on that order.
     for i, key in enumerate(ev("ui.d.order")):
         nav()
         check("13A/B · " + key, valid() and ev("ui.page") == key)

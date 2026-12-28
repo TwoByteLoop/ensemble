@@ -3,6 +3,8 @@
 from typing import Any, NotRequired, TypedDict
 
 
+# TypedDict describes the keys readers can expect in a Python dictionary. The actual checks on
+# the files run in schema.py. A total=False declaration allows missing keys.
 class Scene(TypedDict, total=False):
     """A normalized page. Utility pages may omit all device-specific attributes."""
 

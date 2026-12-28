@@ -1,0 +1,1104 @@
+
+/* Shared photo treatment from the fit-first studies. Only the outer surface blurs. */
+#app {
+  --ink: #fffaf3;
+  --secondary: #e4dcd3;
+  --sheet-edge: inset 0 0 0 1px #fffaee36;
+  --hairline: inset 0 0 0 1px #ffffff1c;
+  --lit-edge: inset 0 0 0 1px #ffdd9e65;
+  --shadow: 0 1px 4px #100a08a6;
+  --tile-space: 16px;
+  --quick-size: 92px;
+  --tile-tone: #302e30;
+  --active-tone: #503d29;
+  --menu-tone: #28272b;
+  --dock-tone: #242428;
+  --blur: none;
+  --dock-blur: none;
+  --menu-blur: none;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #app {
+    --tile-tone: linear-gradient(135deg, rgba(52, 50, 52, 0.28), rgba(30, 29, 33, 0.28));
+    --active-tone: linear-gradient(130deg, rgba(123, 85, 43, 0.28), rgba(61, 45, 34, 0.28));
+    --menu-tone: linear-gradient(135deg, rgba(52, 50, 52, 0.58), rgba(30, 29, 33, 0.58));
+    --dock-tone: linear-gradient(135deg, rgba(52, 50, 52, 0.38), rgba(30, 29, 33, 0.38));
+    --blur: blur(18px);
+    --dock-blur: blur(24px);
+    --menu-blur: blur(30px);
+  }
+}
+#app #scene .primary .wash {
+  background:
+    radial-gradient(ellipse 47% 11% at 5% 73%, #0706069e, transparent 98%),
+    radial-gradient(ellipse 91% 34% at 14% 27%, #0e0c0cd6 5%, #100e0f67 62%, transparent 100%),
+    linear-gradient(
+      180deg,
+      #08070b96 0%,
+      #0a080815 15%,
+      #0c0a0a0f 36%,
+      #0807088a 47%,
+      #08070929 59%,
+      #08070954 73%,
+      #08070990 84%,
+      #080709b3 96%
+    );
+}
+#app:is([data-size="desktop"], [data-size="wide"]) #scene .primary .wash {
+  background:
+    radial-gradient(ellipse 53% 67% at 9% 42%, #0a090aca, transparent 93%),
+    linear-gradient(180deg, #08070b99, #0a080811 29%, #09080738 54%, #080709b0 96%);
+}
+#app #head,
+#app #scene .hero {
+  text-shadow: 0 2px 9px #0c0705c9;
+}
+#app #head .weather {
+  gap: 7px;
+}
+#app #head .weather svg {
+  margin: 0;
+}
+#app #scene .primary .hero {
+  padding-top: clamp(10px, 2.4vh, 26px);
+}
+#app #scene .primary .hero h1 {
+  margin-block: 6px 1px;
+  letter-spacing: -0.048em;
+}
+#app #scene .primary .roomline {
+  color: var(--secondary);
+}
+#app #scene .primary .readings {
+  /* The entire rectangular Climate hit area belongs to the readings. */
+  border-radius: 0;
+}
+#app #scene button.playing {
+  padding: 6px 4px;
+  gap: 12px;
+  border-radius: 14px;
+}
+#app #scene button.playing .word {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #975d40, #6e4432);
+  color: #ffead6;
+  box-shadow: var(--hairline);
+  margin: 0;
+}
+#app #scene button.playing .word svg {
+  width: 25px;
+  height: 25px;
+}
+#app #scene .playing small,
+#app #scene .ent-title small {
+  color: var(--secondary);
+  margin-top: 4px;
+}
+#app #scene .playing > svg {
+  color: #ede6df;
+}
+#app #scene .glass {
+  border: 0;
+  background: var(--tile-tone);
+  box-shadow:
+    var(--sheet-edge),
+    0 1px 7px #0001;
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  text-shadow: var(--shadow);
+}
+#app #scene .locals {
+  padding: 0;
+}
+#app #scene .locals .group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#app #scene .locals .pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+#app #scene .quick {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  min-height: var(--quick-size);
+  isolation: isolate;
+  height: auto;
+  min-width: 0;
+  display: flex;
+}
+#app #scene .quick .big {
+  display: flex;
+  flex-flow: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  min-height: var(--quick-size);
+  width: 100%;
+  height: auto;
+  gap: 8px;
+  padding: var(--tile-space);
+}
+#app #scene .quick .utility-top {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  line-height: 1.15;
+  color: var(--secondary);
+  text-shadow: var(--shadow);
+}
+#app #scene .quick .utility-top svg {
+  margin: 0;
+  width: 24px;
+  height: 24px;
+}
+#app #scene .quick .big strong {
+  color: var(--ink);
+  margin: 0;
+  letter-spacing: -0.032em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.18;
+  text-shadow: var(--shadow);
+}
+#app #scene .quick.lit {
+  background: var(--active-tone);
+  box-shadow: inset 0 0 0 1.3px #ffdb9c93;
+}
+#app #scene .quick.lit .utility-top,
+#app #scene .quick.lit .details {
+  color: var(--gold);
+}
+#app #scene .quick .details {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: calc(var(--tile-space) - 10px);
+  right: calc(var(--tile-space) + 6px);
+  padding: 0;
+  border-radius: 15px;
+  background: none;
+  color: var(--secondary);
+}
+#app #scene .quick .details svg {
+  width: 22px;
+  height: 22px;
+}
+#app #scene .quick.light .utility-top {
+  padding-right: 44px;
+  max-width: 100%;
+}
+#app #scene .quick.light.dimmable:after {
+  content: "";
+  position: absolute;
+  inset: var(--tile-space) var(--tile-space) var(--tile-space) auto;
+  width: 4px;
+  height: auto;
+  pointer-events: none;
+  border-radius: 5px;
+  background: linear-gradient(to top, var(--gold) var(--v), #ffffff38 var(--v));
+}
+#app #scene .quick.light.dimmable:not(.engaged):after {
+  background: linear-gradient(to top, #fff9 4px, #ffffff38 4px);
+}
+#app #scene .ent {
+  display: block;
+  padding: 8px 9px 8px var(--tile-space);
+  border-radius: 20px;
+}
+#app #scene .quick .big .quick-text small,
+#app #scene .nearby .near span:last-child {
+  text-shadow: 0 1px 3px #100a08d9, 0 0 2px #100a08d9;
+}
+/* Keep the shared glass and strengthen the photo wash only behind action text. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #app #scene .ent:has(.tools) {
+    background:
+      linear-gradient(to right, transparent 5%, #100b0a4d 53%, #100b0a8a 100%),
+      var(--tile-tone);
+  }
+}
+#app #scene .ent-row {
+  min-height: 60px;
+  gap: 4px;
+}
+#app #scene .ent-title {
+  min-height: 52px;
+  gap: 10px;
+  flex: 1 1 126px;
+}
+#app #scene .ent-title .disc {
+  display: grid;
+  place-items: center;
+  background: none;
+  margin: 0;
+  box-shadow: none;
+  width: 24px;
+  height: 24px;
+  color: var(--gold);
+}
+#app #scene .ent-title .label {
+  margin: 0;
+  min-width: 0;
+  flex: 1;
+  overflow: visible;
+  text-align: left;
+}
+#app #scene .ent-title strong {
+  letter-spacing: -0.036em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#app #scene .ent-title > svg {
+  margin-right: 6px;
+}
+#app #scene .ent .tools {
+  gap: 8px;
+  justify-content: flex-end;
+  flex: 0 1 51%;
+  min-width: 164px;
+}
+#app #scene .ent .tools button {
+  min-height: 54px;
+  gap: 5px;
+  height: auto;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  letter-spacing: -0.018em;
+  color: var(--gold);
+  margin: 0;
+  border-radius: 12px;
+}
+#app #scene .ent .tools button svg {
+  margin: 0;
+}
+#app #scene .ent .tools button.power {
+  color: #ff9b88;
+  border-radius: 0 12px 12px 0;
+  border-left: 1px solid #ffffff25;
+  padding-left: 5px;
+}
+#app #scene .nearby .section {
+  margin: 0 2px 10px;
+  padding: 0;
+}
+#app #scene .nearby .neighbors {
+  gap: 8px;
+  align-items: stretch;
+  max-width: none;
+}
+#app #scene .nearby .near {
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  border: 0;
+  gap: 8px;
+  color: #ede6df;
+  padding: 0;
+  min-height: 0;
+  text-shadow: 0 2px 9px #0c0705c9;
+}
+#app #scene .nearby .near-icon {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--tile-tone);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  box-shadow: none;
+  color: #fffcf7;
+}
+#app #scene .nearby .near-icon svg {
+  width: 24px;
+  height: 24px;
+}
+#app #scene .nearby .near span:last-child {
+  width: 100%;
+  line-height: 1.14;
+  min-height: 2.28em;
+}
+#app #dock {
+  width: min(430px, var(--pageW));
+  background: var(--dock-tone);
+  border: 0;
+  -webkit-backdrop-filter: var(--dock-blur);
+  backdrop-filter: var(--dock-blur);
+  border-radius: 40px;
+  box-shadow:
+    var(--sheet-edge),
+    0 5px 22px #06060b38;
+}
+#app #dock button {
+  position: relative;
+  gap: 3px;
+  color: #eee9e3;
+  letter-spacing: -0.027em;
+}
+#app #dock button span {
+  margin: 0;
+}
+#app #dock button.chosen {
+  color: var(--gold);
+}
+#app #dock button.chosen::before {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 0 auto auto 50%;
+  transform: translateX(-50%);
+  width: 48px;
+  height: 27px;
+  border-radius: 21px;
+  background: linear-gradient(150deg, #ffdc9e35, #ffce791f);
+  box-shadow: inset 0 0 0 1px #ffdc9e33;
+  pointer-events: none;
+}
+#app #dock button svg {
+  width: 22px;
+  height: 22px;
+  position: relative;
+}
+#app #sheet {
+  background: var(--menu-tone);
+  border: 0;
+  border-radius: 29px;
+  -webkit-backdrop-filter: var(--menu-blur);
+  backdrop-filter: var(--menu-blur);
+  box-shadow:
+    var(--sheet-edge),
+    0 19px 54px #0004;
+  text-shadow: var(--shadow);
+}
+#app
+  #sheet
+  .body
+  :is(.list, .row, .disc, .ribbon, .moods, .sources, .logo, .jump-card, .av-controls) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+#app #sheet .round {
+  border: 0;
+  background: #ffffff10;
+  box-shadow: none;
+}
+#app #sheet .grab {
+  background: none;
+}
+#app #sheet .body .list:has(> .device) {
+  border: 0;
+  box-shadow: none;
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+#app #sheet .body :is(.device.row, .ribbon) {
+  background: #ffffff09;
+  box-shadow: var(--hairline);
+  border: 0;
+  border-radius: 16px;
+  min-height: 56px;
+  isolation: isolate;
+  position: relative;
+}
+#app #sheet .body .ribbon {
+  padding: 0;
+  margin-top: 20px;
+}
+#app #sheet .body .ribbon + .list {
+  margin-top: 10px;
+}
+#app #sheet .body .zone-row {
+  margin: 0;
+}
+#app #sheet .body .zone-row .ribbon {
+  margin: 0;
+}
+#app #sheet .body :is(.ribbon, .zone-row, .device.row, .list) + :is(.zone-row, .device.row) {
+  margin-top: 10px;
+}
+#app #sheet .body .list .device.row + .device.row {
+  margin-top: 0;
+}
+#app #sheet .body .zone-row + .list {
+  margin: 10px 0;
+}
+#app #sheet .body .ribbon + .zone-row:has(.ribbon) {
+  margin-top: 20px;
+}
+#app #sheet .body .device.row .devbtn,
+#app #sheet .body .ribbon .group-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 8px 14px 8px 12px;
+  min-height: 56px;
+  line-height: 1.16;
+  border-radius: inherit;
+  background: none;
+  box-shadow: none;
+  width: 100%;
+}
+#app #sheet .body :is(.device.row, .ribbon) .disc {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: #eee9e3;
+  border-radius: 50%;
+}
+#app #sheet .body :is(.device.row, .ribbon) .disc svg {
+  width: 24px;
+  height: 24px;
+}
+#app #sheet .body .devbtn .label {
+  margin: 0;
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+}
+#app #sheet .body :is(.device.row.enabled, .ribbon.group-on) .disc {
+  background: #ffcd7025;
+  color: var(--gold);
+}
+#app #sheet .body :is(.device.row.enabled, .ribbon.group-on) {
+  box-shadow: var(--lit-edge);
+  background: linear-gradient(115deg, #cd883c3b, #d8893515);
+}
+#app #sheet .body .engaged:not(.adjusting)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    #df953c63 max(0%, calc(var(--v) - 13%)),
+    #d8893508 calc(var(--v) + 14%)
+  );
+}
+#app #sheet .body .ribbon .group-label {
+  color: var(--ink);
+  text-shadow: var(--shadow);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#app #sheet .body .ribbon .text-action,
+#app #sheet .body .devbtn .state-label {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: none;
+  position: static;
+  min-height: 0;
+  height: auto;
+  margin: 0 0 0 auto;
+  align-self: center;
+  letter-spacing: -0.018em;
+  text-transform: none;
+  color: #d5cfca;
+  line-height: 1.3;
+}
+#app #sheet .body .ribbon .text-action,
+#app #sheet .body .enabled .state-label {
+  color: var(--gold);
+}
+#app #sheet .body .zone-row .disclose {
+  min-height: 56px;
+  min-width: 48px;
+  color: var(--gold);
+  background: none;
+}
+#app #sheet .body .disclose[aria-expanded="true"] {
+  background: #ffffff0c;
+}
+#app
+  #sheet
+  .body
+  :is(
+    .sources button,
+    .moods button,
+    .remoteTop button,
+    .remoteBtns button,
+    .jump-card,
+    .jump-utility,
+    .logo
+  ) {
+  background-color: #ffffff0d;
+  border: 0;
+  box-shadow: var(--hairline);
+  color: var(--ink);
+}
+#app #sheet .body :is(.sources button, .moods button, .jump-card, .jump-utility, .logo).selected {
+  background-color: #ffdc9e13;
+  color: var(--gold);
+  box-shadow: var(--lit-edge);
+}
+#app #sheet .body .logo.selected {
+  box-shadow: inset 0 0 0 1.5px #ffdc9ecc;
+}
+#app #sheet .body :is(.moods, .sources, .stream) {
+  gap: 9px;
+}
+#app #sheet .body .moods button svg {
+  color: var(--gold);
+}
+#app #sheet .body .now-source {
+  margin: 0 2px 4px;
+  color: var(--secondary);
+}
+#app #sheet .body .stream .logo {
+  line-height: 1.16;
+  min-height: 48px;
+  padding: 6px 4px;
+  gap: 2px;
+  border-radius: 15px;
+}
+#app #sheet .body .stream .logo small {
+  color: inherit;
+  opacity: 0.9;
+}
+#app #sheet .body .stream .app-mark {
+  min-height: 28px;
+  max-width: 100%;
+  letter-spacing: -0.032em;
+}
+#app #sheet .body .stream .wordmark {
+  max-height: 100%;
+  max-width: 100%;
+}
+#app #sheet .av-controls {
+  border-radius: 0;
+  background: none;
+  margin-top: 14px;
+}
+#app #sheet .av-actions button {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--gold);
+}
+#app #sheet .av-actions .link-off {
+  color: #ff9b88;
+}
+#app #sheet .av-actions button + .link-off {
+  border-left: 1px solid #ffffff21;
+  border-radius: 0;
+}
+#app #scene .room-grid .room-card {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 17px;
+  min-height: 58px;
+  height: auto;
+}
+#app #scene .room-grid .room-card.dense {
+  min-height: 70px;
+}
+#app #scene .room-grid .room-card > :is(svg, ha-icon) {
+  display: block;
+  margin: 0;
+  flex: 0 0 24px;
+  color: #fffcf7;
+  width: 24px;
+  height: 24px;
+}
+#app #scene .room-grid .room-card strong {
+  display: block;
+  line-height: 1.16;
+  letter-spacing: -0.022em;
+}
+#app #scene .room-label .counts {
+  column-gap: 6px;
+  row-gap: 3px;
+}
+#app #scene .room-label .count {
+  gap: 3px;
+}
+#app #scene .entry .disc {
+  box-shadow: none;
+  border: 0;
+  background: none;
+}
+#app #scene .entry .disc.blue {
+  color: #9cddff;
+  background: #9cddff18;
+}
+#app #scene .entry .disc.peach {
+  color: #ff998e;
+  background: #ff998e18;
+}
+#app #scene .entry .disc.gold {
+  color: var(--gold);
+  background: #ffcd7020;
+}
+#app :is(#scene, #sheet) button[data-a]:not(:disabled):active,
+#app #scene .quick:has(.big:active) {
+  box-shadow: inset 0 0 0 1px #ffdc9e80;
+  scale: 0.988;
+}
+#app #scene .quick button.big:active {
+  scale: 1;
+  box-shadow: none;
+}
+@media (max-height: 825px) {
+  #app {
+    --tile-space: 13px;
+    --quick-size: 86px;
+  }
+}
+@media (max-height: 774px) {
+  #app {
+    --tile-space: 12px;
+    --quick-size: 80px;
+  }
+  #app #scene .primary .hero {
+    padding-top: 8px;
+  }
+  #app #scene .nearby .near {
+    gap: 5px;
+  }
+}
+#app:is([data-size="wide"], [data-size="desktop"]) {
+  --tile-space: 18px;
+  --quick-size: 108px;
+}
+#app.short {
+  --tile-space: 12px;
+  --quick-size: 80px;
+}
+#app.short #scene .primary .hero {
+  padding-top: 7px;
+}
+#app[data-size="compact"] {
+  --tile-space: 12px;
+  --quick-size: 80px;
+}
+#app[data-size="compact"] #scene .ent .tools {
+  flex: 1 1 100%;
+}
+#app[data-size="compact"] #scene .nearby .neighbors {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#app[data-size="compact"] #scene .quick.light .utility-top {
+  gap: 4px;
+  padding-right: 35px;
+}
+#app[data-size="compact"] #scene .quick .details {
+  right: 10px;
+}
+#app #scene .hero .readings > span,
+#app #scene .readings svg,
+#app #sheet .mini svg {
+  margin: 0;
+}
+#app #scene .hero .readings svg,
+#app #sheet .mini svg {
+  width: 18px;
+  height: 18px;
+}
+#app #sheet .mini {
+  gap: 12px;
+  align-items: center;
+}
+#app #sheet .mini > span:not(.floor-name) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+}
+#app #sheet .mini .floor-name {
+  margin-left: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#app #sheet .mini > span:before {
+  content: none;
+}
+#app #scene .hero button.note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 4px 2px;
+  flex-wrap: nowrap;
+  text-align: left;
+  line-height: 1.25;
+  border-radius: 14px;
+  color: var(--ink);
+  width: 100%;
+}
+#app #scene .note .label {
+  text-align: left;
+  white-space: normal;
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+}
+#app #scene .note > svg {
+  margin: 0;
+  color: var(--gold);
+}
+#app #scene .note .label :is(strong, small) {
+  white-space: normal;
+  line-height: 1.22;
+  overflow: visible;
+}
+#app #scene .note .label small {
+  color: var(--secondary);
+  margin-top: 4px;
+}
+#app #sheet .body .line .disc:not(.gold, .blue, .peach) {
+  background: none;
+  box-shadow: none;
+  color: #eee9e3;
+}
+#app #sheet .body .line .disc.blue {
+  background: #9cddff1d;
+  color: #9cddff;
+}
+#app #sheet .body .line .disc.peach {
+  background: #ff998e1d;
+  color: #ff998e;
+}
+#app #sheet .body .line .disc.gold {
+  background: #ffcd7025;
+  color: var(--gold);
+}
+#app #sheet .body .line .disc svg {
+  width: 24px;
+  height: 24px;
+}
+#app #sheet .body .line .disc {
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+}
+#app #sheet .body :is(.active-heading, .area-lighting) {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  border-radius: 16px;
+  padding: 8px 14px;
+  min-height: 56px;
+  color: var(--ink);
+  box-shadow: var(--hairline);
+  width: 100%;
+  background: #ffffff09;
+  letter-spacing: -0.022em;
+}
+#app #sheet .body .area-lighting .disc {
+  background: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  margin: 0;
+  flex-shrink: 0;
+}
+#app #sheet .body .area-lighting .disc.gold {
+  background: #ffcd7025;
+  color: var(--gold);
+}
+#app #sheet .body :is(.active-heading, .area-lighting) > :is(.counts, .sensor-count) {
+  margin-left: auto;
+  color: var(--gold);
+}
+#app #sheet .body :is(.active-heading, .area-lighting) > svg:last-child {
+  color: var(--gold);
+}
+#app #sheet[data-panel="room"] .body :is(.lines, .list) + .lines {
+  margin: 10px 0 0;
+}
+#app #sheet[data-panel="room"] .body .lines .line {
+  min-height: 56px;
+  padding: 9px 12px;
+  gap: 10px;
+}
+#app #sheet[data-panel="room"] .body .lines .line .disc {
+  margin: 0;
+}
+#app #sheet .body .atmo-tabs {
+  background: none;
+  gap: 8px;
+  padding: 0;
+}
+#app #sheet .body .atmo-tabs button {
+  border: 0;
+  box-shadow: var(--hairline);
+  border-radius: 15px;
+  background: #ffffff0d;
+}
+#app #sheet .body .atmo-tabs .selected {
+  background: #ffdc9e13;
+  box-shadow: var(--lit-edge);
+  color: var(--gold);
+}
+#app #sheet[data-panel="pick"] .body,
+#app #sheet[data-panel="remote"] .body {
+  padding-bottom: 10px;
+}
+#app #sheet > .av-controls {
+  position: relative;
+  inset: auto;
+  flex: 0 0 auto;
+  min-width: 0;
+  width: auto;
+  margin: 0 16px;
+  padding: 6px 0 10px;
+  border-top: 1px solid #ffffff24;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+#app #sheet > .av-controls .av-actions {
+  display: flex;
+  align-items: center;
+}
+#app #sheet > .av-controls .av-actions button {
+  flex: 1 1 0;
+  min-height: 46px;
+}
+#app #sheet .body .watch-options,
+#app #sheet .body .app-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  gap: 7px;
+  color: #eee6db;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  width: 100%;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  border-radius: 13px;
+  padding: 0 2px;
+}
+#app #sheet .body .app-caption {
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+#app #sheet .body .app-caption h3 {
+  margin: 0 auto 0 0;
+  letter-spacing: inherit;
+}
+#app #sheet .body .app-caption span {
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+#app #sheet .body .app-caption button {
+  color: var(--gold);
+  letter-spacing: -0.02em;
+  min-height: 44px;
+  padding: 0 2px;
+}
+#app #sheet .body .watch-options svg {
+  color: var(--gold);
+}
+#app #sheet .body .app-options {
+  margin-bottom: 14px;
+}
+#app #sheet .body .app-options p {
+  color: var(--secondary);
+  line-height: 1.35;
+  margin: 4px 0 10px;
+}
+#app #sheet .body .stream .logo.branded .wordmark {
+  width: 100%;
+  height: 33px;
+  max-height: 33px;
+}
+#app #sheet .body .stream .logo.branded.tablo small {
+  color: #132c41;
+}
+#app #sheet .body .stream .logo.branded.selected {
+  box-shadow: inset 0 0 0 1.5px #ffdc9e;
+}
+#app #sheet .body .stream .logo.branded {
+  background-color: #151517;
+}
+#app #sheet .body .stream .logo.branded small {
+  color: var(--ink);
+}
+#app #sheet .body .stream .logo {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#app #sheet .body .stream .logo .app-mark {
+  overflow-wrap: anywhere;
+}
+#app #sheet .body .stream .logo.selected {
+  color: var(--ink);
+}
+#app #sheet .body .stream .logo.selected:not(.branded) {
+  color: var(--gold);
+}
+#app #sheet .body .atmo-tabs {
+  flex-wrap: wrap;
+}
+#app #sheet .body .atmo-tabs button {
+  min-width: 44px;
+}
+#app #sheet .body .ribbon.group-on .text-action {
+  color: var(--gold);
+}
+#app #sheet .body .ribbon .group-label {
+  letter-spacing: 0.09em;
+}
+#app #sheet .body .ribbon:not(.group-on) .text-action {
+  color: var(--secondary);
+}
+#app #sheet .body .device.row .state-label {
+  margin-left: auto;
+}
+#app #sheet .body :is(.ribbon, .device.row) .group-toggle:disabled {
+  opacity: 0.6;
+}
+#app #scene .ent-title .label {
+  padding-left: 0;
+}
+#app #scene .ent-title .label small {
+  white-space: normal;
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
+#app #scene .ent-title strong {
+  text-wrap: balance;
+}
+#app #scene .ent.on .ent-title {
+  flex-basis: 120px;
+}
+#app:not(.short)[data-size="compact"] #scene .ent.on .tools,
+#app.short[data-size="compact"] #scene .ent.on .tools {
+  flex: 1 1 100%;
+}
+@media (max-height: 475px) {
+  #app #sheet > .av-controls {
+    padding: 2px 0 4px;
+  }
+  #app #sheet > .av-controls .av-actions button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 370px) {
+  #app #sheet .body .app-caption {
+    gap: 4px;
+  }
+  #app #scene .ent.on {
+    padding-inline: 12px 6px;
+  }
+  #app #scene .ent.on .ent-title {
+    flex-basis: 116px;
+  }
+  #app #scene .ent.on .tools {
+    min-width: 160px;
+  }
+}
+#app #sheet .body > .ribbon .group-label {
+  text-transform: none;
+  letter-spacing: -0.021em;
+}
+#app #sheet .body .ribbon + .zone-row {
+  margin-top: 20px;
+}
+#app #sheet .body .device.row .devbtn:disabled {
+  opacity: 0.58;
+}
+#app #sheet .body .ribbon + .zone-row:has(.ribbon) {
+  margin-top: 20px;
+}
+#app #sheet .body .ribbon ~ .zone-row + .zone-row {
+  margin-top: 10px;
+}
+#app #scene .quick.light .details {
+  touch-action: manipulation;
+}
+#app #scene .entry .disc.blue,
+#app #scene .entry .disc.peach,
+#app #scene .entry .disc.gold {
+  border-radius: 50%;
+}
+#app #scene .hero .playing .label small {
+  max-width: 100%;
+}
+#app #scene .nearby .neighbors .near .near-icon {
+  background: var(--tile-tone);
+}
+#app #scene .primary .hero .playing .label small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+@media (min-width: 760px) and (max-height: 460px) {
+  #app.short {
+    --quick-size: 65px;
+    --tile-space: 12px;
+  }
+  #app.short #scene .quick .big {
+    padding: 7px 12px;
+    gap: 3px;
+    min-height: 65px;
+  }
+  #app.short #scene .quick .details {
+    top: 0;
+  }
+  #app.short #scene .ent {
+    padding-block: 4px;
+  }
+  #app.short #scene .ent .ent-row {
+    min-height: 54px;
+  }
+  #app.short #scene .nearby .section {
+    margin-bottom: 4px;
+  }
+  #app.short #scene .nearby .near-icon {
+    height: 32px;
+    width: 42px;
+  }
+  #app.short #scene .nearby .near {
+    gap: 2px;
+  }
+  #app.short #scene .nearby .near span:last-child {
+    min-height: 0;
+  }
+  #app.short #scene .primary .hero {
+    padding-top: 5px;
+    padding-bottom: 0;
+  }
+  #app.short #scene .primary .hero .play-slot:not(:empty) {
+    margin: 0;
+  }
+  #app.short #scene .primary .hero .playing {
+    padding-block: 1px;
+  }
+}

@@ -1,3 +1,5 @@
+# Home Assistant uses these descriptions to build action forms. The matching Python rules in
+# services.py validate actual requests, including requests from the card.
 reload:
   name: Reload configuration
   description: Check and apply the profile and its images. Administrator access required.
@@ -5,6 +7,7 @@ start_activity:
   name: Start activity
   description: Select a player or start a configured app.
   fields:
+    # The ampersand names a group of settings. Later fields marked *room reuse this definition.
     room: &room
       name: Destination
       required: true
@@ -49,6 +52,8 @@ set_lighting:
       name: Configured lighting zone
       selector:
         text: {}
+    # The quotes around off preserve the word as text when a YAML reader treats unquoted off as
+    # false.
     operation:
       name: Command
       required: true
@@ -105,6 +110,8 @@ audio:
       selector:
         select:
           options: [set, mute, up, down]
+    # An absolute target uses a percentage. A step-only device uses a count of button presses
+    # instead.
     level:
       name: Absolute volume for set
       selector:
@@ -149,6 +156,8 @@ assign_labels:
       required: true
       selector:
         text: {}
+    # Approval belongs to one reviewed household configuration. A newer revision requires a
+    # fresh review.
     revision:
       name: Household revision
       required: true

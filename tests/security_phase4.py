@@ -7,6 +7,7 @@ from browser_helpers import launch, make, sync_playwright
 
 
 def run(browser, path):
+    """Check recent changes, occupancy clocks and the sensor detail tables."""
     page = make(browser, path, 412, 808)
     ev = page.evaluate
     errors = []
@@ -16,9 +17,11 @@ def run(browser, path):
     ev("ui.draw(true)")
 
     def press(key):
+        """Tap the requested security action."""
         page.locator(f'button[data-a="recent:{key}"]').tap()
 
     def check_count(n):
+        """Compare the count in the heading with the underlying events."""
         assert ev("ui.$('#sheetTitle').textContent === 'Recent Activity'")
         assert (
             ev("ui.$('.sheetTop small').textContent") == f"{n} events · Last 48 hours"
@@ -70,6 +73,8 @@ def run(browser, path):
         (844, 390, 16),
         (1024, 768, 20),
     ]:
+        # Hold the sensor data constant while changing the available screen space. The Duration
+        # column should stay aligned with its values.
         page.set_viewport_size({"width": width, "height": height})
         ev(
             "size=>{ui.hide();document.documentElement.style.fontSize=size+'px';ui.size()}",

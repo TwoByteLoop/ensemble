@@ -21,13 +21,13 @@ def endpoint(av: dict) -> str | None:
 
 async def audio(run, data: dict) -> None:
     """One release owns a bounded adjustment on one endpoint, including shared TVs."""
-    cmd = data["command"]
+    command = data["command"]
     steps = data.get("steps", 1)
     require(
         type(steps) is int
         and 1 <= steps <= 5
-        and ("steps" not in data or cmd in ("up", "down"))
-        and ("level" in data) == (cmd == "set"),
+        and ("steps" not in data or command in ("up", "down"))
+        and ("level" in data) == (command == "set"),
         "Check volume command and amount",
     )
     av = run.access.scene(run.room).get("av", {})
@@ -36,6 +36,8 @@ async def audio(run, data: dict) -> None:
     mapping = dict(av.get("soundbar", {}))
     busy = run.rt.audio_busy
     require(target not in busy, "Volume adjustment in progress")
+    # Reserve the actual endpoint. Two scenes may share it, so using the room name here would
+    # allow overlapping bursts.
     busy.add(target)
     try:
         for index in range(steps):
@@ -48,14 +50,14 @@ async def audio(run, data: dict) -> None:
         busy.discard(target)
 
 
-async def _press(run, data: dict, target: str, cfg: dict) -> None:
+async def _press(run, data: dict, target: str, configuration: dict) -> None:
     """Check current grants, mapping and feedback before every device operation."""
     run.check()
     access = Access(run.rt, run.access.user)
     av = access.scene(run.room).get("av", {})
     require(
         endpoint(av) == target
-        and av.get("soundbar", {}) == cfg
+        and av.get("soundbar", {}) == configuration
         and access.allowed("activities", "audio")
         and access.control(target)
         and entertainment.readable(access, av),
@@ -69,17 +71,25 @@ async def _press(run, data: dict, target: str, cfg: dict) -> None:
         and not state.attributes.get("restored"),
         "Audio device unavailable",
     )
-    cmd = data["command"]
-    if "remote" in cfg:
-        require(cmd in ("up", "down", "mute") and cfg.get(cmd), "Unsupported IR key")
-        await run.send(
-            target, "remote.send_command", device=cfg["device"], command=cfg[cmd]
+    command = data["command"]
+    if "remote" in configuration:
+        require(
+            command in ("up", "down", "mute") and configuration.get(command),
+            "Unsupported IR key",
         )
-        run.log("Sent IR command", cmd, "No level feedback")
+        await run.send(
+            target,
+            "remote.send_command",
+            device=configuration["device"],
+            command=configuration[command],
+        )
+        run.log("Sent IR command", command, "No level feedback")
         return
+    # HA packs several capabilities into one integer. A bitwise AND checks one feature while
+    # leaving the other flags alone.
     flags = state.attributes.get("supported_features", 0)
     require(isinstance(flags, int) and flags >= 0, "Audio capabilities unavailable")
-    if cmd == "set":
+    if command == "set":
         level = state.attributes.get("volume_level")
         require(
             flags & Feature.VOLUME_SET
@@ -92,13 +102,13 @@ async def _press(run, data: dict, target: str, cfg: dict) -> None:
         await run.send(
             target, "media_player.volume_set", volume_level=data["level"] / 100
         )
-    elif cmd == "mute":
+    elif command == "mute":
         muted = state.attributes.get("is_volume_muted")
         require(flags & Feature.VOLUME_MUTE and type(muted) is bool, "No mute feedback")
         await run.send(target, "media_player.volume_mute", is_volume_muted=not muted)
     else:
         require(
-            cmd in ("up", "down") and flags & Feature.VOLUME_STEP,
+            command in ("up", "down") and flags & Feature.VOLUME_STEP,
             "Volume steps unsupported",
         )
-        await run.send(target, "media_player.volume_" + cmd)
+        await run.send(target, "media_player.volume_" + command)

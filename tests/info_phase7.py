@@ -8,6 +8,7 @@ from playwright.sync_api import sync_playwright
 
 
 def inspect(browser, path):
+    """Exercise information panels and collect any failed expectations."""
     page = browser.new_page(
         viewport={"width": 390, "height": 844},
         is_mobile=True,
@@ -28,14 +29,17 @@ def inspect(browser, path):
     ev("document.fonts.ready")
 
     def go(action):
+        """Open a fresh panel from the current page."""
         ev("async action=>{ui.hide();await ui.act(action)}", action)
         wait(90)
 
     def act(action):
+        """Run a follow-up action inside the same panel."""
         ev("action=>ui.act(action)", action)
         wait(80)
 
     def check(label, ok, detail=None):
+        """Evaluate a browser condition or use a value already measured."""
         if isinstance(ok, str):
             ok = ev(ok)
         if not ok:
@@ -69,6 +73,8 @@ def inspect(browser, path):
         "H3 summary + inventory default expansion",
         """ui.$('.sensor-head').textContent.includes("DurationSince")&&!!ui.$('details[open] .sensor-table')&&!!ui.$('details:not([open]) .sensor-table')""",
     )
+    # The public demo supplies a known timeline. Only make checks about specific events when the
+    # example includes that data.
     if demo or ev("!!fixture.demo_activity"):
         check(
             "H3 aligned known times",
@@ -162,6 +168,8 @@ def inspect(browser, path):
         "A3 one inline chart",
         "ui.shadowRoot.querySelectorAll('.inline-reading .chartArea').length===1 && ui.$('.inline-reading').textContent.includes('Average')",
     )
+    # Read the instruction on the visible button so the test follows the same selected reading
+    # as a tap.
     act(ev("ui.$('.inline-reading .wide').dataset.a"))
     check(
         "A2 room CO₂ chart and periods",

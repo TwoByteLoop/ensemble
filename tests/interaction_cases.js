@@ -1,23 +1,34 @@
+// Playwright runs this function in the offline page. Each check records a result so later
+// controls can be tested even if one comparison failed.
 async () => {
   const groups = [],
     errors = [],
     trace = [];
+  // Record both successes and failures. The Python runner fails the suite if the error list
+  // contains any labels.
   const check = (tag, ok) => {
     groups.push({ tag, pass: Boolean(ok) });
     if (!ok) errors.push(tag);
   };
+  // Let a scheduled redraw run before reading the new buttons. The dollar sign is the card’s own
+  // element lookup helper.
   const wait = (ms) => new Promise((r) => setTimeout(r, ms)),
     $ = ui.$;
+  // Turn the matching elements into an array so tests can count them and compare their order.
   const all = (s) => Array.from(ui.shadowRoot.querySelectorAll(s));
+  // Look for an action by its stable ID rather than the translated label.
   const has = (a) => !!$('[data-a="' + a + '"]');
+  // Run the same action handler that a button would use, then let the browser repaint.
   const act = async (a) => {
     await ui.act(a);
     await wait(106);
   };
+  // Pull a fresh copy from the mock server after changing our simulated device states.
   const sync = async () => {
     await ui.sync();
     await wait(117);
   };
+  // Read the menu at the top of the stack and the active player for the home scene.
   const panel = () => ui.stack.at(-1)?.[0],
     destination = () => ui.media(home).dest;
   const [home, bedroom, office, lounge] = d.order;
@@ -27,18 +38,23 @@ async () => {
   const setup = "setup";
   const studyName = modern && d.artwork.youtube ? d.pages[office].title : "The Study";
   const loungeName = modern && d.artwork.youtube ? d.pages[lounge].title : "The Lounge";
+  // Stage a fresh state report while keeping any attributes that this case did not change.
   const put = (id, state, props = {}) =>
     (states[id] = {
       state,
       attributes: { ...states[id]?.attributes, ...props },
     });
+  // Record each command before forwarding it to the simulator. The tests can now check what was
+  // sent as well as what appeared.
   const savedService = mock.callService.bind(mock);
   mock.callService = async (domain, service, data) => {
     trace.push([domain, service, data.room, data.command, data.operation]);
     return savedService(domain, service, data);
   };
   const list = Object.keys(primary.lighting);
+  // Compare all the starting light levels with the levels after a preset is restored.
   const snapshot = () => list.map((id) => ui.level(id)).join();
+  // The most recent trace entry stores the remote command in its fourth slot.
   const cmd = () => trace.at(-1)?.[3],
     noChange = trace.length;
   check("entry opens The Mainstay", ui.page === home && $("h1").textContent === "The Mainstay");
@@ -127,6 +143,7 @@ async () => {
       .join() === "Back,Home,Pause,Keyboard",
   );
   check("no placeholder for voice", !$('.remoteBtns [aria-label="Voice unavailable"]:disabled'));
+  // Look for a relative step control with the correct resting readout.
   const hasStepSlider = (readout = "0 steps") => {
     const slider = $(`#sheet input[data-range="volumeSteps:${home}"]:enabled`);
     const value = $(".volume output")?.value;
@@ -189,6 +206,8 @@ async () => {
         ? "YouTube|Paramount+|Netflix|Apple TV|Disney+|Peacock|Tablo|Prime Video|Pluto TV|HBO Max|Tubi"
         : "YouTube|Netflix|Apple TV|Disney+|Prime Video"),
   );
+  // Check the same controls through the picker and the remote. A label alone cannot prove which
+  // device receives the action.
   check(
     "ordered input rows",
     all(".sources button")
@@ -247,6 +266,8 @@ async () => {
   check("stale key discarded", trace.length === noChange);
   put(av.tv, "on", { source: "HDMI4" });
   await sync();
+  // A running game needs an explicit decision. Check cancellation first, then test a confirmed
+  // change.
   check("gaming source has no media keys", !$(".pad") && !$(".remoteBtns") && panel() === "remote");
   await act(`off:${home}`);
   check("game interruption asks first", panel() === "confirm" && trace.length === noChange);
@@ -285,6 +306,7 @@ async () => {
     "entertainment off leaves lights alone",
     snapshot() === original && !panel() && !destination(),
   );
+  // Start without awaiting the result so the test can observe the intermediate screen.
   const start = ui.act(`start:${home}:youtube`);
   await wait(160);
   check(
@@ -307,6 +329,8 @@ async () => {
     !all('#sheet [data-a^="channel:"]').some((x) => !x.disabled),
   );
   await act("keypad");
+  // Keep the dash between the main channel and its subchannel. Invalid input must leave the
+  // command count unchanged.
   for (const x of [2, "-", 1]) await act("digit:" + x);
   check("direct subchannel entry", $("#channel").value === "2-1");
   await act(`tune:${home}`);
@@ -364,6 +388,8 @@ async () => {
     "edits leave the tuner alone and remove the station",
     !av.favorites.length && trace.slice(savedCount).every((t) => t[1] === "favorite"),
   );
+  // Give the scene a simulated speaker with feedback so the slider can be compared with the
+  // reported level.
   const speaker = "media_player.test_speaker";
   av.audio = { entity: speaker, ir: false };
   put(speaker, "on", { supported_features: 12, volume_level: 0.35, is_volume_muted: false });
@@ -396,6 +422,8 @@ async () => {
   );
   delete av.audio;
   await sync();
+  // Interrupt a slow launch by leaving its menu. The late result must respect where the user
+  // went.
   const delayed = ui.act(`start:${home}:apple`);
   await wait(100);
   await act("active");
@@ -440,6 +468,8 @@ async () => {
     check("counter " + n + " switches off", ui.level(e) === 0);
   }
   check("adjacent dimmer retains slider", !!$('#sheet [data-range="device:' + list[4] + '"]'));
+  // Record the starting levels before trying several presets. Restore should return to the
+  // original values.
   const snap = snapshot();
   await act(`light:${home}:calm`);
   await act(`light:${home}:movie`);
@@ -499,6 +529,8 @@ async () => {
   await act(`pick:${bedroom}`);
   check("Loft supports approved wake", !$(`#sheet [data-a="start:${bedroom}:apple"]`).disabled);
   await act("go:rooms");
+  // Search and clear the room directory. A temporary filter should leave the underlying room
+  // list intact.
   const search = $("#q");
   search.value = "Kitchen";
   search.dispatchEvent(new Event("input", { bubbles: true }));
@@ -553,6 +585,7 @@ async () => {
     all('[aria-label="Recorded trend"]').length === 1,
   );
   await act("back");
+  // Area profiles and older indexed profiles locate their environmental readings differently.
   if (modern) {
     await act("floorPlot:Main:temp");
     check("Outside defaults to off", !!$(".outside") && !$(".chartArea path[stroke-dasharray]"));
@@ -600,6 +633,7 @@ async () => {
     "one entry per occupancy area",
     d.pages.security.groups.occupancy.length === (modern ? Object.keys(d.occupancy).length : 4),
   );
+  // Change a simulated occupancy reading to exercise the household summary.
   const kitchen = modern ? "@occupancy/kitchen" : "@occupancy/galley",
     living = modern ? "@occupancy/living_room" : "@occupancy/atrium";
   d.occupancy[kitchen] = "unknown";
@@ -624,6 +658,7 @@ async () => {
   );
   const priorFan = ui.state(primary.fan);
   await act("checklist");
+  // Compare how many commands were sent before and after the set of eligible lights changes.
   const count = trace.length;
   put(list[3], "on");
   await act("approvedLights");
@@ -663,6 +698,7 @@ async () => {
       all(".remoteBtns button").every((x) => x.disabled),
   );
   await act("go:apps");
+  // Look at the same setup controls again from a viewer account.
   check("diagnostics hidden from viewer", !has(setup));
   check(
     "only Ensemble services simulated",

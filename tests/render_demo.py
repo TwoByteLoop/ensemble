@@ -8,6 +8,7 @@ from offline import render
 
 
 def with_demo_audio(sample):
+    """Supply a fictional volume-capable player when an example scene needs one."""
     for key, page in sample["d"]["pages"].items():
         av = page.get("av")
         if not av or (av.get("audio") and not av["audio"].get("fallback")):
@@ -113,6 +114,7 @@ def with_demo_environment(sample):
 
 
 def main():
+    """Load the local test snapshot, verify the demo data and render the chosen output."""
     sample = json.loads(Path(os.environ["SNAPSHOT"]).read_bytes())
     # Optional, offline-only examples. Run the normal scenario without a
     # player to keep coverage for installations without audio support.

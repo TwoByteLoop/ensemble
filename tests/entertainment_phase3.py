@@ -7,6 +7,7 @@ from browser_helpers import launch, make, sync_playwright
 
 
 def check(browser, path):
+    """Check the visible player, app artwork and device notices on the test page."""
     errors = []
     page = make(browser, path, 412, 808)
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -29,6 +30,7 @@ def check(browser, path):
         box.right < sel('.track span').getBoundingClientRect().left &&
         !sel('.track').matches(':disabled');
     }""")
+    # Only an example that simulates keyboard focus can open the keyboard automatically.
     if js("!!fixture.simulateKeyboard"):
         page.locator(".pad").tap()
         page.wait_for_selector("#keys")

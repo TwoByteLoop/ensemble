@@ -8,11 +8,13 @@ from browser_helpers import launch, make, sync_playwright
 
 
 def exercise(page):
+    """Exercise the setup editor and verify which controls each user can see."""
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     ev = page.evaluate
 
     def tap(route):
+        """Select a Studio command through the rendered button."""
         page.locator(f'button[data-a="{route}"]').first.click()
         page.wait_for_timeout(90)
 
@@ -57,6 +59,8 @@ def exercise(page):
     ev(
         "()=>{ui.$('.body').scrollTop=120;ui.$('.edit-scene').focus({preventScroll:true})}"
     )
+    # Save the scroll position before the next redraw. Editing one field should not move the
+    # person back to the top.
     scroll = ev("ui.$('.body').scrollTop")
     tap("studio:scene:mainstay")
     assert ev("ui.studio.edit.key==='mainstay' && ui.studio.step===1")
@@ -79,6 +83,8 @@ def exercise(page):
     )
     ev("""()=>{ const rows=ui.d.review.mainstay;rows[0].status='Missing entity';
     ui.d.pages.mainstay.av.audioMappingMissing=true;ui.draw(true)}""")
+    # Each repair shortcut should take the administrator straight to the step containing the
+    # affected setting.
     for route, step in [("fixLighting", 3), ("fixAudio", 4)]:
         tap("studio:" + route + ":mainstay")
         assert ev("ui.studio.step") == step

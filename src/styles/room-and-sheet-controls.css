@@ -1,0 +1,725 @@
+/* Shared sheet rhythm applies to direct controls, expanded lists and scene links. */
+#app
+  #sheet:is(
+    [data-panel="destination"],
+    [data-panel="lights"],
+    [data-panel="room"],
+    [data-panel="active"]
+  )
+  .body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#app
+  #sheet:is(
+    [data-panel="destination"],
+    [data-panel="lights"],
+    [data-panel="room"],
+    [data-panel="active"]
+  )
+  .body
+  > :is(div, button, section, p, details) {
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+}
+#app
+  #sheet:is(
+    [data-panel="destination"],
+    [data-panel="lights"],
+    [data-panel="room"],
+    [data-panel="active"]
+  )
+  .body
+  > :is(div, button, section, p, details)
+  + :is(.zone-row, .device.row, .list, .lines, .ribbon, .active-heading) {
+  margin: 0;
+}
+#app
+  #sheet:is(
+    [data-panel="destination"],
+    [data-panel="lights"],
+    [data-panel="room"],
+    [data-panel="active"]
+  )
+  .body
+  > :is(div, button, section, p, details)
+  + :is(.section:not(.ribbon), .lines:not(.lines + .lines), .activity-tools),
+#app
+  #sheet:is(
+    [data-panel="destination"],
+    [data-panel="lights"],
+    [data-panel="room"],
+    [data-panel="active"]
+  )
+  .body
+  > .moods
+  + :is(.ribbon, .list, .zone-row),
+#app
+  #sheet:is(
+    [data-panel="destination"],
+    [data-panel="lights"],
+    [data-panel="room"],
+    [data-panel="active"]
+  )
+  .body
+  > .ribbon
+  + .zone-row {
+  margin-top: 10px;
+}
+#app #sheet:is([data-panel="room"], [data-panel="destination"]) .body > .section + .lines {
+  margin-top: 0;
+}
+#app #sheet:is([data-panel="destination"], [data-panel="lights"]) .body .mini {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding-inline: 2px;
+}
+#app #sheet:is([data-panel="destination"], [data-panel="lights"]) .body .mini .floor-name {
+  min-width: 0;
+  flex: 1 1 86px;
+  text-align: right;
+  justify-content: flex-end;
+}
+#app #sheet:is([data-panel="destination"], [data-panel="lights"]) .body .moods {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#app #sheet:is([data-panel="destination"], [data-panel="lights"]) .body .moods button {
+  min-height: 48px;
+  flex: 1 1 72px;
+  gap: 6px;
+  min-width: 44px;
+  padding: 8px 5px;
+}
+#app #sheet:is([data-panel="destination"], [data-panel="lights"]) .body .moods button svg {
+  margin: 0;
+}
+#app #sheet .body .zone-row {
+  gap: 10px;
+  align-items: stretch;
+}
+#app #sheet .body .zone-row .disclose:not(.area-lighting) {
+  flex: 0 0 48px;
+  width: 48px;
+  min-height: 56px;
+  height: auto;
+  align-self: stretch;
+  border-radius: 16px;
+}
+#app #sheet .body .zone-row .ribbon .group-toggle {
+  padding: 8px 12px;
+  gap: 8px;
+}
+#app #sheet .body .zone-row .ribbon .group-toggle .group-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  white-space: normal;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+#app #sheet .body .zone-row .ribbon .group-toggle .text-action {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+#app #sheet .body .list:has(.device) {
+  gap: 10px;
+}
+#app #sheet .body .list > .device.row {
+  margin: 0;
+}
+#app #sheet .body .device.row .devbtn .label {
+  white-space: normal;
+  overflow: visible;
+}
+#app #sheet .body .device.row .devbtn .label :is(strong, small) {
+  display: block;
+  white-space: normal;
+  overflow: visible;
+  line-height: 1.24;
+  overflow-wrap: anywhere;
+}
+#app #sheet .body .device.row.fill-row:not(.enabled) .state-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+#app #sheet .body .device.row.fill-row:not(.enabled) .state-label::before {
+  content: "";
+  width: 14px;
+  height: 4px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #ffdc9ea3 28%, #fff3 28%);
+}
+#app
+  #sheet:is(
+    [data-panel="destination"],
+    [data-panel="lights"],
+    [data-panel="room"],
+    [data-panel="active"]
+  )
+  .body
+  .lines {
+  background: none;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  display: grid;
+  gap: 10px;
+  overflow: visible;
+}
+#app
+  #sheet:is(
+    [data-panel="destination"],
+    [data-panel="lights"],
+    [data-panel="room"],
+    [data-panel="active"]
+  )
+  .body
+  .lines
+  .line {
+  background: #ffffff09;
+  box-shadow: var(--hairline);
+  border: 0;
+  min-height: 56px;
+  height: auto;
+  padding: 9px 12px;
+  border-radius: 16px;
+  gap: 10px;
+}
+#app
+  #sheet:is(
+    [data-panel="destination"],
+    [data-panel="lights"],
+    [data-panel="room"],
+    [data-panel="active"]
+  )
+  .body
+  .lines
+  .line
+  .disc {
+  margin: 0;
+}
+#app #sheet .body .room-readings {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  border-radius: 14px;
+  padding: 4px 2px;
+  color: #eae3dc;
+}
+#app #sheet .body .room-readings .quick-values {
+  display: flex;
+  align-items: center;
+  gap: 7px 11px;
+  flex-wrap: wrap;
+  line-height: 1.18;
+}
+#app #sheet .body .room-readings .quick-values > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+#app #sheet .body .room-readings .quick-values small {
+  color: var(--secondary);
+}
+#app #sheet .body .room-readings > svg {
+  color: var(--gold);
+}
+#app #sheet[data-panel="active"] .body .active-heading {
+  justify-content: flex-start;
+  min-height: 56px;
+  gap: 10px;
+}
+#app #sheet[data-panel="active"] .body .active-heading strong {
+  min-width: 0;
+  line-height: 1.22;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#app #sheet[data-panel="active"] .body .active-heading .counts {
+  flex-shrink: 0;
+  gap: 6px;
+}
+#app #sheet[data-panel="active"] .body .active-heading .count {
+  gap: 3px;
+}
+#app #sheet[data-panel="active"] .body .activity-tools .section {
+  min-height: 44px;
+  height: auto;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 0;
+  margin: 0;
+  justify-content: space-between;
+}
+#app #sheet[data-panel="active"] .body .activity-tools .section button {
+  position: static;
+  align-self: center;
+  margin: 0;
+  min-height: 44px;
+  height: auto;
+  padding: 0 4px;
+  line-height: 1.2;
+}
+#app #sheet[data-panel="active"] .body .activity-category {
+  --tint: var(--gold);
+}
+#app #sheet[data-panel="active"] .body .activity-category.safety {
+  --tint: #ff998e;
+}
+#app #sheet[data-panel="active"] .body .activity-category.security {
+  --tint: #9cddff;
+}
+#app #sheet[data-panel="active"] .body .activity-category summary {
+  display: flex;
+  align-items: center;
+  padding: 10px 14px;
+  gap: 10px;
+  min-height: 56px;
+  border-radius: 16px;
+  background: #ffffff09;
+  box-shadow: var(--hairline);
+  list-style: none;
+}
+#app #sheet[data-panel="active"] .body .activity-category summary::-webkit-details-marker {
+  display: none;
+}
+#app #sheet[data-panel="active"] .body .activity-category summary > .disc {
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  flex-shrink: 0;
+  background: color-mix(in srgb, var(--tint) 14%, transparent);
+  color: var(--tint);
+  border-radius: 50%;
+}
+#app #sheet[data-panel="active"] .body .activity-category summary > span:not(.disc) {
+  margin-left: auto;
+  text-align: right;
+  color: var(--tint);
+  flex: none;
+}
+#app #sheet[data-panel="active"] .body .activity-category summary strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#app #sheet[data-panel="active"] .body .activity-category summary > svg {
+  color: var(--tint);
+}
+#app #sheet[data-panel="active"] .body .activity-category[open] .lines {
+  margin-top: 10px;
+}
+#app #sheet[data-panel="active"] .body .activity-category[open] summary > svg,
+#app #sheet[data-panel="active"] .body .active-heading[aria-expanded="true"] > svg:last-child {
+  transform: rotate(90deg);
+}
+@media (max-width: 360px) {
+  #app #sheet .body .zone-row .ribbon .group-toggle {
+    padding-inline: 9px;
+    gap: 6px;
+  }
+  #app #sheet .body .zone-row .ribbon .group-label {
+    letter-spacing: 0.055em;
+  }
+}
+#app #sheet[data-panel="active"] .body > details.activity-category {
+  padding: 0;
+  border: 0;
+  line-height: 1.22;
+  background: none;
+}
+#app #sheet[data-panel="active"] .body > details.activity-category + .activity-tools {
+  margin-top: 10px;
+}
+#app #sheet[data-panel="room"] .body .room-readings .quick-values .reading-set {
+  flex-flow: row wrap;
+  gap: 6px 10px;
+  align-items: center;
+  white-space: normal;
+}
+#app #sheet[data-panel="room"] .body .room-readings .reading-set span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  line-height: 1.26;
+}
+#app #sheet[data-panel="room"] .body .room-readings .quick-values {
+  padding-block: 6px;
+}
+#app #sheet .body .room-readings .quick-values small {
+  line-height: 1.26;
+}
+#app #sheet:is([data-panel="destination"], [data-panel="lights"]) .body .moods + .ribbon {
+  margin-top: 10px;
+}
+#app #sheet .body .device.row.fill-row .state-label {
+  color: var(--secondary);
+}
+#app #sheet .body .device.row.fill-row.enabled .state-label {
+  color: var(--gold);
+}
+#app #sheet[data-panel="active"] .body .active-heading[aria-expanded="true"] {
+  background: #ffffff0c;
+}
+#app #sheet[data-panel="active"] .body .active-heading .counts {
+  max-width: 50%;
+  grid-template-columns: repeat(var(--cols), auto);
+}
+#app #sheet[data-panel="active"] .body .activity-category[open] .lines {
+  padding: 0;
+}
+#app #scene .directory .room-grid .room-card .counts {
+  align-items: center;
+}
+#app #scene .directory .room-grid .room-card .counts .count {
+  display: inline-flex;
+}
+/* The upper-right disclosure owns a separate 44px square. Preserve the
+   whole lower face for taps and vertical dimming, leaving an 8px gutter. */
+#app #scene .quick.light {
+  --more-top: max(2px, calc(var(--tile-space) - 10px));
+  gap: 8px;
+  padding-right: var(--tile-space);
+}
+#app #scene .quick.light .big {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 44px;
+  padding-right: 0;
+  position: static;
+  overflow: visible;
+}
+#app #scene .quick.light .big::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--more-top) + 52px) 0 0;
+}
+#app #scene .quick.light .details {
+  position: static;
+  flex: 0 0 44px;
+  align-self: flex-start;
+  margin: var(--more-top) 0 0;
+  border-radius: 12px;
+}
+#app #scene .quick.light .big .utility-top {
+  padding-right: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+  line-height: 1.2;
+}
+#app #scene .quick.light .big .utility-top svg {
+  flex: 0 0 24px;
+}
+/* Align busy labels in a pair even when only one name wraps. Larger text
+   can flow to another badge line without compressing values or icons. */
+#app #scene .directory .room-grid .room-card.busy .room-label {
+  align-self: stretch;
+  grid-template-rows: 1fr;
+}
+#app #scene .directory .room-grid .room-card .room-label strong {
+  align-self: center;
+}
+#app #scene .directory .room-grid .room-card.packed:not(.oversize) .room-label .counts {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: end;
+  font-variant-numeric: tabular-nums;
+  /* Each column has a 17px icon, a digit and two gaps of 1px and 3px. */
+  width: min(100%, calc((21px + 1ch) * var(--cols)));
+}
+#app #scene .directory .room-grid .room-card .room-label .counts .count {
+  flex: 0 0 auto;
+}
+/* Measurement and activity filters sit between the sheet title and its
+   scrollport. Scrolling rows can never pass through a translucent filter. */
+#app #sheet:is([data-panel="atmosphere"], [data-panel="recent"]) > .atmo-tabs {
+  position: static;
+  flex: none;
+  background: none;
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  margin: 0 0 12px;
+  padding: 0 18px;
+}
+#app #sheet .body .atmo-tabs,
+#app #sheet .body .studyRange,
+#app #sheet .body .chart-options {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 0;
+  margin: 0 0 12px;
+  background: none;
+  box-shadow: none;
+}
+#app #sheet :is(.atmo-tabs, .studyRange, .chart-options) > button,
+#app #sheet .body .atmo-tabs > button,
+#app #sheet .body .studyRange > button,
+#app #sheet .body .chart-options > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 100%;
+  height: auto;
+  padding: 7px 9px;
+  margin: 0;
+  letter-spacing: 0;
+  line-height: 1.22;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border: 0;
+  border-radius: 15px;
+  background: #ffffff0d;
+  box-shadow: var(--hairline);
+}
+#app #sheet[data-panel="recent"] > .atmo-tabs > button {
+  flex: 1 0 auto;
+  padding-inline: 6px;
+}
+#app #sheet[data-panel="atmosphere"] > .atmo-tabs > button {
+  flex-basis: 44px;
+}
+#app #sheet .body .atmo-tabs:is(.air-series) > button,
+#app #sheet .body .chart-period > button {
+  padding-inline: 7px;
+}
+#app #sheet .body .chart-period > button {
+  flex: 1 0 min-content;
+  overflow-wrap: normal;
+  padding-inline: 4px;
+}
+#app #sheet .body .chart-period > button:last-child {
+  flex: 1 0 57px;
+}
+#app #sheet .body .chart-rooms > button {
+  flex: 1 0 57px;
+  padding-inline: 4px;
+}
+#app[data-size="compact"] #sheet[data-panel="recent"] > .atmo-tabs {
+  padding-inline: 15px;
+}
+#app[data-size="compact"] #sheet[data-panel="recent"] > .atmo-tabs > button {
+  padding-inline: 3px;
+}
+#app[data-size="compact"] #sheet .body .chart-period > button {
+  flex-basis: 72px;
+}
+#app[data-size="compact"] #sheet .body .chart-rooms > button {
+  flex-basis: 80px;
+}
+#app[data-size="desktop"]:has(#veil:not([hidden]) .studyGraph) #scene main .hero {
+  align-self: start;
+}
+
+#app #sheet .body .chart-options .outside {
+  color: #a4daff;
+}
+#app #sheet .body .chart-options .outside.selected {
+  box-shadow: inset 0 0 0 1px #97d4fd77;
+  background: #81c8f51a;
+}
+#app #sheet:is([data-panel="atmosphere"], [data-panel="recent"]) > .atmo-tabs > .selected,
+#app #sheet .body :is(.atmo-tabs, .studyRange) > button.selected {
+  box-shadow: var(--lit-edge);
+  color: var(--gold);
+  background: #ffdc9e16;
+}
+#app #sheet .body .studyRange + p.help {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--secondary);
+  padding: 0 4px;
+  margin: 0 0 12px;
+}
+#app #sheet .body .date-pair {
+  margin: 0 0 12px;
+}
+#app #sheet .body .date-pair :is(input, label) {
+  min-width: 0;
+  width: 100%;
+}
+#app #sheet .body .date-pair input {
+  min-height: 44px;
+  padding-inline: 6px;
+}
+#app #sheet .body .date-pair button {
+  min-height: 44px;
+  margin: 0;
+}
+#app[data-size="compact"] #sheet .body .date-pair label {
+  grid-column: 1 / -1;
+}
+#app #sheet .metric-floor {
+  position: relative;
+  margin: 0 0 14px;
+}
+#app #sheet .metric-floor details {
+  padding: 0;
+  border: 0;
+}
+#app #sheet .metric-floor summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 0;
+  list-style: none;
+}
+#app #sheet .metric-floor summary::-webkit-details-marker {
+  display: none;
+}
+#app #sheet .metric-floor summary svg {
+  color: var(--gold);
+  flex: none;
+}
+#app #sheet .metric-floor details:not([open]) summary svg {
+  transform: rotate(-90deg);
+}
+#app #sheet .metric-floor .floor-compare {
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+  background: #ffffff0d;
+  box-shadow: var(--hairline);
+  border-radius: 15px;
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: 44px;
+  height: 44px;
+}
+#app #sheet .metric-floor .floor-compare + details summary {
+  margin-right: 54px;
+}
+#app #sheet .metric-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+  padding: 0;
+  background: none;
+}
+#app #sheet .body .metric-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(var(--cols), clamp(45px, 14vw, 66px));
+  padding: 8px;
+  gap: 4px;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+  min-height: 44px;
+  border: 0;
+  border-radius: 14px;
+  background: #ffffff09;
+  box-shadow: var(--hairline);
+}
+#app #sheet .body .metrics-head {
+  background: none;
+  box-shadow: none;
+  min-height: 20px;
+  padding-block: 0;
+}
+#app #sheet .body .lines:has(> .atmo-row) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  overflow: visible;
+  border: 0;
+  box-shadow: none;
+  background: none;
+}
+#app #sheet .body .atmo-row {
+  min-height: 44px;
+  border: 0;
+  box-shadow: var(--hairline);
+  border-radius: 15px;
+  background: #ffffff0b;
+  padding: 10px 12px;
+  gap: 10px;
+}
+#app #sheet .body .atmo-row > i {
+  flex: none;
+}
+#app #sheet .body .atmo-row > span {
+  overflow-wrap: anywhere;
+}
+#app #sheet .body .atmo-metrics {
+  gap: 8px;
+  margin-block: 12px;
+}
+#app #sheet .body .atmo-metrics > button {
+  min-height: 54px;
+}
+#app #sheet .body .atmo-metrics .label :is(small, strong),
+#app #sheet .body .sensor-details .label :is(small, strong) {
+  display: block;
+  overflow: visible;
+  white-space: normal;
+  height: auto;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+#app #sheet .body .sensor-details {
+  margin: 12px 0;
+  padding-block: 2px;
+}
+#app #sheet .body .sensor-details[open] {
+  padding-bottom: 12px;
+}
+#app #sheet:is([data-panel="climateRoom"], [data-panel="airRoom"]) .body .lines + .lines {
+  margin-top: 10px;
+}
+#app #sheet:is([data-panel="climateRoom"], [data-panel="airRoom"]) .body .lines .line {
+  height: auto;
+  min-height: 56px;
+  padding-block: 8px;
+}
+#app #sheet .inline-reading {
+  display: flow-root;
+  margin-block: 12px;
+  padding-block: 0;
+}
+#app #sheet .inline-reading > :first-child {
+  margin-top: 0;
+}
+#app #sheet .inline-reading > :last-child {
+  margin-bottom: 0;
+}
+#app .studyGraph {
+  padding: 12px 9px 8px;
+  margin-block: 12px;
+}
+#app .studyGraph .studyHead {
+  white-space: normal;
+  gap: 6px 10px;
+  margin: 0 3px 10px;
+}
+#app .studyGraph .studyHead .points {
+  gap: 4px 10px;
+  min-width: 0;
+  white-space: normal;
+}
+#app .studyGraph .studyHead .points span {
+  display: inline;
+  overflow-wrap: anywhere;
+}
+#app #sheet[data-panel="recent"] .body > .section:first-child {
+  margin-top: 4px;
+}

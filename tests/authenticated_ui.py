@@ -28,14 +28,17 @@ with sync_playwright() as p:
     )
 
     def listen(ws):
+        """Match outgoing WebSocket requests with the responses from local HA."""
         requests = {}
 
         def send(raw):
+            """Remember the ID and contents of an outgoing test request."""
             x = json.loads(raw)
             if "id" in x:
                 requests[x["id"]] = x["type"]
 
         def receive(raw):
+            """Look up the matching request when a response arrives."""
             x = json.loads(raw)
             for y in x if isinstance(x, list) else [x]:
                 if y.get("error"):
@@ -88,6 +91,7 @@ with sync_playwright() as p:
     client = page.context.new_cdp_session(page)
 
     def swipe(sel, dy, want):
+        """Drag across the selected part of the installed card."""
         box = card.locator(sel).last.bounding_box()
         x = round(box["x"] + box["width"] * 0.43)
         y = round(box["y"] + box["height"] * 0.5)
@@ -142,11 +146,13 @@ with sync_playwright() as p:
     print("pass signed-in HA directional gestures, room scope and mid-swipe refresh")
 
     def tap(a):
+        """Tap a button using its action ID inside the real dashboard."""
         card.locator('[data-a="' + a + '"]:visible').last.click()
         page.wait_for_timeout(440)
 
     # A stationary hold previews brightness. Double-tap opens the menu.
     def history():
+        """Ask the local integration for the most recent execution records."""
         return card.evaluate("c=>c.h.callWS({type:'ensemble/history'})")
 
     before = history()
@@ -254,6 +260,7 @@ with sync_playwright() as p:
     print("pass two browser clients, initiating remote only")
 
     def rects(loc):
+        """Read rendered dimensions for comparison with the offline preview."""
         return loc.evaluate(
             """c=>['.remoteTop','.pad','.remoteBtns','.av-controls','.av-actions','#dock'].map(sel=>{let box=c.$(sel).getBoundingClientRect();return[sel,...[box.x,box.y,box.width,box.height].map(Math.round)]})"""
         )
@@ -288,6 +295,7 @@ with sync_playwright() as p:
     print("pass installed vs offline remote geometry, disabled audio and voice")
 
     def expect_remote_command(key):
+        """Wait for the requested remote key to appear in the test history."""
         # Poll only the read-only history. Never retry a user command.
         page.wait_for_function(
             """async ({card, key}) => {
@@ -345,6 +353,7 @@ with sync_playwright() as p:
     tap("dismiss")
 
     def profiles():
+        """Exercise profile download, review, cancellation and replacement as an admin."""
         tap("go:apps")
         tap("setup")
         tap("profile:open")
@@ -357,6 +366,7 @@ with sync_playwright() as p:
     assert archive.read_bytes().startswith(b"PK")
 
     def upload():
+        """Select the test ZIP through the same file picker used by an administrator."""
         with page.expect_file_chooser(timeout=5000) as chooser:
             tap("profile:choose")
         chooser.value.set_files(

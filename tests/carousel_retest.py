@@ -7,6 +7,7 @@ from browser_helpers import launch, sync_playwright
 
 
 def verify(browser, file):
+    """Check page changes with real animation and with reduced motion."""
     page = browser.new_page(
         viewport={"width": 390, "height": 844},
         has_touch=True,
@@ -25,12 +26,14 @@ def verify(browser, file):
     mouse = page.mouse
 
     def rest():
+        """Wait for any pending swipe or transition to finish."""
         page.wait_for_function(
             """()=>!ui.g&&!ui.touch&&!ui.settling&&!ui.update&&
             ui.$('#scene').children.length===1&&!ui.$('.slide').inert"""
         )
 
     def start():
+        """Begin a reproducible drag from the same horizontal position."""
         mouse.move(305, 360)
         mouse.down()
         mouse.move(100, 360)

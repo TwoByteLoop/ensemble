@@ -1,8 +1,16 @@
+/*
+ * Home Studio is a multi-step editor. The session holds the household being edited. Its
+ * draft describes one unfinished scene. Review prepares the proposed changes in memory.
+ * Save asks the server to apply that reviewed copy. The public practice preview never writes a
+ * household profile.
+ */
 /** Home Studio uses a private working copy. Only the reviewed profile
  * transaction can write. All tests and previews in this sheet are inert. */
 class Studio {
+  // Send a signed-in request to load, review or apply a profile. Report the explanation from the
+  // server if it rejects the request.
   async studioRequest(action, payload, token) {
-    const r = await this.h.fetchWithAuth(
+    const response = await this.h.fetchWithAuth(
       "/api/ensemble/profile/studio" + action,
       payload
         ? {
@@ -12,12 +20,75 @@ class Studio {
           }
         : {},
     );
-    const result = await r.json();
-    if (!r.ok) throw Error(result.error || "Check your access and try again.");
+    const result = await response.json();
+    if (!response.ok) throw Error(result.error || "Check your access and try again.");
     return result;
   }
+
+  /**
+   * Turn a dashboard scene into an editable rehearsal. Return its settings and register each
+   * permitted sensor or player through add. The original dashboard stays intact.
+   */
+  practiceScene(scene, add) {
+    const zones = Object.create(null);
+    for (const [entity, record] of Object.entries(scene.lighting)) {
+      (zones[record.zone || "Lighting"] ??= []).push({
+        entity,
+        name: record.name,
+        min: record.min,
+        max: record.max,
+        default: record.starter ?? undefined,
+        calm: record.calm ?? undefined,
+        movie: record.movie ?? undefined,
+        focus: record.focus ?? undefined,
+      });
+    }
+    const sensors = {};
+    for (const [k, metric] of [
+      ["temperature", "temperature"],
+      ["humidity", "humidity"],
+      ["lux", "illuminance"],
+    ]) {
+      const sensor = scene.readings?.[k];
+      if (!sensor?.startsWith("sensor.")) continue;
+      sensors[metric] = sensor;
+      add(sensor, scene.area, metric, this.label(scene.area) + " " + metric);
+    }
+    for (const [key, name] of Object.entries({
+      tv: "TV",
+      apple: "Apple TV",
+      google: "Google TV",
+      cast: "Cast",
+      googleRemote: "Google TV Remote",
+      appleRemote: "Apple TV Remote",
+    }))
+      add(scene.av?.[key], scene.area, key.endsWith("Remote") ? "remote" : "media_player", name);
+    // The authorized card snapshot describes audio as an endpoint, not
+    // a writable hardware command. Mirror it only in the practice draft.
+    const equipment = scene.av ? structuredClone(scene.av) : undefined;
+    if (equipment?.audio?.entity && !equipment.audio.fallback && !equipment.soundbar)
+      equipment.soundbar = equipment.audio.ir
+        ? { remote: equipment.audio.entity }
+        : { player: equipment.audio.entity };
+    if (equipment) delete equipment.audio;
+    add(equipment?.soundbar?.player, scene.area, "media_player", "Audio");
+    return {
+      title: scene.title,
+      areas: scene.areas || [scene.area],
+      icon: scene.icon,
+      controls: scene.controls,
+      background: scene.background,
+      nearby: scene.nearby,
+      fan: scene.fan,
+      sensors,
+      zones,
+      av: equipment,
+    };
+  }
+  // Create a practice inventory from the offline example so the same forms can run without an HA
+  // server.
   practiceHome() {
-    const d = this.d,
+    const dashboard = this.d,
       scenes = {},
       entities = {},
       groups = Object.create(null),
@@ -26,117 +97,75 @@ class Studio {
     // the whole state registry, guesses missing labels or writes to the card.
     const add = (id, area, kind, name, reason = "") => {
       if (!id || entities[id]) return;
-      const a = this.attr(id);
+      const attributes = this.attr(id);
       entities[id] = {
         area,
         kind,
-        name: name || a.friendly_name || cap(kind),
-        reason: reason || (offline(this.state(id)) || a.restored ? "Offline" : ""),
+        name: name || attributes.friendly_name || displayTitle(kind),
+        reason: reason || (offline(this.state(id)) || attributes.restored ? "Offline" : ""),
       };
     };
-    for (const [id, v] of Object.entries(d.devices))
+    for (const [id, record] of Object.entries(dashboard.devices))
       add(
         id,
-        v.area,
-        v.kind,
-        v.name,
-        v.hidden
+        record.area,
+        record.kind,
+        record.name,
+        record.hidden
           ? "Hidden, disabled or excluded"
-          : !v.area
+          : !record.area
             ? "Assign an area"
-            : v.control === false
+            : record.control === false
               ? "No control permission"
               : "",
       );
-    for (const [id, name] of Object.entries(d.running || {}))
-      add(id, d.runningAreas?.[id], "running", name);
-    add(d.weather, "", "weather");
+    for (const [id, name] of Object.entries(dashboard.running || {}))
+      add(id, dashboard.runningAreas?.[id], "running", name);
+    add(dashboard.weather, "", "weather");
     // Alternatives in the offline preview come from its simulated inventory.
-    for (const [id, area] of Object.entries(d.weatherChoices || {})) {
+    for (const [id, area] of Object.entries(dashboard.weatherChoices || {})) {
       add(id, "", "weather");
       entities[id].weatherArea = area;
     }
-    for (const app of d.pages.apps?.items || [])
+    for (const app of dashboard.pages.apps?.items || [])
       (groups[app.group || "Residence"] ??= []).push(structuredClone(app));
-    for (const floor of d.pages.apps?.climate || [])
+    for (const floor of dashboard.pages.apps?.climate || [])
       for (const row of floor.rows) {
         if (row.temp?.startsWith("sensor.")) add(row.temp, row.area, "temperature");
         if (row.humidity?.startsWith("sensor.")) add(row.humidity, row.area, "humidity");
       }
-    for (const id of d.order) {
-      const p = d.pages[id];
-      if (!p.area) continue;
-      const zones = Object.create(null);
-      for (const [entity, v] of Object.entries(p.lighting)) {
-        (zones[v.zone || "Lighting"] ??= []).push({
-          entity,
-          name: v.name,
-          min: v.min,
-          max: v.max,
-          default: v.starter ?? undefined,
-          calm: v.calm ?? undefined,
-          movie: v.movie ?? undefined,
-          focus: v.focus ?? undefined,
-        });
-      }
-      const sensors = {};
-      for (const [k, metric] of [
-        ["temperature", "temperature"],
-        ["humidity", "humidity"],
-        ["lux", "illuminance"],
-      ]) {
-        const sensor = p.readings?.[k];
-        if (!sensor?.startsWith("sensor.")) continue;
-        sensors[metric] = sensor;
-        add(sensor, p.area, metric, this.label(p.area) + " " + metric);
-      }
-      for (const [key, name] of Object.entries({
-        tv: "TV",
-        apple: "Apple TV",
-        google: "Google TV",
-        cast: "Cast",
-        googleRemote: "Google TV Remote",
-        appleRemote: "Apple TV Remote",
-      }))
-        add(p.av?.[key], p.area, key.endsWith("Remote") ? "remote" : "media_player", name);
-      // The authorized card snapshot describes audio as an endpoint, not
-      // a writable hardware command. Mirror it only in the practice draft.
-      const av = p.av ? structuredClone(p.av) : undefined;
-      if (av?.audio?.entity && !av.audio.fallback && !av.soundbar)
-        av.soundbar = av.audio.ir ? { remote: av.audio.entity } : { player: av.audio.entity };
-      if (av) delete av.audio;
-      add(av?.soundbar?.player, p.area, "media_player", "Audio");
-      scenes[id] = {
-        title: p.title,
-        areas: p.areas || [p.area],
-        icon: p.icon,
-        controls: p.controls,
-        background: p.background,
-        nearby: p.nearby,
-        fan: p.fan,
-        sensors,
-        zones,
-        av,
-      };
+    for (const id of dashboard.order) {
+      const scene = dashboard.pages[id];
+      if (!scene.area) continue;
+      scenes[id] = this.practiceScene(scene, add);
     }
     return {
       common: {
-        catalog: structuredClone(d.catalog),
-        weather: d.weather,
-        weather_location: d.weatherLocation || "",
-        navigation: { home: d.home, swipe_order: d.order, resume_minutes: d.resumeMinutes },
+        catalog: structuredClone(dashboard.catalog),
+        weather: dashboard.weather,
+        weather_location: dashboard.weatherLocation || "",
+        navigation: {
+          home: dashboard.home,
+          swipe_order: dashboard.order,
+          resume_minutes: dashboard.resumeMinutes,
+        },
       },
       scenes,
       apps: { groups },
       entities,
       areas,
-      photos: [...new Set(d.order.map((k) => d.pages[k].background).filter(Boolean))],
+      photos: [
+        ...new Set(dashboard.order.map((k) => dashboard.pages[k].background).filter(Boolean)),
+      ],
     };
   }
+  // Start an editing session and keep an independent copy of the original scenes for comparison.
   studioDraft(raw) {
     const nav = raw.common.navigation;
     return {
       ...raw,
+      // Copy nested arrays and objects too. Sharing a light list here would make an edit change
+      // the “before” side of the comparison.
       original: structuredClone(raw.scenes),
       drafts: new Map(),
       previousCheck: null,
@@ -151,66 +180,76 @@ class Studio {
       pictures: {},
     };
   }
-  studioEdit(s, key) {
-    if (key && !Object.hasOwn(s.scenes, key)) throw Error("Check the selected scene.");
-    const saved = s.drafts.get(key);
+  // Resume an unfinished scene, copy a saved one into form fields or start a blank one.
+  studioEdit(session, key) {
+    if (key && !Object.hasOwn(session.scenes, key)) throw Error("Check the selected scene.");
+    const saved = session.drafts.get(key);
     if (saved) {
-      s.edit = saved.edit;
-      s.step = saved.step;
+      session.edit = saved.edit;
+      session.step = saved.step;
       return;
     }
-    const p = key
-      ? s.scenes[key]
-      : { title: "", areas: [], nearby: [], icon: "house", background: s.photos[0] };
-    const find = (a) =>
-      Object.hasOwn(s.areas, a) ? a : Object.keys(s.areas).find((k) => s.areas[k] === a) || a;
+    const scene = key
+      ? session.scenes[key]
+      : { title: "", areas: [], nearby: [], icon: "house", background: session.photos[0] };
+    const find = (area) =>
+      Object.hasOwn(session.areas, area)
+        ? area
+        : Object.keys(session.areas).find((areaId) => session.areas[areaId] === area) || area;
+    // Use the entity ID as the lookup key so a light can be edited the same way whether it came
+    // from a zone or the plain list.
     const lights = Object.fromEntries([
-      ...(p.lights || []).map((x) => [x.entity, { ...x, zone: "" }]),
-      ...Object.entries(p.zones || {}).flatMap(([zone, items]) =>
-        items.map((x) => [x.entity, { ...x, zone }]),
+      ...(scene.lights || []).map((light) => [light.entity, { ...light, zone: "" }]),
+      ...Object.entries(scene.zones || {}).flatMap(([zone, items]) =>
+        items.map((light) => [light.entity, { ...light, zone }]),
       ),
     ]);
-    s.edit = {
+    session.edit = {
       key,
-      base: p,
-      title: p.title,
-      areas: p.areas.map(find),
-      primary: p.areas.length ? find(p.areas[0]) : "",
-      nearby: (p.nearby || []).map(find),
-      icon: p.icon || "house",
-      background: p.background,
+      base: scene,
+      title: scene.title,
+      areas: scene.areas.map(find),
+      primary: scene.areas.length ? find(scene.areas[0]) : "",
+      nearby: (scene.nearby || []).map(find),
+      icon: scene.icon || "house",
+      background: scene.background,
       lights,
-      fan: p.fan || "",
-      sensors: { ...p.sensors },
-      equipment: p.controls?.includes("equipment"),
-      preferred: p.av?.preferred?.[0] || "apple",
-      audio: p.av?.soundbar?.player || "",
-      av: p.av
-        ? { ports: {}, inputs: {}, channels: [], googleApps: [], ...structuredClone(p.av) }
+      fan: scene.fan || "",
+      sensors: { ...scene.sensors },
+      equipment: scene.controls?.includes("equipment"),
+      preferred: scene.av?.preferred?.[0] || "apple",
+      audio: scene.av?.soundbar?.player || "",
+      av: scene.av
+        ? { ports: {}, inputs: {}, channels: [], googleApps: [], ...structuredClone(scene.av) }
         : null,
     };
-    s.step = 1;
+    session.step = 1;
   }
 
-  rememberStudioEdit(s) {
-    if (s?.edit && s.step >= 1 && s.step <= 5)
-      s.drafts.set(s.edit.key, { edit: s.edit, step: s.step });
+  // Remember the current scene and step so Back can leave the form without losing an unfinished
+  // edit.
+  rememberStudioEdit(session) {
+    if (session?.edit && session.step >= 1 && session.step <= 5)
+      session.drafts.set(session.edit.key, { edit: session.edit, step: session.step });
   }
 
-  studioFields(s) {
-    s.bindings = [];
+  // Build form controls and a lookup table connecting each one to its draft value.
+  studioFields(session) {
+    session.bindings = [];
+    // Store an index in the HTML. The matching array entry points back to the object and field
+    // to update when the user types.
     function bind(obj, field, mode, fn) {
-      return ' data-bind="' + (s.bindings.push({ obj, field, mode, fn }) - 1) + '"';
+      return ' data-bind="' + (session.bindings.push({ obj, field, mode, fn }) - 1) + '"';
     }
     const input = (title, obj, key, type = "text", hint = "", maxLength = 0) =>
       "<label>" +
-      esc(title) +
+      escapeHtml(title) +
       '<input type="' +
       type +
       '" value="' +
-      esc(obj[key] ?? "") +
+      escapeHtml(obj[key] ?? "") +
       '" placeholder="' +
-      esc(hint) +
+      escapeHtml(hint) +
       '"' +
       (maxLength ? ' maxlength="' + maxLength + '"' : "") +
       bind(obj, key, type) +
@@ -221,35 +260,35 @@ class Studio {
         values.push([obj[key], obj[key] + " · Check availability"]);
       return (
         "<label>" +
-        esc(title) +
+        escapeHtml(title) +
         "<select" +
         bind(obj, key, "select") +
         ">" +
         (empty ? '<option value="">None</option>' : "") +
-        join(
+        joinMarkup(
           values,
-          ([k, v]) =>
+          ([optionId, optionLabel]) =>
             '<option value="' +
-            esc(k) +
+            escapeHtml(optionId) +
             '" ' +
-            (obj[key] === k ? "selected" : "") +
+            (obj[key] === optionId ? "selected" : "") +
             ">" +
-            esc(v) +
+            escapeHtml(optionLabel) +
             "</option>",
         ) +
         "</select></label>"
       );
     };
-    const tick = (title, on, fn) =>
+    const tick = (title, on, onChange) =>
       '<label class="studio-choice"><input type="checkbox" ' +
       (on ? "checked" : "") +
-      bind(null, null, "check", fn) +
+      bind(null, null, "check", onChange) +
       ">" +
-      esc(title) +
+      escapeHtml(title) +
       "</label>";
     const many = (label, items, opts) =>
       section(label) +
-      join(Object.entries(opts), ([id, name]) =>
+      joinMarkup(Object.entries(opts), ([id, name]) =>
         tick(name, items.includes(id), (on) => {
           if (on && !items.includes(id)) items.push(id);
           else if (!on) items.splice(items.indexOf(id), 1);
@@ -257,111 +296,126 @@ class Studio {
       );
     const choices = (domain, area, kind) =>
       Object.fromEntries(
-        Object.entries(s.entities)
+        Object.entries(session.entities)
           .filter(
-            ([id, e]) =>
+            ([id, entity]) =>
               id.startsWith(domain + ".") &&
-              (!area || e.area === area) &&
-              (!kind || e.kind === kind) &&
-              !e.reason,
+              (!area || entity.area === area) &&
+              (!kind || entity.kind === kind) &&
+              !entity.reason,
           )
-          .map(([id, e]) => [id, e.name + " · " + (s.areas[e.area] || domain)]),
+          .map(([id, entity]) => [
+            id,
+            entity.name + " · " + (session.areas[entity.area] || domain),
+          ]),
       );
     return { input, pick, tick, many, choices };
   }
-  studioChange(x) {
-    const s = this.studio,
-      b = s?.bindings?.[x.dataset.bind];
-    if (!b || !this.d?.admin || s.busy || this.stack.at(-1)?.[0] !== "studio") return;
-    if (b.obj === s && b.field === "weather" && s.weather !== x.value) {
+  // Use the field's binding to update the right draft property. Changing a field invalidates the
+  // previous review.
+  studioChange(input) {
+    const session = this.studio,
+      binding = session?.bindings?.[input.dataset.bind];
+    if (!binding || !this.d?.admin || session.busy || this.stack.at(-1)?.[0] !== "studio") return;
+    if (binding.obj === session && binding.field === "weather" && session.weather !== input.value) {
       // An override belongs to its source. Never silently move it to another.
-      s.weather = x.value;
-      s.weatherLocation = "";
-      s.review = null;
+      session.weather = input.value;
+      session.weatherLocation = "";
+      session.review = null;
       return this.draw(true);
     }
-    if (b.fn) b.fn(x.checked);
-    else if (b.mode === "number" && x.value === "") delete b.obj[b.field];
-    else b.obj[b.field] = b.mode === "number" ? Number(x.value) : x.value;
-    s.review = null;
+    // Some controls need a custom handler, such as a checkbox that changes a list. An empty
+    // optional number means omit that setting.
+    if (binding.fn) binding.fn(input.checked);
+    else if (binding.mode === "number" && input.value === "") delete binding.obj[binding.field];
+    else binding.obj[binding.field] = binding.mode === "number" ? Number(input.value) : input.value;
+    session.review = null;
   }
-  studioLights(p) {
-    return [...(p?.lights || []), ...Object.values(p?.zones || {}).flat()];
+  // Flatten plain and zoned lists into a single list of configured lights.
+  studioLights(scene) {
+    return [...(scene?.lights || []), ...Object.values(scene?.zones || {}).flat()];
   }
-  studioMembers(p) {
-    const av = p?.av;
+  // Collect the distinct lights, fan, readings and media endpoints referenced by this scene.
+  studioMembers(scene) {
+    const equipment = scene?.av;
     return new Set(
       [
-        ...this.studioLights(p).map((l) => l.entity),
-        p?.fan,
-        ...Object.values(p?.sensors || {}),
-        ...["tv", "apple", "appleRemote", "google", "googleRemote", "cast"].map((k) => av?.[k]),
-        av?.soundbar?.player,
-        av?.soundbar?.remote,
+        ...this.studioLights(scene).map((light) => light.entity),
+        scene?.fan,
+        ...Object.values(scene?.sensors || {}),
+        ...["tv", "apple", "appleRemote", "google", "googleRemote", "cast"].map(
+          (field) => equipment?.[field],
+        ),
+        equipment?.soundbar?.player,
+        equipment?.soundbar?.remote,
       ].filter(Boolean),
     );
   }
-  studioCheck(s) {
-    const rooms = new Map(Object.entries(s.areas).map(([id, name]) => [id, { name, rows: [] }]));
+  // Group the available and unavailable items by area so an administrator can review assignments
+  // before editing.
+  studioCheck(session) {
+    const rooms = new Map(
+      Object.entries(session.areas).map(([id, name]) => [id, { name, rows: [] }]),
+    );
     rooms.set("", { name: "No assigned area", rows: [] });
     const membership = new Map(),
       labels = new Map();
-    for (const p of Object.values(s.scenes))
-      for (const id of this.studioMembers(p)) {
+    for (const scene of Object.values(session.scenes))
+      for (const id of this.studioMembers(scene)) {
         if (!membership.has(id)) membership.set(id, []);
-        membership.get(id).push(p.title);
+        membership.get(id).push(scene.title);
       }
-    const entries = Object.entries(s.entities);
+    const entries = Object.entries(session.entities);
     let attention = 0,
       newCount = 0;
-    for (const [id, v] of entries) {
-      const area = rooms.has(v.area) ? v.area : "";
-      const duplicate = JSON.stringify([area, v.name.trim().toLowerCase()]);
+    for (const [id, entity] of entries) {
+      const area = rooms.has(entity.area) ? entity.area : "";
+      const duplicate = JSON.stringify([area, entity.name.trim().toLowerCase()]);
       labels.set(duplicate, (labels.get(duplicate) || 0) + 1);
-      const gained = !v.reason && s.previousCheck && !s.previousCheck.has(id);
+      const gained = !entity.reason && session.previousCheck && !session.previousCheck.has(id);
       if (gained) newCount++;
-      if (v.reason) attention++;
-      rooms.get(area).rows.push({ id, v, gained, duplicate });
+      if (entity.reason) attention++;
+      rooms.get(area).rows.push({ id, v: entity, gained, duplicate });
     }
     let html =
-      help(
+      helpText(
         entries.length -
           attention +
           " eligible · " +
           attention +
           " need review" +
-          (s.previousCheck ? " · " + newCount + " newly eligible" : ""),
+          (session.previousCheck ? " · " + newCount + " newly eligible" : ""),
       ) +
-      help(
+      helpText(
         "Home Check shows devices this administrator can read. An entity’s own area takes priority over its device’s area. Scene membership is separate.",
       ) +
       '<details data-run="check-guidance"><summary>How devices qualify</summary>' +
-      help(
+      helpText(
         "In Home Assistant, open Settings → Devices & services → Entities. Check the area, visibility, permissions and connection. A light group appears once in place of its members. Hidden, disabled and excluded controls stay out of the inventory.",
       ) +
-      help(
+      helpText(
         "Lights and fans qualify automatically. Apply the " +
           (this.d.label || "Ensemble") +
           " label to each outlet or dedicated running sensor individually. A powered outlet alone does not show that an appliance is running.",
       ) +
-      help(
+      helpText(
         "Ensemble Exclude and configured exclusions take priority. Check identical names in the same area. A matching name alone does not prove two entries are the same device.",
       ) +
       "</details>";
     for (const [area, { name, rows }] of rooms) {
       if (!rows.length) continue;
-      const blocked = rows.filter(({ v }) => v.reason).length;
+      const blocked = rows.filter(({ v: entity }) => entity.reason).length;
       html +=
         '<details data-run="area-' +
-        esc(area) +
+        escapeHtml(area) +
         '"><summary>' +
-        esc(name) +
+        escapeHtml(name) +
         " · " +
         rows.length +
         (blocked ? " · " + blocked + " to review" : "") +
         "</summary>" +
         list(
-          join(rows, ({ id, v, gained, duplicate }) => {
+          joinMarkup(rows, ({ id, v: entity, gained, duplicate }) => {
             const kind = id.split(".")[0];
             const device = this.d.devices[id];
             const icon =
@@ -378,105 +432,138 @@ class Studio {
                 weather: "cloud",
               }[kind] ||
               "layers";
-            const note = [cap(v.kind), v.reason || (gained ? "Newly eligible" : "Eligible")];
+            const note = [
+              displayTitle(entity.kind),
+              entity.reason || (gained ? "Newly eligible" : "Eligible"),
+            ];
             if (membership.has(id)) note.push("Used by " + membership.get(id).join(", "));
             if (labels.get(duplicate) > 1)
               note.push("Same name in this area · check in Home Assistant");
             if (this.d.applianceOutlets?.[id]) note.push("Counted once while its appliance runs");
-            return line(icon, v.name, note.join(" · "));
+            return line(icon, entity.name, note.join(" · "));
           }),
         ) +
         "</details>";
     }
     return html;
   }
-  studioChanges(s, key, next) {
-    const before = this.studioMembers(s.original[key]);
+  // Compare membership before and after an edit to show which devices will join or leave a
+  // scene.
+  studioChanges(session, key, next) {
+    const before = this.studioMembers(session.original[key]);
     const after = this.studioMembers(next);
     const named = (id) => {
-      const device = s.entities[id];
+      const device = session.entities[id];
       return device
-        ? [device.name, s.areas[device.area]].filter(Boolean).join(" · ")
-        : "Unavailable " + cap(id.split(".")[0]);
+        ? [device.name, session.areas[device.area]].filter(Boolean).join(" · ")
+        : "Unavailable " + displayTitle(id.split(".")[0]);
     };
     const changed = (label, from, to) => {
       const names = [...from].filter((id) => !to.has(id)).map(named);
-      return names.length ? help(label + " · " + names.join(", ")) : "";
+      return names.length ? helpText(label + " · " + names.join(", ")) : "";
     };
     return changed("Added", after, before) + changed("Removed", before, after);
   }
-  studioPreview(s, key, p) {
-    const lights = this.studioLights(p);
-    const member = this.studioMembers(p);
-    const zones = Object.keys(p.zones || {});
-    const associated = (area) => s.areas[area] || area;
-    const peers = Object.entries(s.scenes).filter(([id]) => id !== key);
+
+  /**
+   * Look for devices this draft shares with another scene. Return the related scene names and
+   * any conflicting dimmer limits so the preview can explain the overlap.
+   */
+  studioConflicts(session, key, scene, lights) {
+    const member = this.studioMembers(scene);
+    const peers = Object.entries(session.scenes).filter(([id]) => id !== key);
     const warnings = [];
     const shared = new Set();
-    const styleKey = this.d.order.find((k) => this.d.pages[k].background === p.background);
-    const uploaded = s.pictures[p.background];
-    const mime = { jpg: "jpeg", png: "png", webp: "webp" }[p.background?.split(".").pop()];
-    const photo =
-      uploaded && mime
-        ? '<img alt="" src="data:image/' + mime + ";base64," + esc(uploaded) + '">'
-        : "";
-    const background =
-      styleKey && /^[a-z][a-z0-9_]*$/.test(styleKey)
-        ? ' style="background-image:var(--' + styleKey + '-photo)"'
-        : "";
-    const lightSet = new Set(lights.map((l) => l.entity));
-    const others = Object.entries(s.entities).filter(
-      ([id, v]) =>
-        id.startsWith("light.") && p.areas.includes(v.area) && !v.reason && !lightSet.has(id),
-    );
+    // A shared lamp is still one physical lamp. Compare limits across all scenes containing it
+    // before the user saves.
     for (const [, peer] of peers) {
       const ids = this.studioMembers(peer);
       if ([...member].some((id) => ids.has(id))) shared.add(peer.title);
       for (const source of this.studioLights(peer)) {
-        const light = lights.find((l) => l.entity === source.entity);
+        const light = lights.find((candidateLight) => candidateLight.entity === source.entity);
         if (light && (light.min !== source.min || light.max !== source.max))
           warnings.push(
-            (light.name || s.entities[light.entity]?.name || "Light") +
+            (light.name || session.entities[light.entity]?.name || "Light") +
               " · Check shared dimming limits in " +
               peer.title,
           );
       }
     }
+    return { shared, warnings };
+  }
+
+  /**
+   * Choose the uploaded picture first, then the saved scene background. Return the image and
+   * style text for the preview without saving either one.
+   */
+  studioBackground(session, scene) {
+    const styleKey = this.d.order.find(
+      (pageId) => this.d.pages[pageId].background === scene.background,
+    );
+    // A newly selected photo is still local. Use its draft image if it exists before looking up
+    // a saved background.
+    const uploaded = session.pictures[scene.background];
+    const mime = { jpg: "jpeg", png: "png", webp: "webp" }[scene.background?.split(".").pop()];
+    const photo =
+      uploaded && mime
+        ? '<img alt="" src="data:image/' + mime + ";base64," + escapeHtml(uploaded) + '">'
+        : "";
+    const background =
+      styleKey && /^[a-z][a-z0-9_]*$/.test(styleKey)
+        ? ' style="background-image:var(--' + styleKey + '-photo)"'
+        : "";
+    return { photo, background };
+  }
+
+  /**
+   * Render a miniature scene from current readings and proposed controls. These tiles are only
+   * labels. They have no buttons that could operate a real device.
+   */
+  studioSceneCard(session, key, scene, lights, available, photo, background) {
+    const associated = (area) => session.areas[area] || area;
     const tile = (icon, label, status = "", active = false) =>
       '<span class="studio-tile' +
       (active ? " active" : "") +
       (icon === "tv" || icon === "layers" ? " full" : "") +
       '">' +
-      I(icon, 24) +
-      txt(label, status) +
+      renderIcon(icon, 24) +
+      renderLabel(label, status) +
       "</span>";
-    const visible = lights.filter((l) => s.entities[l.entity] && !s.entities[l.entity].reason);
-    const on = visible.filter((l) => this.state(l.entity) === "on").length;
-    const available = (id) => s.entities[id] && !s.entities[id].reason;
+    const visible = lights.filter(
+      (light) => session.entities[light.entity] && !session.entities[light.entity].reason,
+    );
+    const on = visible.filter((light) => this.state(light.entity) === "on").length;
     const readings = this.facts({
       readings: Object.fromEntries(
-        Object.entries(p.sensors || {}).filter(([, id]) => available(id)),
+        Object.entries(scene.sensors || {}).filter(([, id]) => available(id)),
       ),
     });
     const current = this.d.pages[key]?.av;
     const playing =
-      p.av && current && ["tv", "google", "apple", "cast"].every((k) => current[k] === p.av[k])
+      scene.av &&
+      current &&
+      ["tv", "google", "apple", "cast"].every((k) => current[k] === scene.av[k])
         ? this.media(key)
         : null;
+    // Draw a preview from the draft. Review the choices without sending a command to the
+    // equipment.
     let html =
       '<section class="studio-preview"><div class="studio-house"' +
       background +
       ">" +
       photo +
       '<div class="studio-name">' +
-      I(p.icon, 24) +
+      renderIcon(scene.icon, 24) +
       "<h3>" +
-      esc(p.title) +
+      escapeHtml(scene.title) +
       "</h3></div>" +
-      help(p.areas.map(associated).join(" · ")) +
+      helpText(scene.areas.map(associated).join(" · ")) +
       (readings ? '<div class="studio-climate">' + readings + "</div>" : "") +
       (playing?.dest && playing.title && !playing.pending
-        ? '<div class="studio-song">' + I("wave", 22) + txt(playing.title, playing.name) + "</div>"
+        ? '<div class="studio-song">' +
+          renderIcon("wave", 22) +
+          renderLabel(playing.title, playing.name) +
+          "</div>"
         : "") +
       '<div class="studio-tiles">' +
       (lights.length
@@ -491,791 +578,1064 @@ class Studio {
             on > 0,
           )
         : "") +
-      (p.fan
+      (scene.fan
         ? tile(
             "fan",
             "Fan",
-            available(p.fan) ? cap(this.state(p.fan)) : "Unavailable",
-            available(p.fan) && this.state(p.fan) === "on",
+            available(scene.fan) ? displayTitle(this.state(scene.fan)) : "Unavailable",
+            available(scene.fan) && this.state(scene.fan) === "on",
           )
         : "") +
-      (p.controls?.includes("equipment") ? tile("layers", "Equipment") : "") +
-      (p.av ? tile("tv", "Entertainment", playing?.status || "", !!playing?.dest) : "") +
+      (scene.controls?.includes("equipment") ? tile("layers", "Equipment") : "") +
+      (scene.av ? tile("tv", "Entertainment", playing?.status || "", !!playing?.dest) : "") +
       "</div>" +
-      (p.nearby?.length ? help("Nearby · " + p.nearby.map(associated).join(" · ")) : "") +
+      (scene.nearby?.length
+        ? helpText("Nearby · " + scene.nearby.map(associated).join(" · "))
+        : "") +
       "</div>";
-    if (!photo && !background) html += help("Photo preview unavailable.");
-    html += this.studioChanges(s, key, p);
-    if (shared.size) html += help("Shared with " + [...shared].join(", "));
-    if (others.length)
-      html += help("Other lights in All Rooms · " + others.map(([, v]) => v.name).join(", "));
-    if (warnings.length) html += join(warnings, help);
-    if (lights.length || p.fan)
+    if (!photo && !background) html += helpText("Photo preview unavailable.");
+    return html;
+  }
+
+  /**
+   * List the proposed lights and fan, including limits for each dimmer. The key keeps this
+   * detail panel separate from other scenes in a batch.
+   */
+  studioControlPreview(session, key, scene, lights, zones) {
+    let html = "";
+    if (lights.length || scene.fan)
       html +=
         '<details data-run="controls-' +
-        esc(key) +
+        escapeHtml(key) +
         '"><summary>Scene controls · ' +
-        (lights.length + Number(!!p.fan)) +
+        (lights.length + Number(!!scene.fan)) +
         "</summary>" +
         list(
-          join(lights, (l) => {
-            const info = s.entities[l.entity];
-            const zone = zones.find((k) => p.zones[k].includes(l));
+          joinMarkup(lights, (light) => {
+            const info = session.entities[light.entity];
+            const zone = zones.find((zoneId) => scene.zones[zoneId].includes(light));
             const limits =
-              l.min != null || l.max != null ? (l.min ?? 0) + "–" + (l.max ?? 100) + "%" : "";
+              light.min != null || light.max != null
+                ? (light.min ?? 0) + "–" + (light.max ?? 100) + "%"
+                : "";
             return line(
-              this.d.devices[l.entity]?.nativeIcon || "bulb",
-              l.name || info?.name || "Light",
-              [zone, info ? info.reason : "Unavailable", limits, l.default ?? "Native recall"]
+              this.d.devices[light.entity]?.nativeIcon || "bulb",
+              light.name || info?.name || "Light",
+              [zone, info ? info.reason : "Unavailable", limits, light.default ?? "Native recall"]
                 .filter((x) => x || x === 0)
                 .join(" · "),
             );
           }) +
-            (p.fan
-              ? line("fan", s.entities[p.fan]?.name || "Fan", s.entities[p.fan]?.reason || "")
+            (scene.fan
+              ? line(
+                  "fan",
+                  session.entities[scene.fan]?.name || "Fan",
+                  session.entities[scene.fan]?.reason || "",
+                )
               : ""),
         ) +
         "</details>";
-    if (p.av) {
-      const ports = Object.entries(p.av.ports || {}).map(
-        ([k, v]) => (p.av.inputs?.[k]?.name || sources[k] || "Input") + " · " + v,
+    return html;
+  }
+
+  /**
+   * Explain how TV inputs and players would connect. The available function checks the current
+   * inventory without contacting the equipment.
+   */
+  studioMediaPreview(session, scene, available) {
+    let html = "";
+    if (scene.av) {
+      // Show the proposed port mapping along with any device whose status could not be checked.
+      const ports = Object.entries(scene.av.ports || {}).map(
+        ([inputId, inputName]) =>
+          (scene.av.inputs?.[inputId]?.name || sources[inputId] || "Input") + " · " + inputName,
       );
       const disconnected = ["tv", "apple", "google", "appleRemote", "googleRemote", "cast"].filter(
-        (k) => p.av[k] && !available(p.av[k]),
+        (k) => scene.av[k] && !available(scene.av[k]),
       );
-      if (ports.length) html += help(ports.join("  /  "));
+      if (ports.length) html += helpText(ports.join("  /  "));
       if (disconnected.length)
-        html += help(
+        html += helpText(
           "Check availability · " +
-            disconnected.map((k) => cap(k.replace("Remote", " Remote"))).join(", "),
+            disconnected.map((k) => displayTitle(k.replace("Remote", " Remote"))).join(", "),
         );
-      if (p.av.adapter === "lg" && ports.length)
+      if (scene.av.adapter === "lg" && ports.length)
         html +=
           '<details data-run="practice-input"><summary>Practice a failed input change</summary>' +
-          help("Simulation only. No commands are sent to the TV.") +
+          helpText("Simulation only. No commands are sent to the TV.") +
           '<p role="status">' +
-          (s.practiceRetry
+          (session.practiceRetry
             ? "Simulated retry complete. Confirm the TV is showing the selected input before continuing."
             : "The TV did not confirm the input. Check the source name and connection, then retry.") +
           "</p>" +
-          B("studio:retry", s.practiceRetry ? "Repeat simulation" : "Retry in preview", "wide") +
+          renderButton(
+            "studio:retry",
+            session.practiceRetry ? "Repeat simulation" : "Retry in preview",
+            "wide",
+          ) +
           "</details>";
-      else if (p.av.adapter === "player") html += help("Choose the input manually on the TV.");
+      else if (scene.av.adapter === "player")
+        html += helpText("Choose the input manually on the TV.");
     }
+    return html;
+  }
+  // Show the proposed scene and possible conflicts using the draft. The preview can be read
+  // without operating devices.
+  studioPreview(session, key, scene) {
+    const lights = this.studioLights(scene);
+    const zones = Object.keys(scene.zones || {});
+    const { photo, background } = this.studioBackground(session, scene);
+    const lightSet = new Set(lights.map((light) => light.entity));
+    const others = Object.entries(session.entities).filter(
+      ([id, entity]) =>
+        id.startsWith("light.") &&
+        scene.areas.includes(entity.area) &&
+        !entity.reason &&
+        !lightSet.has(id),
+    );
+    const { shared, warnings } = this.studioConflicts(session, key, scene, lights);
+    const available = (id) => session.entities[id] && !session.entities[id].reason;
+    let html = this.studioSceneCard(session, key, scene, lights, available, photo, background);
+    html += this.studioChanges(session, key, scene);
+    if (shared.size) html += helpText("Shared with " + [...shared].join(", "));
+    if (others.length)
+      html += helpText(
+        "Other lights in All Rooms · " + others.map(([, entity]) => entity.name).join(", "),
+      );
+    if (warnings.length) html += joinMarkup(warnings, helpText);
+    html += this.studioControlPreview(session, key, scene, lights, zones);
+    html += this.studioMediaPreview(session, scene, available);
     return html + "</section>";
   }
+
+  /**
+   * List the scenes and household settings. Each control records which setting to change in the
+   * working copy when the user edits it.
+   */
+  studioHomeFields({ session, btn, names, pick, tick, weatherFields, input }) {
+    let html = "";
+    html +=
+      section("Scene order") +
+      helpText(
+        "Each scene is a page. It can include one or more Home Assistant areas. All Rooms stays organized by area.",
+      ) +
+      joinMarkup(
+        session.order,
+        (id, i) =>
+          '<div class="studio-scene">' +
+          renderButton(
+            "studio:edit:" + id,
+            escapeHtml(names[id]) + (session.drafts.has(id) ? " · Draft" : ""),
+            "task",
+            "Edit scene · " + names[id],
+          ) +
+          renderButton("studio:up:" + id, renderIcon("up", 18), "task", "Move earlier", i === 0) +
+          renderButton(
+            "studio:down:" + id,
+            renderIcon("down", 18),
+            "task",
+            "Move later",
+            i === session.order.length - 1,
+          ) +
+          renderButton(
+            "studio:remove:" + id,
+            renderIcon("close", 16),
+            "task",
+            "Remove from swipe order",
+            session.order.length === 1,
+          ) +
+          "</div>",
+      ) +
+      btn("new", session.drafts.has(undefined) ? "Resume new scene" : "Add scene", true) +
+      btn("check", "Home Check");
+    if (!session.order.length)
+      html += helpText(
+        "First, assign an area and one light or fan in Home Assistant. Run Home Check, then choose Add scene. Your existing dashboards stay available.",
+      );
+    if (session.order.length) {
+      html +=
+        section("Home settings") +
+        pick("Home scene", session, "home", names, false) +
+        input(
+          "Resume after minutes · 0 returns home, −1 always resumes",
+          session,
+          "resume",
+          "number",
+        ) +
+        weatherFields() +
+        section("Administrator-only apps");
+      // The Management group is already restricted. Offer individual access choices for the
+      // other groups.
+      for (const [group, items] of Object.entries(session.apps?.groups || {})) {
+        if (group === "Management") continue;
+        items.forEach((item, i) => {
+          const key = group + "/" + i;
+          if (!["setup", "active"].includes(item.sheet))
+            html += tick(
+              item.name,
+              session.appAccess[key] ?? item.admin,
+              (on) => (session.appAccess[key] = on),
+            );
+        });
+      }
+      html += btn("review", "Review home changes", true);
+    }
+    html += btn("backups", "Backups and recovery");
+    return html;
+  }
+
+  /**
+   * Summarize the reviewed household before the user saves it. This step displays changes and
+   * offers actions. The save action performs the write.
+   */
+  studioReviewFields({ session, btn, location }) {
+    let html = "";
+    html +=
+      helpText(
+        this.options?.preview
+          ? "Review the simulated changes. No profile or backup will be written."
+          : "This updates the home profile for all users. Household access follows HA permissions. Verify shared controls, app access and backgrounds before applying.",
+      ) +
+      section("Scene order") +
+      list(
+        joinMarkup(session.order, (id) =>
+          line(
+            "house",
+            session.scenes[id].title,
+            (id === session.home ? "Home · " : "") +
+              session.scenes[id].areas.map((areaId) => session.areas[areaId] || areaId).join(" · "),
+          ),
+        ),
+      ) +
+      // Include both the proposed order and the original list. A removed scene would
+      // disappear from the comparison if we looked only at the draft.
+      joinMarkup([...new Set([...session.order, ...Object.keys(session.original)])], (key) => {
+        const scene = session.scenes[key];
+        const changes = this.studioChanges(session, key, scene);
+        const flag = !scene
+          ? "Deactivated"
+          : !session.original[key]
+            ? "Added scene"
+            : (
+                  this.options?.preview
+                    ? JSON.stringify(scene) !== JSON.stringify(session.original[key])
+                    : session.review?.changes?.includes(key)
+                )
+              ? "Updated"
+              : "";
+        return flag || changes
+          ? section((scene || session.original[key]).title + " · " + (flag || "Updated")) + changes
+          : "";
+      }) +
+      section("Home settings") +
+      helpText(
+        [
+          "Resume · " +
+            (session.resume === -1
+              ? "Always"
+              : session.resume === 0
+                ? "Home"
+                : session.resume + " min"),
+          "Weather · " +
+            (session.weather ? session.entities[session.weather]?.name || "Configured" : "None"),
+        ].join("  /  "),
+      ) +
+      (session.weather ? helpText("Weather location · " + location) : "") +
+      joinMarkup(Object.entries(session.appAccess), ([key, on]) => {
+        // Split at the last slash. Any earlier slash belongs to the group name.
+        const group = key.slice(0, key.lastIndexOf("/")),
+          index = key.slice(key.lastIndexOf("/") + 1);
+        const app = session.apps?.groups?.[group]?.[index];
+        return app && !!app.admin !== on
+          ? helpText(
+              app.name +
+                " · " +
+                (on ? "Administrators only" : "Household access subject to permissions"),
+            )
+          : "";
+      }) +
+      helpText(
+        this.options?.preview
+          ? "No equipment commands are sent."
+          : "Removed scenes become inactive. A verified restore point is saved first. No equipment commands are sent.",
+      ) +
+      btn("save", this.options?.preview ? "Finish practice" : "Apply reviewed profile", true) +
+      btn("home", "Keep editing");
+    return html;
+  }
+
+  /**
+   * Look up the heading and three prompts for one scene question. Step numbers start at 1 so
+   * they match the progress label on screen.
+   */
+  studioStepGuide(step) {
+    const guide = [
+      null,
+      [
+        "Choose areas",
+        "Select a primary room first. Combine areas or create a scene for each.",
+        "Assign devices to areas under Settings → Areas, labels & zones.",
+        "At least one area is selected.",
+      ],
+      [
+        "Design",
+        "Choose the name, icon, photo and Nearby links.",
+        "Keep the physical area names in Home Assistant.",
+        "The scene has a recognizable name and background.",
+      ],
+      [
+        "Scene controls",
+        "Select lights, name zones and adjust presets. Leave Default blank for native recall.",
+        "Check entity visibility, area and dimming support. Label each outlet or running sensor individually.",
+        "A single working light or fan is enough.",
+      ],
+      [
+        "Entertainment",
+        "Optional. Match each player to its remote and check TV inputs.",
+        "Confirm input names, wake support, sound output and player integrations.",
+        "Each connected player has a remote and each automatic input a unique port.",
+      ],
+      [
+        "Preview & save",
+        "Check the household view, then review the complete change.",
+        "Check user permissions on shared devices.",
+        "The areas, controls and input assignments match your home.",
+      ],
+    ];
+    return guide[step];
+  }
+
+  /**
+   * Choose rooms for one scene or ask for a separate scene for each area. The checkbox updates
+   * only the draft.
+   */
+  studioAreaFields({ session, draft, many, tick }) {
+    let html = "";
+    // A batch creates separate scenes. Otherwise one scene can control lights across all
+    // selected areas.
+    html += many("Home Assistant areas", draft.areas, session.areas);
+    if (!draft.key)
+      html += tick("Create one scene per selected area", draft.batch, (on) => (draft.batch = on));
+    return html;
+  }
+
+  /**
+   * Build the name, primary area and appearance fields for a new or existing scene.
+   */
+  studioIdentityFields({ session, draft, input, pick, many }) {
+    let html = "";
+    html +=
+      input(draft.batch ? "Optional name prefix" : "Scene name", draft, "title") +
+      pick(
+        "Primary area",
+        draft,
+        "primary",
+        Object.fromEntries(draft.areas.map((areaId) => [areaId, session.areas[areaId]])),
+        false,
+      ) +
+      pick(
+        "Icon",
+        draft,
+        "icon",
+        Object.fromEntries(
+          ["house", "sofa", "tv", "suite", "clapper", "game", "bulb", "tree", "dine", "layers"].map(
+            (iconId) => [iconId, displayTitle(iconId)],
+          ),
+        ),
+        false,
+      ) +
+      pick(
+        "Background",
+        draft,
+        "background",
+        Object.fromEntries(session.photos.map((filename) => [filename, filename])),
+        false,
+      ) +
+      '<label>Add a local photo<input type="file" accept="image/jpeg,image/png,image/webp" id="studioPhoto"></label>' +
+      many("Nearby", draft.nearby, session.areas);
+    return html;
+  }
+
+  /**
+   * Match the selected areas to available devices. Each field stores the entity ID so two lamps
+   * can have the same display name.
+   */
+  studioDeviceFields({ session, draft, choices, entries, input, pick, tick }) {
+    let html = "";
+    html +=
+      section("Lights") +
+      helpText(
+        "Scene controls are shortcuts. All Rooms follows area discovery and Home Assistant permissions. Removing a shortcut does not revoke access.",
+      );
+    // Keep a saved light visible even if it is missing from the new inventory so its
+    // assignment can be reviewed.
+    for (const [id, row] of Object.entries(draft.lights)) {
+      if (!session.entities[id])
+        html += tick(
+          (row.name || "Light") + " · Missing assignment · clear to remove",
+          true,
+          (on) => {
+            if (!on) delete draft.lights[id];
+            this.draw(true);
+          },
+        );
+    }
+    for (const [id, entity] of entries.filter(
+      ([id, entity]) =>
+        id.startsWith("light.") && (draft.areas.includes(entity.area) || draft.lights[id]),
+    )) {
+      const row = draft.lights[id];
+      if (entity.reason && !row) {
+        html += helpText(entity.name + " · " + entity.reason);
+        continue;
+      }
+      html += tick(
+        entity.name +
+          " · " +
+          (session.areas[entity.area] || "No area") +
+          (entity.reason ? " · " + entity.reason : ""),
+        !!row,
+        (on) => {
+          if (on) draft.lights[id] = { entity: id, zone: "" };
+          else delete draft.lights[id];
+          this.draw(true);
+        },
+      );
+      // Show extra settings only for a light that has been selected. The details element
+      // lets the browser collapse them.
+      if (row)
+        html +=
+          '<details data-run="' +
+          escapeHtml(id) +
+          '"><summary>Zone, label, presets and limits</summary>' +
+          input("Zone", row, "zone") +
+          input("Display name", row, "name", "text", entity.name) +
+          '<div class="date-pair">' +
+          joinMarkup(["min", "max", "default", "calm", "movie", "focus"], (field) =>
+            input(
+              displayTitle(field),
+              row,
+              field,
+              ["min", "max"].includes(field) ? "number" : "text",
+              "1–100, on, off, keep",
+            ),
+          ) +
+          "</div></details>";
+    }
+    if (draft.batch) {
+      draft.fans ??= {};
+      for (const area of draft.areas)
+        html += pick("Fan · " + session.areas[area], draft.fans, area, choices("fan", area));
+    } else html += pick("Fan shortcut", draft, "fan", choices("fan", draft.areas[0]));
+    html += tick("Equipment shortcut", draft.equipment, (on) => (draft.equipment = on));
+    if (!draft.batch)
+      for (const metric of ["temperature", "humidity", "illuminance"])
+        html += pick("Preferred " + metric, draft.sensors, metric, choices("sensor", null, metric));
+    return html;
+  }
+
+  /**
+   * Build the optional entertainment controls. A batch needs its individual scenes created
+   * before any one of them can have its own TV.
+   */
+  studioMediaFields({ session, draft, btn, choices, input, many, pick, tick }) {
+    let html = "";
+    if (draft.batch) html += helpText("Add entertainment individually after creating the scenes.");
+    else if (!draft.av) html += btn("av", "Set up entertainment");
+    else {
+      const equipment = draft.av;
+      html += pick(
+        "TV control",
+        equipment,
+        "adapter",
+        { lg: "Automatic input selection · LG", player: "Manual input selection" },
+        false,
+      );
+      for (const id of ["tv", "apple", "appleRemote", "google", "googleRemote", "cast"])
+        html += pick(
+          { tv: "TV", appleRemote: "Apple TV Remote", googleRemote: "Google TV Remote" }[id] ||
+            sources[id],
+          equipment,
+          id,
+          choices(id.endsWith("Remote") ? "remote" : "media_player"),
+        );
+      html +=
+        pick(
+          "Preferred player",
+          draft,
+          "preferred",
+          { apple: "Apple TV", google: "Google TV" },
+          false,
+        ) +
+        tick("Allow waking players", equipment.wakePlayers, (on) => (equipment.wakePlayers = on));
+      if (!equipment.soundbar?.remote) {
+        const audio = choices("media_player");
+        for (const id of [equipment.tv, equipment.apple, equipment.google, equipment.cast])
+          delete audio[id];
+        html +=
+          pick("Audio player", draft, "audio", { "": "TV when supported", ...audio }, false) +
+          helpText("Use the mapped TV or choose a separate soundbar or receiver.");
+      } else html += helpText("Audio uses the infrared remote configured in this scene.");
+      // The player and the TV input are different choices. A port describes where the TV
+      // should look for the picture.
+      html += section("Automatic TV inputs");
+      for (const src of ["apple", "google", "live"])
+        html += input(
+          sources[src] + " source",
+          equipment.ports,
+          src,
+          "text",
+          src === "live" ? "Live TV" : "HDMI1",
+        );
+      for (const [key, inputSettings] of Object.entries(equipment.inputs))
+        html +=
+          input("Input name", inputSettings, "name") +
+          input("Source", equipment.ports, key) +
+          tick("Protect this input", inputSettings.protect, (on) => (inputSettings.protect = on)) +
+          btn("deleteInput:" + key, "Remove input");
+      html += btn("addInput", "Add named HDMI input") + section("Live TV");
+      equipment.channels.forEach((channel, i) => {
+        html +=
+          input("Channel", channel, "number", "text", "2-1") +
+          input("Name", channel, "name") +
+          btn("dropStation:" + i, "Remove channel");
+      });
+      html +=
+        btn("addStation", "Add channel") +
+        many(
+          "Google TV apps",
+          equipment.googleApps,
+          Object.fromEntries(
+            Object.entries(session.catalog).map(([appId, catalogEntry]) => [
+              appId,
+              catalogEntry[0],
+            ]),
+          ),
+        ) +
+        '<details data-run="catalog"><summary>App catalog</summary>' +
+        joinMarkup(
+          Object.values(session.catalog),
+          (appSettings) =>
+            input("App name", appSettings, 0) +
+            input("Apple source", appSettings, 1) +
+            input("Android app ID", appSettings, 2),
+        ) +
+        btn("addApp", "Add app") +
+        "</details>" +
+        btn("noAV", "Remove entertainment");
+    }
+    return html;
+  }
+
+  /**
+   * Show each proposed scene with current device states. No commands or profile changes are
+   * sent from this step.
+   */
+  studioPreviewFields({ session }) {
+    let html = "";
+    html +=
+      section("Household preview") +
+      helpText(
+        "Read-only layout with current device states. Actual visibility depends on each person’s Home Assistant permissions.",
+      ) +
+      joinMarkup(this.sceneDrafts(session), ([key, scene]) =>
+        this.studioPreview(session, key, scene),
+      );
+    html += helpText(
+      "Preview only. Other visible devices remain available in All Rooms. Removing a shortcut does not revoke access.",
+    );
+    return html;
+  }
+
+  /**
+   * Assemble the title, instructions, fields and navigation for one scene question. Only build
+   * the visible question. Building a hidden field would also give it a position in the input
+   * list.
+   */
+  studioSceneQuestion(form) {
+    const { session, draft, btn } = form;
+    const stepGuide = this.studioStepGuide(session.step);
+    let html = "";
+    html +=
+      helpText(
+        "Step " +
+          session.step +
+          " of 5" +
+          (draft.key ? " · Edit scene · " + (draft.title || draft.base.title) : " · Add scene"),
+      ) +
+      joinMarkup(
+        ["In Ensemble", "In Home Assistant", "Ready when"],
+        (heading, guideIndex) =>
+          "<p><strong>" + heading + "</strong>" + escapeHtml(stepGuide[guideIndex + 1]) + "</p>",
+      );
+    if (session.step === 1) html += this.studioAreaFields(form);
+    else if (session.step === 2) html += this.studioIdentityFields(form);
+    else if (session.step === 3) html += this.studioDeviceFields(form);
+    else if (session.step === 4) html += this.studioMediaFields(form);
+    else html += this.studioPreviewFields(form);
+    html +=
+      btn("next", session.step === 5 ? "Review changes" : "Continue", true) +
+      btn("previous", session.step === 1 ? "Cancel" : "Previous") +
+      btn("refresh", "Check again");
+    return { title: stepGuide[0], html };
+  }
+  // Choose the form and navigation buttons for the current step of the editor.
   studioView() {
-    const s = this.studio;
-    if (!s) return ["Home Studio", help("Checking the home…")];
-    const { input, pick, tick, choices, many } = this.studioFields(s);
+    const session = this.studio;
+    if (!session) return ["Home Studio", helpText("Checking the home…")];
+    const { input, pick, tick, choices, many } = this.studioFields(session);
     const btn = (action, title, primary = false) =>
-      B("studio:" + action, esc(title), primary ? "wide studio-primary" : "wide", title, !!s.busy);
-    const entries = Object.entries(s.entities),
-      e = s.edit;
-    const names = Object.fromEntries(s.order.map((id) => [id, s.scenes[id].title]));
+      renderButton(
+        "studio:" + action,
+        escapeHtml(title),
+        primary ? "wide studio-primary" : "wide",
+        title,
+        !!session.busy,
+      );
+    const entries = Object.entries(session.entities),
+      draft = session.edit;
+    const names = Object.fromEntries(session.order.map((id) => [id, session.scenes[id].title]));
     let html = this.options?.preview
-      ? help("Offline practice · Changes stay in this preview.")
+      ? helpText("Offline practice · Changes stay in this preview.")
       : "";
-    if (s.notice) html += '<p role="status">' + esc(s.notice) + "</p>";
-    const automatic = s.entities[s.weather]?.weatherArea || "Home forecast";
+    if (session.notice) html += '<p role="status">' + escapeHtml(session.notice) + "</p>";
+    const automatic = session.entities[session.weather]?.weatherArea || "Home forecast";
     const weatherFields = () =>
-      pick("Weather source", s, "weather", choices("weather"), !s.weatherOnly) +
-      (s.weather
-        ? input("Location label", s, "weatherLocation", "text", automatic, 80) +
-          help("The label changes only what you see. Changing the source resets the label.") +
+      pick("Weather source", session, "weather", choices("weather"), !session.weatherOnly) +
+      (session.weather
+        ? input("Location label", session, "weatherLocation", "text", automatic, 80) +
+          helpText("The label changes only what you see. Changing the source resets the label.") +
           btn("autoWeather", "Use automatic location · " + automatic)
         : "");
-    const location = s.weatherLocation?.trim() || "Automatic · " + automatic;
+    const location = session.weatherLocation?.trim() || "Automatic · " + automatic;
+    // All fields share one list of bindings. The page is rebuilt after a step changes.
+    // Each question names the tools it uses inside braces in its parameter list. For
+    // example, the area question needs tick for a checkbox and many for the area list.
+    const form = {
+      session,
+      draft,
+      btn,
+      entries,
+      names,
+      location,
+      weatherFields,
+      input,
+      pick,
+      tick,
+      choices,
+      many,
+    };
     let title = "Home Studio";
-    if (s.weatherOnly) {
-      if (s.step === 7) {
+    // Editing the weather from the forecast skips the room questions. Both routes still go
+    // through review.
+    if (session.weatherOnly) {
+      if (session.step === 7) {
         title = "Review weather";
         html +=
           section("Weather source") +
-          help(s.entities[s.weather]?.name || "Current source") +
+          helpText(session.entities[session.weather]?.name || "Current source") +
           section("Location label") +
-          help(location) +
+          helpText(location) +
           (this.options?.preview
             ? ""
-            : help("This changes Weather for everyone. A verified restore point is saved first.")) +
+            : helpText(
+                "This changes Weather for everyone. A verified restore point is saved first.",
+              )) +
           btn("save", this.options?.preview ? "Apply in preview" : "Save weather settings", true) +
           btn("home", "Keep editing");
       } else {
         title = "Weather settings";
         html += weatherFields() + btn("review", "Review changes", true);
       }
-    } else if (!s.step) {
-      html +=
-        section("Scene order") +
-        help(
-          "Each scene is a page. It can include one or more Home Assistant areas. All Rooms stays organized by area.",
-        ) +
-        join(
-          s.order,
-          (id, i) =>
-            '<div class="studio-scene">' +
-            B(
-              "studio:edit:" + id,
-              esc(names[id]) + (s.drafts.has(id) ? " · Draft" : ""),
-              "task",
-              "Edit scene · " + names[id],
-            ) +
-            B("studio:up:" + id, I("up", 18), "task", "Move earlier", i === 0) +
-            B("studio:down:" + id, I("down", 18), "task", "Move later", i === s.order.length - 1) +
-            B(
-              "studio:remove:" + id,
-              I("close", 16),
-              "task",
-              "Remove from swipe order",
-              s.order.length === 1,
-            ) +
-            "</div>",
-        ) +
-        btn("new", s.drafts.has(undefined) ? "Resume new scene" : "Add scene", true) +
-        btn("check", "Home Check");
-      if (!s.order.length)
-        html += help(
-          "First, assign an area and one light or fan in Home Assistant. Run Home Check, then choose Add scene. Your existing dashboards stay available.",
-        );
-      if (s.order.length) {
-        html +=
-          section("Home settings") +
-          pick("Home scene", s, "home", names, false) +
-          input("Resume after minutes · 0 returns home, −1 always resumes", s, "resume", "number") +
-          weatherFields() +
-          section("Administrator-only apps");
-        for (const [group, items] of Object.entries(s.apps?.groups || {})) {
-          if (group === "Management") continue;
-          items.forEach((item, i) => {
-            const key = group + "/" + i;
-            if (!["setup", "active"].includes(item.sheet))
-              html += tick(
-                item.name,
-                s.appAccess[key] ?? item.admin,
-                (on) => (s.appAccess[key] = on),
-              );
-          });
-        }
-        html += btn("review", "Review home changes", true);
-      }
-      html += btn("backups", "Backups and recovery");
-    } else if (s.step === 6) {
+    } else if (!session.step) {
+      html += this.studioHomeFields(form);
+    } else if (session.step === 6) {
       title = "Home Check";
       html +=
-        help(
+        helpText(
           "Read-only. Correct assignments in Home Assistant, then check again. Floors, photos, Recorder and entertainment are optional.",
         ) + btn("refresh", "Check again");
-      html += this.studioCheck(s);
+      html += this.studioCheck(session);
       html += btn("home", "Return to Home Studio");
-    } else if (s.step === 7) {
+    } else if (session.step === 7) {
       title = "Review home changes";
-      html +=
-        help(
-          this.options?.preview
-            ? "Review the simulated changes. No profile or backup will be written."
-            : "This updates the home profile for all users. Household access follows HA permissions. Verify shared controls, app access and backgrounds before applying.",
-        ) +
-        section("Scene order") +
-        list(
-          join(s.order, (id) =>
-            line(
-              "house",
-              s.scenes[id].title,
-              (id === s.home ? "Home · " : "") +
-                s.scenes[id].areas.map((k) => s.areas[k] || k).join(" · "),
-            ),
-          ),
-        ) +
-        join([...new Set([...s.order, ...Object.keys(s.original)])], (key) => {
-          const p = s.scenes[key];
-          const changes = this.studioChanges(s, key, p);
-          const flag = !p
-            ? "Deactivated"
-            : !s.original[key]
-              ? "Added scene"
-              : (
-                    this.options?.preview
-                      ? JSON.stringify(p) !== JSON.stringify(s.original[key])
-                      : s.review?.changes?.includes(key)
-                  )
-                ? "Updated"
-                : "";
-          return flag || changes
-            ? section((p || s.original[key]).title + " · " + (flag || "Updated")) + changes
-            : "";
-        }) +
-        section("Home settings") +
-        help(
-          [
-            "Resume · " +
-              (s.resume === -1 ? "Always" : s.resume === 0 ? "Home" : s.resume + " min"),
-            "Weather · " + (s.weather ? s.entities[s.weather]?.name || "Configured" : "None"),
-          ].join("  /  "),
-        ) +
-        (s.weather ? help("Weather location · " + location) : "") +
-        join(Object.entries(s.appAccess), ([key, on]) => {
-          const group = key.slice(0, key.lastIndexOf("/")),
-            index = key.slice(key.lastIndexOf("/") + 1);
-          const app = s.apps?.groups?.[group]?.[index];
-          return app && !!app.admin !== on
-            ? help(
-                app.name +
-                  " · " +
-                  (on ? "Administrators only" : "Household access subject to permissions"),
-              )
-            : "";
-        }) +
-        help(
-          this.options?.preview
-            ? "No equipment commands are sent."
-            : "Removed scenes become inactive. A verified restore point is saved first. No equipment commands are sent.",
-        ) +
-        btn("save", this.options?.preview ? "Finish practice" : "Apply reviewed profile", true) +
-        btn("home", "Keep editing");
+      html += this.studioReviewFields(form);
     } else {
-      const guide = [
-        null,
-        [
-          "Choose areas",
-          "Select a primary room first. Combine areas or create a scene for each.",
-          "Assign devices to areas under Settings → Areas, labels & zones.",
-          "At least one area is selected.",
-        ],
-        [
-          "Design",
-          "Choose the name, icon, photo and Nearby links.",
-          "Keep the physical area names in Home Assistant.",
-          "The scene has a recognizable name and background.",
-        ],
-        [
-          "Scene controls",
-          "Select lights, name zones and adjust presets. Leave Default blank for native recall.",
-          "Check entity visibility, area and dimming support. Label each outlet or running sensor individually.",
-          "A single working light or fan is enough.",
-        ],
-        [
-          "Entertainment",
-          "Optional. Match each player to its remote and check TV inputs.",
-          "Confirm input names, wake support, sound output and player integrations.",
-          "Each connected player has a remote and each automatic input a unique port.",
-        ],
-        [
-          "Preview & save",
-          "Check the household view, then review the complete change.",
-          "Check user permissions on shared devices.",
-          "The areas, controls and input assignments match your home.",
-        ],
-      ];
-      const g = guide[s.step];
-      title = g[0];
-      html +=
-        help(
-          "Step " +
-            s.step +
-            " of 5" +
-            (e.key ? " · Edit scene · " + (e.title || e.base.title) : " · Add scene"),
-        ) +
-        join(
-          ["In Ensemble", "In Home Assistant", "Ready when"],
-          (x, i) => "<p><strong>" + x + "</strong>" + esc(g[i + 1]) + "</p>",
-        );
-      if (s.step === 1) {
-        html += many("Home Assistant areas", e.areas, s.areas);
-        if (!e.key)
-          html += tick("Create one scene per selected area", e.batch, (on) => (e.batch = on));
-      } else if (s.step === 2) {
-        html +=
-          input(e.batch ? "Optional name prefix" : "Scene name", e, "title") +
-          pick(
-            "Primary area",
-            e,
-            "primary",
-            Object.fromEntries(e.areas.map((a) => [a, s.areas[a]])),
-            false,
-          ) +
-          pick(
-            "Icon",
-            e,
-            "icon",
-            Object.fromEntries(
-              [
-                "house",
-                "sofa",
-                "tv",
-                "suite",
-                "clapper",
-                "game",
-                "bulb",
-                "tree",
-                "dine",
-                "layers",
-              ].map((k) => [k, cap(k)]),
-            ),
-            false,
-          ) +
-          pick(
-            "Background",
-            e,
-            "background",
-            Object.fromEntries(s.photos.map((x) => [x, x])),
-            false,
-          ) +
-          '<label>Add a local photo<input type="file" accept="image/jpeg,image/png,image/webp" id="studioPhoto"></label>' +
-          many("Nearby", e.nearby, s.areas);
-      } else if (s.step === 3) {
-        html +=
-          section("Lights") +
-          help(
-            "Scene controls are shortcuts. All Rooms follows area discovery and Home Assistant permissions. Removing a shortcut does not revoke access.",
-          );
-        for (const [id, row] of Object.entries(e.lights)) {
-          if (!s.entities[id])
-            html += tick(
-              (row.name || "Light") + " · Missing assignment · clear to remove",
-              true,
-              (on) => {
-                if (!on) delete e.lights[id];
-                this.draw(true);
-              },
-            );
-        }
-        for (const [id, v] of entries.filter(
-          ([id, v]) => id.startsWith("light.") && (e.areas.includes(v.area) || e.lights[id]),
-        )) {
-          const row = e.lights[id];
-          if (v.reason && !row) {
-            html += help(v.name + " · " + v.reason);
-            continue;
-          }
-          html += tick(
-            v.name + " · " + (s.areas[v.area] || "No area") + (v.reason ? " · " + v.reason : ""),
-            !!row,
-            (on) => {
-              if (on) e.lights[id] = { entity: id, zone: "" };
-              else delete e.lights[id];
-              this.draw(true);
-            },
-          );
-          if (row)
-            html +=
-              '<details data-run="' +
-              esc(id) +
-              '"><summary>Zone, label, presets and limits</summary>' +
-              input("Zone", row, "zone") +
-              input("Display name", row, "name", "text", v.name) +
-              '<div class="date-pair">' +
-              join(["min", "max", "default", "calm", "movie", "focus"], (f) =>
-                input(
-                  cap(f),
-                  row,
-                  f,
-                  ["min", "max"].includes(f) ? "number" : "text",
-                  "1–100, on, off, keep",
-                ),
-              ) +
-              "</div></details>";
-        }
-        if (e.batch) {
-          e.fans ??= {};
-          for (const area of e.areas)
-            html += pick("Fan · " + s.areas[area], e.fans, area, choices("fan", area));
-        } else html += pick("Fan shortcut", e, "fan", choices("fan", e.areas[0]));
-        html += tick("Equipment shortcut", e.equipment, (on) => (e.equipment = on));
-        if (!e.batch)
-          for (const metric of ["temperature", "humidity", "illuminance"])
-            html += pick("Preferred " + metric, e.sensors, metric, choices("sensor", null, metric));
-      } else if (s.step === 4) {
-        if (e.batch) html += help("Add entertainment individually after creating the scenes.");
-        else if (!e.av) html += btn("av", "Set up entertainment");
-        else {
-          const a = e.av;
-          html += pick(
-            "TV control",
-            a,
-            "adapter",
-            { lg: "Automatic input selection · LG", player: "Manual input selection" },
-            false,
-          );
-          for (const id of ["tv", "apple", "appleRemote", "google", "googleRemote", "cast"])
-            html += pick(
-              { tv: "TV", appleRemote: "Apple TV Remote", googleRemote: "Google TV Remote" }[id] ||
-                sources[id],
-              a,
-              id,
-              choices(id.endsWith("Remote") ? "remote" : "media_player"),
-            );
-          html +=
-            pick(
-              "Preferred player",
-              e,
-              "preferred",
-              { apple: "Apple TV", google: "Google TV" },
-              false,
-            ) + tick("Allow waking players", a.wakePlayers, (on) => (a.wakePlayers = on));
-          if (!a.soundbar?.remote) {
-            const audio = choices("media_player");
-            for (const id of [a.tv, a.apple, a.google, a.cast]) delete audio[id];
-            html +=
-              pick("Audio player", e, "audio", { "": "TV when supported", ...audio }, false) +
-              help("Use the mapped TV or choose a separate soundbar or receiver.");
-          } else html += help("Audio uses the infrared remote configured in this scene.");
-          html += section("Automatic TV inputs");
-          for (const src of ["apple", "google", "live"])
-            html += input(
-              sources[src] + " source",
-              a.ports,
-              src,
-              "text",
-              src === "live" ? "Live TV" : "HDMI1",
-            );
-          for (const [key, v] of Object.entries(a.inputs))
-            html +=
-              input("Input name", v, "name") +
-              input("Source", a.ports, key) +
-              tick("Protect this input", v.protect, (on) => (v.protect = on)) +
-              btn("deleteInput:" + key, "Remove input");
-          html += btn("addInput", "Add named HDMI input") + section("Live TV");
-          a.channels.forEach((ch, i) => {
-            html +=
-              input("Channel", ch, "number", "text", "2-1") +
-              input("Name", ch, "name") +
-              btn("dropStation:" + i, "Remove channel");
-          });
-          html +=
-            btn("addStation", "Add channel") +
-            many(
-              "Google TV apps",
-              a.googleApps,
-              Object.fromEntries(Object.entries(s.catalog).map(([k, v]) => [k, v[0]])),
-            ) +
-            '<details data-run="catalog"><summary>App catalog</summary>' +
-            join(
-              Object.values(s.catalog),
-              (v) =>
-                input("App name", v, 0) +
-                input("Apple source", v, 1) +
-                input("Android app ID", v, 2),
-            ) +
-            btn("addApp", "Add app") +
-            "</details>" +
-            btn("noAV", "Remove entertainment");
-        }
-      } else {
-        html +=
-          section("Household preview") +
-          help(
-            "Read-only layout with current device states. Actual visibility depends on each person’s Home Assistant permissions.",
-          ) +
-          join(this.sceneDrafts(s), ([key, p]) => this.studioPreview(s, key, p));
-        html += help(
-          "Preview only. Other visible devices remain available in All Rooms. Removing a shortcut does not revoke access.",
-        );
-      }
-      html +=
-        btn("next", s.step === 5 ? "Review changes" : "Continue", true) +
-        btn("previous", s.step === 1 ? "Cancel" : "Previous") +
-        btn("refresh", "Check again");
+      const question = this.studioSceneQuestion(form);
+      title = question.title;
+      html += question.html;
     }
     return [
       title,
       '<div class="studio-form">' +
-        (s.error ? '<p role="alert">' + esc(s.error) + "</p>" : "") +
+        (session.error ? '<p role="alert">' + escapeHtml(session.error) + "</p>" : "") +
         html +
         "</div>",
     ];
   }
 
-  sceneDrafts(s) {
-    const e = s.edit;
-    return (e.batch ? e.areas.map((a) => [a]) : [e.areas]).map((areas, index) => {
-      const p = structuredClone(e.base);
-      p.title = e.batch ? [e.title, s.areas[areas[0]]].filter(Boolean).join(" ") : e.title.trim();
-      const slug = p.title
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "_")
-        .replace(/^_+|_+$/g, "")
-        .slice(0, 44);
-      const key = e.key || "scene_" + (slug || "home") + "_" + (index + 1);
-      if (!e.key && Object.hasOwn(s.scenes, key)) throw Error("That scene name is already in use.");
-      Object.assign(p, { areas, background: e.background, nearby: e.nearby, icon: e.icon });
-      const zones = Object.create(null);
-      delete p.lights;
-      delete p.zones;
-      const rows = Object.values(e.lights).filter(
-        (v) => !e.batch || areas.includes(s.entities[v.entity]?.area),
-      );
-      const grouped = rows.some((x) => x.zone);
-      for (const { zone, ...row } of rows) {
-        for (const k of ["default", "movie", "calm", "focus", "name"]) {
-          if (row[k] === "") delete row[k];
-          if (k !== "name" && typeof row[k] === "string" && /^\d+$/.test(row[k]))
-            row[k] = Number(row[k]);
+  // Translate the form back into profile objects. A batch produces one scene for each selected
+  // area.
+  sceneDrafts(session) {
+    const draft = session.edit;
+    return (draft.batch ? draft.areas.map((areaId) => [areaId]) : [draft.areas]).map(
+      (areas, index) => {
+        const scene = structuredClone(draft.base);
+        scene.title = draft.batch
+          ? [draft.title, session.areas[areas[0]]].filter(Boolean).join(" ")
+          : draft.title.trim();
+        // A slug is the short identifier used in filenames. Keep an existing scene's identifier
+        // stable even after renaming its title.
+        const slug = scene.title
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "_")
+          .replace(/^_+|_+$/g, "")
+          .slice(0, 44);
+        const key = draft.key || "scene_" + (slug || "home") + "_" + (index + 1);
+        if (!draft.key && Object.hasOwn(session.scenes, key))
+          throw Error("That scene name is already in use.");
+        Object.assign(scene, {
+          areas,
+          background: draft.background,
+          nearby: draft.nearby,
+          icon: draft.icon,
+        });
+        const zones = Object.create(null);
+        delete scene.lights;
+        delete scene.zones;
+        const rows = Object.values(draft.lights).filter(
+          (light) => !draft.batch || areas.includes(session.entities[light.entity]?.area),
+        );
+        // Rebuild either a flat list or named zones. If some lights have no zone, collect them
+        // under Lighting.
+        const grouped = rows.some((light) => light.zone);
+        for (const { zone, ...row } of rows) {
+          for (const field of ["default", "movie", "calm", "focus", "name"]) {
+            if (row[field] === "") delete row[field];
+            if (field !== "name" && typeof row[field] === "string" && /^\d+$/.test(row[field]))
+              row[field] = Number(row[field]);
+          }
+          (zones[zone || "Lighting"] ??= []).push(row);
         }
-        (zones[zone || "Lighting"] ??= []).push(row);
-      }
-      if (grouped) p.zones = zones;
-      else if (rows.length) p.lights = zones.Lighting;
-      const fan = e.batch ? e.fans?.[areas[0]] : e.fan;
-      if (fan) p.fan = fan;
-      else delete p.fan;
-      p.controls = [
-        ...(rows.length ? ["lights"] : []),
-        ...(fan ? ["fan"] : []),
-        ...(e.equipment ? ["equipment"] : []),
-      ];
-      if (!rows.length && !fan && !e.av)
-        throw Error("Choose a light or fan in " + s.areas[areas[0]] + ".");
-      p.sensors = Object.fromEntries(Object.entries(e.sensors).filter(([, id]) => id));
-      if (e.av) {
-        const a = structuredClone(e.av);
-        for (const k of ["tv", "apple", "appleRemote", "google", "googleRemote", "cast"])
-          if (!a[k]) delete a[k];
-        a.preferred = ["apple", "google"]
-          .filter((x) => a[x])
-          .sort((x, y) => Number(y === e.preferred) - Number(x === e.preferred));
-        a.ports = Object.fromEntries(Object.entries(a.ports).filter(([, v]) => v));
-        if (!a.soundbar?.remote) {
-          if (e.audio) a.soundbar = { player: e.audio };
-          else delete a.soundbar;
-        }
-        if (
-          new Set(Object.values(a.ports).map((v) => v.trim().toLowerCase())).size !==
-          Object.keys(a.ports).length
-        )
-          throw Error("Choose a different port for each input.");
-        p.av = a;
-      } else delete p.av;
-      return [key, p];
-    });
+        if (grouped) scene.zones = zones;
+        else if (rows.length) scene.lights = zones.Lighting;
+        const fan = draft.batch ? draft.fans?.[areas[0]] : draft.fan;
+        if (fan) scene.fan = fan;
+        else delete scene.fan;
+        scene.controls = [
+          ...(rows.length ? ["lights"] : []),
+          ...(fan ? ["fan"] : []),
+          ...(draft.equipment ? ["equipment"] : []),
+        ];
+        if (!rows.length && !fan && !draft.av)
+          throw Error("Choose a light or fan in " + session.areas[areas[0]] + ".");
+        scene.sensors = Object.fromEntries(Object.entries(draft.sensors).filter(([, id]) => id));
+        if (draft.av) {
+          const equipment = structuredClone(draft.av);
+          for (const field of ["tv", "apple", "appleRemote", "google", "googleRemote", "cast"])
+            if (!equipment[field]) delete equipment[field];
+          equipment.preferred = ["apple", "google"]
+            .filter((x) => equipment[x])
+            .sort((x, y) => Number(y === draft.preferred) - Number(x === draft.preferred));
+          equipment.ports = Object.fromEntries(
+            Object.entries(equipment.ports).filter(([, v]) => v),
+          );
+          if (!equipment.soundbar?.remote) {
+            if (draft.audio) equipment.soundbar = { player: draft.audio };
+            else delete equipment.soundbar;
+          }
+          if (
+            new Set(Object.values(equipment.ports).map((v) => v.trim().toLowerCase())).size !==
+            Object.keys(equipment.ports).length
+          )
+            throw Error("Choose a different port for each input.");
+          scene.av = equipment;
+        } else delete scene.av;
+        return [key, scene];
+      },
+    );
   }
+
+  /**
+   * Open the requested editor on an authorized dashboard. Remember which screen requested it. A
+   * response from an earlier visit must never reopen a dismissed screen.
+   */
+  async openStudio(action, key, epoch, origin) {
+    const weatherOnly = action === "weather";
+    if (weatherOnly && (origin?.[0] !== "weather" || !this.d.discovery)) return;
+    if (
+      action !== "open" &&
+      !weatherOnly &&
+      (origin?.[0] !== "setup" || !this.d.discovery || !this.d.pages[key]?.area)
+    )
+      return;
+    if (
+      action.startsWith("fix") &&
+      !this.configurationRepairs(key).some(([kind]) => kind === action)
+    )
+      return;
+    // Never publish unrelated Home Studio drafts via the location shortcut.
+    let draft = weatherOnly ? null : this.studio;
+    if (!draft) {
+      const raw = this.options?.preview ? this.practiceHome() : await this.studioRequest("");
+      if (epoch !== this.epoch || !this.d?.admin || this.stack.at(-1) !== origin) return;
+      draft = this.studioDraft(raw);
+    }
+    draft.error = draft.notice = "";
+    draft.review = draft.payload = null;
+    if (weatherOnly) {
+      draft.weatherOnly = true;
+      draft.previous = this.studio;
+    } else if (action === "open") draft.step = 0;
+    else {
+      this.studioEdit(draft, key);
+      if (action === "fixLighting") draft.step = 3;
+      if (action === "fixAudio") draft.step = 4;
+    }
+    this.studio = draft;
+    return this.open(["studio"]);
+  }
+
+  /**
+   * Take a copy of the current choices and request a review. Store the result only if this
+   * exact editor session is still on screen. Review never saves a profile.
+   */
+  async reviewStudio(session, epoch, origin) {
+    const { scenes, revision, digest, order, home, weather, appAccess, resume, pictures, catalog } =
+      session;
+    const base = {
+      revision,
+      digest,
+      weather,
+      weather_location: weather ? session.weatherLocation.trim() : "",
+    };
+    session.payload = session.weatherOnly
+      ? { ...base, weather_only: true }
+      : structuredClone({ ...base, scenes, order, home, appAccess, resume, pictures, catalog });
+    session.busy = true;
+    const review = this.options?.preview
+      ? { changes: order }
+      : await this.studioRequest("-review", session.payload);
+    if (
+      this.epoch !== epoch ||
+      this.studio !== session ||
+      !this.d?.admin ||
+      this.stack.at(-1) !== origin
+    )
+      return;
+    session.review = review;
+    session.step = 7;
+  }
+
+  /**
+   * Check this question and prepare the next one. A true result asks the caller to review the
+   * finished scene. Throwing an error keeps the current question visible.
+   */
+  advanceStudio(session) {
+    const draft = session.edit;
+    if (session.step === 1) {
+      if (!draft.areas.length) throw Error("Choose at least one area.");
+      draft.primary = draft.areas[0];
+      if (!draft.title && !draft.batch) draft.title = session.areas[draft.primary];
+    }
+    if (session.step === 2) {
+      if (!draft.title.trim() && !draft.batch) throw Error("Give the scene a name.");
+      draft.areas = [draft.primary, ...draft.areas.filter((area) => area !== draft.primary)];
+      if (!draft.key && !draft.initialized) {
+        for (const [id, record] of Object.entries(session.entities))
+          if (draft.areas.includes(record.area) && id.startsWith("light.") && !record.reason)
+            draft.lights[id] = { entity: id, zone: "" };
+        draft.initialized = true;
+      }
+    }
+    if (session.step === 4) {
+      session.practiceRetry = false;
+      this.sceneDrafts(session);
+    }
+    if (session.step === 5) {
+      const rows = this.sceneDrafts(session);
+      for (const [id, scene] of rows) {
+        if (!session.order.includes(id)) session.order.push(id);
+        session.scenes[id] = scene;
+      }
+      session.drafts.delete(draft.key);
+      draft.key = rows[0][0];
+      if (!session.scenes[session.home]) session.home = session.order[0];
+      session.step = 0;
+      return true;
+    }
+    session.step++;
+    return false;
+  }
+
+  /**
+   * Edit the working copy in place. Reordering a scene keeps its ID. Removing the home scene
+   * also selects the first remaining scene as the new home.
+   */
+  editStudioList(session, action, key) {
+    switch (action) {
+      case "home":
+        session.step = 0;
+        break;
+      case "check":
+        session.step = 6;
+        break;
+      case "new":
+        this.studioEdit(session);
+        break;
+      case "edit":
+        this.studioEdit(session, key);
+        break;
+      case "up":
+      case "down": {
+        // Move the entry by swapping neighbors, keeping the scene ID and all its assignments
+        // intact.
+        const currentIndex = session.order.indexOf(key),
+          nextIndex = currentIndex + (action === "up" ? -1 : 1);
+        if (currentIndex >= 0 && nextIndex >= 0 && nextIndex < session.order.length)
+          [session.order[currentIndex], session.order[nextIndex]] = [
+            session.order[nextIndex],
+            session.order[currentIndex],
+          ];
+        break;
+      }
+      case "remove":
+        if (session.order.length > 1) {
+          session.drafts.delete(key);
+          delete session.scenes[key];
+          session.order = session.order.filter((k) => k !== key);
+          if (session.home === key) session.home = session.order[0];
+        }
+        break;
+    }
+  }
+
+  /**
+   * Change the draft without writing to Home Assistant. The key identifies an item such as a
+   * station or HDMI input. No network request is needed for these edits.
+   */
+  editStudioDraft(session, action, key) {
+    const draft = session.edit;
+    switch (action) {
+      case "retry":
+        if (session.step === 5 && draft?.av) session.practiceRetry = !session.practiceRetry;
+        break;
+      case "av":
+        draft.av = { adapter: "player", ports: {}, channels: [], inputs: {}, googleApps: [] };
+        draft.preferred = "apple";
+        break;
+      case "noAV":
+        draft.av = null;
+        break;
+      case "addStation":
+        draft.av.channels.push({ name: "", number: "" });
+        break;
+      case "dropStation":
+        draft.av.channels.splice(+key, 1);
+        break;
+      case "addApp":
+        session.catalog["app_" + Date.now()] = ["", "", ""];
+        break;
+      case "deleteInput":
+        delete draft.av.inputs[key];
+        delete draft.av.ports[key];
+        break;
+      case "addInput": {
+        let inputNumber = 1;
+        while (Object.values(draft.av.ports).includes("HDMI" + inputNumber)) inputNumber++;
+        const source = "input_" + Date.now();
+        draft.av.inputs[source] = { name: "Console", icon: "game", protect: true };
+        draft.av.ports[source] = "HDMI" + inputNumber;
+        break;
+      }
+      case "previous":
+        if (session.step === 1) session.drafts.delete(draft.key);
+        session.step--;
+        break;
+
+      default:
+        // The remaining local actions operate on the scene list, even without an open draft.
+        this.editStudioList(session, action, key);
+    }
+  }
+  // Handle editor navigation, scanning, review and the explicit save. Verify the same session
+  // still owns each delayed reply.
   async studioAction(action, key) {
     if (!this.d?.admin || this.studio?.busy) return;
     const epoch = this.epoch;
     const origin = this.stack.at(-1);
     if (["open", "scene", "fixLighting", "fixAudio", "weather"].includes(action)) {
-      const weatherOnly = action === "weather";
-      if (weatherOnly && (origin?.[0] !== "weather" || !this.d.discovery)) return;
-      if (
-        action !== "open" &&
-        !weatherOnly &&
-        (origin?.[0] !== "setup" || !this.d.discovery || !this.d.pages[key]?.area)
-      )
-        return;
-      if (
-        action.startsWith("fix") &&
-        !this.configurationRepairs(key).some(([kind]) => kind === action)
-      )
-        return;
-      // Never publish unrelated Home Studio drafts via the location shortcut.
-      let draft = weatherOnly ? null : this.studio;
-      if (!draft) {
-        const raw = this.options?.preview ? this.practiceHome() : await this.studioRequest("");
-        if (epoch !== this.epoch || !this.d?.admin || this.stack.at(-1) !== origin) return;
-        draft = this.studioDraft(raw);
-      }
-      draft.error = draft.notice = "";
-      draft.review = draft.payload = null;
-      if (weatherOnly) {
-        draft.weatherOnly = true;
-        draft.previous = this.studio;
-      } else if (action === "open") draft.step = 0;
-      else {
-        this.studioEdit(draft, key);
-        if (action === "fixLighting") draft.step = 3;
-        if (action === "fixAudio") draft.step = 4;
-      }
-      this.studio = draft;
-      return this.open(["studio"]);
+      return this.openStudio(action, key, epoch, origin);
     }
-    const s = this.studio;
-    if (!s || origin?.[0] !== "studio") return;
-    if (action !== "save") s.review = null;
-    const e = s.edit;
-    s.error = "";
-    s.notice = "";
-    const review = async () => {
-      const {
-        scenes,
-        revision,
-        digest,
-        order,
-        home,
-        weather,
-        appAccess,
-        resume,
-        pictures,
-        catalog,
-      } = s;
-      const base = {
-        revision,
-        digest,
-        weather,
-        weather_location: weather ? s.weatherLocation.trim() : "",
-      };
-      s.payload = s.weatherOnly
-        ? { ...base, weather_only: true }
-        : structuredClone({ ...base, scenes, order, home, appAccess, resume, pictures, catalog });
-      s.busy = true;
-      const review = this.options?.preview
-        ? { changes: order }
-        : await this.studioRequest("-review", s.payload);
-      if (
-        this.epoch !== epoch ||
-        this.studio !== s ||
-        !this.d?.admin ||
-        this.stack.at(-1) !== origin
-      )
-        return;
-      s.review = review;
-      s.step = 7;
-    };
+    const session = this.studio;
+    if (!session || origin?.[0] !== "studio") return;
+    if (action !== "save") session.review = null;
+    session.error = "";
+    session.notice = "";
     try {
       switch (action) {
         case "autoWeather":
-          s.weatherLocation = "";
+          session.weatherLocation = "";
           return this.draw(true);
-        case "home":
-          s.step = 0;
-          break;
-        case "check":
-          s.step = 6;
-          break;
         case "backups":
           return this.profileAction("open");
-        case "new":
-          this.studioEdit(s);
-          break;
-        case "edit":
-          this.studioEdit(s, key);
-          break;
-        case "up":
-        case "down": {
-          const i = s.order.indexOf(key),
-            j = i + (action === "up" ? -1 : 1);
-          if (i >= 0 && j >= 0 && j < s.order.length)
-            [s.order[i], s.order[j]] = [s.order[j], s.order[i]];
-          break;
-        }
-        case "remove":
-          if (s.order.length > 1) {
-            s.drafts.delete(key);
-            delete s.scenes[key];
-            s.order = s.order.filter((k) => k !== key);
-            if (s.home === key) s.home = s.order[0];
-          }
-          break;
-        case "retry":
-          if (s.step === 5 && e?.av) s.practiceRetry = !s.practiceRetry;
-          break;
         case "refresh": {
+          // Check for a newer household configuration before using refreshed device information
+          // in this draft.
           const current = this.options?.preview
             ? this.practiceHome()
             : await this.studioRequest("");
-          if (s.digest !== current.digest || s.revision !== current.revision)
+          if (session.digest !== current.digest || session.revision !== current.revision)
             throw Error("Profile changed. Reopen Home Studio.");
-          if (this.studio !== s || this.epoch !== epoch || !this.d?.admin) return;
-          s.previousCheck = new Set(Object.keys(s.entities).filter((id) => !s.entities[id].reason));
-          s.entities = current.entities;
-          s.areas = current.areas;
-          s.notice = "Home checked · choices preserved";
+          if (this.studio !== session || this.epoch !== epoch || !this.d?.admin) return;
+          session.previousCheck = new Set(
+            Object.keys(session.entities).filter((id) => !session.entities[id].reason),
+          );
+          session.entities = current.entities;
+          session.areas = current.areas;
+          session.notice = "Home checked · choices preserved";
           break;
         }
-        case "av":
-          e.av = { adapter: "player", ports: {}, channels: [], inputs: {}, googleApps: [] };
-          e.preferred = "apple";
-          break;
-        case "noAV":
-          e.av = null;
-          break;
-        case "addStation":
-          e.av.channels.push({ name: "", number: "" });
-          break;
-        case "dropStation":
-          e.av.channels.splice(+key, 1);
-          break;
-        case "addApp":
-          s.catalog["app_" + Date.now()] = ["", "", ""];
-          break;
-        case "deleteInput":
-          delete e.av.inputs[key];
-          delete e.av.ports[key];
-          break;
-        case "addInput": {
-          let n = 1;
-          while (Object.values(e.av.ports).includes("HDMI" + n)) n++;
-          const source = "input_" + Date.now();
-          e.av.inputs[source] = { name: "Console", icon: "game", protect: true };
-          e.av.ports[source] = "HDMI" + n;
-          break;
-        }
-        case "previous":
-          if (s.step === 1) s.drafts.delete(e.key);
-          s.step--;
-          break;
         case "next":
-          if (s.step === 1) {
-            if (!e.areas.length) throw Error("Choose at least one area.");
-            e.primary = e.areas[0];
-            if (!e.title && !e.batch) e.title = s.areas[e.primary];
-          }
-          if (s.step === 2) {
-            if (!e.title.trim() && !e.batch) throw Error("Give the scene a name.");
-            e.areas = [e.primary, ...e.areas.filter((a) => a !== e.primary)];
-            if (!e.key && !e.initialized) {
-              for (const [id, v] of Object.entries(s.entities))
-                if (e.areas.includes(v.area) && id.startsWith("light.") && !v.reason)
-                  e.lights[id] = { entity: id, zone: "" };
-              e.initialized = true;
-            }
-          }
-          if (s.step === 4) {
-            s.practiceRetry = false;
-            this.sceneDrafts(s);
-          }
-          if (s.step === 5) {
-            const rows = this.sceneDrafts(s);
-            for (const [id, p] of rows) {
-              if (!s.order.includes(id)) s.order.push(id);
-              s.scenes[id] = p;
-            }
-            s.drafts.delete(e.key);
-            e.key = rows[0][0];
-            if (!s.scenes[s.home]) s.home = s.order[0];
-            s.step = 0;
-            await review();
-          } else s.step++;
+          // Only the last question asks for a review. Earlier steps simply change the
+          // step number and reach the shared redraw at the bottom of this method.
+          if (this.advanceStudio(session)) await this.reviewStudio(session, epoch, origin);
           break;
         case "review":
-          await review();
+          await this.reviewStudio(session, epoch, origin);
           break;
         case "save":
-          if (!s.review || s.step !== 7 || !s.payload || !this.d?.admin) return;
-          s.busy = true;
+          // Only a reviewed payload can be saved. The practice preview never submits the
+          // changes to HA.
+          if (!session.review || session.step !== 7 || !session.payload || !this.d?.admin) return;
+          session.busy = true;
           if (this.options?.preview) {
-            const { weather, weather_location } = s.payload;
+            const { weather, weather_location } = session.payload;
             if (weather !== this.d.weather || weather_location !== (this.d.weatherLocation || "")) {
               this.h.practiceWeather?.(weather, weather_location);
               await this.sync();
             }
-            if (!s.weatherOnly) {
-              s.step = 0;
-              s.notice = "Practice complete · no profile written";
+            if (!session.weatherOnly) {
+              session.step = 0;
+              session.notice = "Practice complete · no profile written";
               break;
             }
-            if (this.studio !== s || this.stack.at(-1) !== origin) return;
-            this.studio = s.previous;
+            if (this.studio !== session || this.stack.at(-1) !== origin) return;
+            this.studio = session.previous;
             this.stack.pop();
             await this.open(["weather"]);
             this.say("Weather updated in this preview");
             return;
           }
-          await this.studioRequest("-apply", s.payload, s.review.token);
-          if (this.studio === s && this.stack.at(-1) === origin) {
+          // Only this request writes the approved changes. The token links it to the server's
+          // earlier review.
+          await this.studioRequest("-apply", session.payload, session.review.token);
+          if (this.studio === session && this.stack.at(-1) === origin) {
             this.hide();
             const synced = await this.sync();
             if (
               synced &&
-              s.weatherOnly &&
+              session.weatherOnly &&
               this.d?.weather &&
               !this.stack.length &&
               this.epoch === epoch
@@ -1284,14 +1644,16 @@ class Studio {
             this.say("Profile saved · backup verified");
           }
           return;
+        default:
+          this.editStudioDraft(session, action, key);
       }
     } catch (err) {
-      s.error = err.message || "Check your configuration.";
-      if (s.step === 7) s.step = 0;
+      session.error = err.message || "Check your configuration.";
+      if (session.step === 7) session.step = 0;
     } finally {
-      s.busy = false;
+      session.busy = false;
     }
-    if (this.studio === s && this.stack.at(-1)?.[0] === "studio")
+    if (this.studio === session && this.stack.at(-1)?.[0] === "studio")
       this.draw(action === "refresh" || action === "retry");
   }
 }

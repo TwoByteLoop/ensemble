@@ -82,6 +82,7 @@ async def check_area_scenes(hass, entry, path):
             areas[name] = a.id
 
     def add(eid, a, attrs, device=None, platform="lab"):
+        """Register a fictional entity with an area and a predictable ID."""
         domain, obj = eid.split(".")
         e = entities.async_get_or_create(
             domain,
@@ -100,9 +101,11 @@ async def check_area_scenes(hass, entry, path):
         return eid
 
     def snap(user=owner):
+        """Read the pages that this test account can see."""
         return websocket.snapshot(rt, registry.Access(rt, user))
 
     def refresh():
+        """Rebuild the inventory after changing a device in the test registry."""
         rt.devices = registry.inventory(hass, rt.config)
 
     home, _bed, _study, lounge = rt.config["scenes"]
@@ -190,6 +193,7 @@ async def check_area_scenes(hass, entry, path):
     refresh()
 
     def readings():
+        """Look up the readings on the lounge page after discovery."""
         return snap()["pages"][lounge]["readings"]
 
     assert snap()["pages"][lounge]["floor"] == "Basement"
@@ -535,6 +539,7 @@ async def check_area_scenes(hass, entry, path):
         base = "http://127.0.0.1:18223"
 
         async def auth(user):
+            """Create a short-lived login for the local test instance."""
             token = await hass.auth.async_create_refresh_token(
                 user, client_id=base + "/"
             )
@@ -544,6 +549,7 @@ async def check_area_scenes(hass, entry, path):
     sent = []
 
     async def fake(call):
+        """Record a device request and simulate the resulting HA state update."""
         eid = call.data["entity_id"]
         sent.append((eid, dict(call.data)))
         attrs = dict(hass.states.get(eid).attributes)
@@ -582,6 +588,7 @@ async def check_area_scenes(hass, entry, path):
     spec.update(starter="native", min=15, max=70)
 
     async def adjust(operation, **kwargs):
+        """Send a lighting adjustment through the local HA service bus."""
         await hass.services.async_call(
             "ensemble",
             "set_lighting",

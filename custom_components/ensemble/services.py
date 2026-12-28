@@ -11,6 +11,8 @@ from .schema import entity, integer, slug
 
 R, O = v.Required, v.Optional
 SOURCE = v.Any(slug, "@idle", "@unmapped")
+# HA validates these fields before calling the handler. The device-specific code still checks
+# whether the combination makes sense for the selected hardware.
 SCHEMAS = {
     "start_activity": {
         R("room"): slug,
@@ -95,21 +97,21 @@ SCHEMAS = {
 
 
 async def call(
-    rt, action: str, data: dict, ctx, incoming: bool = False, signal=None
+    runtime, action: str, data: dict, context, incoming: bool = False, signal=None
 ) -> None:
     # Never replace an unknown user with the internal system principal.
     """Resolve the user and route a validated action through one traceable run."""
     user = None
-    if ctx.user_id:
-        user = await rt.hass.auth.async_get_user(ctx.user_id)
+    if context.user_id:
+        user = await runtime.hass.auth.async_get_user(context.user_id)
         require(user and user.is_active)
-    access = Access(rt, user)
-    require(not rt.closed, "Ensemble unavailable")
-    require(not rt.profile_lock.locked(), "Profile busy. Retry after it finishes.")
+    access = Access(runtime, user)
+    require(not runtime.closed, "Ensemble unavailable")
+    require(not runtime.profile_lock.locked(), "Profile busy. Retry after it finishes.")
     require(access.admin if action == "reload" else access.controls)
     room = data.get("room", "home")
-    if data.get("device") and data["device"] in rt.devices:
-        room = rt.devices[data["device"]]["area"]
+    if data.get("device") and data["device"] in runtime.devices:
+        room = runtime.devices[data["device"]]["area"]
     item = (
         data.get("activity")
         or data.get("operation")
@@ -117,8 +119,12 @@ async def call(
         or ("off" if action == "power_off" else "settings")
     )
     try:
+        # Most drag samples are temporary. A final adjustment or a failure should be visible in
+        # Execution History without hundreds of intermediate entries.
         preview = action == "set_lighting" and data.get("final") is False
-        with Run(rt, access, ctx, room, action, item, transient=preview) as run:
+        with Run(
+            runtime, access, context, room, action, item, transient=preview
+        ) as run:
             run.signal = signal
             run.launch_id = data.get("launch_id")
             if action == "assign_labels":
@@ -128,7 +134,7 @@ async def call(
             elif action == "audio":
                 await soundbar.audio(run, data)
             elif action == "reload":
-                await rt.reload(run)
+                await runtime.reload(run)
             elif action == "set_lighting":
                 await lighting.execute(run, data)
             elif action == "remote":
@@ -154,7 +160,7 @@ async def call(
     except (HomeAssistantError, TimeoutError) as ex:
         # The run context has already recorded the cancellation. A normal
         # supersession must not trigger a HA error banner in the initiating UI.
-        if action == "start_activity" and run.stale and not rt.closed:
+        if action == "start_activity" and run.stale and not runtime.closed:
             return
         if isinstance(ex, TimeoutError):
             raise HomeAssistantError(str(ex)) from ex
@@ -168,9 +174,9 @@ def register(hass) -> None:
 
     async def handler(request) -> None:
         """Recover the active entry for each call, including after a reload."""
-        rt = hass.data.get(DOMAIN)
-        require(rt, "Set up Ensemble first")
-        await call(rt, request.service, request.data, request.context)
+        runtime = hass.data.get(DOMAIN)
+        require(runtime, "Set up Ensemble first")
+        await call(runtime, request.service, request.data, request.context)
 
     for name, schema in SCHEMAS.items():
         hass.services.async_register(DOMAIN, name, handler, schema=v.Schema(schema))

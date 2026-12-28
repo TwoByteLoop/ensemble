@@ -4,6 +4,12 @@
 
 Bug reports, redacted reproduction steps and suggestions are welcome. Please discuss changes before submitting a patch or artwork. The project reserves commercial rights. The publisher requires a separate written agreement covering the rights to modify, distribute and license accepted work commercially before receiving contributions. Keep personal information, agreements and live configuration out of public issues and pull requests.
 
+## Writing code someone else can learn from
+
+Start with [Reading Ensemble for the first time](READING_THE_CODE.md). Explain each module’s job and where its inputs come from. Give each named function a short description of what it returns or changes. Add inline comments before a choice that needs context, such as why zero differs from missing data, why a second tap uses a pending level or why an old reply must be ignored. Use a small example when a unit, lookup key or calculation is easy to misread.
+
+Keep explanatory comments beside the original logic. Rebuild generated files from those sources. JSON does not allow comments, so explain configuration values in the adjacent guide. Use fictional examples.
+
 ## Working locally
 
 Edit the modules in `src/`. Use `python build.py` to produce the ready-to-load card, then `python build.py --check` to check byte equality. The component manifest owns the release number. Only the build writes `_version.py`. No compilation is involved in editing a profile. The repository does not require a JavaScript package manager.
@@ -24,7 +30,7 @@ Edit the modules in `src/`. Use `python build.py` to produce the ready-to-load c
 | `entertainment.py`, `receivers.py` and `soundbar.py` | Compute eligible destinations, serialize actions per scene and confirm wake and input before launch. Check incoming signals after each wait. |
 | `setup_tools.py`, `repairs.py` and `diagnostics.py` | Recheck approvals, display active issues and export a small diagnostic summary. |
 
-The card starts with `connection.js`. Methods in the other modules run on the same custom element. `register_card.js` combines them once and rejects duplicate method names. `build_order.json` lists every source file. `theme.css` owns the layout, typography and responsive rules. `translations.json` contains localized security state vocabulary. Most other card text is English. Keep profile values escaped before inserting them into markup.
+The card starts with `connection.js`. Methods in the other modules run on the same custom element. `register_card.js` combines them once and rejects duplicate method names. `build_order.json` lists each JavaScript source. [The style guide](src/styles/README.md) maps the CSS files to the screens they affect. `STYLE_PARTS` in `build.py` defines their order. `translations.json` contains localized security state vocabulary. Most other card text is English. Keep profile values escaped before inserting them into markup.
 
 ## Trace a change through the application
 
@@ -136,13 +142,31 @@ The **Validate Ensemble** workflow checks local package invariants, HACS and Has
 
 Before publishing, inspect every tracked path, staged diff and release attachment. Review [privacy guidance](SECURITY.md) and the license. Test HACS install, upgrade and rollback on a disposable instance. Verify that a saved `userdata/` tree survives byte-for-byte. Check that the starter is administrator-only, the sidebar remains available after an ordinary first import and an existing dashboard does not gain a duplicate route. Test both accounts after a cold restart. Roll back by version with the matching profile, keeping the integration entry installed.
 
+## Checking delayed replies
+
+The full simulation includes the server and browser entertainment checks and the maintenance cases. To isolate a timing failure, run `python tests/maintenance.py` in the browser environment. Each case in `tests/maintenance.js` opens against a fresh copy of the bundled demo. Finish requests in the order needed to expose the problem. For the separate server timer case, run `python tests/core_data.py Core.test_scene_names_cannot_cancel_runtime_timers` with the HA interpreter.
+
 ## Reading the source
 
-`src/build_order.json` lists the card modules in dependency order. The generated bundle includes their filenames. Within UI methods `d` is the latest authorized snapshot, `k` a page ID, `p` its page record and `a` the AV configuration. Shared helpers in `ui_helpers.js` escape plain text and build buttons and icons. `data-a` stores an action name and arguments that `actions.js` decodes. Pointer events are resolved separately to avoid accidental commands while scrolling. The browser cannot grant permission.
+`src/build_order.json` lists the card modules in dependency order. The generated bundle includes their filenames. The host-facing fields `this.h`, `this.d` and `this.g` hold the live HA object, authorized snapshot and current gesture. Use descriptive local names such as `sceneId`, `equipment` and `gesture`. Shared helpers in `ui_helpers.js` escape plain text and build buttons and icons. `data-a` stores an action name and arguments that `actions.js` decodes. Pointer events are resolved separately to avoid accidental commands while scrolling. The browser cannot grant permission.
 
-The Python runtime uses `rt` for one loaded integration, `eid` for an entity ID and `ctx` for the originating HA context. Profile validation, policy checks, service calls and feedback run at separate boundaries. A service call goes from `services.call` through the relevant device module to `Run.send`. A status refresh takes the reverse path through the filtered snapshot. The card renders current HA state and only requests additional data when needed.
+In Python, `runtime` represents one loaded integration, `entity_id` identifies an entity and `context` records the origin of an action. A command's `run.rt` and `run.ctx` refer to that runtime and context. Profile validation, policy checks, service calls and feedback run at separate boundaries. A service call goes from `services.call` through the relevant device module to `Run.send`. A status refresh takes the reverse path through the filtered snapshot. The card renders current HA state and only requests additional data when needed.
 
 Run `python tests/preview_smoke.py` to exercise the delivered HTML on both a mobile viewport and desktop. The browser serves the file in memory and blocks outgoing requests. The optional GitHub Pages setup uses the default branch’s `/docs` folder.
+
+### Where to make a change
+
+| Task | Start here | Preserve |
+| --- | --- | --- |
+| Adjust a form question | `studioSceneQuestion` and the selected field builder in `src/studio.js` | Render only visible fields. Each one adds a position to the binding list. Editing invalidates the prior review. |
+| Check setup validation | `stage` and its helpers in `custom_components/ensemble/studio.py` | Build the replacement in memory. Keep review and apply separate. |
+| Trace a user command | `act` in `src/actions.js`, followed by the handler for that action | Preserve existing action strings, access checks, confirmation steps and error handling. |
+| Check gesture timing | `movePointer`, `repeatPadKey`, `releasePointer` in `src/gestures.js` | A canceled gesture must leave no delayed command. A tap and a swipe can use different thresholds. |
+| Fix a chart | `historyAxes`, `historyPaths` in `src/inspector.js` and `trendDrawing` in `src/charts.js` | Keep missing data visible as gaps. Use the same coordinates for drawing and touch inspection. |
+| Trace a refresh | `sync`, `reconcileAccess` and `resetPages` in `src/connection.js` | Check connection identity after waiting. Discard unauthorized state before drawing. |
+| Change a layout rule | [CSS reading order](src/styles/README.md) | Look for later rules on the same selector, then check both orientations and large text. |
+
+Describe what a function receives, what it gives back and any state or device it changes. Use an inline comment when timing, a fallback, a permission boundary or a special case would surprise a reader. Prefer a concrete example with a fictional device. Update the walkthrough when you rename a method it uses.
 
 ### Configuration reference
 

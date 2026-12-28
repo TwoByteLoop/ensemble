@@ -26,11 +26,15 @@ CUTOFF = NOW - timedelta(hours=48)
 
 
 def sample(age, value, **attrs):
+    """Create a sensor report a chosen number of hours before the fixed test clock."""
     return NS(last_updated=NOW - timedelta(hours=age), state=value, attributes=attrs)
 
 
 def db(rows):
+    """Build a substitute for Recorder using the supplied rows."""
+
     def query(hass, start, end, ids, **kwargs):
+        """Include the value at the left boundary and the subsequent state changes."""
         result = {}
         for source in ids:
             series = rows.get(source, [])
@@ -53,7 +57,32 @@ def db(rows):
 
 
 class Core(unittest.TestCase):
+    """Check that combined readings respect gaps, membership and source selection."""
+
+    def test_scene_names_cannot_cancel_runtime_timers(self):
+        """A mood can share its scene name with either background task."""
+        rt = NS(closed=False, hass=NS(), timers={})
+        with patch("custom_components.ensemble.async_call_later") as schedule:
+            # Save each callback separately. Calling its return value cancels it.
+            Runtime.changed(rt)
+            Runtime.registry_changed(rt, None)
+            for scene in ("update", "registry"):
+                Runtime.settle(rt, scene, None, 3.1)
+            self.assertEqual(len(rt.timers), 4)
+            schedule.return_value.assert_not_called()
+
+            # A second change in one room should replace only that room's timer.
+            Runtime.settle(rt, "update", None, 3.1)
+            schedule.return_value.assert_called_once_with()
+            with patch("custom_components.ensemble.lighting.reconcile") as reconcile:
+                schedule.call_args.args[2](None)
+                reconcile.assert_called_once_with(rt, "update", None)
+            self.assertIn("update", rt.timers)
+            self.assertIn("registry", rt.timers)
+            self.assertEqual(len(rt.timers), 3)
+
     def query(self, rows, groups=None, direct=()):
+        """Run the real history reader with the simulated database and record its requests."""
         with (
             patch(
                 "homeassistant.components.recorder.history.get_significant_states",
@@ -71,6 +100,7 @@ class Core(unittest.TestCase):
             return result
 
     def test_occupancy_retained_clear_and_member_order(self):
+        """Recover a clear time and preserve the configured order of individual sensors."""
         room = "@occupancy/x"
         result = self.query(
             {
@@ -99,6 +129,7 @@ class Core(unittest.TestCase):
         self.assertEqual(self.queries, [["a", "b", "single"]] * 2)
 
     def test_occupancy_coalesces_only_unresolved_members(self):
+        """Combine the extra lookups for sensors that still lack a confirmed start."""
         room = "@occupancy/y"
         result = self.query(
             {
@@ -117,6 +148,7 @@ class Core(unittest.TestCase):
         )
 
     def test_occupancy_no_seed_or_gap_times(self):
+        """Keep an unknown duration when only a starting value or a gap is available."""
         room = "@occupancy/x"
         for gap in (
             sample(49, "unavailable"),
@@ -135,6 +167,7 @@ class Core(unittest.TestCase):
             self.assertEqual(result["contributors"], {room: [None, None]})
 
     def test_occupancy_retention_boundary_has_no_transition(self):
+        """Do not mistake the oldest retained observation for a transition."""
         room = "@occupancy/x"
         for state in ("on", "off"):
             result = self.query(
@@ -147,6 +180,7 @@ class Core(unittest.TestCase):
             self.assertEqual(result["contributors"], {room: [None]})
 
     def test_occupancy_older_read_failure_keeps_recent_feed(self):
+        """Preserve recent events even when a second, older history query fails."""
         room = "@occupancy/x"
         states = {"a": [sample(48, "off"), sample(2, "on")], "b": [sample(48, "off")]}
         with (
@@ -166,6 +200,7 @@ class Core(unittest.TestCase):
         self.assertIsNone(result["contributors"][room][1])
 
     def test_occupancy_history_scope_matches_direct_snapshot(self):
+        """Use the same authorized sensor set for history and the current room view."""
         src = {
             "groups": {"occupancy": ["private", "visible"]},
             "types": {"occupancy": "occupancy"},
@@ -193,6 +228,7 @@ class Core(unittest.TestCase):
             self.assertEqual(activity.sources(rt, None), {})
 
     def test_occupancy_restart_continuity_requires_an_active_bridge(self):
+        """Require evidence of continuous occupancy across a restart."""
         room = "@occupancy/x"
         for a, b, b_age, expected in [
             ("on", "off", 1, True),
@@ -215,6 +251,7 @@ class Core(unittest.TestCase):
             self.assertEqual(len(result["rows"]), 1)
 
     def test_occupancy_reject_partial_group_history(self):
+        """Prevent a partial sensor history from standing in for a whole room."""
         rt = NS(
             config={"security": {"groups": {}}},
             occupancy=NS(groups={"x": {"sensors": ["a", "b"]}}),
@@ -228,6 +265,7 @@ class Core(unittest.TestCase):
             self.assertEqual(activity.sources(rt, None), {})
 
     def test_occupancy_stale_recorder_cannot_restore_a_live_gap(self):
+        """A delayed history response cannot fill a known live gap."""
         room = "@occupancy/x"
         config = {"security": {"occupancy_sources": {"x": {"sensors": ["a"]}}}}
         states = {"a": sample(1, "on")}
@@ -242,6 +280,7 @@ class Core(unittest.TestCase):
         self.assertEqual(len(result["rows"]), 1)
 
     def test_occupancy_keep_verified_clear_after_feed_expiry(self):
+        """Keep the confirmed clear time after it leaves the recent timeline."""
         room = "@occupancy/x"
         stamp = (datetime.now(UTC) - timedelta(hours=84)).isoformat()
         rt = NS(
@@ -260,6 +299,7 @@ class Core(unittest.TestCase):
         self.assertEqual(set(rt.contacts), {room, "a"})
 
     def test_occupancy_direct_gap_suppresses_lagging_recorder(self):
+        """An interruption seen live takes precedence over delayed database entries."""
         config = {
             "schema_version": 3,
             "security": {"groups": {"occupancy": ["a"]}, "occupancy_sources": {}},
@@ -278,6 +318,7 @@ class Core(unittest.TestCase):
         )
 
         def change(value):
+            """Pass a simulated reading through the live update path."""
             state = sample(0, value)
             state.last_changed = NOW
             old, hass.states["a"] = hass.states["a"], state
@@ -301,6 +342,7 @@ class Core(unittest.TestCase):
         self.assertEqual(rt.contacts["a"]["time"], NOW.isoformat())
 
     def test_H1_retained_start_outside_feed(self):
+        """Use an older confirmed start to measure a current interval."""
         result = self.query(
             {
                 "a": [
@@ -318,6 +360,7 @@ class Core(unittest.TestCase):
         )
 
     def test_H1_gap_not_duration(self):
+        """Leave duration unknown when the evidence contains a gap."""
         for gap in [
             sample(52, "unavailable"),
             sample(52, "on", restored=True),
@@ -330,11 +373,13 @@ class Core(unittest.TestCase):
             self.assertEqual(result["rows"], [])
 
     def test_H1_seed_is_not_an_event(self):
+        """Do not add the initial state at the query boundary to the event feed."""
         self.assertEqual(
             self.query({"a": [sample(250, "on"), sample(4, "on")]})["latest"], {}
         )
 
     def test_H1_occupancy_handoff_outside_feed(self):
+        """Keep the room clock running when another sensor takes over before the feed opens."""
         result = self.query(
             {
                 "a": [sample(250, "off"), sample(80, "on"), sample(10, "off")],
@@ -348,12 +393,14 @@ class Core(unittest.TestCase):
         )
 
     def test_H1_resolved_old_transition_not_in_feed(self):
+        """Keep the older start time separate from events inside the display window."""
         result = self.query(
             {"a": [sample(250, "off"), sample(75, "on"), sample(3, "off")]}
         )
         self.assertEqual([r["state"] for r in result["rows"]], ["off"])
 
     def test_H1_keep_last_confirmed_during_active_interval(self):
+        """Retain the last confirmed start during a continuing active interval."""
         rt = NS(
             contacts={
                 "a": {
@@ -370,6 +417,7 @@ class Core(unittest.TestCase):
         self.assertIn("a", rt.contacts)
 
     def test_H1_restart_changed_state_never_gets_boot_time(self):
+        """A changed state during a restart gives no exact transition time."""
         for final in ("on", "off"):
             before = "off" if final == "on" else "on"
             rows = {"a": [sample(53, before), sample(1, final)]}
@@ -380,6 +428,7 @@ class Core(unittest.TestCase):
             self.assertNotIn("window", response["latest"])
 
     def test_H1_restart_same_observation_keeps_confirmed_start(self):
+        """Preserve the earlier start if the observation remains continuous through restart."""
         states = {"a": [sample(53, "off"), sample(30, "on"), sample(1, "on")]}
         result = activity.timeline(
             {"window": ["a"]}, states, CUTOFF, restarts=[NOW - timedelta(hours=2)]
@@ -390,6 +439,7 @@ class Core(unittest.TestCase):
         )
 
     def test_H3_room_handoff_preserves_activity_only(self):
+        """Separate the combined room activity from the individual sensor durations."""
         data = {
             "security": {"occupancy_sources": {"x": {"sensors": ["a", "b"]}}},
             "schema_version": 3,
@@ -410,6 +460,7 @@ class Core(unittest.TestCase):
         self.assertNotIn("b", rooms.confirmed)
 
     def test_L1_revoked_during_registry_debounce(self):
+        """Respect a changed assignment before the delayed inventory refresh runs."""
         entry = NS(
             domain="light",
             device_id=None,
@@ -440,6 +491,7 @@ class Core(unittest.TestCase):
             )
 
     def test_H3_aggregate_truth(self):
+        """Check combinations of occupied, clear and unavailable inputs."""
         for values, expected in [
             (["on", "unknown"], "on"),
             (["unknown", "off"], "unknown"),
@@ -449,6 +501,7 @@ class Core(unittest.TestCase):
             self.assertEqual(occupancy.combine(values), expected)
 
     def test_H3_contact_subtypes_behind_read_check(self):
+        """Expose sensor subtype metadata only for readable contacts."""
         data = {"events": {}}
         sec = {}
         src = {
@@ -469,6 +522,7 @@ class Core(unittest.TestCase):
         self.assertEqual(sec.get("classes"), {"b": "carbon_monoxide"})
 
     def test_L1_restored_feedback_is_not_switchable(self):
+        """Treat a restored power state as insufficient for control."""
         rt = NS(
             hass=NS(states={"lamp": sample(0, "on", restored=True)}),
             devices={"lamp": {"kind": "light"}},
@@ -476,6 +530,7 @@ class Core(unittest.TestCase):
         self.assertIsNone(lighting.level(rt, "lamp"))
 
     def test_L1_reject_nonlight_in_group(self):
+        """Reject a fan placed in a lighting group before any command."""
         scene = {"lighting": {"fan.a": {"area": "x"}}}
         run = NS(rt=NS(), room="home", access=NS(scene=lambda _: scene))
         with (
@@ -487,6 +542,7 @@ class Core(unittest.TestCase):
             lighting.checked_group(run, {}, "off")
 
     def test_A1_room_and_mass_rules(self):
+        """Check area selection and the units of airborne particle readings."""
         entities = {}
         states = {}
         for eid, kind, unit in [
@@ -508,6 +564,7 @@ class Core(unittest.TestCase):
         area = NS(id="x", name="Room", icon=None, floor_id=None)
 
         def resolve(hass, rooms, *args, **kwargs):
+            """Supply a predictable room reading while isolating discovery logic."""
             rooms["x"]["_resolved_readings"] = {}
 
         with (
@@ -531,6 +588,7 @@ class Core(unittest.TestCase):
         )
 
     def test_A1_wrong_area_preferred_sensor(self):
+        """Ignore a preferred source that belongs to another physical area."""
         scene = {"area": "kitchen", "readings": {}}
         entry = NS(
             entity_id="sensor.wrong",

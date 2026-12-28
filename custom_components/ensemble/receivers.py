@@ -17,10 +17,12 @@ def mapping(config) -> dict[str, tuple[str, str, frozenset[str]]]:
                 raise ValueError(
                     "Choose a binary signal or receiver app IDs for each protocol"
                 )
-            eid = signal or av[key]
-            if eid in result:
+            # Use an explicit sensor if supplied. Otherwise the player must report one of the
+            # configured receiver application IDs.
+            entity_id = signal or av[key]
+            if entity_id in result:
                 raise ValueError("Duplicate incoming receiver sensor")
-            result[eid] = (room, action, frozenset(ids))
+            result[entity_id] = (room, action, frozenset(ids))
     return result
 
 
@@ -56,8 +58,8 @@ def check(run) -> None:
     # Recheck the originating signal after wake or an asynchronous wait.
     """Stop a delayed incoming action if its original receiver is no longer active."""
     if run.signal:
-        eid, ids = run.signal
+        entity_id, ids = run.signal
         require(
-            run.access.read(eid) and matches(run.hass.states.get(eid), ids),
+            run.access.read(entity_id) and matches(run.hass.states.get(entity_id), ids),
             "Receiver session has ended",
         )

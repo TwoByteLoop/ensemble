@@ -30,6 +30,7 @@ INIT = """()=>{
 
 
 def controls(browser, path):
+    """Exercise the tile and individual lamp rows through touch input."""
     tab = make(browser, path, 412, 808)
     errors = []
     tab.on("pageerror", lambda err: errors.append(str(err)))
@@ -41,22 +42,26 @@ def controls(browser, path):
     mouse = tab.mouse
 
     def rest():
+        """Wait until the dashboard is ready to accept another gesture."""
         until(
             "()=>!ui.g && !ui.lightTap && !ui.update && !ui.busy && !ui.adjustments?.size"
         )
         wait(95)
 
     def point(loc, fx=0.4, fy=0.5):
+        """Choose a position relative to the real bounding box of a control."""
         box = loc.bounding_box()
         return box["x"] + fx * box["width"], box["y"] + fy * box["height"]
 
     def double(loc):
+        """Tap the same point twice inside the double-tap window."""
         x, y = point(loc)
         for _ in range(2):
             tab.touchscreen.tap(x, y)
         wait(370)
 
     def active_value():
+        """Read the brightness shown by the active control."""
         return ev("Number(ui.$('.fill.adjusting input').value)")
 
     tile.tap()
@@ -258,6 +263,7 @@ def onoff_group(browser, path):
     button = tab.locator(f'#sheet [data-a="dev:{helper}"]')
 
     def check(expected):
+        """Wait until the expected lighting state appears in the page."""
         tab.wait_for_function(
             "([id,state])=>states[id].state===state && !ui.lightTap && !ui.busy && !ui.update",
             arg=[helper, expected],

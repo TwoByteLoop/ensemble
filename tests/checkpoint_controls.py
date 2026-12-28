@@ -9,12 +9,14 @@ failures = []
 
 
 def check(label, value, passed):
+    """Record the observed control value and whether it met the expectation."""
     print("PASS" if passed else "FAIL", profile, label, str(value)[:240], flush=True)
     if not passed:
         failures.append((profile, label))
 
 
 def go(sheet=""):
+    """Reset the active page and optionally open a specific sheet."""
     evaluate(
         "async a=>{ui.hide();ui.go('mainstay');ui.size(); if(a)await ui.act(a)}", sheet
     )
@@ -28,11 +30,13 @@ def go(sheet=""):
 
 
 def tap(selector):
+    """Activate a visible control and wait for its effect."""
     page.locator(selector).first.click()
     wait(210)
 
 
 def exercise():
+    """Run the control scenarios on the selected checkpoint preview."""
     go()
     info = evaluate("""()=>[...ui.shadowRoot.querySelectorAll('.quick .big')].map(e=>{
      const rect=t=>t.getBoundingClientRect(), x=rect(e.querySelector('svg,ha-icon')),y=rect(e),

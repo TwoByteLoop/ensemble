@@ -1,5 +1,15 @@
 # Ensemble releases
 
+## 0.12.0b3
+
+**Maintenance beta.** Keep the Beta 2 profile. [Changes, limits and rollback](RELEASE-v0.12.0b3.md).
+
+- Recover the first dashboard read and keep continuous activity from postponing a scheduled refresh.
+- Keep older replies from replacing current history, room readings and profile interactions. Reset unfinished station text, side panels and pending reviews on disconnect.
+- Accumulate rapid brightness steps and separate scene preset timers from dashboard and registry updates.
+- Add a [beginner’s guide](READING_THE_CODE.md), inline explanations and regression cases for timing, session changes and entertainment controls.
+- Clarify local names, separate profile checks and split long card methods. Organize CSS in its original order and add walkthroughs for dimming, remote gestures and profile review.
+
 ## 0.12.0b2
 
 **Opt-in beta.** Keep your current profile when updating. Save a matching backup for rollback before using the optional weather label. [Changes, limits and rollback](RELEASE-v0.12.0b2.md).

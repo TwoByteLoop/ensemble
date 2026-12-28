@@ -14,18 +14,18 @@ from .occupancy import combine, reading
 from .registry import Access
 
 
-def sources(rt, user):
+def sources(runtime, user):
     """Never allow callers to submit arbitrary entity IDs or partial presence groups."""
-    access = Access(rt, user)
+    access = Access(runtime, user)
     if "security" not in access.pages:
         return {}
     result = {
-        eid: [eid]
-        for ids in rt.config["security"]["groups"].values()
-        for eid in ids
-        if access.read(eid)
+        entity_id: [entity_id]
+        for ids in runtime.config["security"]["groups"].values()
+        for entity_id in ids
+        if access.read(entity_id)
     }
-    for area, group in rt.occupancy.groups.items():
+    for area, group in runtime.occupancy.groups.items():
         if access.area(area) and all(access.read(i) for i in group["sensors"]):
             result["@occupancy/" + area] = list(group["sensors"])
     return result
@@ -39,19 +39,21 @@ def timeline(groups, states, start, *, history_start=None, restarts=()):
     contributors = {}
     partial = False
     for key, ids in groups.items():
+        # The first known value establishes a starting condition. It cannot tell us exactly when
+        # the device entered that state.
         last = dict.fromkeys(ids, "unknown")
         changes = []
         initial = {}
-        for eid in ids:
-            samples = states.get(eid, [])
+        for entity_id in ids:
+            samples = states.get(entity_id, [])
             if not samples or samples[0].last_updated > start:
                 partial = True
             for sample in samples:
                 when, value = sample.last_updated, reading(sample)
-                changes.append((when, eid, value))
+                changes.append((when, entity_id, value))
                 if restarts:
                     epoch = bisect_right(restarts, when)
-                    initial.setdefault(epoch, {}).setdefault(eid, value)
+                    initial.setdefault(epoch, {}).setdefault(entity_id, value)
         since = {}
         previous = "unknown"
         last_epoch = None
@@ -63,21 +65,21 @@ def timeline(groups, states, start, *, history_start=None, restarts=()):
                 # Devices can reconnect in any order. A new active member
                 # cannot silently bridge a different sensor's downtime.
                 # Only unchanged readings can preserve a pre-restart start.
-                for eid, value in last.items():
-                    if initial[epoch].get(eid) != value:
-                        last[eid] = "unknown"
-                        since.pop(eid, None)
+                for entity_id, value in last.items():
+                    if initial[epoch].get(entity_id) != value:
+                        last[entity_id] = "unknown"
+                        since.pop(entity_id, None)
                 previous = combine(last.values())
                 if previous == "unknown":
                     latest.pop(key, None)
             last_epoch = epoch
-            for _, eid, value in batch:
-                old = last[eid]
+            for _, entity_id, value in batch:
+                old = last[entity_id]
                 if old != value:
-                    since.pop(eid, None)
+                    since.pop(entity_id, None)
                     if when > boundary and {old, value} == {"off", "on"}:
-                        since[eid] = {"state": value, "time": when.isoformat()}
-                last[eid] = value
+                        since[entity_id] = {"state": value, "time": when.isoformat()}
+                last[entity_id] = value
             current = combine(last.values())
             if when > boundary and {previous, current} == {"off", "on"}:
                 record = {"id": key, "state": current, "time": when.isoformat()}
@@ -90,7 +92,7 @@ def timeline(groups, states, start, *, history_start=None, restarts=()):
         if key.startswith("@occupancy/"):
             # Keep the authorized snapshot order. Do not disclose physical
             # entity IDs or add member events to the room-level activity feed.
-            contributors[key] = [since.get(eid) for eid in ids]
+            contributors[key] = [since.get(entity_id) for entity_id in ids]
     return {
         "contributors": contributors,
         "rows": sorted(rows, key=itemgetter("time"), reverse=True),
@@ -138,6 +140,8 @@ def collect(hass, groups, start, end, occupancy_ids=()):
 
     # A known start for the room says nothing about a quiet member's clock.
     # Recover the complete group only when its aggregate is unresolved.
+    # Only look farther back for occupancy intervals whose start is missing. An older start can
+    # explain a duration without adding an old event to Recent Activity.
     unresolved = {}
     for key, ids in groups.items():
         members = result["contributors"].get(key)
@@ -149,11 +153,11 @@ def collect(hass, groups, start, end, occupancy_ids=()):
             unresolved[key] = ids
         elif members and (
             missing := [
-                eid
-                for eid, record in zip(ids, members, strict=True)
+                entity_id
+                for entity_id, record in zip(ids, members, strict=True)
                 if record is None
-                and states.get(eid)
-                and reading(states[eid][-1]) != "unknown"
+                and states.get(entity_id)
+                and reading(states[entity_id][-1]) != "unknown"
             ]
         ):
             unresolved[key] = missing
@@ -163,7 +167,9 @@ def collect(hass, groups, start, end, occupancy_ids=()):
     # At most one additional batched read, stopping at the display cutoff.
     # Recorder uses an exclusive end. Include a real change exactly at the
     # cutoff and discard the synthetic state at that time from the first read.
-    needed = sorted({eid for members in unresolved.values() for eid in members})
+    needed = sorted(
+        {entity_id for members in unresolved.values() for entity_id in members}
+    )
     try:
         retained = get_significant_states(
             hass,
@@ -178,9 +184,11 @@ def collect(hass, groups, start, end, occupancy_ids=()):
         logging.getLogger(__name__).exception("Could not load older Recorder history")
         result["partial"] = True
         return result
-    for eid in needed:
-        retained.setdefault(eid, []).extend(
-            sample for sample in states.get(eid, ()) if sample.last_updated > start
+    for entity_id in needed:
+        retained.setdefault(entity_id, []).extend(
+            sample
+            for sample in states.get(entity_id, ())
+            if sample.last_updated > start
         )
     recovered = timeline(
         unresolved, retained, start, history_start=oldest, restarts=restarts
@@ -191,38 +199,38 @@ def collect(hass, groups, start, end, occupancy_ids=()):
         if key in recovered["contributors"]:
             found = dict(zip(ids, recovered["contributors"][key], strict=True))
             result["contributors"][key] = [
-                record or found.get(eid)
-                for eid, record in zip(
+                record or found.get(entity_id)
+                for entity_id, record in zip(
                     groups[key], result["contributors"][key], strict=True
                 )
             ]
     return result
 
 
-def match_live(rt, result):
+def match_live(runtime, result):
     """A delayed Recorder commit must not resurrect stale or unavailable readings."""
-    for eid in rt.occupancy.direct:
-        event = result.get("latest", {}).get(eid)
+    for entity_id in runtime.occupancy.direct:
+        event = result.get("latest", {}).get(entity_id)
         if event and (
-            eid in rt.occupancy.uncertain
-            or event["state"] != reading(rt.hass.states.get(eid))
-            or rt.contacts.get(eid, {}).get("uncertain")
+            entity_id in runtime.occupancy.uncertain
+            or event["state"] != reading(runtime.hass.states.get(entity_id))
+            or runtime.contacts.get(entity_id, {}).get("uncertain")
         ):
-            result["latest"].pop(eid)
+            result["latest"].pop(entity_id)
     for key, rows in result.get("contributors", {}).items():
         area = key.removeprefix("@occupancy/")
-        current = rt.occupancy.state(area)
+        current = runtime.occupancy.state(area)
         event = result["latest"].get(key)
         if event and (
             current != event["state"]
-            or area in rt.occupancy.uncertain_rooms
-            or rt.contacts.get(key, {}).get("uncertain")
+            or area in runtime.occupancy.uncertain_rooms
+            or runtime.contacts.get(key, {}).get("uncertain")
         ):
             result["latest"].pop(key)
-        for i, eid in enumerate(rt.occupancy.groups[area]["sensors"]):
+        for i, entity_id in enumerate(runtime.occupancy.groups[area]["sensors"]):
             if rows[i] and (
-                rows[i]["state"] != rt.occupancy.values[eid]
-                or eid in rt.occupancy.uncertain
+                rows[i]["state"] != runtime.occupancy.values[entity_id]
+                or entity_id in runtime.occupancy.uncertain
             ):
                 rows[i] = None
 
@@ -231,15 +239,17 @@ def match_live(rt, result):
 @websocket_api.async_response
 async def ws_activity(hass, connection, msg):
     """Read the configured window on demand. Recheck access after the asynchronous read."""
-    rt = hass.data.get(DOMAIN)
-    if not rt or "security" not in Access(rt, connection.user).pages:
+    runtime = hass.data.get(DOMAIN)
+    if not runtime or "security" not in Access(runtime, connection.user).pages:
         connection.send_error(msg["id"], "unauthorized", "Security is unavailable")
         return
-    groups = sources(rt, connection.user)
-    revision = rt.revision
-    direct = rt.occupancy.direct.intersection(groups)
+    groups = sources(runtime, connection.user)
+    revision = runtime.revision
+    # A directly mapped sensor needs its own clock. A combined room can stay occupied while
+    # responsibility moves between sensors.
+    direct = runtime.occupancy.direct.intersection(groups)
     end = datetime.now(UTC)
-    start = end - timedelta(hours=rt.config["security"]["max_age_hours"])
+    start = end - timedelta(hours=runtime.config["security"]["max_age_hours"])
     result = {"rows": [], "unavailable": True}
     if "recorder" in hass.config.components:
         try:
@@ -251,15 +261,15 @@ async def ws_activity(hass, connection, msg):
         except Exception:
             logging.getLogger(__name__).exception("Could not load Recorder activity")
     if (
-        hass.data.get(DOMAIN) is not rt
-        or rt.revision != revision
+        hass.data.get(DOMAIN) is not runtime
+        or runtime.revision != revision
         or not connection.user.is_active
-        or sources(rt, connection.user) != groups
+        or sources(runtime, connection.user) != groups
     ):
         connection.send_error(
             msg["id"], "stale", "Access changed during history retrieval"
         )
         return
-    match_live(rt, result)
+    match_live(runtime, result)
     result["revision"] = revision
     connection.send_result(msg["id"], result)

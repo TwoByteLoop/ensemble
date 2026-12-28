@@ -7,6 +7,7 @@ from browser_helpers import launch, make, sync_playwright
 
 
 def inspect(browser, path):
+    """Check climate readings and chart navigation on one offline example."""
     errors = []
     tab = make(
         browser,
@@ -19,14 +20,17 @@ def inspect(browser, path):
     js("ui.go('apps')")
 
     def act(action):
+        """Run a named card action and allow its display to settle."""
         js("a=>ui.act(a)", action)
         tab.wait_for_timeout(50)
 
     def tap(selector):
+        """Use a real touchscreen tap on the first matching control."""
         tab.locator(selector).first.tap()
         tab.wait_for_timeout(90)
 
     def fits():
+        """Check that visible elements stay inside the available space."""
         assert js("""()=>{
           const sheet=ui.$('#sheet'), r=sheet.getBoundingClientRect();
           const targets=sheet.querySelectorAll('button,select,summary,.chartArea');

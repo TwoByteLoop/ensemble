@@ -1,12 +1,18 @@
+/*
+ * Execution History is the administrator's short list of recent commands. The server supplies
+ * the steps and their outcomes. These filters only change which rows are visible. They do not
+ * rerun an action or modify its record.
+ */
 /** Active devices and admin-only history. */
 class Diagnostics {
   /** Render bounded administrative traces without raw command data. */
   historyView() {
     const data = this.history;
-    if (!data) return help("Loading history…");
-    if (!data.length) return help("No actions recorded since Ensemble started.");
+    if (!data) return helpText("Loading history…");
+    if (!data.length) return helpText("No actions recorded since Ensemble started.");
+    // Build one drop-down for each field that can narrow the history list.
     const choices = ["room", "action", "outcome"];
-    const fields = join(
+    const fields = joinMarkup(
       choices,
       (key) =>
         '<select aria-label="' +
@@ -16,60 +22,69 @@ class Diagnostics {
         '"><option value="">All ' +
         key +
         "s</option>" +
-        join(
-          [...new Set(data.map((r) => r[key]))],
-          (v) =>
+        joinMarkup(
+          [...new Set(data.map((record) => record[key]))],
+          (filterValue) =>
             '<option value="' +
-            esc(v) +
+            escapeHtml(filterValue) +
             '" ' +
-            (v === this.filters[key] ? "selected" : "") +
+            (filterValue === this.filters[key] ? "selected" : "") +
             ">" +
-            esc(cap(v)) +
+            escapeHtml(displayTitle(filterValue)) +
             "</option>",
         ) +
         "</select>",
     );
-    const rows = join(
-      data.filter((r) => choices.every((k) => !this.filters[k] || this.filters[k] === r[k])),
-      (r) =>
+    const rows = joinMarkup(
+      data.filter((record) =>
+        choices.every((field) => !this.filters[field] || this.filters[field] === record[field]),
+      ),
+      (record) =>
         '<details data-run="' +
-        esc(r.start) +
+        escapeHtml(record.start) +
         '"><summary>' +
-        esc(cap(r.item) + " · " + (this.d.pages[r.room]?.title || cap(r.room))) +
+        escapeHtml(
+          displayTitle(record.item) +
+            " · " +
+            (this.d.pages[record.room]?.title || displayTitle(record.room)),
+        ) +
         "<small>" +
-        esc(formatTime(r.start)) +
+        escapeHtml(formatTime(record.start)) +
         " · " +
-        esc(cap(r.action)) +
+        escapeHtml(displayTitle(record.action)) +
         '</small><span class="' +
-        esc(r.outcome) +
+        escapeHtml(record.outcome) +
         '">' +
-        esc(cap(r.outcome)) +
+        escapeHtml(displayTitle(record.outcome)) +
         " · " +
-        (r.ms / 1000).toFixed(2) +
+        (record.ms / 1000).toFixed(2) +
         " s</span></summary><ol>" +
-        join(
-          r.steps,
-          (s) =>
+        joinMarkup(
+          record.steps,
+          (step) =>
             "<li>" +
-            esc(s.step) +
+            escapeHtml(step.step) +
             '<br><span class="trace">+' +
-            s.ms +
+            step.ms +
             " ms " +
-            (s.expected !== ""
-              ? " · Expected " + esc(s.expected) + " · Observed " + esc(s.observed)
+            (step.expected !== ""
+              ? " · Expected " +
+                escapeHtml(step.expected) +
+                " · Observed " +
+                escapeHtml(step.observed)
               : "") +
             "</span></li>",
         ) +
         '</ol><div class="trace">HA context ' +
-        esc(r.context) +
+        escapeHtml(record.context) +
         "</div></details>",
     );
     return (
       '<div class="filters">' +
       fields +
       "</div>" +
-      (rows || help("No matching runs.")) +
-      help(
+      (rows || helpText("No matching runs.")) +
+      helpText(
         "Last " +
           this.d.history_limit +
           " runs. History clears on an integration or Home Assistant restart.",

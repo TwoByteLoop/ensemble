@@ -10,6 +10,8 @@ if (fixture.iconPaths && !customElements.get("ha-icon")) {
   customElements.define(
     "ha-icon",
     class extends HTMLElement {
+      // Draw only the icon paths included in the public sample. The SVG namespace tells the
+      // browser that these elements are vector graphics.
       connectedCallback() {
         const d = fixture.iconPaths[this.getAttribute("icon")];
         if (typeof d !== "string" || this.shadowRoot) return;
@@ -26,9 +28,13 @@ if (fixture.iconPaths && !customElements.get("ha-icon")) {
   );
 }
 
+// Update one fictional entity in memory. The surrounding object still has the other attributes
+// the real card expects.
 const item = (k, val) => {
   states[k] = { ...states[k], state: val };
 };
+// A simulated lamp accepts a percentage, a native turn-on request or a preset that can leave its
+// level unchanged.
 const light = (k, n) => {
   if (n === "native") {
     item(k, "on");
@@ -88,6 +94,8 @@ if (fixture.demo_environment || fixture.demo_activity) {
 }
 // The sample keeps the feed and recovered start times separate. A quiet
 // room can have a verified duration without an event in the past two days.
+// Create example transitions relative to the time the demo opens, so the timeline still has
+// recent events next week.
 function demoActivity() {
   const { windows, occupancy, garage, doors, water, smoke } = d.pages.security.groups;
   const now = Date.parse(d.events[windows[0]].time) + 8 * 60000;
@@ -129,18 +137,23 @@ function demoActivity() {
     }));
   return { rows, latest, contributors, revision: d.revision };
 }
+// The card expects the same methods HA normally supplies. These replacements answer from this
+// file so the demo works offline.
 const mock = {
   config: {
     unit_system: { temperature: "°F" },
     time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
   },
   connection: {
+    // A real subscription returns a function for stopping future notifications. The demo has no
+    // connection to close.
     async subscribeMessage(fn) {
       return () => {};
     },
   },
   user: { is_admin: true, id: "preview" },
   states,
+  // This practice edit only changes the sample forecast settings.
   practiceWeather(weather, weatherLocation) {
     if (weather && d.weatherChoices && !Object.hasOwn(d.weatherChoices, weather))
       throw Error("Unknown station");
@@ -150,10 +163,14 @@ const mock = {
     d.weatherLocation = weatherLocation;
     d.weatherArea = d.weatherChoices?.[weather] || "";
   },
+  // Decode a bundled image into the same kind of response the card receives from the
+  // authenticated image route.
   async fetchWithAuth(url) {
     let bytes = Uint8Array.from(atob(pictures[url.split("/").pop()]), (s) => s.charCodeAt(0));
     return new Response(new Blob([bytes], { type: "image/webp" }));
   },
+  // Answer snapshot, forecast and history requests with sample values selected by the message
+  // type.
   async callWS(msg) {
     if (msg.type === "ensemble/activity") {
       if (fixture.demo_activity) return demoActivity();
@@ -262,6 +279,8 @@ const mock = {
     }
     return result;
   },
+  // Apply a simulated action to the in-memory devices. Reloading the page restores their
+  // starting values.
   async callService(domain, action, data) {
     const { room, operation, device, level, activity, via } = data,
       scene = d.pages[room],
@@ -283,6 +302,7 @@ const mock = {
     } else if (action === "audio") {
       if (!a.audio) throw Error("No audio endpoint");
       const x = states[a.audio.entity].attributes;
+      // A slider uses 0 to 100. Home Assistant reports its volume as a fraction from 0 to 1.
       if (data.command === "set") x.volume_level = data.level / 100;
       if (data.command === "mute") x.is_volume_muted = !x.is_volume_muted;
       if (data.command === "up" || data.command === "down") {
@@ -328,6 +348,8 @@ const mock = {
             delete saved[room];
           }
           let from = Object.fromEntries(ids.map((id) => [id, ui.level(id)]));
+          // Keep the starting levels for one whole drag. Calculating each move from the
+          // previous move would accumulate rounding errors.
           if (operation === "dim" && data.dim_session) {
             if (data.dim_step === 0) {
               lightStrokes.clear();
@@ -389,6 +411,7 @@ const mock = {
       d.pending[room] = activity;
       await ui.sync();
       await new Promise((r) => setTimeout(r, 520));
+      // While the simulated player was starting, a newer command may have taken its place.
       if (activeJobs[room] !== job) throw Error("Superseded");
       delete d.pending[room];
       if (a.tv && (a.ports?.[dest] || a.audio?.fallback)) item(a.tv, "on");
@@ -423,6 +446,8 @@ const mock = {
       for (const k of ["tv", "apple", "google", "cast"]) item(a[k], "off");
     } else if (action === "remote") {
       const player = a[data.player];
+      // A remote key belongs to the selected player. Discard it if the input changed in the
+      // meantime.
       if (ui.media(room).dest !== data.player) throw Error("Source changed");
       if (data.player === "apple" && ["back", "keyboard", "home"].includes(data.command))
         field(false);
@@ -470,5 +495,7 @@ const mock = {
     historyRows.length = Math.min(50, historyRows.length);
   },
 };
+// Use the real dashboard with the mock connection. The preview flag also keeps file and setup
+// actions local.
 ui.setConfig({ preview: true });
 ui.hass = mock;

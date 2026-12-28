@@ -7,6 +7,7 @@ from browser_helpers import PREVIEW, launch, make, sync_playwright
 
 
 def check(browser, path):
+    """Exercise automatic focus, manual entry and cancellation in the Remote sheet."""
     events = []
     page = make(browser, path, 412, 808)
     page.on("pageerror", lambda e: events.append(str(e)))

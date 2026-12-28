@@ -1,73 +1,89 @@
+/*
+ * This file keeps buttons reachable when a keyboard, rotation or a swipe changes the space
+ * available. A slide is one rendered page. During a swipe the active page and two neighbors move
+ * together. A neighbor marked inert can be seen but cannot receive a tap.
+ */
 /** Preserve the household member's selection as the usable viewport changes. */
 class Adaptive {
+  // Save a description of the focused control before replacing the HTML. A reference to the old
+  // button would point to a detached element.
   rememberControl(root) {
-    const el = this.shadowRoot.activeElement;
-    if (!root || !el || root === el) return null;
+    const element = this.shadowRoot.activeElement;
+    if (!root || !element || root === element) return null;
     // A chart can move between inline and companion without changing its identity.
     const region = root.id === "sheet" ? this.$("#veil") : root;
-    if (!region.contains(el)) return null;
+    if (!region.contains(element)) return null;
     const heading = [...region.querySelectorAll("h1,h2,.section,summary")]
-      .filter((e) => e.getClientRects().length && e.compareDocumentPosition(el) & 4)
+      .filter(
+        (candidate) =>
+          candidate.getClientRects().length && candidate.compareDocumentPosition(element) & 4,
+      )
       .at(-1);
     // The next action flips between default and off. The group itself is stable.
+    // Prefer stable identifiers like the slider's range key. The text on a toggle can change
+    // from On to Off between renders.
     const field = ["data-range", "id", "data-studio", "data-group", "data-a", "data-bind"].find(
-      (k) => el.getAttribute(k),
+      (attributeName) => element.getAttribute(attributeName),
     );
     const name =
-      el.getAttribute("aria-label") ||
-      el.querySelector("strong")?.textContent ||
-      el.textContent.trim();
-    const indexed = field === "data-a" && /^(?:app|zone|series|inspect):\d+$/.test(el.dataset.a);
-    const selector = el.matches(".chartArea")
+      element.getAttribute("aria-label") ||
+      element.querySelector("strong")?.textContent ||
+      element.textContent.trim();
+    const indexed =
+      field === "data-a" && /^(?:app|zone|series|inspect):\d+$/.test(element.dataset.a);
+    const selector = element.matches(".chartArea")
       ? ".chartArea"
-      : el.matches("summary")
+      : element.matches("summary")
         ? "summary"
         : indexed
-          ? '[data-a^="' + el.dataset.a.split(":")[0] + ':"]'
+          ? '[data-a^="' + element.dataset.a.split(":")[0] + ':"]'
           : field
-            ? "[" + field + '="' + CSS.escape(el.getAttribute(field)) + '"]'
+            ? "[" + field + '="' + CSS.escape(element.getAttribute(field)) + '"]'
             : "";
     return {
       selector,
       name,
       indexed,
-      run: el.closest("[data-run]")?.dataset.run,
+      run: element.closest("[data-run]")?.dataset.run,
       heading: heading?.textContent.trim(),
       headingRun: heading?.closest("[data-run]")?.dataset.run,
       selection:
-        typeof el.selectionStart === "number"
-          ? [el.selectionStart, el.selectionEnd, el.selectionDirection]
+        typeof element.selectionStart === "number"
+          ? [element.selectionStart, element.selectionEnd, element.selectionDirection]
           : null,
     };
   }
 
+  // Find the equivalent control in the new layout. Fall back to its heading if the original
+  // choice disappeared.
   recallControl(root, saved) {
     if (!root || !saved) return;
     const region = root.id === "sheet" ? this.$("#veil") : root;
     const controls = saved.selector
       ? [...region.querySelectorAll(saved.selector)].filter(
-          (el) =>
-            !el.disabled &&
-            el.getClientRects().length &&
-            !el.closest("[inert]") &&
-            (!saved.run || el.closest("[data-run]")?.dataset.run === saved.run),
+          (element) =>
+            !element.disabled &&
+            element.getClientRects().length &&
+            !element.closest("[inert]") &&
+            (!saved.run || element.closest("[data-run]")?.dataset.run === saved.run),
         )
       : [];
     let target = controls.find(
-      (el) =>
-        (el.getAttribute("aria-label") ||
-          el.querySelector("strong")?.textContent ||
-          el.textContent.trim()) === saved.name,
+      (element) =>
+        (element.getAttribute("aria-label") ||
+          element.querySelector("strong")?.textContent ||
+          element.textContent.trim()) === saved.name,
     );
     if (!target && !saved.indexed && controls.length === 1) target = controls[0];
     if (!target) {
       target =
         [...root.querySelectorAll("h1,h2,.section,summary")].find(
-          (e) =>
-            e.getClientRects().length &&
+          (candidate) =>
+            candidate.getClientRects().length &&
             (saved.headingRun
-              ? e.matches("summary") && e.closest("[data-run]")?.dataset.run === saved.headingRun
-              : saved.heading && e.textContent.trim() === saved.heading),
+              ? candidate.matches("summary") &&
+                candidate.closest("[data-run]")?.dataset.run === saved.headingRun
+              : saved.heading && candidate.textContent.trim() === saved.heading),
         ) ||
         root.querySelector("h1,h2") ||
         root;
@@ -78,21 +94,23 @@ class Adaptive {
       target.setSelectionRange(...saved.selection);
   }
 
+  // Stop unfinished presses, drags and animations when their starting page or permissions
+  // change.
   cancelInteraction() {
     this.clearLightTap();
     if (this.settling) {
       this.finishSettle();
       this.queue();
     }
-    const g = this.g || this.touch;
+    const gesture = this.g || this.touch;
     clearTimeout(this.homeKey?.timer);
     this.homeKey = null;
     clearTimeout(this.hold);
-    if (!g) return;
-    clearTimeout(g.timer);
-    if (g.range) this.cancelRangeDrag(g.range);
+    if (!gesture) return;
+    clearTimeout(gesture.timer);
+    if (gesture.range) this.cancelRangeDrag(gesture.range);
     this.g = this.touch = null;
-    this.stopDrag(g);
+    this.stopDrag(gesture);
     this.block = Date.now() + 300;
     this.queue();
   }
@@ -127,6 +145,7 @@ class Adaptive {
     this.unreserve = setTimeout(confirm, 120);
   }
 
+  // Cancel layout work and remove the scroll listener when this card leaves the dashboard.
   releaseFit() {
     clearTimeout(this.unreserve);
     cancelAnimationFrame(this.fitFrame);
@@ -140,6 +159,7 @@ class Adaptive {
   // references only for the lifetime of each individual scroller.
   trackScroll() {
     if (this.rememberScroll) return;
+    // WeakMap lets the browser forget a saved position when its scrolling element is removed.
     this.scrollAnchors = new WeakMap();
     this.rememberScroll = ({ target }) => {
       if (!target.matches?.(".body,.results,.content,main,.companion")) return;
@@ -148,9 +168,9 @@ class Adaptive {
       const top = target.getBoundingClientRect().top;
       const anchor = [
         ...target.querySelectorAll("summary,[data-sensor],button,.chartArea,.section"),
-      ].find((el) => {
-        const r = el.getBoundingClientRect();
-        return r.height && r.bottom > top + 1 && r.top < top + target.clientHeight;
+      ].find((element) => {
+        const bounds = element.getBoundingClientRect();
+        return bounds.height && bounds.bottom > top + 1 && bounds.top < top + target.clientHeight;
       });
       if (anchor)
         this.scrollAnchors.set(target, {
@@ -162,11 +182,15 @@ class Adaptive {
     this.shadowRoot.addEventListener("scroll", this.rememberScroll, true);
   }
 
+  // Measure the visible portion of the window and preserve the reader's place as it changes.
   measureViewport(settle = false) {
     const rect = this.getBoundingClientRect(),
-      v = window.visualViewport;
+      viewport = window.visualViewport;
     const width = rect.width || innerWidth;
-    const bottom = Math.min(innerHeight, (v?.height || innerHeight) + (v?.offsetTop || 0));
+    const bottom = Math.min(
+      innerHeight,
+      (viewport?.height || innerHeight) + (viewport?.offsetTop || 0),
+    );
     const height = Math.max(180, bottom - Math.max(0, rect.top));
     const before = this.geometry;
     const change =
@@ -174,7 +198,7 @@ class Adaptive {
     const target = this.shadowRoot.activeElement;
     const keyboard =
       target?.matches("input:not([type=range]),textarea") &&
-      innerHeight - (v?.height || innerHeight) > 100;
+      innerHeight - (viewport?.height || innerHeight) > 100;
     this.geometry = { width, height };
     this.trackScroll();
     if (change) this.cancelInteraction();
@@ -200,18 +224,20 @@ class Adaptive {
     if (!change) return;
     const anchors = [
       ...this.shadowRoot.querySelectorAll("main,.results,.content,.body,.companion"),
-    ].map((el) => [el, this.scrollAnchors.get(el)]);
+    ].map((element) => [element, this.scrollAnchors.get(element)]);
     cancelAnimationFrame(this.fitFrame);
+    // Wait until the next frame so the browser has the new dimensions before we restore scroll
+    // and focus.
     this.fitFrame = requestAnimationFrame(() => {
-      for (const [el, saved] of anchors) {
+      for (const [element, saved] of anchors) {
         if (
           saved?.anchor.isConnected &&
-          el.contains(saved.anchor) &&
+          element.contains(saved.anchor) &&
           saved.anchor.getClientRects().length
         )
-          el.scrollTop +=
+          element.scrollTop +=
             saved.anchor.getBoundingClientRect().top -
-            el.getBoundingClientRect().top -
+            element.getBoundingClientRect().top -
             saved.offset;
       }
       if (!target?.isConnected || target.id === "sheet" || target !== this.shadowRoot.activeElement)
@@ -295,32 +321,38 @@ class Adaptive {
     pane.style.minWidth = pane.getBoundingClientRect().width + "px";
   }
 
-  stopDrag(g) {
-    this.clearReveal(g);
-    this.unmountSlides(g);
-    if (g?.sheetEl) g.sheetEl.style.transform = "";
-    this.endLight(g, true);
+  // Put back temporary elements and cancel the lighting preview for an abandoned gesture.
+  stopDrag(gesture) {
+    this.clearReveal(gesture);
+    this.unmountSlides(gesture);
+    if (gesture?.sheetEl) gesture.sheetEl.style.transform = "";
+    this.endLight(gesture, true);
   }
   // Measure recent travel in viewport widths. An intentional pullback must
   // remain visible to the release decision even after a long forward drag.
-  sampleSlide(g, dx, time) {
-    const d = Math.max(-1, Math.min(1, dx / g.width));
-    const track = (g.track ??= [[g.downTime, 0]]);
-    track.push([time, d]);
+  sampleSlide(gesture, distanceX, time) {
+    const fraction = Math.max(-1, Math.min(1, distanceX / gesture.width));
+    const track = (gesture.track ??= [[gesture.downTime, 0]]);
+    track.push([time, fraction]);
     while (track.length > 2 && track[1][0] < time - 85) track.shift();
-    const [t0, d0] = track[0];
-    const dir = Math.sign(d);
-    let v = (dir * (d - d0) * 1000) / Math.max(12, time - t0);
+    const [startTime, startFraction] = track[0];
+    const dir = Math.sign(fraction);
+    let velocity = (dir * (fraction - startFraction) * 1000) / Math.max(12, time - startTime);
     // Record the most recent turn. A short, fast reverse can be hidden by a
     // much longer outgoing stroke in the same sampling window. Ignore jitter.
-    if (!g.extreme || Math.sign(g.extreme[1]) !== dir || Math.abs(d) >= Math.abs(g.extreme[1])) {
-      g.extreme = [time, d];
+    if (
+      !gesture.extreme ||
+      Math.sign(gesture.extreme[1]) !== dir ||
+      Math.abs(fraction) >= Math.abs(gesture.extreme[1])
+    ) {
+      gesture.extreme = [time, fraction];
     } else {
-      const back = dir * (g.extreme[1] - d),
-        dt = time - g.extreme[0];
-      if (back >= 0.04 && dt <= 110) v = Math.min(v, (-back * 1000) / Math.max(12, dt));
+      const back = dir * (gesture.extreme[1] - fraction),
+        elapsed = time - gesture.extreme[0];
+      if (back >= 0.04 && elapsed <= 110)
+        velocity = Math.min(velocity, (-back * 1000) / Math.max(12, elapsed));
     }
-    return { pct: d * 100, speed: Math.max(-3, Math.min(3, v)) };
+    return { pct: fraction * 100, speed: Math.max(-3, Math.min(3, velocity)) };
   }
 
   /** Build both inert neighbors before a gesture. Keep them off-tree at rest
@@ -340,12 +372,12 @@ class Adaptive {
       if (old?.key === key && old.markup === markup) return old;
       const container = document.createElement("div");
       container.innerHTML = markup;
-      const el = container.firstElementChild;
-      el.inert = true;
-      el.setAttribute("aria-hidden", "true");
-      this.annotate(el);
-      el.style.transform = this.slidePosition(100 * side);
-      const slide = { side, key, el, markup, image: old?.key === key ? old.image : null };
+      const element = container.firstElementChild;
+      element.inert = true;
+      element.setAttribute("aria-hidden", "true");
+      this.annotate(element);
+      element.style.transform = this.slidePosition(100 * side);
+      const slide = { side, key, el: element, markup, image: old?.key === key ? old.image : null };
       this.warmPhoto(slide);
       return slide;
     });
@@ -362,25 +394,29 @@ class Adaptive {
     image.decode?.().catch(() => {});
   }
 
+  // Convert a signed percentage of page width to the CSS instruction that moves a slide.
   slidePosition(pct) {
     return "translate3d(" + pct + "%,0,0)";
   }
 
-  mountSlides(g) {
-    if (this.settling || !this.neighbors || g.sheet || g.pad || g.range) return;
+  // Attach prepared pages while a room swipe is possible. A remote or a slider owns its own
+  // drag.
+  mountSlides(gesture) {
+    if (this.settling || !this.neighbors || gesture.sheet || gesture.pad || gesture.range) return;
     const scene = this.$("#scene");
-    g.cards = this.neighbors;
-    for (const { el } of g.cards) scene.append(el);
+    gesture.cards = this.neighbors;
+    for (const { el: element } of gesture.cards) scene.append(element);
   }
 
-  unmountSlides(g) {
-    if (!g?.cards) return;
-    for (const { el, side } of g.cards) {
-      el.remove();
-      el.style.transform = this.slidePosition(100 * side);
+  // Detach the previews and park them one page to either side for the next swipe.
+  unmountSlides(gesture) {
+    if (!gesture?.cards) return;
+    for (const { el: element, side } of gesture.cards) {
+      element.remove();
+      element.style.transform = this.slidePosition(100 * side);
     }
-    g.cards = null;
-    if (g.slide) g.slide.style.transform = "";
+    gesture.cards = null;
+    if (gesture.slide) gesture.slide.style.transform = "";
   }
 
   // The next gesture can catch an in-flight transition. Start from its
@@ -395,6 +431,8 @@ class Adaptive {
     return prior.from * (1 - progress);
   }
 
+  // Animate from the finger's last position to the final page, or back to the original after a
+  // short swipe.
   settleSlides({ current, incoming, offset, duration }, direction) {
     const scene = this.$("#scene");
     const active = direction ? incoming : current;
@@ -407,10 +445,10 @@ class Adaptive {
     if (scene.firstElementChild !== active) scene.append(outgoing);
     active.inert = false;
     active.removeAttribute("aria-hidden");
-    const animations = [active, outgoing].map((el, i) => {
+    const animations = [active, outgoing].map((element, i) => {
       const end = i * edge * 100;
-      el.style.transform = i ? this.slidePosition(end) : "";
-      return el.animate(
+      element.style.transform = i ? this.slidePosition(end) : "";
+      return element.animate(
         [{ transform: this.slidePosition(from + end) }, { transform: this.slidePosition(end) }],
         { duration, easing: direction ? "cubic-bezier(.22,.72,.29,1)" : "ease-out" },
       );
@@ -431,46 +469,53 @@ class Adaptive {
     };
   }
 
-  previewSlide(g, dx, time) {
-    const { pct } = this.sampleSlide(g, dx, time);
+  // Turn finger travel in pixels into a shared position for the center and neighboring pages.
+  previewSlide(gesture, distanceX, time) {
+    const { pct } = this.sampleSlide(gesture, distanceX, time);
     if (this.d.order.length < 2 || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-    if (!g.slide) {
-      g.startPct = this.finishSettle();
+    if (!gesture.slide) {
+      gesture.startPct = this.finishSettle();
       if (!this.neighbors) this.prepareSlides();
-      if (!g.cards) this.mountSlides(g);
-      g.slide = this.$("#scene").firstElementChild;
+      if (!gesture.cards) this.mountSlides(gesture);
+      gesture.slide = this.$("#scene").firstElementChild;
     }
-    const offset = this.offsetFor(g, pct);
-    g.slide.style.transform = this.slidePosition(offset);
-    for (const { el, side } of g.cards)
-      el.style.transform = this.slidePosition(offset + 100 * side);
+    const offset = this.offsetFor(gesture, pct);
+    gesture.slide.style.transform = this.slidePosition(offset);
+    for (const { el: element, side } of gesture.cards)
+      element.style.transform = this.slidePosition(offset + 100 * side);
   }
 
-  offsetFor(g, pct) {
-    return pct + g.startPct * (1 - Math.abs(pct) / 100);
+  // Blend in the position left by an interrupted animation. Its influence falls to zero after
+  // one page of travel.
+  offsetFor(gesture, pct) {
+    return pct + gesture.startPct * (1 - Math.abs(pct) / 100);
   }
 
-  releaseSlide(g, dx, time) {
-    if (!this.d || this.d.order.length < 2 || g.page !== this.page || this.stack.length)
-      return this.stopDrag(g);
-    const { pct, speed } = this.sampleSlide(g, dx, time);
+  // Decide where to land using both distance and recent speed. A quick reversal can cancel a
+  // long drag.
+  releaseSlide(gesture, distanceX, time) {
+    if (!this.d || this.d.order.length < 2 || gesture.page !== this.page || this.stack.length)
+      return this.stopDrag(gesture);
+    const { pct, speed } = this.sampleSlide(gesture, distanceX, time);
     const travel = Math.abs(pct) / 100;
+    // A slow drag needs 30% of the width. A quick flick can qualify at 8.5%. Speed is in page
+    // widths per second, with a negative value for motion back.
     const commit = (travel >= 0.3 && speed > -0.62) || (travel >= 0.085 && speed >= 0.78);
     const remain = commit ? 1 - travel : travel;
     const duration = Math.max(135, Math.min(269, 135 + 145 * remain - 41 * Math.max(0, speed)));
-    const dir = dx < 0 ? 1 : -1;
-    if (!g.slide) {
-      this.stopDrag(g);
+    const dir = distanceX < 0 ? 1 : -1;
+    if (!gesture.slide) {
+      this.stopDrag(gesture);
       if (commit) this.act("step:" + dir);
       return;
     }
-    const offset = this.offsetFor(g, pct);
+    const offset = this.offsetFor(gesture, pct);
     const edge = commit ? dir : offset < 0 ? 1 : -1;
-    const { key, el } = g.cards.find((c) => c.side === edge);
-    const other = g.cards.find((c) => c.side !== edge);
+    const { key, el: element } = gesture.cards.find((slide) => slide.side === edge);
+    const other = gesture.cards.find((slide) => slide.side !== edge);
     other.el.remove();
     other.el.style.transform = this.slidePosition(100 * other.side);
-    const swipe = { current: g.slide, incoming: el, offset, duration };
+    const swipe = { current: gesture.slide, incoming: element, offset, duration };
     if (commit) this.go(key, dir, swipe);
     else this.settleSlides(swipe, 0);
   }

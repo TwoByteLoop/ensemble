@@ -7,6 +7,7 @@ from browser_helpers import launch, make, sync_playwright
 
 
 def run(browser, file):
+    """Test current conditions, forecasts and changes of weather source."""
     page = make(browser, file.resolve(), 412, 808)
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -14,6 +15,7 @@ def run(browser, file):
     find = page.locator
 
     def action(key):
+        """Activate the requested action from the weather sheet."""
         find(f'button[data-a="{key}"]').tap()
 
     ev("""()=>{
@@ -46,6 +48,7 @@ def run(browser, file):
     touch = page.context.new_cdp_session(page)
 
     def finger(kind, x=0, y=0):
+        """Send one simulated touchscreen event."""
         touch.send(
             "Input.dispatchTouchEvent",
             {"type": "touch" + kind, "touchPoints": [{"x": x, "y": y}] if x else []},

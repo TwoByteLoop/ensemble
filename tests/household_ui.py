@@ -7,10 +7,12 @@ with sync_playwright() as pw:
     failures = []
 
     def observe(tab):
+        """Attach listeners before loading the preview so early errors are included."""
         tab.on("pageerror", lambda e: failures.append(str(e)))
         tab.on("websocket", lambda ws: failures.append(ws.url))
 
         def blocked(route):
+            """Record an unexpected network request and stop it."""
             failures.append(route.request.url)
             route.abort()
 
@@ -21,14 +23,17 @@ with sync_playwright() as pw:
     js = tab.evaluate
 
     def panel(action):
+        """Dismiss the previous sheet before opening the requested panel."""
         js("async a=>{ui.hide();await ui.act(a)}", action)
         assert js("ui.stack.at(-1)?.[0]") == action.split(":")[0], action
         assert js("ui.$('.body').scrollWidth-ui.$('.body').clientWidth") <= 1, action
 
     def shot(label):
+        """Save a view for local review."""
         tab.screenshot(path=str(OUT / ("app-" + label + ".png")))
 
     def tap(action):
+        """Activate an action through its rendered button."""
         tab.locator(f'[data-a="{action}"]').last.tap()
 
     js("ui.go('apps')")

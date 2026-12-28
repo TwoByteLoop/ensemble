@@ -1,5 +1,12 @@
+/*
+ * Start with renderButton to learn how the card creates HTML. renderIcon draws a symbol and
+ * escapeHtml protects text that could otherwise be interpreted as a tag. The long strings in
+ * the first section contain drawing instructions for built-in icons.
+ */
 /** Built-in line icons and escaped HTML helpers. */
 
+// Each key names a picture. Within an SVG path, M moves the pen and L draws a line. Coordinates
+// use a 24 by 24 grid.
 const glyphs = {
   wxPin:
     '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/>',
@@ -38,9 +45,9 @@ const glyphs = {
     '<circle cx="12" cy="12" r="2"/>' +
     [0, 90, 180, 270]
       .map(
-        (a) =>
+        (action) =>
           '<path transform="rotate(' +
-          a +
+          action +
           ' 12 12)" d="M10.5 8.1C9 6.2 9 4 10 2.9c1.3-1.5 5.9-1.3 6.6.4.8 1.9-2.2 2.8-3.3 5.1"/>',
       )
       .join(""),
@@ -72,22 +79,22 @@ const glyphs = {
 };
 
 // Interface geometry is on a 24-unit grid. A native or supplied vector keeps its own path.
-function icon(id, n = 24, active = false, path = "") {
+function icon(id, size = 24, active = false, path = "") {
   const filled = !path && active && Object.hasOwn(selectedGlyphs, id);
   return (
     '<svg class="icon' +
     (path ? " vector" : "") +
     '" data-glyph="' +
-    (path ? "vector" : esc(id)) +
+    (path ? "vector" : escapeHtml(id)) +
     '" aria-hidden="true" width="' +
-    n +
+    size +
     '" height="' +
-    n +
+    size +
     '" viewBox="0 0 24 24" ' +
     (filled || path ? 'fill="currentColor" stroke="none"' : 'fill="none" stroke="currentColor"') +
     ' stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
     (path
-      ? '<path stroke="none" fill="currentColor" d="' + esc(path) + '"/>'
+      ? '<path stroke="none" fill="currentColor" d="' + escapeHtml(path) + '"/>'
       : filled
         ? selectedGlyphs[id]
         : glyphs[id]) +
@@ -125,6 +132,8 @@ Object.assign(glyphs, {
   up: '<path d="m5 15 7-7 7 7"/>',
   menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
 });
+// Draw nine dots using one reusable set of row and column positions. A larger radius marks the
+// selected Apps page.
 function appDots(radius) {
   const centers = [4.5, 12, 19.5];
   return (
@@ -186,6 +195,8 @@ glyphs.mark =
 glyphs.history = '<path d="M4 10a8 8 0 1 1 1 7M1 6l2 5 5-2M12 7v5l3 2"/>';
 glyphs.focus = '<circle cx="12" cy="12" r="6"/><path d="M4 4h4M4 4v4M16 20h4v-4"/>';
 
+// Short device names appear in action strings. These longer labels are what a household member
+// reads.
 const sources = {
   apple: "Apple TV",
   google: "Google TV",
@@ -194,6 +205,7 @@ const sources = {
   live: "Live TV",
 };
 
+// Each entry pairs a security category's display title with the name of its icon.
 const groups = {
   doors: ["Doors", "door"],
   windows: ["Windows", "window"],
@@ -202,19 +214,20 @@ const groups = {
   smoke: ["Smoke & CO", "flame"],
   water: ["Water Leaks", "drop"],
 };
-// Escape labels at the HTML boundary. B receives pre-rendered, trusted markup.
 
 // Escape dynamic text at the HTML boundary. Renderers may also compose trusted markup.
-const esc = (x) =>
-  String(x ?? "").replace(
+const escapeHtml = (value) =>
+  String(value ?? "").replace(
     /[&<>"']/g,
-    (k) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[k],
+    (character) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character],
   );
 
-const cap = (s) =>
-  String(s || "")
+// Turn an internal name such as living_room into a readable fallback title.
+const displayTitle = (text) =>
+  String(text || "")
     .replaceAll("_", " ")
-    .replace(/\b\w/g, (c) => c.toUpperCase());
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
 
 // Material Design Icons, Pictogrammers. See credits/NOTICE.txt.
 const deviceFaces = {
@@ -230,7 +243,9 @@ const deviceFaces = {
   plug: "M16,7V3H14V7H10V3H8V7H8C7,7 6,8 6,9V14.5L9.5,18V21H14.5V18L18,14.5V9C18,8 17,7 16,7Z",
   garage: "M22 9V20H20V11H4V20H2V9L12 5L22 9M19 12H5V14H19V12M19 18H5V20H19V18M19 15H5V17H19V15Z",
 };
-const localIcon = (g) => (Object.hasOwn(deviceFaces, g) ? { vector: deviceFaces[g] } : g);
+// Use the bundled path for a known device picture. Pass other icon names through to renderIcon.
+const localIcon = (iconName) =>
+  Object.hasOwn(deviceFaces, iconName) ? { vector: deviceFaces[iconName] } : iconName;
 
 const selectedGlyphs = {
   home: glyphs.home,
@@ -241,54 +256,90 @@ const selectedGlyphs = {
     '<path fill-rule="evenodd" d="M12 1.4c2 1.5 6.4 3.1 9 3.7v5.5c0 5.9-3.9 10.2-9 12.2-5.1-2-9-6.3-9-12.2V5.1c2.6-.6 7-2.2 9-3.7ZM7.3 11.9l3.5 3.6 6.1-6.4-1.5-1.4-4.6 4.9-2-2.1Z"/>',
 };
 
-const isNativeIcon = (g) => typeof g === "string" && /^[a-z][a-z0-9_-]*:[a-z0-9_-]+$/.test(g);
+// Recognize the two-part icon names Home Assistant understands, such as mdi:fan.
+const isNativeIcon = (iconName) =>
+  typeof iconName === "string" && /^[a-z][a-z0-9_-]*:[a-z0-9_-]+$/.test(iconName);
 
-const I = (g, n = 20, active = false) =>
-  isNativeIcon(g)
+// Choose the HA element, a supplied drawing path or one of Ensemble's built-in symbols.
+const renderIcon = (iconName, size = 20, active = false) =>
+  isNativeIcon(iconName)
     ? '<ha-icon aria-hidden="true" icon="' +
-      esc(g) +
+      escapeHtml(iconName) +
       '" style="--mdc-icon-size:' +
-      n +
+      size +
       'px"></ha-icon>'
-    : g?.vector
-      ? icon("vector", n, false, g.vector)
-      : icon(Object.hasOwn(glyphs, g) ? g : "layers", n, active);
+    : iconName?.vector
+      ? icon("vector", size, false, iconName.vector)
+      : icon(Object.hasOwn(glyphs, iconName) ? iconName : "layers", size, active);
 
-const join = (arr, f) => arr.map(f).join("");
+// Render each item with the supplied function. Joining with an empty separator prevents commas
+// between the HTML fragments.
+const joinMarkup = (items, renderItem) => items.map(renderItem).join("");
 
-// The action is a colon-delimited internal route consumed by Actions.act.
-const B = (a, html, c = "", title = "", disabled = false, hold = "", background = "") =>
+/**
+ * Describe one button. For example, renderButton("back", "Back") returns HTML.
+ * Inserting that HTML makes the button visible. The click listener in gestures.js
+ * later reads its instruction. Calling this helper alone never sends a command.
+ *
+ * @param {string} action Instruction for Actions.act, such as "dev:light.demo_panel".
+ * @param {string} html Content inside the button. Use escapeHtml on user text first.
+ * @param {string} [className] Space-separated CSS classes.
+ * @param {string} [title] Accessible name, especially for a button with only an icon.
+ * @param {boolean} [disabled] Whether to block normal activation.
+ * @param {string} [hold] Optional instruction for a long press.
+ * @param {string} [background] CSS background for this button.
+ * @returns {string} A complete button tag ready to insert into the page.
+ */
+const renderButton = (
+  action,
+  html,
+  className = "",
+  title = "",
+  disabled = false,
+  hold = "",
+  background = "",
+) =>
   '<button type="button" data-a="' +
-  esc(a) +
+  escapeHtml(action) +
   '" class="' +
-  c +
+  className +
   '" ' +
-  (background ? 'style="background:' + esc(background) + '" ' : "") +
-  (title ? 'aria-label="' + esc(title) + '" ' : "") +
+  (background ? 'style="background:' + escapeHtml(background) + '" ' : "") +
+  (title ? 'aria-label="' + escapeHtml(title) + '" ' : "") +
   (disabled ? "disabled " : "") +
-  (hold ? 'data-hold="' + esc(hold) + '" ' : "") +
+  (hold ? 'data-hold="' + escapeHtml(hold) + '" ' : "") +
   ">" +
   html +
   "</button>";
 
-const txt = (t, s = "") =>
+// Escape the heading and optional subtitle, then place them in one text block.
+const renderLabel = (title, subtitle = "") =>
   '<span class="label"><strong>' +
-  esc(t) +
+  escapeHtml(title) +
   "</strong>" +
-  (s ? "<small>" + esc(s) + "</small>" : "") +
+  (subtitle ? "<small>" + escapeHtml(subtitle) + "</small>" : "") +
   "</span>";
 
-const disc = (g, tone = "", n = 21) => '<span class="disc ' + tone + '">' + I(g, n) + "</span>";
+// Put a decorative icon on a colored disc. Its button supplies the readable label.
+const disc = (iconName, tone = "", size = 21) =>
+  '<span class="disc ' + tone + '">' + renderIcon(iconName, size) + "</span>";
 
-const section = (s, x = "") => '<div class="section"><h3>' + esc(s) + "</h3>" + x + "</div>";
+// Keep the section heading as text. The optional second argument contains controls built by the
+// card.
+const section = (title, trailingHtml = "") =>
+  '<div class="section"><h3>' + escapeHtml(title) + "</h3>" + trailingHtml + "</div>";
 
-const help = (s) => '<p class="help">' + esc(s) + "</p>";
+// Wrap a plain-language instruction or error in a paragraph.
+const helpText = (message) => '<p class="help">' + escapeHtml(message) + "</p>";
 
-const list = (x) => (x ? '<div class="lines">' + x + "</div>" : "");
+// Add a group container only if there are rows to show.
+const list = (contents) => (contents ? '<div class="lines">' + contents + "</div>" : "");
 
-const line = (g, t, v = "", a = "", tone = "") => {
-  let html = disc(g, tone) + txt(t, v) + (a ? I("next", 16) : "");
-  return a ? B(a, html, "line") : '<div class="line">' + html + "</div>";
+// Build one information row. With an action it becomes a button that opens the next screen.
+const line = (iconName, title, value = "", action = "", tone = "") => {
+  let html =
+    disc(iconName, tone) + renderLabel(title, value) + (action ? renderIcon("next", 16) : "");
+  return action ? renderButton(action, html, "line") : '<div class="line">' + html + "</div>";
 };
 
 // A relative slider represents a change per gesture, never a guessed level.
@@ -297,38 +348,46 @@ const volumeStepText = (steps) =>
   Math.abs(steps) +
   (Math.abs(steps) === 1 ? " step" : " steps");
 
+// A step-only remote starts at zero in the middle. The ends request five quieter or louder
+// steps.
 const volumeStepRange = (room, label, idle) =>
   '<input type="range" class="volume-steps" aria-label="' +
-  esc(label + " adjustment in steps") +
+  escapeHtml(label + " adjustment in steps") +
   '" data-range="volumeSteps:' +
-  esc(room) +
+  escapeHtml(room) +
   '" min="-5" max="5" step="1" value="0" aria-valuetext="0 steps" data-idle="' +
-  esc(idle) +
+  escapeHtml(idle) +
   '" style="--pct:50%"><output aria-hidden="true">' +
-  esc(idle) +
+  escapeHtml(idle) +
   "</output>";
 
-const range = (a, n, name, min = 0) =>
+// Make a percentage slider. The data-range attribute tells the change listener which control
+// owns it.
+const range = (rangeKey, level, name, min = 0) =>
   '<input type="range" aria-label="' +
-  esc(name) +
+  escapeHtml(name) +
   '" data-range="' +
-  esc(a) +
+  escapeHtml(rangeKey) +
   '" min="' +
   min +
   '" max="100" aria-valuetext="' +
-  n +
+  level +
   '%" value="' +
-  n +
+  level +
   '" style="--pct:' +
-  n +
+  level +
   '%">';
 
-const offline = (s) => !s || ["unavailable", "unknown"].includes(s);
+// Treat a missing or unknown report as unavailable. A confirmed off state is still a valid
+// report.
+const offline = (state) => !state || ["unavailable", "unknown"].includes(state);
 
-const awake = (s) => ["playing", "idle", "paused", "on", "buffering"].includes(s);
+// Include paused and buffering players because they can still receive controls.
+const awake = (state) => ["playing", "idle", "paused", "on", "buffering"].includes(state);
 
-const formatTime = (t) =>
-  new Date(t).toLocaleString([], {
+// Use the browser's local date and time formatting for the event label.
+const formatTime = (timestamp) =>
+  new Date(timestamp).toLocaleString([], {
     month: "short",
     day: "numeric",
     hour: "numeric",
@@ -336,8 +395,11 @@ const formatTime = (t) =>
     second: "2-digit",
   });
 
-const grid = (x) => '<div class="btnrow">' + x + "</div>";
+// Arrange the supplied buttons as one row.
+const buttonRow = (buttons) => '<div class="btnrow">' + buttons + "</div>";
 
+// This is the permanent shell created in connection.js. Painting replaces the contents of named
+// regions while the outer event listeners stay in place.
 const panel =
   '<div id="app"><header id="head"></header><div id="scene"></div><aside id="veil" hidden><article id="sheet" role="dialog" aria-labelledby="sheetTitle" tabindex="-1"></article></aside><nav id="dock" aria-label="Dashboard"></nav><div id="toast" role="status" hidden></div></div>';
 
@@ -399,6 +461,8 @@ const playbackSymbols = {
     '<path d="M19 7h8v9h10v7H27v6q0 8 10 4v7q-18 5-18-10v-7h-8v-7h8Z" fill="#ffed26"/>',
   ],
 };
+// Build the small square playback icon from a chosen background and the drawing instructions
+// above.
 const playbackArt = (bg, body) =>
   '<svg aria-hidden="true" viewBox="0 0 48 48" fill="white" stroke="none"><rect width="48" height="48" fill="' +
   bg +

@@ -5,6 +5,8 @@ from pathlib import Path
 
 from browser_helpers import launch, make, sync_playwright
 
+# This string runs in the page. Vary the simulated TV and player reports independently to check
+# which title and icon the card chooses.
 CHECK = """async () => {
   const key = ui.d.home, av = ui.d.pages[key].av;
   const apple = states[av.apple], google = states[av.google], tv = states[av.tv];
@@ -134,9 +136,12 @@ CHECK = """async () => {
 
 
 def check_media(browser, path):
+    """Replay app, title and episode changes arriving in different orders."""
     page = make(browser, path, 412, 808)
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
+    # Run the entire sequence on one page. Starting fresh between reports would hide a stale
+    # title.
     page.evaluate(CHECK)
     assert not errors, errors
     page.close()

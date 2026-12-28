@@ -1,14 +1,16 @@
 # Ensemble
 
-**v0.12.0b2 · Opt-in beta for Home Assistant Core 2026.12.3 or later**
+**v0.12.0b3 · Maintenance beta for Home Assistant Core 2026.12.3 or later**
 
-Before updating, back up Home Assistant and save a separate copy of your current profile. Keep the profile in place for a routine upgrade. [Read the known limits and rollback steps](RELEASE-v0.12.0b2.md) before installing. Open the [bundled demo](docs/index.html) to preview this version. The hosted demo and stable channel may show an earlier version.
+Before updating, back up Home Assistant and save a separate copy of your current profile. Keep the profile in place for a routine upgrade. [Read the known limits and rollback steps](RELEASE-v0.12.0b3.md) before installing. Open the [bundled demo](docs/index.html) to preview this version. The hosted demo and stable channel may show an earlier version.
 
 An in-room dashboard and local Home Assistant integration. Use one screen for lighting, fans, entertainment and household status. Each scene can cover multiple areas. A dotted touchpad, playback controls and an optional Live TV keypad share the same remote.
 
 **Free for personal household use** under the [Ensemble Personal Use License 1.0](LICENSE). Commercial rights are reserved. Private modifications and unpaid help are allowed. Paid setup or support, bundled systems, business use and commercial distribution need prior written permission from the [original publisher](https://github.com/TwoByteLoop). Use the contact information on the publisher’s profile. Please share the official link and keep negotiations private.
 
 **[Try the interactive demo](https://twobyteloop.github.io/ensemble/)** · [Configuration guide](CONFIGURATION.md) · [Design and regression tests](tests/RESULTS.md) · [Release notes](CHANGELOG.md)
+
+**New to JavaScript?** [Follow one lamp button from the screen to Home Assistant and back](READING_THE_CODE.md). The walkthrough uses the same fictional devices as the demo.
 
 The self-contained demo uses fictional devices and simulated actions. It needs no Home Assistant login. Save [the HTML file](docs/index.html) and open it in a browser for offline use. No telemetry or external assets are required.
 
@@ -45,7 +47,7 @@ With enlarged text, the dock can use two rows and short scenes can scroll to kee
 
 **[Add to Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=TwoByteLoop&repository=ensemble&category=integration)** or follow the manual steps below. This source-available edition uses a custom repository. It is ineligible for the default HACS catalog under its current terms. Read the [license](LICENSE) before installing.
 
-A real installation controls real devices. For a beta, opt into pre-releases and confirm the exact version offered before installing. Leave pre-releases disabled for stable updates. The [manual installation and rollback guide](RELEASE-v0.12.0b2.md#install-or-update) covers local testing before distribution.
+A real installation controls real devices. For a beta, opt into pre-releases and confirm the exact version offered before installing. Leave pre-releases disabled for stable updates. The [manual installation and rollback guide](RELEASE-v0.12.0b3.md#install-or-update) covers local testing before distribution.
 
 1. Open **Settings → Marketplace → Add from link**. Connect GitHub if prompted. Enter `https://github.com/TwoByteLoop/ensemble`, choose **Integration** and add the repository. Open Ensemble and install it. For a new manual installation, copy only [custom_components/ensemble](custom_components/ensemble/) into the Home Assistant configuration directory under `custom_components/ensemble/`.
 2. Restart Home Assistant. Open [Add Ensemble](https://my.home-assistant.io/redirect/config_flow_start/?domain=ensemble) or **Settings → Devices & services → Add integration → Ensemble** and confirm. Refresh the browser or reopen the Companion app.

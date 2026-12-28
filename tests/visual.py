@@ -23,12 +23,14 @@ report = {"screens": [], "comparisons": [], "failures": [], "exceptions": []}
 
 
 def verify(ok, label, detail):
+    """Record each failed geometry or appearance check with its measured details."""
     if not ok:
         report["failures"].append((label, detail))
         print("FAIL", label, str(detail)[:140], flush=True)
 
 
 def bars(p):
+    """Collect element positions directly from the rendered card."""
     return p.evaluate("""()=>{const root=typeof ui==='undefined'?document:ui.shadowRoot;
  const get=sel=>root.querySelector(sel);
  const rect=x=>{const b=x.getBoundingClientRect();return [b.x,b.y,b.width,b.height].map(n=>Math.round(n*10)/10)};
@@ -47,19 +49,23 @@ def bars(p):
 
 
 def pixels(p, name):
+    """Save the current view and read its pixels for comparison."""
     im = p.screenshot(path=str(OUT / (name + ".png")))
     return np.array(Image.open(BytesIO(im)).convert("RGB"), dtype=int)
 
 
 def bottom(box):
+    """Find the lower edge by adding the height to the top position."""
     return box[1] + box[3]
 
 
 def edge(box):
+    """Find the right edge by adding the width to the left position."""
     return box[0] + box[2]
 
 
 def check_sheet(label, r, w, h):
+    """Check the sheet against the viewport and the surrounding controls."""
     out = r["#sheet"]
     btn = r["buttons"]
     verify(
@@ -79,6 +85,7 @@ def check_sheet(label, r, w, h):
 
 
 def check_remote(label, r, w, h):
+    """Check the remote controls after applying the general sheet checks."""
     check_sheet(label, r, w, h)
     verify(
         r["transport"]

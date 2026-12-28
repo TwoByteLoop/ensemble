@@ -37,13 +37,17 @@ with sync_playwright() as playwright:
         wait(550)
 
         def tap(q, p=p):
+            """Activate the matching control with a touch event."""
             p.locator(q).first.tap()
             p.wait_for_timeout(450)
 
         def hold(q, p=p, client=client):
+            """Keep the pointer down long enough to reach the alternate action."""
             btn = p.locator(q).first
             btn.scroll_into_view_if_needed()
             r = btn.bounding_box()
+            # Browser rectangles start at their upper left corner. Add half the width and height
+            # to tap the middle of the button.
             point = {"x": r["x"] + r["width"] / 2, "y": r["y"] + r["height"] / 2}
             client.send(
                 "Input.dispatchTouchEvent",
@@ -56,6 +60,7 @@ with sync_playwright() as playwright:
             p.wait_for_timeout(620)
 
         def capture(name, q, p=p, path=path):
+            """Wait for the target view before saving its local screenshot."""
             p.locator(q).first.wait_for()
             p.wait_for_timeout(150)
             if out := os.environ.get("CAPTURE_DIR"):

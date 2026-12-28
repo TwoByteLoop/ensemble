@@ -15,9 +15,11 @@ from custom_components.ensemble import studio
 
 
 def verify(src):
+    """Check draft activation and the choices available to each role."""
     errors = []
 
     def must_reject(label, obj):
+        """Require the test profile operation to fail before it can change the active setup."""
         try:
             studio.stage(home, obj, scan)
         except ValueError as e:
@@ -43,6 +45,8 @@ def verify(src):
             "weather": d["common"].get("weather"),
             "resume": nav.get("resume_minutes", 30),
         }
+        # Stand in for the HA registry. Each entry maps a known area ID to the label shown in
+        # the editor.
         scan = {"revision": "1", "areas": {a: a for a in main["areas"]}, "entities": {}}
         for i in [
             *main.get("lights", []),
@@ -61,6 +65,7 @@ def verify(src):
             "cannot restrict What’s On", dict(req, appAccess={"Residence/1": True})
         )
         must_reject("invalid app selection", dict(req, appAccess={"Residence/0": "no"}))
+        # Rooms is a directory. A draft that tries to use it as a home scene must fail review.
         must_reject("invalid utility as Home", dict(req, home="rooms"))
         for n, reason in [
             ("missing", None),

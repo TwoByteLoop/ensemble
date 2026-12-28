@@ -78,6 +78,8 @@ class Runtime:
     def __init__(self, hass, entry) -> None:
         """Own all locks, timers and saved stores for this entry."""
         self.hass, self.entry = hass, entry
+        # Each installed integration entry gets one Runtime. A deque with a maximum length drops
+        # the oldest action when a new one arrives.
         self.history = deque(maxlen=HISTORY_LIMIT)
         self.running = set()
         self.started = monotonic()
@@ -104,6 +106,8 @@ class Runtime:
         self.favorites = {}
         self.store = Store(hass, 1, "ensemble.contacts")
         self.cancel_track = None
+        # Each value is a function that cancels scheduled work. Calling it stops that future
+        # callback.
         self.timers = {}
         self.revision = ""
         self.panel = None
@@ -214,98 +218,110 @@ class Runtime:
 
         self.timers["registry"] = async_call_later(self.hass, 0.4, refresh)
 
-    def settle(self, key: str, ctx, delay: float) -> None:
+    def settle(self, key: str, context, delay: float) -> None:
         """Delay checking a preset until dimmers have finished their transitions."""
-        if key in self.timers:
-            self.timers.pop(key)()
+        # A scene ID can literally be "update" or "registry". A tuple keeps
+        # its timer separate from those two string keys in the same dictionary.
+        timer = ("mood", key)
+        if timer in self.timers:
+            self.timers.pop(timer)()
 
         @callback
         def check(now) -> None:
             """Wait until dimmers settle before interpreting a change as a manual edit."""
-            self.timers.pop(key, None)
+            self.timers.pop(timer, None)
             if not self.closed:
-                lighting.reconcile(self, key, ctx)
+                lighting.reconcile(self, key, context)
 
-        self.timers[key] = async_call_later(self.hass, delay, check)
+        self.timers[timer] = async_call_later(self.hass, delay, check)
 
     @callback
     def handle(self, event) -> None:
         """Process contact, occupancy, lighting and receiver events on the HA event loop."""
         if self.closed:
             return
-        d = event.data
-        k = d["entity_id"]
-        a, b = d["old_state"], d["new_state"]
-        if k in self.av_keys and av_changed(a, b):
+        event_data = event.data
+        entity_id = event_data["entity_id"]
+        old_state, new_state = event_data["old_state"], event_data["new_state"]
+        if entity_id in self.av_keys and av_changed(old_state, new_state):
             self.changed()
-        if k in self.signals and self.hass.is_running:
-            room, action, ids = self.signals[k]
+        if entity_id in self.signals and self.hass.is_running:
+            room, action, ids = self.signals[entity_id]
             # Remember an observed start through a brief buffering phase only.
-            buffered = k in self.receiver_ready
-            if ids and b and b.state == "buffering":
-                if receivers.eligible(a):
-                    self.receiver_ready.add(k)
+            buffered = entity_id in self.receiver_ready
+            if ids and new_state and new_state.state == "buffering":
+                if receivers.eligible(old_state):
+                    self.receiver_ready.add(entity_id)
             else:
-                self.receiver_ready.discard(k)
-            if room not in self.pending and receivers.edge(a, b, ids, buffered):
+                self.receiver_ready.discard(entity_id)
+            if room not in self.pending and receivers.edge(
+                old_state, new_state, ids, buffered
+            ):
                 token = self.requests[room] = object()
                 self.entry.async_create_background_task(
                     self.hass,
-                    self.incoming(room, action, event.context, (k, ids), token),
+                    self.incoming(room, action, event.context, (entity_id, ids), token),
                     "Ensemble incoming session",
                 )
-        if k in self.occupancy.owner:
-            self.occupancy.update(self, k, b)
-        if k.startswith("light."):
+        if entity_id in self.occupancy.owner:
+            self.occupancy.update(self, entity_id, new_state)
+        if entity_id.startswith("light."):
             # Helper members may change without a registry event.
-            if k in self.config.get("_light_helpers", ()) and (
-                not a
-                or not b
-                or a.attributes.get("entity_id") != b.attributes.get("entity_id")
-                or bool(a.attributes.get("restored"))
-                != bool(b.attributes.get("restored"))
+            if entity_id in self.config.get("_light_helpers", ()) and (
+                not old_state
+                or not new_state
+                or old_state.attributes.get("entity_id")
+                != new_state.attributes.get("entity_id")
+                or bool(old_state.attributes.get("restored"))
+                != bool(new_state.attributes.get("restored"))
             ):
                 self.registry_changed(event)
             for room, mood in self.moods.items():
-                if k in mood["expected"]:
+                if entity_id in mood["expected"]:
                     self.settle(
                         room,
                         event.context,
                         max(0.4, mood["settle"] - monotonic() + 0.1),
                     )
             return
-        if k in self.contact_keys and (
-            not a
-            or not b
+        if entity_id in self.contact_keys and (
+            not old_state
+            or not new_state
             or any(
-                x.state not in ("on", "off") or x.attributes.get("restored")
-                for x in (a, b)
+                state.state not in ("on", "off") or state.attributes.get("restored")
+                for state in (old_state, new_state)
             )
         ):
-            if k in self.occupancy.direct and occupancy.reading(a) != "unknown":
-                self.occupancy.uncertain.add(k)
-            if last := self.contacts.get(k):
+            if (
+                entity_id in self.occupancy.direct
+                and occupancy.reading(old_state) != "unknown"
+            ):
+                self.occupancy.uncertain.add(entity_id)
+            if last := self.contacts.get(entity_id):
                 last["uncertain"] = True
-            if last or k in self.occupancy.direct:
+            if last or entity_id in self.occupancy.direct:
                 self.changed()
             return
         if (
-            not a
-            or not b
-            or {a.state, b.state} != {"on", "off"}
-            or a.attributes.get("restored")
-            or b.attributes.get("restored")
+            not old_state
+            or not new_state
+            or {old_state.state, new_state.state} != {"on", "off"}
+            or old_state.attributes.get("restored")
+            or new_state.attributes.get("restored")
         ):
             return
-        if k in self.contact_keys:
-            self.occupancy.uncertain.discard(k)
-            self.contacts[k] = {"state": b.state, "time": b.last_changed.isoformat()}
+        if entity_id in self.contact_keys:
+            self.occupancy.uncertain.discard(entity_id)
+            self.contacts[entity_id] = {
+                "state": new_state.state,
+                "time": new_state.last_changed.isoformat(),
+            }
             if self.config.get("schema_version") != 3:
                 self.store.async_delay_save(lambda: dict(self.contacts), 3)
             self.changed()
 
     async def incoming(
-        self, room: str, activity: str, ctx, signal=None, token=None
+        self, room: str, activity: str, context, signal=None, token=None
     ) -> None:
         """Recheck the receiver signal after a delay before switching a display."""
         if signal:
@@ -322,7 +338,7 @@ class Runtime:
                 self,
                 "start_activity",
                 {"room": room, "activity": activity},
-                ctx,
+                context,
                 True,
                 signal,
             )
@@ -332,6 +348,8 @@ class Runtime:
     async def reload(self, run=None) -> None:
         """Validate off the event loop, then swap listeners and configuration together."""
         try:
+            # Take the file lock first, just as profile imports do. Everyone acquires locks in
+            # the same order so two operations can finish without waiting on each other forever.
             async with self.file_lock, self.profile_lock:
                 registry.require(
                     not self.closed and not (self.running - ({run} if run else set())),
@@ -367,9 +385,15 @@ class Runtime:
         )
         devices = registry.inventory(self.hass, config)
         contacts = {
-            eid for group in config["security"]["groups"].values() for eid in group
+            entity_id
+            for group in config["security"]["groups"].values()
+            for entity_id in group
         }
-        lights = {eid for page in config["scenes"].values() for eid in page["lighting"]}
+        lights = {
+            entity_id
+            for page in config["scenes"].values()
+            for entity_id in page["lighting"]
+        }
         signals = config["receiver_map"]
         av_keys = {
             value
@@ -389,6 +413,8 @@ class Runtime:
             | presence.owner.keys()
             | av_keys
         )
+        # An occupancy sensor can change while a profile is being saved. Remember the newest
+        # report per sensor until the prepared listener takes over.
         buffered = {}
 
         @callback
@@ -397,8 +423,8 @@ class Runtime:
             """Record occupancy changes until the prepared revision becomes active."""
             if self.revision == revision:
                 self.handle(event)
-            elif (eid := event.data["entity_id"]) in presence.owner:
-                buffered[eid] = occupancy.reading(event.data["new_state"])
+            elif (entity_id := event.data["entity_id"]) in presence.owner:
+                buffered[entity_id] = occupancy.reading(event.data["new_state"])
 
         cancel = async_track_state_change_event(self.hass, watched, route)
 
@@ -501,30 +527,33 @@ class Runtime:
 
 async def async_setup_entry(hass, entry) -> bool:
     """Seed a new profile once, restore saved state and attach the frontend."""
-    rt = Runtime(hass, entry)
-    rt.favorites = await rt.favorites_store.async_load() or {}
+    runtime = Runtime(hass, entry)
+    runtime.favorites = await runtime.favorites_store.async_load() or {}
 
     try:
         await hass.async_add_executor_job(profile_api.initialize, DATA)
-        await rt.reload()
+        await runtime.reload()
         # Only indexed installations still need the legacy last-change store.
-        if rt.config.get("schema_version") != 3:
-            rt.contacts = {**(await rt.store.async_load() or {}), **rt.contacts}
-            rt.prune(rt.config, rt.contact_keys)
+        if runtime.config.get("schema_version") != 3:
+            runtime.contacts = {
+                **(await runtime.store.async_load() or {}),
+                **runtime.contacts,
+            }
+            runtime.prune(runtime.config, runtime.contact_keys)
     except (OSError, ValueError) as ex:
         repairs.invalid(hass, str(ex))
         raise ConfigEntryNotReady(str(ex)) from ex
-    hass.data[DOMAIN] = rt
-    entry.runtime_data = rt
+    hass.data[DOMAIN] = runtime
+    entry.runtime_data = runtime
     for kind in ("entity", "device", "area", "label", "floor"):
         entry.async_on_unload(
-            hass.bus.async_listen(kind + "_registry_updated", rt.registry_changed)
+            hass.bus.async_listen(kind + "_registry_updated", runtime.registry_changed)
         )
 
     @callback
     def issues_changed(event) -> None:
         """Refresh subscribed clients when repairs or access change."""
-        rt.changed()
+        runtime.changed()
 
     for event_name in (
         "repairs_issue_registry_updated",
@@ -535,17 +564,17 @@ async def async_setup_entry(hass, entry) -> bool:
     from homeassistant.helpers.event import async_track_time_interval
 
     entry.async_on_unload(
-        async_track_time_interval(hass, rt.expire, timedelta(hours=1))
+        async_track_time_interval(hass, runtime.expire, timedelta(hours=1))
     )
     # Keep the installation's initial entry point across profile replacements.
     # This is local HA state. Never rewrite a profile or add a second route to
     # an existing dashboard by default. Explicit profile settings take priority.
-    starter = bool(rt.config.get("starter"))
+    starter = bool(runtime.config.get("starter"))
     if "starter_sidebar" not in entry.data:
         hass.config_entries.async_update_entry(
             entry, data={**entry.data, "starter_sidebar": starter}
         )
-    enabled = rt.config["navigation"].get("sidebar", entry.data["starter_sidebar"])
+    enabled = runtime.config["navigation"].get("sidebar", entry.data["starter_sidebar"])
     if (starter or enabled) and not frontend.async_panel_exists(hass, DOMAIN):
         from homeassistant.components.panel_custom import async_register_panel
 
@@ -558,17 +587,17 @@ async def async_setup_entry(hass, entry) -> bool:
             module_url=JS_URL,
             require_admin=starter,
         )
-        rt.panel = hass.data[frontend.DATA_PANELS][DOMAIN]
-        entry.async_on_unload(rt.remove_panel)
+        runtime.panel = hass.data[frontend.DATA_PANELS][DOMAIN]
+        entry.async_on_unload(runtime.remove_panel)
     frontend.add_extra_js_url(hass, JS_URL)
     return True
 
 
 async def async_unload_entry(hass, entry) -> bool:
     """Detach the browser resource and stop pending work for this entry."""
-    rt = hass.data.pop(DOMAIN)
+    runtime = hass.data.pop(DOMAIN)
     frontend.remove_extra_js_url(hass, JS_URL)
-    await rt.stop()
+    await runtime.stop()
     hass.bus.async_fire(UPDATED)
     return True
 
