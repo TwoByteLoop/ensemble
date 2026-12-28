@@ -1,4 +1,8 @@
-# Ensemble 0.12.0b3 regression results
+# Ensemble 0.12.0 regression results
+
+The stable package passed the full 42-stage local regression suite. The dashboard bundle matches v0.12.0b3 byte for byte. The two changed files inside the integration are the manifest and generated version constant. The bundled demo reports 0.12.0 using the same fictional household.
+
+## Beta 3 baseline
 
 **42 of 42 local simulation stages passed.** The tagged Beta 2 baseline passed its original 39 stages. The expanded runner adds the delayed-reply browser suite and two existing entertainment suites. The timer regression runs inside the core data stage.
 

@@ -1,5 +1,16 @@
 # Ensemble releases
 
+## 0.12.0
+
+**Stable release for Home Assistant Core 2026.12.3 or later.** [Upgrade instructions and rollback](RELEASE-v0.12.0.md).
+
+- Set up and review scenes in Home Studio. Use Home Check to spot missing assignments before saving.
+- Tap Lights for defaults or Off, double-tap for the menu, and slide to dim the active lights together.
+- Navigate scenes with smoother transitions and layouts that adapt to larger text. Review current and upcoming weather, room history and grouped security events.
+- Follow the current app and title in Entertainment and Remote. Use the volume control supported by the selected device.
+- Recover from an unsuccessful first dashboard read and ignore stale replies after a panel or account changes.
+- Keep the existing Beta 3 controls and profile formats. This release updates the version and documentation for the stable channel.
+
 ## 0.12.0b3
 
 **Maintenance beta.** Keep the Beta 2 profile. [Changes, limits and rollback](RELEASE-v0.12.0b3.md).
