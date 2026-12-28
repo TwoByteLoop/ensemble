@@ -1,5 +1,13 @@
 # Ensemble releases
 
+## 0.13.0b1
+
+**Beta · [Read-only Rehearsal pilot](RELEASE-v0.13.0b1.md)**
+
+- Start from Welcome after adding the integration. Existing dashboards keep their normal opening page.
+- Review saved scenes or try suggested scenes with simulated controls. Review missing areas, monitored devices and optional improvements separately.
+- Restrict the local audit to administrators and discard its results on exit. Keep the offline demo and automated tests fictional.
+
 ## 0.12.2
 
 **Stable release.** [Installation, update and rollback](RELEASE-v0.12.2.md).

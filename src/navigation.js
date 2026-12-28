@@ -128,7 +128,8 @@ class Navigation {
     const dashboard = this.d,
       page = dashboard.pages[pageId],
       layout = page.layout || { rooms: "directory", apps: "tools", security: "status" }[pageId],
-      primary = !!page.area;
+      primary = !!page.area,
+      firstRun = pageId === "apps" && dashboard.admin && dashboard.starter && !this.options?.preview;
     let meta = "",
       body = "";
     if (primary) {
@@ -157,7 +158,7 @@ class Navigation {
         "</span>";
       body = this.directory();
     } else {
-      body = this.utilityPage(pageId, page, dashboard);
+      body = firstRun ? this.rehearsalWelcome() : this.utilityPage(pageId, page, dashboard);
     }
     const nav =
       '<div class="pager">' +
@@ -190,16 +191,16 @@ class Navigation {
       "%;--wide-y:" +
       (page.wide_y ?? page.focus_y ?? 50) +
       '%"></div><div class="wash"></div><div class="wrap"><main><div class="hero"><div class="eyebrow">' +
-      escapeHtml(page.floor || "Whole home") +
+      escapeHtml(firstRun ? "First steps" : page.floor || "Whole home") +
       "</div><h1 " +
       (dashboard.appearance.title_size_px
         ? 'style="font-size:' + dashboard.appearance.title_size_px + 'px"'
         : "") +
       ">" +
-      escapeHtml(page.title) +
+      escapeHtml(firstRun ? "Welcome to Ensemble" : page.title) +
       "</h1>" +
       meta +
-      nav +
+      (firstRun ? "" : nav) +
       '</div><div class="content">' +
       body +
       "</div></main></div></div>"

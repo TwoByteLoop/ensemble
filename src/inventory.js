@@ -745,7 +745,8 @@ class Inventory {
       ) +
       section("Configuration") +
       list(
-        line("house", "Home Studio", "Scenes, Home Check and settings", "studio:open") +
+        this.rehearsalLink() +
+          line("house", "Home Studio", "Scenes, Home Check and settings", "studio:open") +
           line("layers", "Profile Management", "Import, export and restore", "profile:open") +
           line("layers", "Reload configuration", "Validate household files", "reload"),
       ) +

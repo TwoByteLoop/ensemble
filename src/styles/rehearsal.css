@@ -1,0 +1,67 @@
+/* Reuse Ensemble's existing typography, sheet and scene palette. */
+#app #scene .rh-welcome {
+  width: min(100%, 490px);
+  margin: 0 auto;
+  display: grid;
+  gap: 12px;
+  background: #211e1df2;
+  border: 1px solid #ffffff26;
+  border-radius: 26px;
+  padding: clamp(16px, 4vw, 26px);
+  text-align: left;
+}
+#app #scene .rh-welcome > strong {
+  font-size: 1.2rem;
+}
+#app #scene .rh-welcome p {
+  line-height: 1.45;
+  margin: 0;
+}
+#app #scene .rh-welcome > small {
+  color: var(--gold);
+  padding-top: 8px;
+}
+#app #scene .rh-welcome .line {
+  width: 100%;
+  min-height: 58px;
+}
+#app #scene .rh-welcome .wide,
+#app #sheet .rh-form .rh-on {
+  color: #251e18;
+  background: var(--gold);
+}
+#app #sheet .rh-form .rh-on :is(small, strong, svg) {
+  color: inherit;
+}
+#app #sheet .rh-form .rh-tiles {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+}
+#app #sheet .rh-form .rh-tile,
+#app #sheet .rh-form .rh-tab {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  padding: 12px;
+  border-radius: 16px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  background-color: #ffffff18;
+}
+#app #sheet .rh-form .rh-tile {
+  min-height: 74px;
+}
+#app #sheet .rh-form .rh-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#app #sheet .rh-form .rh-tab {
+  font-size: 0.88em;
+  border-radius: 22px;
+}
+#app #sheet .rh-form .rh-on {
+  background-color: var(--gold);
+}

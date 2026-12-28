@@ -1,4 +1,4 @@
-# Configure Ensemble 0.12.2
+# Configure Ensemble 0.13.0b1
 
 **Edit your private copy in `/config/custom_components/ensemble/userdata/`.** Some editors call the same root `/homeassistant`. Changes inside `defaults/` are replaced on update. Export a backup before editing. Choose **Apps → Backstage → Reload configuration** when finished.
 
@@ -17,9 +17,18 @@
 
 [Complete fictional example](examples/demo/config/) · [Prepare Home Assistant](HOME_ASSISTANT_SETUP.md) · [Icons](ICONS.md)
 
+## Rehearsal
+
+No configuration file is required. On a starter installation, **Get started** requests one local check. With a configured dashboard, choose **Apps → Backstage → Rehearsal**. The same link appears in Home Studio. For an indexed profile, open Rehearsal directly from Backstage.
+
+- **Review current dashboard** compares saved assignments with the current inventory. Check affected scenes first. Available devices are suggestions and stay outside their saved scenes.
+- **Preview a fresh setup** builds a temporary list of up to four scenes. Try the tiles, choose a primary fan or display, or confirm a light group for this preview. **All Rooms** follows physical areas. Opening a room leaves the first scene unchanged. **Open this scene first** changes the temporary order.
+- **Whole-home checklist** separates unresolved choices, offline controls and optional improvements. An entity’s own area takes precedence over its device’s area. Choose a relevant area in Home Assistant and recheck. Floors are optional. Keep existing entity IDs.
+- **Exit preview** drops temporary choices. Saving, activation and scheduled checks are outside this pilot. The live editor cannot import a Rehearsal draft.
+
 ## Home Studio
 
-For a fresh home, open **Apps → Backstage → Home Studio**. Run Home Check first. Select one or several physical areas. Choose the primary area for readings and fans. Include individual lights or organize them by zone. Configure only the entertainment equipment you use. A named, protected HDMI input can represent a console without remote controls. Use the automatic adapter only when the TV can select inputs. When creating multiple scenes at once, add entertainment to each scene afterward.
+For a fresh home, choose **Set up manually** on Welcome. On an existing dashboard, open **Apps → Backstage → Home Studio**. Run Home Check first. Select one or several physical areas. Choose the primary area for readings and fans. Include individual lights or organize them by zone. Configure only the entertainment equipment you use. A named, protected HDMI input can represent a console without remote controls. Use the automatic adapter only when the TV can select inputs. When creating multiple scenes at once, add entertainment to each scene afterward.
 
 Review the household effect before saving. A stale review must be reopened. Edited YAML is serialized again, so keep an export if comments or formatting matter. Untouched files retain their original bytes. Removed scenes become inactive files. Reuse a different ID when adding a replacement. The first guided save from the starter enables `navigation.sidebar`. Indexed profiles continue to use Profile Management.
 

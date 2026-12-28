@@ -318,6 +318,7 @@ class Transport extends HTMLElement {
           ([id, old]) => !snapshot.devices[id] || (old.control && !snapshot.devices[id].control),
         ));
     if (invalidate) {
+      if (this.stack.some(([kind]) => kind === "rehearsal")) this.hide();
       this.mediaRecords?.clear();
       this.cancelInteraction();
       this.adjustments?.clear();
@@ -406,7 +407,10 @@ class Transport extends HTMLElement {
       )
         return true;
       const fresh = this.reconcileAccess(snapshot);
-      if (!snapshot.order.length) throw Error("No Ensemble pages are assigned to this account.");
+      if (!snapshot.order.length)
+        throw Error(
+          "No Ensemble pages are assigned to this account. Ask an administrator to finish setup or review your access.",
+        );
       if (fresh) this.resetPages(snapshot);
       this.d = snapshot;
       // At this point the new list of pages is authoritative. Refresh history and remove any

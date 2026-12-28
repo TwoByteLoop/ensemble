@@ -713,7 +713,7 @@ class Studio {
    * working copy when the user edits it.
    */
   studioHomeFields({ session, btn, names, pick, tick, weatherFields, input }) {
-    let html = "";
+    let html = list(this.rehearsalLink());
     html +=
       section("Scene order") +
       helpText(

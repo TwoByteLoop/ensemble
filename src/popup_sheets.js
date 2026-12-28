@@ -69,6 +69,7 @@ class Sheets {
       case "assign":
       case "approve":
         return dashboard.admin && !!page && !!dashboard.review?.[key];
+      case "rehearsal":
       case "studio":
       case "profiles":
       case "history":
@@ -104,6 +105,7 @@ class Sheets {
   /** @param {string[]} panel Ordered panel kind, page or group, and optional argument. */
   describe(panel) {
     const [kind] = panel;
+    if (kind === "rehearsal" && this.d.admin) return this.rehearsalView(panel);
     if (kind === "studio" && this.d.admin) return this.studioView();
     if (["nav", "room", "destination", "lights", "readings", "lamp", "lightZone"].includes(kind))
       return this.navigationPanelView(panel) ?? this.unavailable();
