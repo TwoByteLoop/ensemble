@@ -1,44 +1,60 @@
+// Playwright runs this function in the offline page. Each check records a result so later
+// controls can be tested even if one comparison failed.
 async () => {
   const groups = [],
     errors = [],
     trace = [];
+  // Record both successes and failures. The Python runner fails the suite if the error list
+  // contains any labels.
   const check = (tag, ok) => {
     groups.push({ tag, pass: Boolean(ok) });
     if (!ok) errors.push(tag);
   };
+  // Let a scheduled redraw run before reading the new buttons. The dollar sign is the card’s own
+  // element lookup helper.
   const wait = (ms) => new Promise((r) => setTimeout(r, ms)),
     $ = ui.$;
+  // Turn the matching elements into an array so tests can count them and compare their order.
   const all = (s) => Array.from(ui.shadowRoot.querySelectorAll(s));
+  // Look for an action by its stable ID rather than the translated label.
   const has = (a) => !!$('[data-a="' + a + '"]');
+  // Run the same action handler that a button would use, then let the browser repaint.
   const act = async (a) => {
     await ui.act(a);
     await wait(106);
   };
+  // Pull a fresh copy from the mock server after changing our simulated device states.
   const sync = async () => {
     await ui.sync();
     await wait(117);
   };
+  // Read the menu at the top of the stack and the active player for the home scene.
   const panel = () => ui.stack.at(-1)?.[0],
     destination = () => ui.media(home).dest;
   const [home, bedroom, office, lounge] = d.order;
   const primary = d.pages[home],
     av = primary.av;
   const modern = d.discovery;
-  const setup = "app:" + d.pages.apps.items.findIndex((i) => i.sheet === "setup");
+  const setup = "setup";
   const studyName = modern && d.artwork.youtube ? d.pages[office].title : "The Study";
   const loungeName = modern && d.artwork.youtube ? d.pages[lounge].title : "The Lounge";
+  // Stage a fresh state report while keeping any attributes that this case did not change.
   const put = (id, state, props = {}) =>
     (states[id] = {
       state,
       attributes: { ...states[id]?.attributes, ...props },
     });
+  // Record each command before forwarding it to the simulator. The tests can now check what was
+  // sent as well as what appeared.
   const savedService = mock.callService.bind(mock);
   mock.callService = async (domain, service, data) => {
     trace.push([domain, service, data.room, data.command, data.operation]);
     return savedService(domain, service, data);
   };
   const list = Object.keys(primary.lighting);
+  // Compare all the starting light levels with the levels after a preset is restored.
   const snapshot = () => list.map((id) => ui.level(id)).join();
+  // The most recent trace entry stores the remote command in its fourth slot.
   const cmd = () => trace.at(-1)?.[3],
     noChange = trace.length;
   check("entry opens The Mainstay", ui.page === home && $("h1").textContent === "The Mainstay");
@@ -55,10 +71,7 @@ async () => {
   );
   check("only one page at rest", all(".slide").length === 1);
   check("photos load for all seven pages", Object.keys(ui.urls).length === 7);
-  check(
-    "no simulated volume reading",
-    !!$(".ent .volume.locked input:disabled") && !$(".ent .volume input").hasAttribute("value"),
-  );
+  check("no simulated volume reading", !$(".ent .volume"));
   check(
     "floating Now Playing",
     !!$(".play-slot .playing .word :is(svg,.service-name)") &&
@@ -124,13 +137,58 @@ async () => {
     !$("#sheet .stream") && !$('#sheet [data-a*="skip"]'),
   );
   check(
-    "fixed five-action order",
+    "supported four-action order",
     all(".remoteBtns button")
       .map((x) => x.ariaLabel)
-      .join() === "Back,Home,Pause,Keyboard,Voice unavailable",
+      .join() === "Back,Home,Pause,Keyboard",
   );
-  check("voice is inert", !!$('.remoteBtns [aria-label="Voice unavailable"]:disabled'));
-  check("soundbar mute and volume locked", all("#sheet .volume :disabled").length === 3);
+  check("no placeholder for voice", !$('.remoteBtns [aria-label="Voice unavailable"]:disabled'));
+  // Look for a relative step control with the correct resting readout.
+  const hasStepSlider = (readout = "0 steps") => {
+    const slider = $(`#sheet input[data-range="volumeSteps:${home}"]:enabled`);
+    const value = $(".volume output")?.value;
+    return (
+      slider?.type === "range" &&
+      slider.min === "-5" &&
+      slider.max === "5" &&
+      slider.value === "0" &&
+      value === readout &&
+      !$(".volume .step") &&
+      !has(`audio:${home}:up`) &&
+      !has(`audio:${home}:down`)
+    );
+  };
+  // Exercise the projected endpoint without sending a volume command.
+  if (av.audio) {
+    const priorAudio = av.audio;
+    const audio = states[priorAudio.entity]?.attributes || {};
+    if (priorAudio.fallback) check("TV fallback stays in this scene", priorAudio.entity === av.tv);
+    const level =
+      !priorAudio.ir &&
+      Number.isFinite(audio.volume_level) &&
+      audio.volume_level >= 0 &&
+      audio.volume_level <= 1;
+    if (level && audio.supported_features & 4)
+      check(
+        "mapped preview audio shows its own starting level",
+        $("#sheet .volume input")?.value === String(Math.round(100 * audio.volume_level)),
+      );
+    else if (priorAudio.ir || audio.supported_features & 1024) {
+      const readout =
+        !priorAudio.ir && audio.is_volume_muted
+          ? "Muted"
+          : level
+            ? Math.round(audio.volume_level * 100) + "%"
+            : "0 steps";
+      check("step-only audio uses a centered slider", hasStepSlider(readout));
+    } else if (!(audio.supported_features & 8))
+      check("unsupported audio hidden", !$("#sheet .volume"));
+    delete av.audio;
+    await sync();
+    check("unsupported audio hidden", !$("#sheet .volume"));
+    av.audio = priorAudio;
+    await sync();
+  } else check("unsupported audio hidden", !$("#sheet .volume"));
   check("AV-only shutdown label", !!$(".link-off") && !$("#sheet").innerText.includes("Room Off"));
   await act(`pick:${home}`);
   check("remote Apps opens current room picker", panel() === "pick" && ui.stack.at(-1)[1] === home);
@@ -148,6 +206,8 @@ async () => {
         ? "YouTube|Paramount+|Netflix|Apple TV|Disney+|Peacock|Tablo|Prime Video|Pluto TV|HBO Max|Tubi"
         : "YouTube|Netflix|Apple TV|Disney+|Prime Video"),
   );
+  // Check the same controls through the picker and the remote. A label alone cannot prove which
+  // device receives the action.
   check(
     "ordered input rows",
     all(".sources button")
@@ -206,6 +266,8 @@ async () => {
   check("stale key discarded", trace.length === noChange);
   put(av.tv, "on", { source: "HDMI4" });
   await sync();
+  // A running game needs an explicit decision. Check cancellation first, then test a confirmed
+  // change.
   check("gaming source has no media keys", !$(".pad") && !$(".remoteBtns") && panel() === "remote");
   await act(`off:${home}`);
   check("game interruption asks first", panel() === "confirm" && trace.length === noChange);
@@ -224,8 +286,15 @@ async () => {
   await act(`start:${home}:youtube`);
   check("compatible active Google player stays selected", destination() === "google");
   await act(`start:${home}:netflix`);
+  check("forced switch waits for consent", panel() === "confirm" && destination() === "google");
+  await act("back");
+  check("switch cancellation keeps current input", destination() === "google");
+  await act(`start:${home}:netflix`);
+  await act(`proceed:${home}:google`);
   check("Apple-only app changes input", destination() === "apple");
   await act(`start:${home}:youtube:google`);
+  check("override also checks for interruption", panel() === "confirm");
+  await act(`proceed:${home}:apple`);
   check("one-off player override honored", destination() === "google");
   await act(`start:${home}:airplay`);
   check("AirPlay selects Apple Home", destination() === "apple" && !ui.media(home).title);
@@ -237,11 +306,15 @@ async () => {
     "entertainment off leaves lights alone",
     snapshot() === original && !panel() && !destination(),
   );
+  // Start without awaiting the result so the test can observe the intermediate screen.
   const start = ui.act(`start:${home}:youtube`);
   await wait(160);
   check(
-    "pending label on tile with stale media hidden",
-    $(".ent-title").textContent.includes("Starting YouTube") && !$(".playing") && !panel(),
+    "pending label and selected icon replace stale media",
+    $(".ent-title").textContent.includes("Starting YouTube") &&
+      !!$('.playing:disabled .media-icon[data-app="youtube"]') &&
+      $(".playing").textContent.includes("Starting YouTube") &&
+      !panel(),
   );
   await start;
   await wait(182);
@@ -256,6 +329,8 @@ async () => {
     !all('#sheet [data-a^="channel:"]').some((x) => !x.disabled),
   );
   await act("keypad");
+  // Keep the dash between the main channel and its subchannel. Invalid input must leave the
+  // command count unchanged.
   for (const x of [2, "-", 1]) await act("digit:" + x);
   check("direct subchannel entry", $("#channel").value === "2-1");
   await act(`tune:${home}`);
@@ -313,6 +388,8 @@ async () => {
     "edits leave the tuner alone and remove the station",
     !av.favorites.length && trace.slice(savedCount).every((t) => t[1] === "favorite"),
   );
+  // Give the scene a simulated speaker with feedback so the slider can be compared with the
+  // reported level.
   const speaker = "media_player.test_speaker";
   av.audio = { entity: speaker, ir: false };
   put(speaker, "on", { supported_features: 12, volume_level: 0.35, is_volume_muted: false });
@@ -335,15 +412,18 @@ async () => {
   await sync();
   check(
     "IR exposes only mapped commands and no invented volume",
-    !$("#sheet .volume input") &&
-      !!$(`#sheet [data-a="audio:${home}:mute"]:disabled`) &&
-      !!$(`#sheet [data-a="audio:${home}:up"]:enabled`),
+    hasStepSlider() && !has(`audio:${home}:mute`),
   );
   put(av.audio.entity, "unavailable");
   await sync();
-  check("offline speaker disabled", !!$("#sheet .volume.locked input:disabled"));
+  check(
+    "offline speaker explained",
+    !$("#sheet .volume") && $("#sheet").textContent.includes("temporarily unavailable"),
+  );
   delete av.audio;
   await sync();
+  // Interrupt a slow launch by leaving its menu. The late result must respect where the user
+  // went.
   const delayed = ui.act(`start:${home}:apple`);
   await wait(100);
   await act("active");
@@ -372,6 +452,7 @@ async () => {
   await act("dismiss");
   await act(`off:${home}`);
   await act(`lights:${home}`);
+  for (const btn of all("#sheet .disclose[aria-expanded=false]")) await act(btn.dataset.a);
   for (const n of [1, 2]) {
     const e = list[n + 5];
     check(
@@ -387,6 +468,8 @@ async () => {
     check("counter " + n + " switches off", ui.level(e) === 0);
   }
   check("adjacent dimmer retains slider", !!$('#sheet [data-range="device:' + list[4] + '"]'));
+  // Record the starting levels before trying several presets. Restore should return to the
+  // original values.
   const snap = snapshot();
   await act(`light:${home}:calm`);
   await act(`light:${home}:movie`);
@@ -406,7 +489,15 @@ async () => {
   await act("dev:" + primary.fan);
   await act(`light:${home}:off`);
   check("light group excludes fan motor", ui.state(primary.fan) !== prior);
-  check("off hides inactive dimmer", $(`#scene [data-range="mix:${home}"]`) === null);
+  const idleDimmer = $(`#scene [data-range="mix:${home}"]`);
+  const canStart = list.some((id) => {
+    const x = primary.lighting[id];
+    return x.dim && !d.devices[id]?.on_off_only && (x.starter === "native" || x.starter > 0);
+  });
+  check(
+    "off dimmer only targets configured starters",
+    canStart === !!idleDimmer && (!idleDimmer || +idleDimmer.value === +idleDimmer.min),
+  );
   await act("dismiss");
   await act(`go:${office}`);
   await act(`destination:${office}`);
@@ -438,6 +529,8 @@ async () => {
   await act(`pick:${bedroom}`);
   check("Loft supports approved wake", !$(`#sheet [data-a="start:${bedroom}:apple"]`).disabled);
   await act("go:rooms");
+  // Search and clear the room directory. A temporary filter should leave the underlying room
+  // list intact.
   const search = $("#q");
   search.value = "Kitchen";
   search.dispatchEvent(new Event("input", { bubbles: true }));
@@ -448,7 +541,11 @@ async () => {
   await act("clear");
   check("directory reset", all(".results .room-card").length > 3);
   await act("go:security");
-  check("security names open class", $(".note").textContent.includes("1 window open"));
+  check(
+    "security names open class",
+    ui.securitySummary(ui.d.pages.security).includes("1 window open") &&
+      $(".recent-entry").textContent.includes(ui.latestActivity(ui.d.pages.security)),
+  );
   await act("security:windows");
   check("security read-only", !$('#sheet [data-a^="dev:"]') && !$('#sheet [data-a^="light:"]'));
   await act("go:apps");
@@ -463,7 +560,10 @@ async () => {
   await act("weather");
   check(
     "hourly and daily forecasts",
-    all(".wx-hour").length === 24 && all(".day-row").length === 7,
+    all(".wx-hour").length > 0 &&
+      all(".wx-hour").length ===
+        ui.forecast.hourly.filter((x) => Date.parse(x.datetime) > Date.now()).length &&
+      all(".day-row").length === 7,
   );
   await act("forecastPage:1");
   check("hourly pane is navigable", $(".hourly").scrollLeft > 10);
@@ -485,8 +585,11 @@ async () => {
     all('[aria-label="Recorded trend"]').length === 1,
   );
   await act("back");
+  // Area profiles and older indexed profiles locate their environmental readings differently.
   if (modern) {
     await act("floorPlot:Main:temp");
+    check("Outside defaults to off", !!$(".outside") && !$(".chartArea path[stroke-dasharray]"));
+    await act($(".outside").dataset.a);
     check(
       "Floor comparison replaces the fixed pairing",
       !!$(".chartArea") && !!$(".chartArea path[stroke-dasharray]"),
@@ -530,6 +633,7 @@ async () => {
     "one entry per occupancy area",
     d.pages.security.groups.occupancy.length === (modern ? Object.keys(d.occupancy).length : 4),
   );
+  // Change a simulated occupancy reading to exercise the household summary.
   const kitchen = modern ? "@occupancy/kitchen" : "@occupancy/galley",
     living = modern ? "@occupancy/living_room" : "@occupancy/atrium";
   d.occupancy[kitchen] = "unknown";
@@ -554,6 +658,7 @@ async () => {
   );
   const priorFan = ui.state(primary.fan);
   await act("checklist");
+  // Compare how many commands were sent before and after the set of eligible lights changes.
   const count = trace.length;
   put(list[3], "on");
   await act("approvedLights");
@@ -567,7 +672,7 @@ async () => {
   await act("dismiss");
   d.issues = [{ name: "Repair simulation", detail: "Synthetic issue" }];
   await sync();
-  await act("active");
+  await act("setup");
   check(
     "active repair visible without external links",
     !!$(".alert") && $("#sheet").textContent.includes("Repair simulation") && !$("#sheet a"),
@@ -593,6 +698,7 @@ async () => {
       all(".remoteBtns button").every((x) => x.disabled),
   );
   await act("go:apps");
+  // Look at the same setup controls again from a viewer account.
   check("diagnostics hidden from viewer", !has(setup));
   check(
     "only Ensemble services simulated",

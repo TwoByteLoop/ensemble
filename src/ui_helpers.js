@@ -1,6 +1,18 @@
+/*
+ * Start with renderButton to learn how the card creates HTML. renderIcon draws a symbol and
+ * escapeHtml protects text that could otherwise be interpreted as a tag. The long strings in
+ * the first section contain drawing instructions for built-in icons.
+ */
 /** Built-in line icons and escaped HTML helpers. */
 
+// Each key names a picture. Within an SVG path, M moves the pen and L draws a line. Coordinates
+// use a 24 by 24 grid.
 const glyphs = {
+  wxPin:
+    '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/>',
+  wxClock: '<circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l3.8 2.4"/>',
+  wxRise: '<path d="M12 20V4M5.5 10.5 12 4l6.5 6.5"/>',
+  wxFall: '<path d="M12 4v16m-6.5-6.5L12 20l6.5-6.5"/>',
   calendar:
     '<rect x="3.25" y="4.75" width="17.5" height="16.5" rx="2.6"/><path d="M7.5 2.5v4.4m9-4.4v4.4M3.4 10h17.2"/><path stroke-width="2.1" d="M7.8 13.6h.05m4.1 0H12m4.15 0h.05M7.8 17.4h.05m4.1 0H12"/>',
   attic:
@@ -33,9 +45,9 @@ const glyphs = {
     '<circle cx="12" cy="12" r="2"/>' +
     [0, 90, 180, 270]
       .map(
-        (a) =>
+        (action) =>
           '<path transform="rotate(' +
-          a +
+          action +
           ' 12 12)" d="M10.5 8.1C9 6.2 9 4 10 2.9c1.3-1.5 5.9-1.3 6.6.4.8 1.9-2.2 2.8-3.3 5.1"/>',
       )
       .join(""),
@@ -66,19 +78,34 @@ const glyphs = {
   cast: '<path d="M2 8V5a1 1 0 0 1 1-1h18a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6M2 11q8 0 9 9M2 15q4 0 5 5M2 19h.2"/>',
 };
 
-function icon(id, n = 24, cl = "", path = "") {
+// Interface geometry is on a 24-unit grid. A native or supplied vector keeps its own path.
+function icon(id, size = 24, active = false, path = "") {
+  const filled = !path && active && Object.hasOwn(selectedGlyphs, id);
   return (
-    '<svg class="icon ' +
-    cl +
+    '<svg class="icon' +
+    (path ? " vector" : "") +
+    '" data-glyph="' +
+    (path ? "vector" : escapeHtml(id)) +
     '" aria-hidden="true" width="' +
-    n +
+    size +
     '" height="' +
-    n +
-    '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">' +
-    (path ? '<path stroke="none" fill="currentColor" d="' + esc(path) + '"/>' : glyphs[id]) +
+    size +
+    '" viewBox="0 0 24 24" ' +
+    (filled || path ? 'fill="currentColor" stroke="none"' : 'fill="none" stroke="currentColor"') +
+    ' stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+    (path
+      ? '<path stroke="none" fill="currentColor" d="' + escapeHtml(path) + '"/>'
+      : filled
+        ? selectedGlyphs[id]
+        : glyphs[id]) +
     "</svg>"
   );
 }
+glyphs.backstage =
+  '<path d="M4.5 3v3.5m0 5.1V21M12 3v9.5m0 5V21m7.5-18v5m0 5v8"/><path d="M3.1 6.6h2.8l1.4 2.45-1.4 2.45H3.1l-1.4-2.45zm7.5 6h2.8l1.4 2.45-1.4 2.45h-2.8l-1.4-2.45zm7.5-4.5h2.8l1.4 2.45-1.4 2.45h-2.8l-1.4-2.45z" fill="currentColor" stroke-width=".7"/>';
+glyphs.edit =
+  '<path d="m15.5 4.5 4 4M3 21l5-1.3L21 6.6a1.6 1.6 0 0 0 0-2.2l-1.5-1.5a1.6 1.6 0 0 0-2.2 0L4.2 16Z"/>';
+glyphs.beyond = '<path d="M6 18 18 6M6.5 6H18v11.5"/>';
 glyphs.airplay =
   '<path d="M5 17H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-2"/><path d="m12 14 6 7H6z" fill="currentColor"/>';
 glyphs.broadcast =
@@ -89,6 +116,8 @@ glyphs.laptop =
 glyphs.zones =
   '<rect x="3" y="3" width="9" height="18" rx="2"/><circle cx="7.5" cy="14.8" r="2.35"/><path d="M7.5 7h.1M16 8q4 4 0 8M19 5q7 7 0 14"/>';
 Object.assign(glyphs, {
+  carbonMonoxide:
+    '<path d="M10 7a4.5 4.5 0 0 0-7 3.7v2.6a4.5 4.5 0 0 0 7 3.7"/><rect x="13" y="6" width="8.5" height="12" rx="4.25"/>',
   next: '<path d="m9 5 7 7-7 7"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/>',
   sofa: '<path d="M5 12V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v5M12 4v9M5 19v1.5m14-1.5v1.5M2 12a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v4a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3Z"/>',
@@ -98,19 +127,26 @@ Object.assign(glyphs, {
   door: '<path d="M5 21V3h14v18M3 21h18m-9-8h.1M9 3l6 2v16"/>',
   bed: '<path d="M2 5v15m20-7v7M2 17h20v-4a3 3 0 0 0-3-3h-7v7M2 13h10"/><circle cx="7" cy="10" r="2.5"/>',
   window: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 12h18"/>',
+  flame: '<path d="M12 2c1 6-7 7-7 13a7 7 0 0 0 14 0c0-4-2-6-4-8 0 3-2 4-2 4s2-4-1-9Z"/>',
   garage: '<path d="M2 21V8l10-5 10 5v13M6 21V10h12v11M6 14h12M6 18h12"/>',
   up: '<path d="m5 15 7-7 7 7"/>',
   menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
 });
-Object.assign(glyphs, {
-  apps:
+// Draw nine dots using one reusable set of row and column positions. A larger radius marks the
+// selected Apps page.
+function appDots(radius) {
+  const centers = [4.5, 12, 19.5];
+  return (
     '<g fill="currentColor" stroke="none">' +
-    [4.5, 12, 19.5]
-      .map((x) =>
-        [4.5, 12, 19.5].map((y) => '<circle cx="' + x + '" cy="' + y + '" r="1.85"/>').join(""),
-      )
+    centers
+      .flatMap((x) => centers.map((y) => `<circle cx="${x}" cy="${y}" r="${radius}"/>`))
       .join("") +
-    "</g>",
+    "</g>"
+  );
+}
+
+Object.assign(glyphs, {
+  apps: appDots(1.92),
   star: '<path d="m12 2 3.1 6.5 7.1.9-5.1 5 1.2 7-6.3-3.3-6.3 3.3 1.2-7-5.1-5 7.1-.9z"/>',
   thermo:
     '<path d="M2 10 12 2l10 8M4 9v11a1 1 0 0 0 1 1h3m8 0h3a1 1 0 0 0 1-1V9M10.2 15V9a1.8 1.8 0 0 1 3.6 0v6a3.2 3.2 0 1 1-3.6 0Z"/>',
@@ -159,6 +195,8 @@ glyphs.mark =
 glyphs.history = '<path d="M4 10a8 8 0 1 1 1 7M1 6l2 5 5-2M12 7v5l3 2"/>';
 glyphs.focus = '<circle cx="12" cy="12" r="6"/><path d="M4 4h4M4 4v4M16 20h4v-4"/>';
 
+// Short device names appear in action strings. These longer labels are what a household member
+// reads.
 const sources = {
   apple: "Apple TV",
   google: "Google TV",
@@ -167,95 +205,189 @@ const sources = {
   live: "Live TV",
 };
 
+// Each entry pairs a security category's display title with the name of its icon.
 const groups = {
   doors: ["Doors", "door"],
   windows: ["Windows", "window"],
   garage: ["Garage Doors", "garage"],
   occupancy: ["Occupancy", "person"],
-  smoke: ["Smoke & CO", "bell"],
+  smoke: ["Smoke & CO", "flame"],
   water: ["Water Leaks", "drop"],
 };
-// Escape labels at the HTML boundary. B receives pre-rendered, trusted markup.
 
 // Escape dynamic text at the HTML boundary. Renderers may also compose trusted markup.
-const esc = (x) =>
-  String(x ?? "").replace(
+const escapeHtml = (value) =>
+  String(value ?? "").replace(
     /[&<>"']/g,
-    (k) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[k],
+    (character) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character],
   );
 
-const cap = (s) =>
-  String(s || "")
+// Turn an internal name such as living_room into a readable fallback title.
+const displayTitle = (text) =>
+  String(text || "")
     .replaceAll("_", " ")
-    .replace(/\b\w/g, (c) => c.toUpperCase());
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
 
-const I = (g, n = 20) =>
-  typeof g === "string" && /^mdi:[a-z0-9-]+$/.test(g)
+// Material Design Icons, Pictogrammers. See credits/NOTICE.txt.
+const deviceFaces = {
+  foyer: "M8,3C6.89,3 6,3.89 6,5V21H18V5C18,3.89 17.11,3 16,3H8M8,5H16V19H8V5M13,11V13H15V11H13Z",
+  kitchen:
+    "M7,2H17A2,2 0 0,1 19,4V9H5V4A2,2 0 0,1 7,2M19,19A2,2 0 0,1 17,21V22H15V21H9V22H7V21A2,2 0 0,1 5,19V10H19V19M8,5V7H10V5H8M8,12V15H10V12H8Z",
+  dine: "M11,9H9V2H7V9H5V2H3V9C3,11.12 4.66,12.84 6.75,12.97V22H9.25V12.97C11.34,12.84 13,11.12 13,9V2H11V9M16,6V14H18.5V22H21V2C18.24,2 16,4.24 16,6Z",
+  tree: "M10,21V18H3L8,13H5L10,8H7L12,3L17,8H14L19,13H16L21,18H14V21H10Z",
+  sofa: "M12.5 7C12.5 5.89 13.39 5 14.5 5H18C19.1 5 20 5.9 20 7V9.16C18.84 9.57 18 10.67 18 11.97V14H12.5V7M6 11.96V14H11.5V7C11.5 5.89 10.61 5 9.5 5H6C4.9 5 4 5.9 4 7V9.15C5.16 9.56 6 10.67 6 11.96M20.66 10.03C19.68 10.19 19 11.12 19 12.12V15H5V12C5 10.9 4.11 10 3 10S1 10.9 1 12V17C1 18.1 1.9 19 3 19V21H5V19H19V21H21V19C22.1 19 23 18.1 23 17V12C23 10.79 21.91 9.82 20.66 10.03Z",
+  fan: "M8 3V5H11V10.27C10.38 10.63 10 11.29 10 12V13H14V12C14 11.29 13.62 10.63 13 10.27V5H16V3H8M6 12C3.79 12 2 12.67 2 13.5S3.79 15 6 15 10 14.33 10 13.5 8.21 12 6 12M18 12C15.79 12 14 12.67 14 13.5S15.79 15 18 15 22 14.33 22 13.5 20.21 12 18 12M10 14V15C10 15.72 10.38 16.38 11 16.73C11.62 17.09 12.38 17.09 13 16.73C13.62 16.38 14 15.71 14 15V14H10Z",
+  bulb: "M12,2A7,7 0 0,0 5,9C5,11.38 6.19,13.47 8,14.74V17A1,1 0 0,0 9,18H15A1,1 0 0,0 16,17V14.74C17.81,13.47 19,11.38 19,9A7,7 0 0,0 12,2M9,21A1,1 0 0,0 10,22H14A1,1 0 0,0 15,21V20H9V21Z",
+  lamp: "M8,2H16L20,14H4L8,2M11,15H13V20H18V22H6V20H11V15Z",
+  plug: "M16,7V3H14V7H10V3H8V7H8C7,7 6,8 6,9V14.5L9.5,18V21H14.5V18L18,14.5V9C18,8 17,7 16,7Z",
+  garage: "M22 9V20H20V11H4V20H2V9L12 5L22 9M19 12H5V14H19V12M19 18H5V20H19V18M19 15H5V17H19V15Z",
+};
+// Use the bundled path for a known device picture. Pass other icon names through to renderIcon.
+const localIcon = (iconName) =>
+  Object.hasOwn(deviceFaces, iconName) ? { vector: deviceFaces[iconName] } : iconName;
+
+const selectedGlyphs = {
+  home: glyphs.home,
+  house: glyphs.home,
+  rooms: glyphs.rooms,
+  apps: appDots(2.26),
+  security:
+    '<path fill-rule="evenodd" d="M12 1.4c2 1.5 6.4 3.1 9 3.7v5.5c0 5.9-3.9 10.2-9 12.2-5.1-2-9-6.3-9-12.2V5.1c2.6-.6 7-2.2 9-3.7ZM7.3 11.9l3.5 3.6 6.1-6.4-1.5-1.4-4.6 4.9-2-2.1Z"/>',
+};
+
+// Recognize the two-part icon names Home Assistant understands, such as mdi:fan.
+const isNativeIcon = (iconName) =>
+  typeof iconName === "string" && /^[a-z][a-z0-9_-]*:[a-z0-9_-]+$/.test(iconName);
+
+// Choose the HA element, a supplied drawing path or one of Ensemble's built-in symbols.
+const renderIcon = (iconName, size = 20, active = false) =>
+  isNativeIcon(iconName)
     ? '<ha-icon aria-hidden="true" icon="' +
-      esc(g) +
+      escapeHtml(iconName) +
       '" style="--mdc-icon-size:' +
-      n +
+      size +
       'px"></ha-icon>'
-    : g?.vector
-      ? icon("tv", n, "", g.vector)
-      : icon(Object.hasOwn(glyphs, g) ? g : "layers", n);
+    : iconName?.vector
+      ? icon("vector", size, false, iconName.vector)
+      : icon(Object.hasOwn(glyphs, iconName) ? iconName : "layers", size, active);
 
-const join = (arr, f) => arr.map(f).join("");
+// Render each item with the supplied function. Joining with an empty separator prevents commas
+// between the HTML fragments.
+const joinMarkup = (items, renderItem) => items.map(renderItem).join("");
 
-// The action is a colon-delimited internal route consumed by Actions.act.
-const B = (a, html, c = "", title = "", disabled = false, hold = "", background = "") =>
+/**
+ * Describe one button. For example, renderButton("back", "Back") returns HTML.
+ * Inserting that HTML makes the button visible. The click listener in gestures.js
+ * later reads its instruction. Calling this helper alone never sends a command.
+ *
+ * @param {string} action Instruction for Actions.act, such as "dev:light.demo_panel".
+ * @param {string} html Content inside the button. Use escapeHtml on user text first.
+ * @param {string} [className] Space-separated CSS classes.
+ * @param {string} [title] Accessible name, especially for a button with only an icon.
+ * @param {boolean} [disabled] Whether to block normal activation.
+ * @param {string} [hold] Optional instruction for a long press.
+ * @param {string} [background] CSS background for this button.
+ * @returns {string} A complete button tag ready to insert into the page.
+ */
+const renderButton = (
+  action,
+  html,
+  className = "",
+  title = "",
+  disabled = false,
+  hold = "",
+  background = "",
+) =>
   '<button type="button" data-a="' +
-  esc(a) +
+  escapeHtml(action) +
   '" class="' +
-  c +
+  className +
   '" ' +
-  (background ? 'style="background:' + esc(background) + '" ' : "") +
-  (title ? 'aria-label="' + esc(title) + '" ' : "") +
+  (background ? 'style="background:' + escapeHtml(background) + '" ' : "") +
+  (title ? 'aria-label="' + escapeHtml(title) + '" ' : "") +
   (disabled ? "disabled " : "") +
-  (hold ? 'data-hold="' + esc(hold) + '" ' : "") +
+  (hold ? 'data-hold="' + escapeHtml(hold) + '" ' : "") +
   ">" +
   html +
   "</button>";
 
-const txt = (t, s = "") =>
+// Escape the heading and optional subtitle, then place them in one text block.
+const renderLabel = (title, subtitle = "") =>
   '<span class="label"><strong>' +
-  esc(t) +
+  escapeHtml(title) +
   "</strong>" +
-  (s ? "<small>" + esc(s) + "</small>" : "") +
+  (subtitle ? "<small>" + escapeHtml(subtitle) + "</small>" : "") +
   "</span>";
 
-const disc = (g, tone = "", n = 21) => '<span class="disc ' + tone + '">' + I(g, n) + "</span>";
+// Put a decorative icon on a colored disc. Its button supplies the readable label.
+const disc = (iconName, tone = "", size = 21) =>
+  '<span class="disc ' + tone + '">' + renderIcon(iconName, size) + "</span>";
 
-const section = (s, x = "") => '<div class="section"><h3>' + esc(s) + "</h3>" + x + "</div>";
+// Keep the section heading as text. The optional second argument contains controls built by the
+// card.
+const section = (title, trailingHtml = "") =>
+  '<div class="section"><h3>' + escapeHtml(title) + "</h3>" + trailingHtml + "</div>";
 
-const help = (s) => '<p class="help">' + esc(s) + "</p>";
+// Wrap a plain-language instruction or error in a paragraph.
+const helpText = (message) => '<p class="help">' + escapeHtml(message) + "</p>";
 
-const list = (x) => (x ? '<div class="lines">' + x + "</div>" : "");
+// Add a group container only if there are rows to show.
+const list = (contents) => (contents ? '<div class="lines">' + contents + "</div>" : "");
 
-const line = (g, t, v = "", a = "", tone = "") => {
-  let html = disc(g, tone) + txt(t, v) + (a ? I("next", 16) : "");
-  return a ? B(a, html, "line") : '<div class="line">' + html + "</div>";
+// Build one information row. With an action it becomes a button that opens the next screen.
+const line = (iconName, title, value = "", action = "", tone = "") => {
+  let html =
+    disc(iconName, tone) + renderLabel(title, value) + (action ? renderIcon("next", 16) : "");
+  return action ? renderButton(action, html, "line") : '<div class="line">' + html + "</div>";
 };
 
-const range = (a, n, name, min = 0) =>
+// A relative slider represents a change per gesture, never a guessed level.
+const volumeStepText = (steps) =>
+  (steps > 0 ? "+" : steps < 0 ? "−" : "") +
+  Math.abs(steps) +
+  (Math.abs(steps) === 1 ? " step" : " steps");
+
+// A step-only remote starts at zero in the middle. The ends request five quieter or louder
+// steps.
+const volumeStepRange = (room, label, idle) =>
+  '<input type="range" class="volume-steps" aria-label="' +
+  escapeHtml(label + " adjustment in steps") +
+  '" data-range="volumeSteps:' +
+  escapeHtml(room) +
+  '" min="-5" max="5" step="1" value="0" aria-valuetext="0 steps" data-idle="' +
+  escapeHtml(idle) +
+  '" style="--pct:50%"><output aria-hidden="true">' +
+  escapeHtml(idle) +
+  "</output>";
+
+// Make a percentage slider. The data-range attribute tells the change listener which control
+// owns it.
+const range = (rangeKey, level, name, min = 0) =>
   '<input type="range" aria-label="' +
-  esc(name) +
+  escapeHtml(name) +
   '" data-range="' +
-  esc(a) +
+  escapeHtml(rangeKey) +
   '" min="' +
   min +
-  '" max="100" value="' +
-  n +
+  '" max="100" aria-valuetext="' +
+  level +
+  '%" value="' +
+  level +
   '" style="--pct:' +
-  n +
+  level +
   '%">';
 
-const offline = (s) => !s || ["unavailable", "unknown"].includes(s);
+// Treat a missing or unknown report as unavailable. A confirmed off state is still a valid
+// report.
+const offline = (state) => !state || ["unavailable", "unknown"].includes(state);
 
-const awake = (s) => ["playing", "idle", "paused", "on", "buffering"].includes(s);
+// Include paused and buffering players because they can still receive controls.
+const awake = (state) => ["playing", "idle", "paused", "on", "buffering"].includes(state);
 
-const formatTime = (t) =>
-  new Date(t).toLocaleString([], {
+// Use the browser's local date and time formatting for the event label.
+const formatTime = (timestamp) =>
+  new Date(timestamp).toLocaleString([], {
     month: "short",
     day: "numeric",
     hour: "numeric",
@@ -263,7 +395,77 @@ const formatTime = (t) =>
     second: "2-digit",
   });
 
-const grid = (x) => '<div class="btnrow">' + x + "</div>";
+// Arrange the supplied buttons as one row.
+const buttonRow = (buttons) => '<div class="btnrow">' + buttons + "</div>";
 
+// This is the permanent shell created in connection.js. Painting replaces the contents of named
+// regions while the outer event listeners stay in place.
 const panel =
   '<div id="app"><header id="head"></header><div id="scene"></div><aside id="veil" hidden><article id="sheet" role="dialog" aria-labelledby="sheetTitle" tabindex="-1"></article></aside><nav id="dock" aria-label="Dashboard"></nav><div id="toast" role="status" hidden></div></div>';
+
+// Small offline emblems for the playback row. The launcher keeps its wider
+// wordmarks. Match display names so a reused catalog key cannot mislabel an app.
+// The installed profile loader supplies PNG data. Standalone review
+// fixtures can also embed the original WebP files without transcoding them.
+const logoType = (data) =>
+  data?.startsWith("iVBOR") ? "png" : data?.startsWith("UklGR") ? "webp" : null;
+
+const playbackSymbols = {
+  youtube: [
+    "#fff",
+    '<rect x="5" y="11" width="38" height="26" rx="8" fill="#f03"/><path d="M20 17v14l12-7Z"/>',
+  ],
+  "paramount+": [
+    "#174b9a",
+    '<path d="M11 36V12h8a7 7 0 0 1 0 14h-8m17 0h13m-6.5-6.5v13" stroke="white" fill="none" stroke-width="4.3" />',
+  ],
+  netflix: [
+    "#101013",
+    '<path d="M12 41V7h7v33Zm17-1V7h7v34Z" fill="#aa0620"/><path d="M12 7h7l17 34-8-1Z" fill="#ff1631"/>',
+  ],
+  "disney+": [
+    "#003e54",
+    '<path d="M5 18Q23-3 40 15" stroke="#67f4f3" fill="none" stroke-width="2.3"/><path d="M13 38V17Q34 20 31 31Q28 39 9 35M33 16h10m-5-5v10" fill="none" stroke="white" stroke-width="3.5"/>',
+  ],
+  peacock: [
+    "#13131b",
+    ["#ffcc26", "#f38819", "#f53846", "#b769dd", "#2fa7fa", "#21d098"]
+      .map(
+        (color, i) =>
+          '<path d="M24 32V16" transform="rotate(' +
+          (i * 31 - 77.5) +
+          ' 24 34)" stroke="' +
+          color +
+          '" stroke-width="6" stroke-linecap="round"/>',
+      )
+      .join(""),
+  ],
+  tablo: [
+    "#193051",
+    '<path d="M9 15h17m-8.5 0v18m8-18 7 18 7-18" stroke="white" fill="none" stroke-linejoin="round" stroke-width="4.4"/><rect x="9" y="37" width="30" height="3" rx="1.5" fill="#55b7f3"/>',
+  ],
+  "prime video": [
+    "#0967c4",
+    '<path d="M18 9v19l16-9Z"/><path d="M6 30q18 14 34 1l-1 5 4-9-10 1 5 2Q23 38 6 30Z" fill="#84ecff"/>',
+  ],
+  "pluto tv": [
+    "#191521",
+    '<circle cx="24" cy="24" r="14" fill="#ffcf1e"/><path d="M3 37 45 11" stroke="#e62894" stroke-width="5"/><path d="M6 40 44 17" stroke="#833ff7" stroke-width="4"/>',
+  ],
+  "hbo max": [
+    "#2523b0",
+    '<path d="M6 34V15l10 12 8-12v19m6-18 12 18m-12 0 12-18" stroke="white" stroke-width="4" stroke-linejoin="round" fill="none"/>',
+  ],
+  tubi: [
+    "#482680",
+    '<path d="M19 7h8v9h10v7H27v6q0 8 10 4v7q-18 5-18-10v-7h-8v-7h8Z" fill="#ffed26"/>',
+  ],
+};
+// Build the small square playback icon from a chosen background and the drawing instructions
+// above.
+const playbackArt = (bg, body) =>
+  '<svg aria-hidden="true" viewBox="0 0 48 48" fill="white" stroke="none"><rect width="48" height="48" fill="' +
+  bg +
+  '"/>' +
+  body +
+  "</svg>";

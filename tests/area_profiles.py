@@ -1,6 +1,7 @@
 """Validate v3 profile contracts and ZIP safety without a running household."""
 
 import base64
+import io
 import shutil
 import sys
 import tempfile
@@ -9,16 +10,20 @@ from pathlib import Path
 from unittest.mock import patch
 
 import yaml
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from custom_components.ensemble import migrations, profile_files, schema
+from custom_components.ensemble import migrations, profile_files, schema, websocket
 
 
 class AreaProfiles(unittest.TestCase):
     """Use a new disposable profile per test so failures cannot contaminate other cases."""
 
     def setUp(self):
+        """Create a fresh copy of the example home for this case."""
+        # A test can now change the copied files without changing the demo that the next test
+        # will read.
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name) / "userdata"
@@ -26,6 +31,7 @@ class AreaProfiles(unittest.TestCase):
         self.config = self.root / "config"
 
     def edit(self, stem, change):
+        """Change one YAML document in that temporary profile."""
         path = self.config / (stem + ".yaml")
         doc = yaml.safe_load(path.read_bytes())
         change(doc["ensemble"])
@@ -35,7 +41,7 @@ class AreaProfiles(unittest.TestCase):
         """Old profiles inherit local defaults with no writeback."""
         self.edit(
             "common",
-            lambda c: (c.pop("feedback"), c["navigation"].pop("resume_minutes")),
+            lambda c: c["navigation"].pop("resume_minutes"),
         )
         self.edit("apps", lambda c: c["apps"]["atmosphere"].pop("chart_ranges"))
         before = profile_files.snapshot(self.root)
@@ -43,6 +49,13 @@ class AreaProfiles(unittest.TestCase):
         self.assertFalse(data["feedback"]["haptics"])
         self.assertEqual(data["navigation"]["resume_minutes"], 30)
         self.assertEqual(data["apps"]["atmosphere"]["chart_ranges"], {})
+        self.assertEqual(before, profile_files.snapshot(self.root))
+
+    def test_retired_feedback(self):
+        """Accept an old preference without rewriting a household's profile."""
+        self.edit("common", lambda c: c.update(feedback={"haptics": True}))
+        before = profile_files.snapshot(self.root)
+        self.assertTrue(migrations.prepare(self.root)["feedback"]["haptics"])
         self.assertEqual(before, profile_files.snapshot(self.root))
 
     def test_first_run_after_overlay_update(self):
@@ -57,6 +70,7 @@ class AreaProfiles(unittest.TestCase):
             self.assertTrue(migrations.prepare(user)["starter"])
 
     def test_enabled_pages(self):
+        """Check that navigation determines which pages become active."""
         self.edit(
             "common",
             lambda c: c["navigation"].update(swipe_order=["mainstay", "rooms"]),
@@ -67,6 +81,7 @@ class AreaProfiles(unittest.TestCase):
         self.assertEqual(data["apps"]["items"], [])
 
     def test_invalid_pages(self):
+        """Reject empty, repeated or unrecognized page selections."""
         for names in (
             ["mainstay", "mainstay"],
             ["mainstay", "missing"],
@@ -82,12 +97,16 @@ class AreaProfiles(unittest.TestCase):
                 migrations.prepare(self.root)
 
     def test_reserved_filename(self):
+        """Keep the Apps utility filename out of the scene directory."""
         (self.config / "scenes/apps.yaml").touch()
         with self.assertRaises(ValueError):
             schema.load(self.root)
 
     def test_native_and_bounds(self):
+        """Check native recall and the minimum and maximum values for a dimmer."""
+
         def change(c):
+            """Adjust a single example lamp before parsing the edited scene."""
             row = c["scene"]["lights"][0]
             row.pop("default")
             row.update(min=10, max=80)
@@ -118,6 +137,7 @@ class AreaProfiles(unittest.TestCase):
             self.edit("scenes/mainstay", change)
 
     def test_optional_icons_and_protected_apps(self):
+        """Load rooms without custom icons and retain the administrator restrictions."""
         self.edit("rooms", lambda c: c["rooms"].pop("icons"))
         self.edit(
             "apps",
@@ -130,6 +150,7 @@ class AreaProfiles(unittest.TestCase):
         )
 
     def test_backup_logos_and_nested_settings(self):
+        """Round-trip the allowed logo files and scene subdirectory through a ZIP."""
         logos = self.root / "logos"
         logos.mkdir()
         shutil.copy(
@@ -145,11 +166,54 @@ class AreaProfiles(unittest.TestCase):
         self.assertTrue(
             base64.b64decode(config["artwork"]["youtube"]).startswith(b"\x89PNG")
         )
+        self.assertNotIn("playback_art", config)
         (logos / "youtube.webp").write_bytes(b"bad")
         with self.assertRaises(ValueError):
             migrations.prepare(self.root)
 
+    def test_playback_icons(self):
+        """Keep scene and Remote icons separate from launcher art and respect grants."""
+        logos = self.root / "logos"
+        logos.mkdir()
+        wide = self.root / "backgrounds/mainstay.webp"
+        square = ROOT / "custom_components/ensemble/brand/icon.png"
+        shutil.copy(wide, logos / "youtube.webp")
+        shutil.copy(square, logos / "youtube-icon.png")
+        shutil.copy(wide, logos / "netflix-icon.webp")
+        shutil.copy(square, logos / "unlisted-icon.png")
+        files = profile_files.snapshot(self.root)
+        self.assertEqual(files, profile_files.unpack(profile_files.pack(files)))
+        config = migrations.prepare(self.root)
+        self.assertEqual(set(config["artwork"]), {"youtube"})
+        icons = config["playback_art"]
+        self.assertEqual(set(icons), {"youtube", "netflix"})
+        with Image.open(io.BytesIO(base64.b64decode(icons["youtube"]))) as image:
+            self.assertEqual(image.format, "PNG")
+            self.assertEqual(image.size, (128, 128))
+        # A wide image must keep its proportions when scaled down to the playback icon size.
+        with Image.open(io.BytesIO(base64.b64decode(icons["netflix"]))) as image:
+            self.assertLess(image.height, image.width)
+            self.assertLessEqual(image.width, 128)
+        for key in ("youtube", "netflix", "other"):
+            data = {
+                "events": {},
+                "pages": {},
+                "devices": {},
+                "running": [],
+                "weather": None,
+                "catalog": {key: []},
+            }
+            websocket.finalize_snapshot(config, data)
+            if key in icons:
+                self.assertEqual(data["playbackArt"], {key: icons[key]})
+            else:
+                self.assertNotIn("playbackArt", data)
+        shutil.copy(wide, logos / "youtube-icon.webp")
+        with self.assertRaisesRegex(ValueError, "Duplicate logo"):
+            migrations.prepare(self.root)
+
     def test_nested_path_safety(self):
+        """Reject unsupported nested archive paths before writing any files."""
         for path in [
             "config/scenes/../a.yaml",
             "config/scenes/test/a.yaml",
@@ -162,6 +226,7 @@ class AreaProfiles(unittest.TestCase):
                 )
 
     def test_old_permissions_are_unchanged(self):
+        """Keep the indexed profile on its existing access model."""
         legacy = ROOT / "tests/fixtures/indexed"
         original = profile_files.snapshot(legacy)
         data = migrations.prepare(legacy)

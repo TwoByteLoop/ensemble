@@ -14,6 +14,7 @@ def verify_configuration(snapshot: dict) -> None:
     directory = HTML.parents[1] / "examples/demo/config"
 
     def read(stem):
+        """Read the example YAML independently of the embedded demo data."""
         return yaml.safe_load((directory / (stem + ".yaml")).read_bytes())["ensemble"]
 
     navigation = read("common")["navigation"]
@@ -46,6 +47,7 @@ def exercise(browser, width, height, touch):
     tab.set_default_timeout(6000)
 
     def serve(route):
+        """Serve only the packaged HTML under a synthetic site address."""
         if route.request.url == DEMO_URL:
             route.fulfill(path=HTML, content_type="text/html; charset=utf-8")
         else:
@@ -62,7 +64,7 @@ def exercise(browser, width, height, touch):
     verify_configuration(tab.evaluate("ui.d"))
     card.locator(".playing").first.click()
     card.locator(".pad").wait_for()
-    assert card.locator(".remoteBtns button").count() == 5
+    assert card.locator(".remoteBtns button").count() == 4
     card.locator(".pad").click()
     tab.wait_for_function("() => historyRows[0]?.item === 'ok'")
     tab.keyboard.press("Escape")
@@ -71,6 +73,7 @@ def exercise(browser, width, height, touch):
         card.locator('button[aria-label="Next screen"]').last.click()
         tab.wait_for_function("title => ui.$('h1')?.textContent === title", arg=title)
     card.locator('#dock [data-a="go:apps"]').click()
+    card.locator(".backstage").click()
     card.get_by_text("Home Assistant", exact=True).first.click()
     tab.wait_for_function("() => ui.$('#toast').textContent.includes('Local shortcut')")
     assert tab.url == DEMO_URL

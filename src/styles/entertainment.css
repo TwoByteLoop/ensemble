@@ -1,0 +1,441 @@
+/* Single Entertainment menu. The media grid scrolls independently of its action row. */
+#app #sheet:is([data-panel="pick"], [data-panel="remote"]) {
+  --av-gap: 8px;
+  --art-height: 44px;
+  --app-height: 48px;
+}
+#app #sheet:is([data-panel="pick"], [data-panel="remote"]) .grab {
+  height: 16px;
+}
+#app #sheet:is([data-panel="pick"], [data-panel="remote"]) .sheetTop {
+  gap: var(--av-gap);
+  padding: 0 16px var(--av-gap);
+}
+#app #sheet:is([data-panel="pick"], [data-panel="remote"]) .sheetTop h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#app #sheet:is([data-panel="pick"], [data-panel="remote"]) .sheetTop .round {
+  margin: 0;
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+#app #sheet:is([data-panel="pick"], [data-panel="remote"]) .body {
+  min-height: 0;
+  padding: 0 16px var(--av-gap);
+  scrollbar-width: none;
+  scroll-padding-block: var(--av-gap);
+}
+#app #sheet:is([data-panel="pick"], [data-panel="remote"]) .body::-webkit-scrollbar {
+  display: none;
+}
+#app #sheet[data-panel="pick"] .body .now-source {
+  margin: 0 2px;
+}
+#app #sheet[data-panel="pick"] .body :is(.watch-options, .app-caption) {
+  margin-bottom: var(--av-gap);
+  min-height: 44px;
+  gap: var(--av-gap);
+}
+#app #sheet[data-panel="pick"] .body .app-caption {
+  margin-top: var(--av-gap);
+}
+#app #sheet[data-panel="pick"] .body .app-caption button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+#app #sheet[data-panel="pick"] .body .app-options p {
+  margin-block: 0 10px;
+}
+#app #sheet[data-panel="pick"] .body :is(.stream, .sources),
+#app #sheet[data-panel="remote"] .body :is(.remoteTop, .remoteBtns, .moods, .numpad) {
+  gap: var(--av-gap);
+}
+#app #sheet[data-panel="pick"] .body .sources button,
+#app #sheet[data-panel="remote"] .body .remoteTop button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 4px;
+}
+#app #sheet[data-panel="pick"] .body .sources button svg {
+  margin: 0;
+  width: 24px;
+  height: 24px;
+}
+#app #sheet[data-panel="remote"] .body .remoteTop button svg {
+  margin: 0;
+  width: 22px;
+  height: 22px;
+}
+#app #sheet[data-panel="pick"] .body .stream {
+  margin: 0;
+}
+#app #sheet[data-panel="pick"] .body .stream .logo {
+  height: auto;
+  min-height: var(--app-height);
+  gap: 2px;
+  padding: 3px 4px;
+  border-radius: 14px;
+}
+#app #sheet[data-panel="pick"] .body .stream .logo.branded {
+  padding: 2px;
+}
+#app #sheet[data-panel="pick"] .body .stream .logo.branded .app-mark {
+  height: var(--art-height);
+  width: 100%;
+}
+#app #sheet[data-panel="pick"] .body .stream .logo.branded .wordmark {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0;
+}
+#app #sheet[data-panel="pick"] .body .stream .logo small {
+  flex-shrink: 0;
+  min-height: 16px;
+  margin: 0;
+}
+#app #sheet[data-panel="pick"] .body .stream .logo.branded.tablo small {
+  color: #143459;
+}
+#app #sheet[data-panel="remote"] .body .track {
+  min-height: 44px;
+  margin: var(--av-gap) 0;
+}
+#app #sheet[data-panel="remote"] .body .remoteBtns {
+  margin-top: var(--av-gap);
+}
+#app #sheet[data-panel="remote"] .body .remoteBtns button {
+  min-width: 44px;
+  min-height: 44px;
+}
+#app #sheet > .av-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--av-gap);
+  margin-inline: 16px;
+  padding: 2px 0 8px;
+}
+#app #sheet > .av-controls .av-actions {
+  display: flex;
+  padding: 0;
+  gap: var(--av-gap);
+}
+#app #sheet > .av-controls .av-actions button {
+  min-height: 44px;
+  min-width: 44px;
+  height: auto;
+  padding: 0 2px;
+  overflow-wrap: anywhere;
+  gap: 6px;
+}
+#app #sheet > .av-controls .av-actions button svg {
+  height: 22px;
+  width: 22px;
+}
+#app #sheet > .av-controls .volume {
+  display: flex;
+  align-items: center;
+  gap: var(--av-gap);
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  margin: 0;
+}
+#app #sheet > .av-controls .volume button {
+  flex: none;
+  margin: 0;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 14px;
+  color: var(--gold);
+}
+#app #sheet > .av-controls .volume button svg {
+  width: 22px;
+  height: 22px;
+}
+#app #sheet > .av-controls .volume output {
+  min-width: 49px;
+  flex: none;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+#app #sheet > .av-controls .volume.is-muted :is(output, button) {
+  color: #ffb2a4;
+}
+#app #sheet > .av-controls .volume.is-muted input {
+  opacity: 0.65;
+}
+#app #sheet .av-controls .volume input[type="range"] {
+  --track: linear-gradient(to right, var(--gold) 0 var(--pct), #ffffff40 var(--pct) 100%);
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 1 1 auto;
+  height: 44px;
+  min-width: 44px;
+  background: none;
+  margin: 0;
+  padding: 0;
+  touch-action: pan-y;
+}
+/* Step-only hardware has no absolute position. Fill only the distance
+   from the center and reserve the longest readout so a drag cannot shift it. */
+#app #sheet .av-controls .volume input.volume-steps {
+  --track: linear-gradient(to right,
+    #ffffff40 0 min(50%, var(--pct)),
+    var(--gold) min(50%, var(--pct)) max(50%, var(--pct)),
+    #ffffff40 max(50%, var(--pct)) 100%);
+}
+#app #sheet > .av-controls .volume .volume-steps + output {
+  min-width: 5.2em;
+  white-space: nowrap;
+}
+#app #sheet .av-controls .volume input::-webkit-slider-runnable-track {
+  background: var(--track);
+  height: 6px;
+  border-radius: 8px;
+}
+#app #sheet .av-controls .volume input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  background: #ffe0aa;
+  border-radius: 50%;
+  box-shadow: 0 1px 5px #0006;
+}
+#app #sheet .av-controls .volume input::-moz-range-track {
+  background: var(--track);
+  height: 6px;
+  border-radius: 8px;
+}
+#app #sheet .av-controls .volume input::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  background: #ffe0aa;
+  border-radius: 50%;
+  box-shadow: 0 1px 5px #0006;
+}
+@media (min-width: 412px) and (min-height: 875px) {
+  #app #sheet[data-panel="pick"] {
+    --art-height: 50px;
+    --app-height: 54px;
+    --av-gap: 9px;
+  }
+}
+@media (max-width: 365px) {
+  #app #sheet > .av-controls .av-actions button {
+    gap: 4px;
+    padding: 0;
+  }
+  #app #sheet > .av-controls .av-actions button svg {
+    width: 19px;
+    height: 19px;
+  }
+  #app #sheet[data-panel="pick"] .body .sources button {
+    gap: 5px;
+  }
+}
+@media (max-height: 625px) {
+  #app.short #sheet[data-panel="remote"] .body:has(.pad) {
+    gap: var(--av-gap) !important;
+  }
+  #app.short #sheet[data-panel="remote"] .body:has(.pad) .track {
+    margin: 0;
+    height: 44px;
+  }
+  #app.short #sheet[data-panel="remote"] .body:has(.pad) .pad {
+    min-height: 120px;
+    height: 120px;
+  }
+  #app.short #sheet[data-panel="remote"] .body:has(.pad) .remoteBtns {
+    margin: 0;
+  }
+}
+@media (max-height: 490px) and (min-width: 392px) {
+  #app.short #sheet[data-panel="remote"] > .av-controls:has(.volume input) {
+    flex-direction: row;
+    align-items: center;
+    padding-block: 0 4px;
+  }
+  #app.short #sheet[data-panel="remote"] > .av-controls .volume:has(input) {
+    min-width: 0;
+    flex: 1;
+  }
+  #app.short #sheet[data-panel="remote"] > .av-controls .av-actions {
+    flex: 0 0 160px;
+  }
+  /* A signed step count takes more room than a percentage. Only the
+     single Off button shares this row in a short landscape Remote. */
+  #app.short #sheet[data-panel="remote"] > .av-controls:has(.volume-steps) .av-actions {
+    flex-basis: 80px;
+  }
+}
+/* Equipment and app routes are individual actions, distinct from read-only status. */
+#app #sheet:is([data-panel="sources"], [data-panel="via"]) .body .lines:has(> button.line) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background: none;
+  box-shadow: none;
+  border: 0;
+  gap: 10px;
+  padding: 0;
+}
+#app #sheet:is([data-panel="sources"], [data-panel="via"]) .body button.line {
+  border: 0;
+  border-radius: 16px;
+  min-height: 56px;
+  padding: 9px 12px;
+  gap: 10px;
+  background: #ffffff0d;
+  box-shadow: var(--hairline);
+}
+#app #sheet:is([data-panel="sources"], [data-panel="via"]) .body button.line .disc {
+  flex: 0 0 32px;
+  margin: 0;
+}
+#app #sheet:is([data-panel="keyboard"], [data-panel="remote"]) .body .finder input {
+  min-height: 44px;
+}
+#app #sheet[data-panel="keyboard"] .body .finder + .wide {
+  margin-top: 10px;
+}
+#app #sheet[data-panel="remote"] .body :is(.saved-stations, .channels, .numpad, .wide, .finder) {
+  margin-block: 0 var(--av-gap);
+}
+#app #sheet[data-panel="remote"] .body :is(.saved-stations, .channels, .numpad) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--av-gap);
+}
+#app #sheet[data-panel="remote"] .body :is(.saved-stations, .channels, .numpad) button {
+  margin: 0;
+  height: auto;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  padding: 8px;
+}
+#app #sheet[data-panel="remote"] .body .wide {
+  min-height: 44px;
+}
+/* All Rooms uses real targets even when a floor name is short. */
+#app #scene .directory .finder input {
+  min-height: 44px;
+  min-width: 0;
+}
+#app #scene .directory .chips {
+  flex-wrap: wrap;
+  align-content: start;
+  justify-content: flex-start;
+  gap: 8px;
+  margin: 10px 0 0;
+  max-height: 106px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  touch-action: pan-y;
+  scrollbar-width: none;
+}
+#app #scene .directory .chips button {
+  display: grid;
+  place-items: center;
+  flex: 1 1 auto;
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  padding: 6px 3px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border-radius: 16px;
+  line-height: 1.15;
+  text-align: center;
+}
+#app #scene .directory .chips button.selected {
+  box-shadow: var(--lit-edge);
+  background: linear-gradient(135deg, #c087423b, #a675361f);
+  color: var(--gold);
+}
+#app #scene .directory .results {
+  min-height: 64px;
+  scroll-padding-block: 10px 18px;
+  padding-bottom: 18px;
+}
+#app #scene .directory .results .section {
+  height: auto;
+  margin: 20px 3px 10px;
+}
+#app #scene .directory .results .section:first-child {
+  margin-top: 14px;
+}
+#app #scene .directory .room-grid {
+  align-items: stretch;
+  grid-auto-rows: auto;
+  gap: 10px;
+}
+#app #scene .directory .room-grid .room-card {
+  min-height: 58px;
+  padding: 7px 10px;
+  gap: 8px;
+  min-width: 0;
+  align-self: stretch;
+}
+#app #scene .directory .room-grid .room-card.dense {
+  min-height: 70px;
+  padding-block: 4px;
+}
+#app #scene .room-grid .room-card .room-label {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+}
+#app #scene .room-grid .room-card .room-label strong {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+#app #scene .room-grid .room-card .counts {
+  gap: 3px 6px;
+  min-width: 0;
+  line-height: 1.1;
+}
+#app #scene .room-grid .room-card.packed {
+  padding-inline: 8px;
+  gap: 5px;
+}
+#app #scene .room-grid .room-card.packed .counts {
+  gap: 2px 3px;
+}
+#app #scene .room-grid .room-card.packed .count {
+  gap: 1px;
+}
+#app #scene .room-grid .room-card .count svg {
+  height: 17px;
+  width: 17px;
+  margin: 0;
+}
+#app #scene .room-grid .room-card .count.water {
+  color: #ff998e;
+}
+#app #scene .room-grid .room-card .count:is(.door, .window, .garage) {
+  color: #9cddff;
+}
+#app #scene .directory .room-grid .room-card .room-label small {
+  display: block;
+  white-space: normal;
+}
+#app #scene .directory .room-grid .room-card.oversize {
+  grid-column: 1 / -1;
+}

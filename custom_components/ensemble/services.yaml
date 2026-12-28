@@ -1,3 +1,5 @@
+# Home Assistant uses these descriptions to build action forms. The matching Python rules in
+# services.py validate actual requests, including requests from the card.
 reload:
   name: Reload configuration
   description: Check and apply the profile and its images. Administrator access required.
@@ -5,6 +7,7 @@ start_activity:
   name: Start activity
   description: Select a player or start a configured app.
   fields:
+    # The ampersand names a group of settings. Later fields marked *room reuse this definition.
     room: &room
       name: Destination
       required: true
@@ -14,6 +17,11 @@ start_activity:
       name: Interrupt a game
       selector:
         boolean: {}
+    expected_source: &expected_source
+      name: Expected current input
+      description: Optional. Require this input ID, @idle or @unmapped before acting.
+      selector:
+        text: {}
     activity:
       name: App or input ID
       required: true
@@ -31,6 +39,7 @@ power_off:
   fields:
     room: *room
     confirm_game: *confirm_game
+    expected_source: *expected_source
 set_lighting:
   name: Adjust lights or a labeled device
   description: Provide a room for groups or a device for individual changes.
@@ -43,6 +52,8 @@ set_lighting:
       name: Configured lighting zone
       selector:
         text: {}
+    # The quotes around off preserve the word as text when a YAML reader treats unquoted off as
+    # false.
     operation:
       name: Command
       required: true
@@ -89,22 +100,32 @@ remote:
       selector:
         text: {}
 audio:
-  name: Soundbar control
-  description: Use the separate soundbar mapped to this scene.
+  name: Volume and mute
+  description: Control the scene's audio device. When none is assigned, use the mapped TV if supported.
   fields:
     room: *room
     command:
-      name: Soundbar command
+      name: Audio command
       required: true
       selector:
         select:
           options: [set, mute, up, down]
+    # An absolute target uses a percentage. A step-only device uses a count of button presses
+    # instead.
     level:
       name: Absolute volume for set
       selector:
         number:
           min: 0
           max: 100
+          step: 1
+    steps:
+      name: Volume steps for up or down
+      description: One to five presses on the same device. Defaults to one.
+      selector:
+        number:
+          min: 1
+          max: 5
           step: 1
 favorite:
   name: Edit a Live TV favorite
@@ -135,6 +156,8 @@ assign_labels:
       required: true
       selector:
         text: {}
+    # Approval belongs to one reviewed household configuration. A newer revision requires a
+    # fresh review.
     revision:
       name: Household revision
       required: true
@@ -147,3 +170,25 @@ assign_labels:
         entity:
           multiple: true
           domain: [light, fan]
+
+equipment:
+  name: Equipment power
+  description: Explicitly wake or sleep a configured device.
+  fields:
+    room:
+      name: Scene
+      required: true
+      selector:
+        text: {}
+    player:
+      name: Equipment
+      required: true
+      selector:
+        select:
+          options: [tv, apple, google]
+    command:
+      name: Command
+      required: true
+      selector:
+        select:
+          options: [wake, sleep]

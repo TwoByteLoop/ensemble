@@ -1,0 +1,299 @@
+
+/* Focused dimmers. The native range remains accessible, and the overlay
+   never becomes an input target or changes the dimensions of the row. */
+#app .fill :is(.dim-tile, .dim-scale) {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  overflow: hidden;
+  container-type: inline-size;
+  visibility: hidden;
+}
+#app .fill.adjusting :is(.dim-tile, .dim-scale) {
+  visibility: visible;
+}
+#app .fill .dim-percent {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--type-bold);
+  letter-spacing: -.03em;
+  white-space: nowrap;
+  line-height: 1;
+}
+#app #scene .quick.light.adjusting::after {
+  display: none;
+}
+#app #scene .dim-tile .dim-line {
+  display: flex;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  padding-inline: clamp(6px, 5.5cqi, 14px);
+  gap: min(3.5cqi, 8px);
+  color: #ffdfa9;
+  background: linear-gradient(148deg, #4c392a, #31241b);
+  text-shadow: none;
+}
+#app #scene .dim-tile .dim-line + .dim-line {
+  clip-path: inset(calc(100% - var(--v)) 0 0);
+  color: #412911;
+  background: linear-gradient(157deg, #fff0bf, #ffdc9d 42%, #e8b36e);
+}
+#app #scene .dim-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1.3px #ffdb9c93;
+}
+#app #scene .dim-line .disc {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: min(32px, 17.8cqi);
+  height: min(32px, 17.8cqi);
+  border-radius: 50%;
+  color: inherit;
+  margin: 0;
+  background: color-mix(in srgb, currentColor 13%, transparent);
+}
+#app #scene .dim-line .disc svg {
+  width: min(24px, 13.4cqi);
+  height: min(24px, 13.4cqi);
+}
+#app #scene .dim-caption {
+  font-size: min(var(--type-primary), 12cqi);
+  font-weight: var(--type-bold);
+  letter-spacing: -.03em;
+  line-height: 1.18;
+  white-space: nowrap;
+}
+#app #scene .dim-caption .dim-count {
+  display: block;
+  margin-top: 3px;
+  font-size: min(var(--type-support), 10cqi);
+  font-weight: var(--type-regular);
+  letter-spacing: -.01em;
+  line-height: 1.18;
+  color: inherit;
+}
+#app #scene .dim-line .dim-percent {
+  margin-inline-start: auto;
+  font-size: min(calc(var(--type-primary) * 1.18), 11.25cqi);
+}
+#app #sheet .body .fill.adjusting {
+  background: #42362c;
+}
+#app #sheet .dim-scale::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1.5px #ddbb80;
+}
+#app #sheet .body .fill.adjusting > button {
+  opacity: 0;
+  transition: none;
+}
+#app #sheet .body .fill.adjusting::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #694321, #886039);
+  clip-path: inset(0 calc(100% - var(--v)) 0 0);
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+}
+#app #sheet .dim-scale {
+  --dim-pad: clamp(7px, 3.5cqi, 14px);
+  --dim-icon: clamp(24px, 10cqi, 32px);
+  --dim-label: min(1.125rem, 6.6cqi);
+  --dim-left: calc(var(--dim-pad) + var(--dim-icon) + min(3cqi, 11px));
+}
+#app #sheet .dim-scale :is(.dim-bulb, .dim-track, .dim-percent) {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+#app #sheet .dim-bulb {
+  display: grid;
+  place-items: center;
+  width: var(--dim-icon);
+  height: var(--dim-icon);
+  left: var(--dim-pad);
+  color: #513219;
+  background: linear-gradient(140deg, #fff1bf, #ffda8a);
+  border-radius: 50%;
+  box-shadow: 0 1px 4px #26140020;
+}
+#app #sheet .dim-bulb svg {
+  width: 68%;
+  height: 68%;
+}
+#app #sheet .dim-track {
+  /* Reserve both percentage slots. Crossing the middle must never move
+     the track or change the travel distance of the current gesture. */
+  left: calc(var(--dim-left) + 3.85 * var(--dim-label));
+  right: calc(var(--dim-pad) + 3.85 * var(--dim-label));
+  height: 7px;
+  border-radius: 8px;
+  background: #978472;
+}
+#app #sheet .dim-track i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--v);
+  background: #ffdb99;
+  border-radius: inherit;
+}
+#app #sheet .dim-track i::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translate(50%, -50%);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #fffbe5, #ffe4a7);
+  box-shadow: 0 1px 4px #1c120855;
+}
+#app #sheet .dim-scale .dim-percent {
+  color: #ffdfa9;
+  font-size: var(--dim-label);
+  right: var(--dim-pad);
+  text-shadow: 0 1px 3px #29190960;
+}
+#app #sheet .fill[data-label="left"] .dim-percent {
+  left: var(--dim-left);
+  right: auto;
+}
+/* Retain the original heading's measured height while the light name
+   occupies the space between Back and Close. */
+#app #sheet .sheetTop .dim-name {
+  display: none;
+}
+#app #sheet.dimming .sheetTop {
+  position: relative;
+}
+#app #sheet.dimming .sheetTop h2 {
+  opacity: 0;
+}
+#app #sheet.dimming .sheetTop .dim-name {
+  position: absolute;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  inset-inline: 19px 73px;
+  top: calc(50% - 5px);
+  transform: translateY(-50%);
+  font-size: var(--type-primary);
+  font-weight: var(--type-bold);
+  line-height: 1.1;
+  color: var(--gold);
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  pointer-events: none;
+}
+#app #sheet.dimming .sheetTop:has([data-a="back"]) .dim-name {
+  inset-inline-start: 73px;
+}
+#app #sheet[data-panel="lamp"] .body .lamp-adjust {
+  display: flex;
+  gap: 12px;
+  margin-block-start: 16px;
+}
+#app #sheet[data-panel="lamp"] .lamp-adjust button {
+  flex: 1 1 0;
+  min-width: 44px;
+}
+#app #sheet[data-panel="lamp"] .lamp-adjust [data-a^="dev:"] {
+  flex-grow: 2;
+  color: var(--gold);
+}
+
+/* Keep app identities square even when the title spans two lines. */
+#app #scene button.playing .word.media-icon,
+#app #sheet .media-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 13px;
+  background: #191921;
+  overflow: hidden;
+  color: white;
+  position: relative;
+  margin: 0;
+}
+#app #sheet .track .media-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+}
+#app #scene button.playing .word.media-icon svg,
+#app #sheet .media-icon svg {
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 1;
+  position: static;
+}
+#app #scene button.playing .word.media-icon .icon,
+#app #sheet .media-icon .icon {
+  width: 68%;
+  height: 68%;
+}
+#app #scene .playing:disabled:has(.media-icon) {
+  opacity: 1;
+}
+#app #sheet .track .media-icon.paused::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 15px;
+  height: 15px;
+  background: linear-gradient(to right, white 2px, transparent 2px 5px, white 5px)
+    center / 7px 8px no-repeat #171721;
+  border-radius: 6px 0 0;
+}
+#app #sheet[data-panel="remote"] .body .track > svg:last-child {
+  position: static;
+}
+#app #sheet .equipment-warning {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+  color: #ffbdab;
+  font-size: var(--type-support);
+  line-height: 1.3;
+}
+#app #sheet .equipment-warning svg {
+  flex: none;
+}
+/* Keep the volume row stable while its endpoint is reconnecting. */
+#app #sheet > .av-controls .audio-status,
+#app #sheet > .av-controls .volume > button:only-child {
+  display: flex;
+  gap: var(--av-gap);
+  min-height: 44px;
+  width: 100%;
+  align-items: center;
+  font-size: var(--type-support);
+  line-height: 1.2;
+}
+#app #sheet > .av-controls .volume > button:only-child {
+  justify-content: center;
+}
+#app #sheet > .av-controls .audio-status {
+  color: var(--muted);
+}
+#app #sheet > .av-controls .audio-status svg {
+  flex: none;
+}

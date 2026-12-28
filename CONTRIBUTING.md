@@ -4,6 +4,12 @@
 
 Bug reports, redacted reproduction steps and suggestions are welcome. Please discuss changes before submitting a patch or artwork. The project reserves commercial rights. The publisher requires a separate written agreement covering the rights to modify, distribute and license accepted work commercially before receiving contributions. Keep personal information, agreements and live configuration out of public issues and pull requests.
 
+## Writing code someone else can learn from
+
+Start with [Reading Ensemble for the first time](READING_THE_CODE.md). Explain each module’s job and where its inputs come from. Give each named function a short description of what it returns or changes. Add inline comments before a choice that needs context, such as why zero differs from missing data, why a second tap uses a pending level or why an old reply must be ignored. Use a small example when a unit, lookup key or calculation is easy to misread.
+
+Keep explanatory comments beside the original logic. Rebuild generated files from those sources. JSON does not allow comments, so explain configuration values in the adjacent guide. Use fictional examples.
+
 ## Working locally
 
 Edit the modules in `src/`. Use `python build.py` to produce the ready-to-load card, then `python build.py --check` to check byte equality. The component manifest owns the release number. Only the build writes `_version.py`. No compilation is involved in editing a profile. The repository does not require a JavaScript package manager.
@@ -19,12 +25,12 @@ Edit the modules in `src/`. Use `python build.py` to produce the ready-to-load c
 | `discovery.py` and `scene_readings.py` | Resolve floor membership, effective areas, security classes and environmental sources on registry changes. |
 | `registry.py` and `websocket.py` | Check the caller, effective area and HA policy before returning data. The card receives a list of authorized dependencies. Recheck policy during every service call. |
 | `services.py` and `execution_history.py` | Resolve the HA user, preserve context, bound waits and record the outcome without keyboard text. |
-| `activity.py` | Load a permission-filtered history on the Recorder executor. Seed each group from the cutoff, combine simultaneous updates and repeat the access check before replying. |
+| `activity.py` | Load a permission-filtered history on the Recorder executor. Seed each group at the cutoff, fold simultaneous updates and recheck access before replying. A second batched read can recover earlier interval starts for unresolved occupancy readings without adding older events to the feed. |
 | `lighting.py` and `occupancy.py` | Scope changes to the approved circuit set. Protect manual overrides and preserve unknown values. |
 | `entertainment.py`, `receivers.py` and `soundbar.py` | Compute eligible destinations, serialize actions per scene and confirm wake and input before launch. Check incoming signals after each wait. |
 | `setup_tools.py`, `repairs.py` and `diagnostics.py` | Recheck approvals, display active issues and export a small diagnostic summary. |
 
-The card starts with `connection.js`. Methods in the other modules run on the same custom element. `register_card.js` combines them once and rejects duplicate method names. `build_order.json` lists every source file. `theme.css` owns the layout, typography and responsive rules. `translations.json` contains localized security state vocabulary. Most other card text is English. Keep profile values escaped before inserting them into markup.
+The card starts with `connection.js`. Methods in the other modules run on the same custom element. `register_card.js` combines them once and rejects duplicate method names. `build_order.json` lists each JavaScript source. [The style guide](src/styles/README.md) maps the CSS files to the screens they affect. `STYLE_PARTS` in `build.py` defines their order. `translations.json` contains localized security state vocabulary. Most other card text is English. Keep profile values escaped before inserting them into markup.
 
 ## Trace a change through the application
 
@@ -41,8 +47,8 @@ The card starts with `connection.js`. Methods in the other modules run on the sa
 | `revision`, `rev` | The runtime publishes a new revision after activation. The client resets profile-dependent transient state on a different revision or visible page order. |
 | `request`, `starting` | Source selection belongs to the initiating client. A newer action or navigation prevents an old request opening the remote. |
 | `adjustments` | `light_gestures.js` keeps the last request for each light or group through the service response and a short confirmation window. Only the most recent request can clear the fill. |
-| `activity` | `security_status.js` merges confirmed changes with Recorder data. The browser discards cached rows when the profile or access changes. |
-| `scope` and `leftAt` | `preferences.js` tracks a departure independently for each account and dashboard. Page IDs and haptic preferences may persist locally. Commands and popups stay transient. |
+| `activity` | `security_status.js` merges confirmed changes with Recorder data. The browser discards cached rows when the profile or access changes. Room and sensor intervals are invalidated independently. |
+| `scope` and `leftAt` | `preferences.js` tracks a departure independently for each account and dashboard. Page IDs and departure time may persist locally. Commands and popups stay transient. |
 | `photoGeneration` | Dropping a profile revokes image blobs. Late replies cannot populate a new account’s card. |
 | `plotRequest` and panel identity | A different query, removed panel or connection discards obsolete chart results. Visible series follow entity identity if a list is reordered. |
 | `stack` and pointer state | Opening and dismissing panels owns focus and scroll. Eligible swipes work from an edge or center. Inner scrolling, sliders and the remote touchpad take precedence. |
@@ -81,9 +87,18 @@ The harness uses temporary HA storage and loopback with simulated entities. Leav
 
 | Check | Evidence |
 | --- | --- |
+| `dock_accessibility.py` | Exercise four destinations at five text scales through 200%, including inset and sheet clearance. |
 | `area_profiles.py` | Validate schema 3 filenames, options, bounds, imported artwork and legacy access. |
 | `area_scenes.py` and `area_ui.py` | Review and import a profile, resolve registries and use signed-in HA as an administrator and a household member. |
-| `release_ui.py` | Touch dimming, delayed reports, history filters, aligned cells, tab position, chart inspection, resume isolation, long titles and haptics. |
+| `studio_transactions.py` | Batch setup, fan-only scenes, stale changes, offline devices and rollback |
+| `beta_ui.py` | Responsive boundaries, administration, inline and detailed charts, date shifts and event grouping |
+| `entertainment_phase3.py`, `media_identity_phase3.py` | Playback icon, paused state, device warnings and recovery, transitions with out-of-order reports and failed launches. |
+| `keyboard_focus.py`, `keyboard_phase3.py` | Registry matching, access checks, source changes, manual fallback, dismissal, retry and clearing text. |
+| `weather_phase4.py` | Forecast layout, paging, long press, source and location review, automatic fallback, and stale responses. |
+| `atmosphere_phase4.py` | Adaptive charts, keyboard inspection, gaps, the shared legend, range selection and daylight saving boundaries. |
+| `security_phase4.py` | Filtered counts, expandable contact groups, table alignment, handoffs, unknown times and access changes. |
+| `core_data.py` and `core_recorder.py` | Replay from retained history, restarts, availability gaps, permission boundaries and authenticated SQLite recovery. |
+| `release_ui.py` | Touch dimming, delayed reports, history filters, aligned cells, tab position, chart inspection, resume isolation, long titles and visual feedback. |
 | `household_ui.py` | Test climate overlays, calendar, app groups, every room and the six security categories. |
 | `profile_updates.py` | Schema upgrades, repeat startup, backup failure, malformed files, restore, interrupted imports and retention |
 | `profiles.py` | Empty, edited, single-scene and eighth-page profiles, input conflicts, receiver order and standby. |
@@ -100,19 +115,58 @@ The frozen JSON measurements are from the approved prototype, the previous respo
 
 ## Reviewing a release
 
-The generated bundle and version module belong in the repository. When you change the frontend, increment the integration version for a release, run `python build.py`, then run the regression procedure. Inspect the fictional public `tests/evidence/area-preview.html` before copying it to `docs/index.html`. Never promote a private simulation, lab fixture or earlier indexed preview. Run `python tests/validate_release.py` again after copying. The public preview must contain only the simulated demo and the exact checked-in card. Never generate the public demo from an installed household.
+The generated bundle and version module belong in the repository. For a new release, update the manifest version, run `python build.py` and run the regression procedure. Use a clean public checkout with no custom test profile and both optional demo flags unset. This exercises the area profile without adding demonstration devices.
+
+The public demo includes optional simulated audio and environmental readings. To reproduce it, use only the fresh `area-snapshot.json` from the successful public run with `examples/demo`. Never use an installed household, private simulation or indexed fixture. Render an independent file first.
+
+```sh
+(
+  cd tests
+  unset TEST_PROFILE
+  ENSEMBLE_DEMO_AUDIO=1 ENSEMBLE_DEMO_ENVIRONMENT=1 \
+    SNAPSHOT=evidence/area-snapshot.json DEMO_OUTPUT=evidence/public-demo.html \
+    python render_demo.py
+)
+```
+
+Inspect the result before replacing `docs/index.html`. Keep the new demo, README illustration, change list, release notes and test record in sync. Rerun the full procedure on the final tree. These focused checks on the exact demo are additional to the main regression suite.
+
+```sh
+python tests/lighting_retest.py docs/index.html
+python tests/presentation_retest.py docs/index.html
+```
+
+For each authorized distribution, use a unique matching tag and GitHub Release. Mark beta and release-candidate builds as pre-releases. Never reuse an earlier tag. Confirm opt-in discovery and stable-channel isolation separately after publication.
 
 The **Validate Ensemble** workflow checks local package invariants, HACS and Hassfest. **Run full dashboard simulation** is manual. Both workflows are read-only. The HACS action skips the catalog license check for this custom repository. The local package check verifies the personal-use terms, the commercial reservation and the shipped notices. Never submit this edition for default catalog listing. GitHub supplies the public metadata for the HACS action, so local tests are only a preflight for a custom repository. This license excludes default catalog listing.
 
-Before publishing, inspect every tracked path, staged diff and release attachment. Review [privacy guidance](SECURITY.md) and the license. Test HACS install, upgrade and rollback on a disposable instance. Verify that a saved `userdata/` tree survives byte-for-byte and a new install remains admin-only. Do not use uninstall as a rollback procedure.
+Before publishing, inspect every tracked path, staged diff and release attachment. Review [privacy guidance](SECURITY.md) and the license. Test HACS install, upgrade and rollback on a disposable instance. Verify that a saved `userdata/` tree survives byte-for-byte. Check that the starter is administrator-only, the sidebar remains available after an ordinary first import and an existing dashboard does not gain a duplicate route. Test both accounts after a cold restart. Roll back by version with the matching profile, keeping the integration entry installed.
+
+## Checking delayed replies
+
+The full simulation includes the server and browser entertainment checks and the maintenance cases. To isolate a timing failure, run `python tests/maintenance.py` in the browser environment. Each case in `tests/maintenance.js` opens against a fresh copy of the bundled demo. Finish requests in the order needed to expose the problem. For the separate server timer case, run `python tests/core_data.py Core.test_scene_names_cannot_cancel_runtime_timers` with the HA interpreter.
 
 ## Reading the source
 
-`src/build_order.json` lists the card modules in dependency order. The generated bundle includes their filenames. Within UI methods `d` is the latest authorized snapshot, `k` a page ID, `p` its page record and `a` the AV configuration. Shared helpers in `ui_helpers.js` escape plain text and build buttons and icons. `data-a` stores an action name and arguments that `actions.js` decodes. Pointer events are resolved separately to avoid accidental commands while scrolling. The browser cannot grant permission.
+`src/build_order.json` lists the card modules in dependency order. The generated bundle includes their filenames. The host-facing fields `this.h`, `this.d` and `this.g` hold the live HA object, authorized snapshot and current gesture. Use descriptive local names such as `sceneId`, `equipment` and `gesture`. Shared helpers in `ui_helpers.js` escape plain text and build buttons and icons. `data-a` stores an action name and arguments that `actions.js` decodes. Pointer events are resolved separately to avoid accidental commands while scrolling. The browser cannot grant permission.
 
-The Python runtime uses `rt` for one loaded integration, `eid` for an entity ID and `ctx` for the originating HA context. Profile validation, policy checks, service calls and feedback run at separate boundaries. A service call goes from `services.call` through the relevant device module to `Run.send`. A status refresh takes the reverse path through the filtered snapshot. The card renders current HA state and only requests additional data when needed.
+In Python, `runtime` represents one loaded integration, `entity_id` identifies an entity and `context` records the origin of an action. A command's `run.rt` and `run.ctx` refer to that runtime and context. Profile validation, policy checks, service calls and feedback run at separate boundaries. A service call goes from `services.call` through the relevant device module to `Run.send`. A status refresh takes the reverse path through the filtered snapshot. The card renders current HA state and only requests additional data when needed.
 
 Run `python tests/preview_smoke.py` to exercise the delivered HTML on both a mobile viewport and desktop. The browser serves the file in memory and blocks outgoing requests. The optional GitHub Pages setup uses the default branch’s `/docs` folder.
+
+### Where to make a change
+
+| Task | Start here | Preserve |
+| --- | --- | --- |
+| Adjust a form question | `studioSceneQuestion` and the selected field builder in `src/studio.js` | Render only visible fields. Each one adds a position to the binding list. Editing invalidates the prior review. |
+| Check setup validation | `stage` and its helpers in `custom_components/ensemble/studio.py` | Build the replacement in memory. Keep review and apply separate. |
+| Trace a user command | `act` in `src/actions.js`, followed by the handler for that action | Preserve existing action strings, access checks, confirmation steps and error handling. |
+| Check gesture timing | `movePointer`, `repeatPadKey`, `releasePointer` in `src/gestures.js` | A canceled gesture must leave no delayed command. A tap and a swipe can use different thresholds. |
+| Fix a chart | `historyAxes`, `historyPaths` in `src/inspector.js` and `trendDrawing` in `src/charts.js` | Keep missing data visible as gaps. Use the same coordinates for drawing and touch inspection. |
+| Trace a refresh | `sync`, `reconcileAccess` and `resetPages` in `src/connection.js` | Check connection identity after waiting. Discard unauthorized state before drawing. |
+| Change a layout rule | [CSS reading order](src/styles/README.md) | Look for later rules on the same selector, then check both orientations and large text. |
+
+Describe what a function receives, what it gives back and any state or device it changes. Use an inline comment when timing, a fallback, a permission boundary or a special case would surprise a reader. Prefer a concrete example with a fictional device. Update the walkthrough when you rename a method it uses.
 
 ### Configuration reference
 

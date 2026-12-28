@@ -17,6 +17,8 @@ class EnsembleConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         """Protect against two setup dialogs creating duplicate entries."""
         if self._async_current_entries():
             return self.async_abort(reason="single_instance_allowed")
+        # HA calls this step first to ask for the form, then again with an empty dictionary when
+        # the user confirms.
         if user_input is None:
             return self.async_show_form(step_id="user", data_schema=v.Schema({}))
         await self.async_set_unique_id(DOMAIN)

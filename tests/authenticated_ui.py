@@ -28,14 +28,17 @@ with sync_playwright() as p:
     )
 
     def listen(ws):
+        """Match outgoing WebSocket requests with the responses from local HA."""
         requests = {}
 
         def send(raw):
+            """Remember the ID and contents of an outgoing test request."""
             x = json.loads(raw)
             if "id" in x:
                 requests[x["id"]] = x["type"]
 
         def receive(raw):
+            """Look up the matching request when a response arrives."""
             x = json.loads(raw)
             for y in x if isinstance(x, list) else [x]:
                 if y.get("error"):
@@ -58,7 +61,7 @@ with sync_playwright() as p:
     # Wait for an actual touch target so the first swipe cannot hit that overlay.
     page.set_default_timeout(15000)
     card = page.locator("ensemble-card").first
-    first_control = card.locator('[data-a="lights:atrium"]').first
+    first_control = card.locator(".quick.light .big").first
     confirm = page.get_by_role("button", name="Confirm", exact=True).last
     first_control.or_(confirm).first.wait_for(timeout=30000)
     if confirm.is_visible():
@@ -88,6 +91,7 @@ with sync_playwright() as p:
     client = page.context.new_cdp_session(page)
 
     def swipe(sel, dy, want):
+        """Drag across the selected part of the installed card."""
         box = card.locator(sel).last.bounding_box()
         x = round(box["x"] + box["width"] * 0.43)
         y = round(box["y"] + box["height"] * 0.5)
@@ -117,6 +121,9 @@ with sync_playwright() as p:
     print("pass signed-in single tap after menu swipe")
     swipe("#dock", -201, "destination")
     assert card.evaluate("c=>c.d.version") == VERSION
+    card.evaluate(
+        "async ui=>{for(const b of ui.shadowRoot.querySelectorAll('#sheet .disclose[aria-expanded=false]'))await ui.act(b.dataset.a)}"
+    )
     assert card.evaluate("""c=>c.d.pages.atrium.areas.join()==='atrium,galley'
   &&c.$('#sheet [data-a="dev:light.demo_arch"]')
   &&c.$('#sheet [data-a="dev:fan.demo_atrium"]')
@@ -139,10 +146,36 @@ with sync_playwright() as p:
     print("pass signed-in HA directional gestures, room scope and mid-swipe refresh")
 
     def tap(a):
+        """Tap a button using its action ID inside the real dashboard."""
         card.locator('[data-a="' + a + '"]:visible').last.click()
         page.wait_for_timeout(440)
 
-    tap("lights:atrium")
+    # A stationary hold previews brightness. Double-tap opens the menu.
+    def history():
+        """Ask the local integration for the most recent execution records."""
+        return card.evaluate("c=>c.h.callWS({type:'ensemble/history'})")
+
+    before = history()
+    first_control.tap(trial=True)
+    box = first_control.bounding_box()
+    point = {
+        k: round(box[k] + box[size] / 2)
+        for k, size in (("x", "width"), ("y", "height"))
+    }
+    client.send(
+        "Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [point]}
+    )
+    page.wait_for_timeout(420)
+    assert card.evaluate(
+        "c=>!c.stack.length && (!c.$('.quick.light input') || !!c.$('.quick.light.adjusting'))"
+    )
+    client.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    assert history() == before
+    for _ in range(2):
+        page.touchscreen.tap(point["x"], point["y"])
+    wait_for_card("c=>c.stack.at(-1)?.[0]==='lights'")
+    assert history() == before
+    print("pass signed-in Lights hold and double-tap without a command")
     tap("light:atrium:calm")
     card.locator('[data-a="light:atrium:calm"].selected').first.wait_for(timeout=6000)
     page.screenshot(path=str(OUT / "installed-lights.png"))
@@ -150,7 +183,8 @@ with sync_playwright() as p:
     tap("light:atrium:calm")
     tap("dismiss")
     tap("go:apps")
-    tap("app:5")
+    tap("setup")
+    card.locator("details[data-run=scenes] summary").click()
     tap("assign:den")
     assert card.evaluate(
         "c=>c.d.review.den.filter(x=>x.status==='Add label').length===1"
@@ -167,6 +201,8 @@ with sync_playwright() as p:
     )
     print("pass signed-in entity approval, cancel, apply, refreshed scene")
     tap("back")
+    if card.locator("details[data-run=scenes]:not([open])").count():
+        card.locator("details[data-run=scenes] summary").click()
     tap("assign:atrium")
     tap("stations:atrium")
     card.locator("#stationNumber").fill("7-2")
@@ -200,7 +236,7 @@ with sync_playwright() as p:
         wait_until="domcontentloaded",
     )
     other = p2.locator("ensemble-card").first
-    other.locator('[data-a="lights:atrium"]').first.wait_for(timeout=15000)
+    other.locator(".quick.light .big").first.wait_for(timeout=15000)
     assert other.evaluate("c=>!c.d.admin")
     assert other.evaluate(
         "c=>!c.d.review && c.d.pages.atrium.av.favorites[0].name==='Local two'"
@@ -208,6 +244,8 @@ with sync_playwright() as p:
     print("pass secondary user sees shared station without setup access")
     tap("pick:atrium")
     tap("start:atrium:netflix")
+    if card.locator('[data-a="proceed:atrium:google"]').count():
+        tap("proceed:atrium:google")
     card.locator('.pad[data-player="apple"]').first.wait_for(timeout=6000)
     wait_for_card("c => c.media('atrium').dest === 'apple'", other)
     print(
@@ -222,21 +260,31 @@ with sync_playwright() as p:
     print("pass two browser clients, initiating remote only")
 
     def rects(loc):
+        """Read rendered dimensions for comparison with the offline preview."""
         return loc.evaluate(
             """c=>['.remoteTop','.pad','.remoteBtns','.av-controls','.av-actions','#dock'].map(sel=>{let box=c.$(sel).getBoundingClientRect();return[sel,...[box.x,box.y,box.width,box.height].map(Math.round)]})"""
         )
 
     card.locator("#sheet .pad").wait_for()
     assert card.locator("#sheet .pad").count() == 1
-    assert card.locator(".remoteBtns button").count() == 5
-    assert card.locator(".remoteBtns button").last.is_disabled()
-    assert card.locator(".volume.locked input:visible").last.is_disabled()
+    assert card.locator(".remoteBtns button").count() == 4
+    assert (
+        card.locator(".remoteBtns button").last.get_attribute("aria-label")
+        == "Keyboard"
+    )
+    assert card.locator(".volume input").count() == 0
     page.screenshot(path="evidence/installed.png")
     offline = b.new_page(
         viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True
     )
     offline.goto(PREVIEW.as_uri())
     offline.wait_for_function("()=>ui.d&&ui.$('.playing')")
+    # The shared type scale follows the document root. HA uses a different
+    # root than standalone Chromium. Match that input before comparing styles.
+    root_size = page.evaluate("getComputedStyle(document.documentElement).fontSize")
+    offline.evaluate(
+        "size=>{document.documentElement.style.fontSize=size;ui.size()}", root_size
+    )
     offline.evaluate("ui.act('remote:atrium')")
     offline.wait_for_timeout(400)
     live, html = rects(card), rects(offline.locator("ensemble-card"))
@@ -247,6 +295,7 @@ with sync_playwright() as p:
     print("pass installed vs offline remote geometry, disabled audio and voice")
 
     def expect_remote_command(key):
+        """Wait for the requested remote key to appear in the test history."""
         # Poll only the read-only history. Never retry a user command.
         page.wait_for_function(
             """async ({card, key}) => {
@@ -258,11 +307,22 @@ with sync_playwright() as p:
             timeout=4000,
         )
 
+    keyboard = card.locator('[data-a="keyboard:atrium:apple"]')
+    assert not card.evaluate("c=>!!c.h.services.apple_tv?.set_keyboard_text")
+    assert keyboard.is_disabled()
+    before = history()
+    card.evaluate("c=>c.act('keyboard:atrium:apple')")
+    assert card.evaluate("c=>c.stack.at(-1)[0]==='remote' && !c.$('#keys')")
+    assert history() == before
+    print("pass missing Apple keyboard stays disabled and cannot open or dispatch")
+    card.evaluate("c=>c.h.callService('ensemble','lab_enable_keyboard',{})")
+    wait_for_card("c=>!!c.h.services.apple_tv?.set_keyboard_text")
     touchpad = card.locator("#sheet .pad")
     touchpad.tap()
     expect_remote_command("ok")
     tap("key:atrium:apple:back")
     expect_remote_command("back")
+    assert keyboard.is_enabled()
     tap("keyboard:atrium:apple")
     assert card.locator("#keys").is_visible()
     tap("back")
@@ -293,8 +353,9 @@ with sync_playwright() as p:
     tap("dismiss")
 
     def profiles():
+        """Exercise profile download, review, cancellation and replacement as an admin."""
         tap("go:apps")
-        tap("app:5")
+        tap("setup")
         tap("profile:open")
         card.locator('[data-a="profile:choose"]').wait_for(timeout=6000)
 
@@ -305,6 +366,7 @@ with sync_playwright() as p:
     assert archive.read_bytes().startswith(b"PK")
 
     def upload():
+        """Select the test ZIP through the same file picker used by an administrator."""
         with page.expect_file_chooser(timeout=5000) as chooser:
             tap("profile:choose")
         chooser.value.set_files(

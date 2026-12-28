@@ -1,0 +1,675 @@
+/* V1 · Balanced. The reference viewport is 390 × 844 with a 16px root.
+   Sizes follow one hierarchy, including in secondary screens and dialogs.
+   Keep the root size under the browser's control for accessible scaling. */
+#app {
+  --type-scene: 2.4375rem;
+  --type-menu: 1.9375rem;
+  --type-weather: 1.625rem;
+  --type-primary: 1.0625rem;
+  --type-support: 0.875rem;
+  --type-dock: 0.8125rem;
+  --type-section: 0.78125rem;
+  --type-regular: 400;
+  --type-bold: 700;
+  font-size: var(--type-primary);
+  font-weight: var(--type-regular);
+  font-synthesis: none;
+}
+/* Use the study's common scene-title scale at phone and tablet widths. */
+@media (max-width: 389px) {
+  #app {
+    --type-scene: 2.25rem;
+  }
+}
+@media (min-width: 430px) {
+  #app {
+    --type-scene: 2.6875rem;
+  }
+}
+@media (min-width: 760px) and (min-height: 760px) {
+  #app {
+    --type-scene: 2.75rem;
+    --type-menu: 2.125rem;
+    --type-weather: 1.75rem;
+    --type-primary: 1.125rem;
+    --type-support: 0.9375rem;
+    --type-dock: 0.875rem;
+    --type-section: 0.8125rem;
+  }
+}
+@media (min-width: 1000px) and (min-height: 760px) {
+  #app {
+    --type-scene: 3.1875rem;
+  }
+}
+@media (min-width: 1200px) and (min-height: 760px) {
+  #app {
+    --type-scene: 3.75rem;
+  }
+}
+@media (max-width: 359px), (max-height: 699px) {
+  #app {
+    --type-scene: 2rem;
+    --type-menu: 1.6875rem;
+    --type-weather: 1.4375rem;
+    --type-primary: 1rem;
+    --type-support: 0.8125rem;
+    --type-dock: 0.75rem;
+    --type-section: 0.75rem;
+  }
+}
+@media (max-height: 449px) {
+  #app {
+    --type-scene: 1.75rem;
+    --type-menu: 1.5625rem;
+    --type-weather: 1.375rem;
+  }
+}
+#app h1 {
+  font-size: var(--type-scene);
+  font-weight: var(--type-bold);
+}
+#app h2 {
+  font-size: var(--type-menu);
+  font-weight: var(--type-bold);
+}
+#app #head .weather {
+  font-size: var(--type-weather);
+  font-weight: var(--type-bold);
+}
+#app :is(.brand, .eyebrow, h3, .section > span, .watch-options, .app-caption) {
+  font-size: var(--type-section);
+  font-weight: var(--type-bold);
+  text-transform: uppercase;
+}
+#app #dock button {
+  font-size: var(--type-dock);
+  font-weight: var(--type-regular);
+}
+#app #dock button.chosen {
+  font-weight: var(--type-bold);
+}
+
+/* The same primary and supporting roles apply to scenes, lists, Remote,
+   Home Studio and Backstage. Native form widgets must inherit the card font. */
+#app :is(input, select, textarea) {
+  font-family: inherit;
+  font-size: var(--type-primary);
+  font-weight: var(--type-regular);
+}
+#app :is(strong, b, summary, .backstage, .sources button, .remoteTop button, .group-label,
+    .studio-primary, .studio-name h3, .track > span, .full-title, .numpad button) {
+  font-size: var(--type-primary);
+  font-weight: var(--type-bold);
+}
+#app :is(.roomline, .readings, .studio-climate, .note, .metric, .task) {
+  font-size: var(--type-primary);
+  font-weight: var(--type-regular);
+}
+#app :is(small, .utility-top, .near, .text-action, .state-label, .help, .fine, .subtle,
+    .trace, .mini, .count, .counts, .line .value, .studio-form label, .studio-form p,
+    .date-pair label, .tile-climate, .app-caption span, .app-caption button, .legend,
+    .slate p, .pad span, .volume.dim, .metric b, .wx-range,
+    .wx-hour > span:first-child, .day-row > span:not(.wx-symbol), .day-row b) {
+  font-size: var(--type-support);
+  font-weight: var(--type-regular);
+}
+#app :is(.tools, .av-actions, .chips, .moods, .equipment-item, .atmo-tabs, .studyRange,
+    .chart-options, .chart-rooms) button,
+#app :is(.volume output, .studyHead, .day-timeline time) {
+  font-size: var(--type-support);
+  font-weight: var(--type-bold);
+}
+
+/* Dense data tables and chart annotations use the smaller text roles.
+   Keep service artwork and forecast numerals distinct from ordinary labels. */
+#app :is(.sensor-table, .metric-grid, .studyKey, .studyHead .points, .atmo-row) {
+  font-size: var(--type-support);
+}
+#app :is(.sensor-table, .metric-grid, .atmo-row) strong {
+  font-size: inherit;
+}
+#app :is(.metrics-head, .sensor-head, .studyHead .muted, .studyHead .coverage, .atmo-chart div,
+    .logo small, .atmo-metrics .label small, .studyGraph text) {
+  font-size: var(--type-section);
+  font-weight: var(--type-regular);
+}
+#app .wx-temp {
+  font-size: clamp(2.5rem, 13vw, 3.875rem);
+}
+#app .service-name {
+  font-size: var(--type-section);
+  font-weight: var(--type-bold);
+}
+#app .stream button.logo .app-mark {
+  font-size: var(--type-support);
+  font-weight: var(--type-bold);
+}
+#app .stream button.logo:not(.branded) .app-mark {
+  font-size: min(var(--type-support), 14.45cqi);
+}
+/* A narrow, nested Entertainment header may need a second row for its
+   controls. Reserve 104px for two 44px buttons plus the two 8px gaps.
+   Measure in title ems so enlarged type changes the breakpoint as well. */
+#app #sheet[data-panel="pick"] .sheetTop:has([data-a="back"]) {
+  container: av-header / inline-size;
+  flex-wrap: wrap;
+  font-size: var(--type-menu);
+}
+@container av-header (width < calc(104px + 6.65em)) {
+  #app #sheet .sheetTop .av-heading {
+    display: contents;
+  }
+  #app #sheet .sheetTop .av-heading h2 {
+    order: -1;
+    flex: 0 0 100%;
+    text-align: center;
+  }
+  #app #sheet .sheetTop .av-heading small {
+    margin: 0;
+    min-width: 0;
+    flex: 1;
+    text-align: center;
+  }
+}
+/* Fit the actual space between header and dock, after WebView insets.
+   Keep natural overflow as a last resort for custom content or large text. */
+#app #scene .wrap {
+  container: scene / size;
+}
+#app #scene .primary .hero .play-slot {
+  padding: 0;
+}
+#app #scene .primary .hero .playing .label small {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  max-width: 100%;
+}
+#app #scene .nearby .near span:last-child {
+  min-height: 1lh;
+}
+#app #scene .nearby .near {
+  min-height: 44px;
+}
+#app #scene .primary .ent.on .ent-row {
+  display: grid;
+  grid-template-columns: minmax(min-content, 1fr) minmax(148px, auto);
+  column-gap: 4px;
+}
+#app #scene .primary .ent.on .tools {
+  width: clamp(148px, 48cqw, 216px);
+  max-width: 100%;
+  min-width: 0;
+  justify-self: end;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+}
+#app #scene .primary .ent.on .tools:has(> :nth-child(3)) {
+  grid-template-columns: minmax(44px, 1fr) minmax(max-content, 1.12fr) minmax(44px, 1fr);
+}
+#app #scene .primary .ent .tools button {
+  min-width: 44px;
+  width: 100%;
+}
+#app #scene .primary .ent.on .ent-title {
+  min-width: min-content;
+}
+
+/* Leave the standard 20px between control groups until the screen is short. */
+@container scene (height < 42rem) {
+  #app #scene .primary main .hero {
+    padding-block: 6px 8px;
+  }
+  #app #scene .primary .hero .eyebrow {
+    margin-block: 0 2px;
+  }
+  #app #scene .primary .hero h1 {
+    margin-block: 3px 0;
+  }
+  #app #scene .primary .hero .roomline {
+    margin-block: 3px 0;
+  }
+  #app #scene .primary .locals {
+    --quick-size: 72px;
+    --tile-space: 11px;
+  }
+  #app #scene .primary .ent {
+    padding-block: 5px;
+  }
+  #app #scene .primary .ent .ent-row {
+    min-height: 52px;
+  }
+  #app #scene .primary .nearby .near {
+    gap: 4px;
+  }
+  #app #scene .primary .nearby .near-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 13px;
+  }
+  #app #scene .primary .nearby .section {
+    margin-bottom: 6px;
+  }
+}
+/* Use the two already independent panes on a landscape phone, including
+   devices narrower than the general-purpose 760px tablet breakpoint. */
+@media (min-width: 540px) and (max-width: 759px) and (max-height: 530px) {
+  #app #scene .slide .wrap {
+    width: calc(100% - 24px);
+  }
+  #app #scene .slide main {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) max(286px, 48%);
+    gap: 12px;
+    align-items: start;
+    padding: 0;
+  }
+  #app #scene .slide .content {
+    align-self: safe end;
+    max-height: 100%;
+    overflow-y: auto;
+  }
+  #app #scene .slide main .hero {
+    align-items: flex-start;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+}
+/* On short screens share a row between the climate button and pager.
+   Both retain their own 44px hit areas. */
+@container scene (height < 35rem) or (height < 592px) {
+  #app #scene .primary main .hero {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    align-items: center;
+    justify-items: start;
+    column-gap: 8px;
+    padding-block: 3px 8px;
+  }
+  #app #scene .primary main .hero > :is(.eyebrow, h1, .roomline, .play-slot) {
+    grid-column: 1 / -1;
+    min-width: 0;
+    width: auto;
+  }
+  #app #scene .primary main .hero > .readings {
+    grid-area: 4 / 1;
+    gap: 6px;
+    width: auto;
+  }
+  #app #scene .primary main .hero > .pager {
+    grid-area: 4 / 2;
+    margin: 0;
+    min-width: 0;
+    width: 100%;
+    justify-content: flex-end;
+    gap: 2px;
+  }
+  #app #scene .primary .pager .position {
+    max-width: calc(100% - 92px);
+    --dot-space: 6px;
+  }
+  #app #scene .primary main .hero > .play-slot:not(:empty) {
+    grid-row: 5;
+    margin: 8px 0 0;
+    width: 100%;
+    min-height: 44px;
+  }
+  #app #scene .primary .hero .playing {
+    padding-block: 0;
+    min-height: 46px;
+  }
+  #app #scene .primary .locals,
+  #app #scene .primary .locals .group {
+    gap: 12px;
+    --quick-size: 60px;
+    --tile-space: 8px;
+  }
+  #app #scene .primary .quick .big {
+    padding-block: 6px;
+  }
+  #app #scene .primary .ent {
+    padding: 4px 6px 4px 10px;
+  }
+  #app #scene .primary .ent :is(.ent-title, .ent-row),
+  #app #scene .primary .ent .tools button {
+    min-height: 46px;
+  }
+  #app #scene .primary .nearby .near-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 11px;
+  }
+  #app #scene .primary .nearby .section {
+    margin-bottom: 4px;
+  }
+  #app #scene .primary .nearby .near {
+    gap: 2px;
+  }
+}
+/* Preserve readable labels when the OS enlarges text. Allow the dock's
+   longest label to borrow the unused space of shorter siblings. */
+#app #dock {
+  grid-auto-columns: minmax(max-content, 1fr);
+}
+#app #scene .primary .pager .position i:not(.current) {
+  width: clamp(3px, 8%, 7px);
+  flex: 0 1 auto;
+}
+#app #scene .primary .pager .position i.current {
+  flex: 0 0 24px;
+}
+#app #scene .primary .quick.tools .big {
+  gap: 5px;
+  padding-inline: 6px;
+}
+@container scene (width < 21rem) or ((width < 710px) and (height < 350px)) {
+  #app #scene .primary .quick .big > .disc {
+    flex-basis: 24px;
+    width: 24px;
+  }
+  #app #scene .primary .quick .big {
+    gap: 4px;
+    padding-inline: 6px;
+  }
+  #app #scene .primary .quick.light.dimmable .big {
+    padding-right: 16px;
+  }
+  #app #scene .primary .quick.tools .big {
+    flex-direction: column;
+    gap: 2px;
+    padding-block: 4px;
+    align-items: center;
+  }
+  #app #scene .primary .quick.tools .big .quick-text {
+    align-items: center;
+  }
+  #app #scene .primary .ent.on {
+    padding-inline: 8px 4px;
+  }
+  #app #scene .primary .ent.on .tools {
+    width: auto;
+    min-width: 148px;
+  }
+  #app #scene .primary .ent.on .tools button {
+    font-size: var(--type-dock);
+  }
+  #app #scene .primary .ent.on .ent-title strong {
+    letter-spacing: -.045em;
+  }
+}
+/* The short phone still has a 44px touch surface for each shortcut. */
+@container scene (height < 29rem) {
+  #app[data-size] #scene .primary main .hero {
+    padding-block: 0 8px;
+  }
+  #app #scene .primary .hero > :is(h1, .eyebrow, .roomline) {
+    margin-block: 0;
+  }
+  #app #scene .primary .hero h1 {
+    line-height: 1.02;
+  }
+  #app #scene .primary .hero .roomline {
+    line-height: 1.1;
+  }
+  #app #scene .primary .hero .playing strong {
+    line-height: 1.12;
+  }
+  #app #scene .primary .hero .playing .label small {
+    line-height: 1.1;
+    margin-top: 2px;
+  }
+  #app #scene .primary .locals,
+  #app #scene .primary .locals .group {
+    --quick-size: 46px;
+    gap: 8px;
+  }
+  #app #scene .primary .quick .big {
+    padding-block: 3px;
+  }
+  #app #scene .primary .quick .big .quick-text {
+    gap: 1px;
+  }
+  #app #scene .primary .ent {
+    padding-block: 1px;
+  }
+  #app #scene .primary .ent .ent-row,
+  #app #scene .primary .ent .ent-title,
+  #app #scene .primary .ent .tools button {
+    min-height: 44px;
+    gap: 2px;
+  }
+  #app #scene .primary .nearby:has(.near:nth-child(2):last-child) {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  #app #scene .primary .nearby .neighbors:has(.near:nth-child(2):last-child) {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #app #scene .primary .nearby .near-icon {
+    height: 26px;
+    width: 30px;
+    border-radius: 9px;
+  }
+  #app #scene .primary .nearby .near {
+    min-height: 44px;
+    gap: 1px;
+  }
+  #app #scene .primary .nearby .section {
+    margin-bottom: 2px;
+  }
+}
+@container scene (height < 33rem) {
+  #app #scene .layout-tools .app-group .entry {
+    min-height: 64px;
+    padding-block: 7px;
+    gap: 5px;
+  }
+  #app #scene .layout-tools .app-group .entry > svg {
+    top: 10px;
+  }
+  #app #scene .layout-tools .app-group + .app-group {
+    margin-block-start: 12px;
+  }
+  #app #scene .layout-tools .backstage {
+    min-height: 48px;
+    padding-block: 7px;
+  }
+  #app[data-size] #scene .layout-status .service-grid.security-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #app #scene .layout-status .security-grid .entry:nth-child(n) {
+    min-height: 86px;
+    gap: 2px;
+    padding: 5px 2px;
+  }
+  #app #scene .layout-status .security-grid .entry .disc {
+    height: 24px;
+    flex-basis: 24px;
+  }
+  #app #scene .layout-status .security-grid .entry .label :is(strong, small) {
+    margin-top: 1px;
+    line-height: 1.15;
+  }
+  #app #scene .layout-status .recent-entry .label small {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  #app #scene .layout-status .recent-entry {
+    padding: 6px 10px;
+    min-height: 48px;
+    margin-block-start: 8px;
+  }
+}
+/* Short landscape. Place the extra action under the page title so the grid
+   has the full height on the right. Keep directory results independently scrollable. */
+@container scene (width >= 500px) and (height < 330px) {
+  #app[data-size] #scene :is(.layout-status, .layout-tools) main {
+    display: grid;
+    grid-template-rows: minmax(min-content, 1fr) auto;
+    row-gap: 8px;
+    align-items: start;
+  }
+  #app[data-size] #scene :is(.layout-tools, .layout-status) main .hero {
+    padding: 0;
+  }
+  #app[data-size] #scene :is(.layout-tools, .layout-status) main .content {
+    display: contents;
+  }
+  #app #scene :is(.layout-status, .layout-tools) :is(.backstage, .recent-entry) {
+    grid-area: 2 / 1;
+    margin: 0;
+    padding: 4px 8px;
+    min-height: 44px;
+    height: auto;
+    align-self: end;
+  }
+  #app #scene .layout-status .service-grid.security-grid {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: center;
+  }
+  #app #scene .layout-tools .app-group {
+    grid-column: 2;
+    margin: 0;
+    align-self: end;
+  }
+  #app #scene .layout-tools .app-group + .app-group {
+    margin: 0;
+  }
+  #app #scene .layout-tools .app-group .service-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #app #scene .layout-tools .app-group .entry {
+    min-height: 52px;
+    padding: 6px;
+    gap: 3px;
+  }
+  #app #scene .layout-tools .app-group .entry > svg {
+    top: 9px;
+  }
+  #app #scene .layout-tools .app-group .section {
+    margin: 0 2px 6px;
+  }
+  #app #scene .overview main .content {
+    align-self: stretch;
+    min-height: 0;
+    height: 100%;
+  }
+  #app #scene .overview .directory .results {
+    min-height: 44px;
+    flex: 1 1 0;
+  }
+  #app #scene .overview .directory .chips {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    flex-shrink: 0;
+  }
+  #app #scene .overview .chips button {
+    flex-shrink: 0;
+  }
+}
+/* Use the width of the Security pane itself, including in a split view.
+   In the short landscape layout, this wrapper uses display:contents. */
+#app #scene .layout-status .content {
+  container: status / inline-size;
+}
+@container status (width < 20rem) {
+  #app[data-size] #scene .layout-status .content .service-grid.security-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container scene (height < 29rem) and (width < 500px) {
+  #app #scene .layout-status main .hero {
+    padding-block: 0 6px;
+  }
+}
+@container scene (height < 29rem) {
+  #app #scene .layout-status .security-grid .entry:nth-child(n) {
+    min-height: 64px;
+    padding-block: 2px;
+  }
+}
+@container scene (width >= 500px) and (height < 250px) {
+  #app[data-size] #scene .primary main .hero {
+    padding-block: 0;
+  }
+  #app.short #scene .primary main .hero .play-slot:not(:empty) {
+    margin-bottom: 0;
+  }
+  #app[data-size] #scene .layout-status main {
+    grid-template-columns: minmax(0, 1fr) max(56%, 320px);
+  }
+  #app #scene .layout-status .security-grid .entry:nth-child(n) {
+    padding-block: 2px;
+    min-height: 72px;
+  }
+}
+/* A shallow phone in landscape has room between the fixed branding and
+   weather. Move climate and page navigation together into that space. */
+@media (min-width: 540px) and (max-height: 360px) {
+  #app {
+    --type-scene: 1.5rem;
+    --type-primary: .875rem;
+    --type-support: .75rem;
+    --type-section: .6875rem;
+  }
+  #app #head {
+    width: calc(100% - 24px);
+    pointer-events: none;
+  }
+  #app #head button {
+    pointer-events: auto;
+  }
+  #app[data-size] #scene .primary main,
+  #app[data-size] #scene .primary main .hero {
+    position: static;
+  }
+  #app #scene .primary main .hero > :is(.readings, .pager) {
+    grid-area: auto;
+    position: absolute;
+    top: var(--top);
+  }
+  #app #scene .primary main .hero > .readings {
+    left: calc(50% - 121px);
+  }
+  #app #scene .primary main .hero > .pager {
+    width: min(184px, 26vw);
+    left: calc(50% + 10px);
+  }
+  #app[data-size] #scene .layout-status main {
+    grid-template-columns: minmax(0, 1fr) max(60%, 326px);
+  }
+  #app #scene .layout-status .service-grid.security-grid .entry:nth-child(n) {
+    min-height: 68px;
+    padding: 2px;
+    gap: 0;
+  }
+  #app #scene .layout-status .service-grid.security-grid .entry .disc {
+    flex-basis: 21px;
+    height: 21px;
+  }
+  #app #scene .layout-tools .app-group .entry {
+    padding-block: 4px;
+    gap: 0;
+    min-height: 48px;
+  }
+  #app #scene .layout-tools main .hero :is(.eyebrow, h1) {
+    margin-block: 0;
+  }
+  #app #scene .layout-tools .app-group .section {
+    margin-bottom: 3px;
+  }
+  #app #scene .primary .nearby .near-icon {
+    height: 21px;
+  }
+}

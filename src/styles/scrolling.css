@@ -1,0 +1,761 @@
+
+/* Panel scroll boundaries and interaction targets */
+#sheet {
+  min-height: 0;
+  max-height: 100%;
+  max-height: min(100%, calc(100dvh - var(--end) - var(--top) + 6px));
+}
+
+#sheet .body {
+  min-height: 0;
+  flex: 0 1 auto;
+  padding-inline: 18px;
+  overflow-x: hidden;
+}
+
+#sheet .body,
+.results {
+  overscroll-behavior-y: contain;
+}
+
+#sheet .body .section {
+  color: #e3dfde;
+}
+
+#sheet .sheetTop h2 {
+  line-height: 1.16;
+}
+
+#sheet .sheetTop .round {
+  min-height: 40px;
+  width: 40px;
+}
+
+#sheet .sheetTop {
+  padding-bottom: 14px;
+}
+
+#sheet .section > span {
+  color: #ccc9c8;
+}
+
+#sheet .mini {
+  color: #e0dedd;
+}
+
+#sheet .mini span.floor-name {
+  color: #d5d1d0;
+}
+
+#sheet .aqrow {
+  padding: 10px 15px;
+}
+
+#sheet :is(.row strong, .metric, .jump-card strong, .devbtn strong) {
+  line-height: 1.25;
+}
+
+#sheet .metric b,
+#sheet .entry small,
+#sheet .ends small,
+#sheet .climate-top small {
+  color: #dbd7d6;
+}
+
+#sheet .devbtn {
+  min-height: 59px;
+}
+
+#sheet .row .disc {
+  width: 34px;
+  height: 34px;
+}
+
+#sheet .row .disc svg {
+  height: 21px;
+  width: 21px;
+}
+
+#sheet .sw {
+  width: 44px;
+  height: 26px;
+}
+
+#sheet .sw:after {
+  width: 20px;
+  height: 20px;
+}
+
+#sheet .row.enabled .sw:after {
+  transform: translateX(18px);
+}
+
+#sheet .section .text-action {
+  min-height: 40px;
+}
+
+#sheet .jump-card {
+  padding-block: 9px;
+}
+
+#sheet .fine {
+  color: #cecbca;
+}
+
+#sheet .mini span {
+  white-space: nowrap;
+}
+
+#sheet .mini span:last-child {
+  margin-right: 0;
+}
+
+#sheet .text-action {
+  white-space: nowrap;
+}
+
+#sheet .jump-card > svg {
+  flex: none;
+}
+
+#sheet .device input {
+  margin-top: -4px;
+}
+
+#sheet .sw {
+  background-color: #ffffff36;
+}
+
+#sheet .enabled .sw {
+  background-color: #e3b971;
+}
+
+.section h3,
+.section > span {
+  letter-spacing: 0.14em;
+}
+
+.hero .readings svg {
+  width: 20px;
+  height: 20px;
+}
+
+#dock button {
+  color: #e0dcdb;
+}
+
+#dock button.chosen {
+  color: #fff;
+}
+
+#dock button svg {
+  width: 22px;
+  height: 22px;
+}
+
+.play-slot {
+  width: 100%;
+  height: var(--playing-h);
+  flex: none;
+  padding-top: 14px;
+  min-width: 0;
+}
+
+.hero .playing {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 0;
+  line-height: 1.22;
+  cursor: pointer;
+  box-shadow: none;
+  background: transparent;
+  filter: none;
+  border-radius: 0;
+  text-shadow: 0 2px 10px #100b07c9;
+}
+
+.hero .playing .word {
+  width: 76px;
+  height: 39px;
+  filter: drop-shadow(0 1px 5px #0008);
+}
+
+.hero .playing .word svg {
+  width: 100%;
+  max-height: 39px;
+}
+
+.hero .playing .word .icon {
+  width: 28px;
+  height: 28px;
+}
+
+.hero .playing .label {
+  margin: 0;
+  min-width: 0;
+}
+
+.hero .playing strong,
+.hero .playing small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hero .playing small {
+  color: #f4efed;
+}
+
+.hero .playing:active {
+  opacity: 0.76;
+}
+
+.primary .content {
+  flex: none;
+}
+
+.locals:has(.ent):not(:has(.ent .volume)) {
+  padding-top: var(--av-extra);
+}
+
+.ent .volume {
+  min-height: 34px;
+  height: 34px;
+  margin: -5px 0 7px 9px;
+}
+
+.ent-row,
+.glass.quick {
+  min-height: 78px;
+}
+
+.glass.quick .big {
+  min-height: 76px;
+}
+
+.utility-top {
+  letter-spacing: -0.01em;
+  color: #e2dfde;
+}
+
+.quick strong,
+.ent-title strong {
+  white-space: nowrap;
+}
+
+.ent-title .label {
+  overflow: hidden;
+}
+
+.quick .details {
+  height: 43px;
+  width: 44px;
+}
+
+.quick .mix.inline {
+  height: 24px;
+}
+
+.mix.inline input {
+  height: 24px;
+}
+
+.tools {
+  gap: 3px;
+}
+
+.tools button {
+  padding: 6px 2px;
+  min-width: 46px;
+}
+
+.tools .power {
+  min-width: 40px;
+}
+
+.nearby {
+  margin: var(--near-gap) 0 0;
+}
+
+.nearby .section {
+  margin: 0 0 12px 2px;
+}
+
+.nearby .section h3 {
+  letter-spacing: 0.15em;
+}
+
+.nearby .neighbors {
+  gap: clamp(18px, 6.4vw, 34px);
+  margin-left: -3px;
+}
+
+.nearby .near {
+  padding: 1px 4px;
+  min-width: 60px;
+  line-height: 1.2;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.nearby .near-icon {
+  width: 47px;
+  height: 47px;
+  margin-bottom: 6px;
+  background-color: #1a181790;
+  border-color: #ffffff50;
+}
+
+.near.active .near-icon {
+  color: var(--gold);
+  background: #6244249c;
+  border-color: #f7d293a1;
+}
+
+.primary .wash {
+  background:
+    linear-gradient(180deg, #1008057a, #0b07052c 38%, #0e090830 48%, #100b098c 69%, #0b0a0ad4 96%),
+    linear-gradient(90deg, #0b080864, transparent 89%);
+}
+
+.layout-directory .chips {
+  margin: 14px 0 0;
+}
+
+.layout-directory .chips button {
+  padding: 10px clamp(5px, 1.45vw, 10px);
+  text-shadow: 0 1px 7px #090706f0;
+  white-space: nowrap;
+}
+
+.layout-directory .chips button:not(.selected) {
+  color: #fff9f4;
+}
+
+.layout-directory .finder {
+  height: 48px;
+  min-height: 48px;
+}
+
+.layout-directory .finder input,
+.layout-directory .finder input::placeholder {
+  color: #e9e5e2;
+}
+
+.layout-directory .finder input {
+  color: #fff;
+}
+
+.room-card {
+  padding: 12px 9px;
+  min-height: 88px;
+}
+
+.room-card small {
+  line-height: 1.22;
+  color: #e0dcda;
+  letter-spacing: -0.014em;
+}
+
+.room-card .label {
+  overflow-wrap: normal;
+}
+
+.room-card .disc {
+  margin-right: 7px;
+  width: 28px;
+  height: 28px;
+}
+
+.room-card .tile-climate {
+  margin-left: 4px;
+}
+
+.room-card .tile-climate span + span {
+  color: #dbd8d6;
+}
+
+.room-card.glass {
+  background: linear-gradient(108deg, #373435bf, #242327c9);
+}
+
+@media (min-width: 850px) {
+  :host {
+    --near-gap: 24px;
+    --playing-h: 76px;
+  }
+  .hero .playing .word {
+    width: 86px;
+  }
+  .hero .playing {
+    gap: 17px;
+  }
+  .tools button {
+    min-width: 55px;
+  }
+  .ent-row,
+  .glass.quick {
+    min-height: 86px;
+  }
+  .glass.quick .big {
+    min-height: 84px;
+  }
+  .room-card .disc {
+    width: 33px;
+    height: 33px;
+  }
+  .room-card {
+    padding-inline: 13px;
+    min-height: 94px;
+  }
+  .primary .wash {
+    background:
+      linear-gradient(90deg, #100d0a96, #100d0a18 52%, #130f0b4d),
+      linear-gradient(180deg, #120d0969, #110d0a18 22%, #100e0d38 63%, #090808cc);
+  }
+  .primary .content:has(.nearby) {
+    align-self: end;
+  }
+}
+
+@media (min-width: 850px) and (max-width: 1050px) {
+  .tools button {
+    min-width: 44px;
+  }
+  .tools .power {
+    min-width: 37px;
+  }
+  .ent-title .disc {
+    width: 30px;
+    height: 30px;
+    margin-right: 7px;
+  }
+  .room-card {
+    padding-inline: 9px;
+  }
+  .room-card .disc {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+@media (max-width: 416px) {
+  .room-card {
+    padding-inline: 8px;
+  }
+  .room-card .disc {
+    width: 24px;
+    height: 24px;
+    margin-right: 5px;
+  }
+  .ent-title .disc {
+    width: 28px;
+    height: 28px;
+    margin-right: 6px;
+  }
+  .ent-title {
+    padding-left: 10px;
+  }
+  .tools {
+    gap: 1px;
+  }
+  .tools button {
+    min-width: 43px;
+  }
+  .tools .power {
+    min-width: 36px;
+  }
+  .layout-directory .chips button {
+    padding-inline: 6px;
+  }
+  .overview .pager button {
+    padding-inline: 4px;
+  }
+  .room-card .tile-climate {
+    margin-left: 3px;
+  }
+  #sheet .metric span {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 379px) {
+  .room-card {
+    padding: 10px 8px;
+    position: relative;
+    min-height: 96px;
+  }
+  .room-card .disc {
+    position: absolute;
+    left: 8px;
+    top: 9px;
+    width: 22px;
+    height: 22px;
+  }
+  .room-card .disc svg {
+    height: 16px;
+    width: 16px;
+  }
+  .room-card .label {
+    margin-top: 24px;
+  }
+  .room-card .tile-climate {
+    align-self: flex-start;
+    margin-top: -1px;
+    line-height: 1.25;
+  }
+  .layout-directory .chips button {
+    padding-inline: 5px;
+  }
+  .ent-title .disc {
+    display: none;
+  }
+  .glass.quick .big {
+    padding-left: 11px;
+  }
+  .tools button {
+    min-width: 42px;
+  }
+  .layout-directory .pager button {
+    padding-inline: 3px;
+  }
+  .nearby .neighbors {
+    gap: 18px;
+  }
+}
+
+@media (max-width: 350px) {
+  .room-card {
+    display: block;
+  }
+  .room-card .tile-climate {
+    position: absolute;
+    right: 9px;
+    top: 11px;
+    display: flex;
+    gap: 5px;
+  }
+  .room-card .tile-climate span:first-child,
+  .room-card .tile-climate span + span {
+    margin: 0;
+  }
+  .room-card .label {
+    margin-top: 26px;
+  }
+  .layout-directory .chips button {
+    padding-inline: 4px;
+  }
+  .nearby .neighbors {
+    gap: 14px;
+  }
+  .layout-directory .pager button {
+    padding: 0 2px;
+    min-width: 12px;
+  }
+}
+
+@media (max-height: 740px) {
+  :host {
+    --near-gap: 12px;
+    --playing-h: 63px;
+  }
+  .ent-row,
+  .glass.quick {
+    min-height: 68px;
+  }
+  .glass.quick .big {
+    min-height: 66px;
+  }
+  .play-slot {
+    padding-top: 12px;
+  }
+  .nearby .near-icon {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 4px;
+  }
+  .nearby .section {
+    margin-bottom: 8px;
+  }
+  .hero .playing .word {
+    width: 70px;
+  }
+}
+
+@media (max-height: 639px) and (max-width: 654px) {
+  :host {
+    --near-gap: 8px;
+    --playing-h: 54px;
+    --av-extra: 28px;
+  }
+  .slide:not(.overview) main {
+    flex: 1 0 auto;
+  }
+  .slide:not(.overview) .hero {
+    min-height: min-content;
+    flex: 1 0 auto;
+    padding: 2px 0;
+  }
+  .hero .playing {
+    gap: 10px;
+  }
+  .hero .playing .word {
+    width: 64px;
+  }
+  .hero .pager button {
+    height: 29px;
+  }
+  .nearby .near-icon {
+    width: 34px;
+    height: 34px;
+    margin-bottom: 3px;
+  }
+  .nearby .section {
+    margin-bottom: 5px;
+  }
+  .glass.quick,
+  .ent-row,
+  .ent-title {
+    min-height: 58px;
+  }
+  .glass.quick .big {
+    min-height: 58px;
+  }
+  .ent .volume {
+    margin: -6px 0 0 9px;
+  }
+  .wrap {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .layout-directory .wrap {
+    overflow: hidden;
+  }
+}
+
+@media (min-width: 655px) and (max-height: 590px) {
+  :host {
+    --near-gap: 7px;
+    --playing-h: 56px;
+    --av-extra: 28px;
+  }
+  .content {
+    padding: 1px 0;
+  }
+  .nearby .section {
+    margin: 0;
+  }
+  .nearby .near-icon {
+    height: 33px;
+    width: 33px;
+    margin-bottom: 3px;
+  }
+  .nearby .neighbors {
+    gap: 9px;
+  }
+  .hero .playing .word {
+    width: 62px;
+  }
+  .ent-row,
+  .glass.quick,
+  .ent-title {
+    min-height: 54px;
+  }
+  .glass.quick .big {
+    min-height: 54px;
+  }
+  .ent .volume {
+    margin: -6px 0 0 9px;
+  }
+  .tools button {
+    min-width: 39px;
+  }
+  .ent-title .disc {
+    display: none;
+  }
+  .play-slot {
+    padding-top: 11px;
+  }
+  .nearby {
+    margin-top: 7px;
+  }
+  .layout-directory .hero .pager {
+    margin-top: 4px;
+  }
+}
+
+@media (max-width: 849px) and (min-width: 655px) and (min-height: 591px) and (max-height: 655px) {
+  .primary .content {
+    max-height: unset;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-mark {
+    transition: none !important;
+  }
+}
+
+/* Leave the same space above the dock when the cinema title wraps. */
+@media (max-width: 849px) and (min-height: 640px) {
+  .primary .hero {
+    flex: 1 1 0;
+  }
+}
+
+@media (max-width: 849px) and (min-height: 591px) and (max-height: 810px) {
+  .layout-cinema .play-slot {
+    height: 57px;
+    padding-top: 6px;
+  }
+}
+
+@media (max-width: 849px) and (max-height: 675px) {
+  .layout-cinema .hero .readings {
+    margin-top: 2px;
+    min-height: 26px;
+  }
+  .layout-cinema .roomline {
+    margin-top: 3px;
+  }
+  .layout-cinema .hero .eyebrow {
+    margin-bottom: 4px;
+  }
+  .hero .play-slot {
+    height: 52px;
+    padding-top: 4px;
+  }
+}
+
+@media (max-width: 654px) and (max-height: 639px) {
+  .layout-cinema:not(:has(.playing)) .play-slot {
+    height: 19px;
+  }
+}
+
+@media (max-width: 654px) and (max-height: 590px) {
+  .slide:not(.overview) .wrap {
+    touch-action: pan-y;
+  }
+}
+
+@media (min-width: 423px) {
+  #sheet .detection time .detected {
+    display: inline;
+  }
+}
+
+@media (max-width: 422px) {
+  #sheet .detection time .detected {
+    display: none;
+  }
+}
+
+#sheet .compact.contact.selected-contact {
+  box-shadow: inset 3px 0 var(--gold);
+  background: color-mix(in srgb, var(--gold) 8%, transparent);
+}

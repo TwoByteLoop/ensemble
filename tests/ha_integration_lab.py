@@ -135,8 +135,12 @@ async def lab(path):
             assert not rt.devices
             print("pass clean admin starter, no user pages, devices or actions")
             # Exercise a real starter-to-household transition and return to the safe starter.
+            from homeassistant.components import frontend
+
             from custom_components.ensemble import profile_api, profile_files
 
+            panels = hass.data[frontend.DATA_PANELS]
+            assert panels["ensemble"].require_admin
             source = ROOT / "tests/fixtures/indexed"
             if not source.exists():
                 source = ROOT / "custom_components/ensemble/userdata"
@@ -146,10 +150,16 @@ async def lab(path):
             assert len(review["scenes"]) == 4 and not rt.config["scenes"]
             imported = await manager.change(rt, owner, payload, "", review["token"])
             assert len(rt.config["scenes"]) == 4
+            assert not panels["ensemble"].require_admin
+            assert await hass.config_entries.async_reload(entry.entry_id)
+            rt = entry.runtime_data
+            assert not panels["ensemble"].require_admin
             old = imported["backup"]
             review = await manager.change(rt, owner, b"", old, None)
             await manager.change(rt, owner, b"", old, review["token"])
             assert not rt.config["scenes"] and not rt.devices
+            assert panels["ensemble"].require_admin
+            print("pass sidebar access after import, reload and starter restoration")
             # Load an earlier index, then exercise a failed migration and a successful retry.
             shutil.copytree(
                 ROOT / "tests/fixtures/starter2",
@@ -210,6 +220,7 @@ async def checks(hass, entry, p):
         )
 
     async def reject(fn):
+        """Expect HA to reject a request that should never reach a device."""
         try:
             await fn
         except HomeAssistantError:
@@ -244,7 +255,7 @@ async def checks(hass, entry, p):
         websocket,
     )
     settings = await verify_audio(
-        act, current, fake, hass, original, reject, scene_path, sent
+        act, calls, current, fake, hass, normal, original, reject, rt, scene_path, sent
     )
     await verify_receivers(act, calls, hass, original, rt, scene_path, settings)
     light, occupancy, product = await verify_lighting(act, hass, reject, rt, sent, snap)
@@ -310,6 +321,7 @@ async def verify_http(admin, aiohttp, entry, hass, ir, normal, path, raw, rt):
     async with aiohttp.ClientSession() as session:
 
         async def get(url, who=None):
+            """Read an HTTP resource with the selected test identity."""
             async with session.get(
                 base + url,
                 headers={"Authorization": "Bearer " + await auth(who)} if who else {},
@@ -332,6 +344,7 @@ async def verify_http(admin, aiohttp, entry, hass, ir, normal, path, raw, rt):
         assert code == 200 and archive.startswith(b"PK")
 
         async def send(name, payload, who=admin, review=""):
+            """Send a profile request with a review token when required."""
             headers = {
                 "Authorization": "Bearer " + await auth(who),
                 "X-Ensemble-Review": review,
@@ -357,6 +370,7 @@ async def verify_http(admin, aiohttp, entry, hass, ir, normal, path, raw, rt):
         print("pass admin-only ZIP transfers, invalid archives and stale import guard")
 
         async def ws(user):
+            """Open the WebSocket for the specified temporary account."""
             async with session.ws_connect(base + "/api/websocket") as conn:
                 await conn.receive_json()
                 await conn.send_json({"type": "auth", "access_token": await auth(user)})
@@ -441,6 +455,7 @@ async def register_devices(act, admin, hass, registry, rt, websocket):
     print("pass fresh installation creates a label only on admin approval")
 
     def add(eid, area, dim=True):
+        """Register a test device with its label, capabilities and room."""
         if area not in areas:
             areas[area] = (
                 ar.async_get(hass).async_create(area.replace("_", " ").title()).id
@@ -462,6 +477,7 @@ async def register_devices(act, admin, hass, registry, rt, websocket):
     slow = asyncio.Event()
 
     async def fake(call):
+        """Record the service call and publish the simulated device response."""
         data = call.data
         sent.append(dict(data))
         eid = data["entity_id"]
@@ -549,6 +565,22 @@ async def verify_frontend(admin, aiohttp, auth, base, hass, json, normal, rt):
         er.async_get(hass).async_update_entity("light.demo_desk_lamp", labels=set())
         await asyncio.sleep(0.63)
         assert "light.demo_desk_lamp" not in rt.devices
+
+        # Only the indexed browser fixture starts without keyboard support.
+        # Let the test introduce that capability after checking the disabled key.
+        async def unexpected_text(call):
+            """Fail immediately if opening the keyboard submits text."""
+            raise AssertionError("Opening the keyboard must not submit text")
+
+        async def enable_keyboard(call):
+            """Check that a keyboard call preserves the signed-in user."""
+            assert call.context.user_id == admin.id
+            assert not hass.services.has_service("apple_tv", "set_keyboard_text")
+            hass.services.async_register(
+                "apple_tv", "set_keyboard_text", unexpected_text
+            )
+
+        hass.services.async_register("ensemble", "lab_enable_keyboard", enable_keyboard)
     from homeassistant.components.lovelace import LOVELACE_DATA
 
     async with (
@@ -672,6 +704,8 @@ async def verify_inventory(
         not restricted["floor_order"]
         and restricted["names"] == {"atrium": "Living Room"}
         and not restricted["weather"]
+        and "weatherArea" not in restricted
+        and "weatherLocation" not in restricted
     )
     assert not restricted["pages"]["atrium"].get("av")
     assert set(restricted["occupancy"]) == {"@occupancy/atrium"}
@@ -721,8 +755,9 @@ async def verify_approval(
     scene_path = path.with_name("mainstay.yaml")
     original = scene_path.read_text(encoding="utf-8")
 
-    def current():
-        return websocket.snapshot(rt, registry.Access(rt, admin))
+    def current(user=admin):
+        """Build a current snapshot for the account being tested."""
+        return websocket.snapshot(rt, registry.Access(rt, user))
 
     reg = er.async_get(hass)
     other = lr.async_get(hass).async_create("Other")
@@ -763,10 +798,14 @@ async def verify_approval(
     return current, original, scene_path
 
 
-async def verify_audio(act, current, fake, hass, original, reject, scene_path, sent):
+async def verify_audio(
+    act, calls, current, fake, hass, normal, original, reject, rt, scene_path, sent
+):
     """Route audio to the configured endpoint and verify its feedback."""
+    from probatio import Invalid
 
     async def settings(details):
+        """Rewrite only the temporary scene before refreshing its audio mapping."""
         scene_path.write_text(
             original.replace(
                 "        channels: []", details + "\n        channels: []"
@@ -776,12 +815,85 @@ async def verify_audio(act, current, fake, hass, original, reject, scene_path, s
         await act("reload")
 
     async def sound(command, **data):
+        """Send one audio instruction to the simulated scene."""
         await act("audio", room="atrium", command=command, **data)
 
     await reject(sound("up"))
     bar = "media_player.lab_speaker"
     for service in ("volume_set", "volume_mute", "volume_up", "volume_down"):
         hass.services.async_register("media_player", service, fake)
+    snap = current()
+    av = snap["pages"]["atrium"]["av"]
+    tv = av["tv"]
+    assert av["audio"]["fallback"] and av["audio"]["entity"] == tv
+    assert tv in snap["watch"]
+    prior = hass.states.get(tv)
+    hass.states.async_set(
+        tv, "on", {"supported_features": 1032, "is_volume_muted": False}
+    )
+    for key in ("up", "down"):
+        await sound(key)
+        assert calls[-1][:2] == (tv, "volume_" + key)
+    before = len(sent)
+    for invalid in (0, 6, -1, True, 1.5, "2"):
+        try:
+            await sound("up", steps=invalid)
+        except Invalid:
+            continue
+        raise AssertionError("Invalid relative volume count was accepted")
+    await reject(sound("mute", steps=2))
+    await reject(sound("up", level=20))
+    await reject(sound("down", steps=2, level=15))
+    assert len(sent) == before
+    await sound("down", steps=5)
+    assert len(sent) == before + 5
+    assert all(row[:2] == (tv, "volume_down") for row in calls[-5:])
+    assert all(payload == {"entity_id": tv} for payload in sent[-5:])
+    assert rt.history[0]["item"] == "down" and len(rt.history[0]["steps"]) == 5
+
+    # The next press must not run on a different player or after access loss.
+    previous = rt.config["access"]
+    room_av = rt.config["scenes"]["atrium"]["av"]
+    step_attributes = dict(hass.states.get(tv).attributes)
+    hass.states.async_set(bar, "on", step_attributes)
+
+    async def interrupt(call):
+        """Change the test conditions partway through a multi-step volume request."""
+        await fake(call)
+        if reason == "mapping":
+            room_av["soundbar"] = {"player": bar}
+        elif reason == "capability":
+            hass.states.async_set(tv, "on", {"supported_features": 0})
+        else:
+            rt.config["access"] = {**previous, "default": "viewer"}
+
+    hass.services.async_register("media_player", "volume_up", interrupt)
+    for reason in ("mapping", "capability", "permission"):
+        before = len(sent)
+        await reject(act("audio", normal, room="atrium", command="up", steps=3))
+        assert sent[before:] == [{"entity_id": tv}], reason
+        assert not rt.audio_busy
+        rt.config["access"] = previous
+        room_av.pop("soundbar", None)
+        hass.states.async_set(tv, "on", step_attributes)
+    hass.services.async_register("media_player", "volume_up", fake)
+    hass.states.async_remove(bar)
+    print(
+        "pass bounded volume steps and cancellation on mapping, capability or permission changes"
+    )
+    await reject(sound("set", level=45))
+    attrs = {"supported_features": 12, "volume_level": 0.34, "is_volume_muted": False}
+    for state in ("unavailable", "off", "standby"):
+        hass.states.async_set(tv, state, attrs)
+        await reject(sound("set", level=45))
+    hass.states.async_set(tv, "on", {**attrs, "restored": True})
+    await reject(sound("mute"))
+    hass.states.async_set(tv, "on", attrs)
+    await sound("set", level=45)
+    assert sent[-1] == {"entity_id": tv, "volume_level": 0.45}
+    await sound("mute")
+    assert sent[-1] == {"entity_id": tv, "is_volume_muted": True}
+    print("pass TV fallback, step-only, absolute feedback, mute and unavailable TV")
     scene_path.write_text(
         original.replace(
             "        channels: []",
@@ -791,7 +903,13 @@ async def verify_audio(act, current, fake, hass, original, reject, scene_path, s
     )
     await reject(act("reload"))
     await settings("        soundbar: {player: " + bar + "}")
+    snap = current()
+    target = snap["pages"]["atrium"]["av"]["audio"]
+    assert target["entity"] == bar and not target["fallback"] and bar in snap["watch"]
+    before = len(sent)
     await reject(sound("set", level=20))
+    hass.states.async_set(bar, "unavailable", attrs)
+    await reject(sound("mute"))
     hass.states.async_set(bar, "on", {"supported_features": 12})
     await reject(sound("set", level=20))
     await reject(sound("mute"))
@@ -800,6 +918,18 @@ async def verify_audio(act, current, fake, hass, original, reject, scene_path, s
         "on",
         {"supported_features": 12, "is_volume_muted": False, "volume_level": 0.3},
     )
+    # A denied or offline explicit mapping must never redirect to the working TV.
+    previous = rt.config["access"]
+    rt.config["access"] = {"users": {}, "default": "viewer", "roles": {"viewer": {}}}
+    for role in (
+        {"activities": ["tv"]},
+        {"devices": [e for e in hass.states.async_entity_ids() if e != bar]},
+    ):
+        rt.config["access"]["roles"]["viewer"] = role
+        assert "audio" not in current(normal)["pages"]["atrium"]["av"]
+        await reject(act("audio", normal, room="atrium", command="mute"))
+    rt.config["access"] = previous
+    assert len(sent) == before
     await sound("set", level=23)
     assert sent[-1] == {"entity_id": bar, "volume_level": 0.23}
     await sound("mute")
@@ -818,7 +948,15 @@ async def verify_audio(act, current, fake, hass, original, reject, scene_path, s
         "device": "speaker",
         "command": "softer",
     }
+    before = len(sent)
+    await sound("up", steps=3)
+    assert (
+        sent[before:]
+        == [{"entity_id": "remote.lab_audio", "device": "speaker", "command": "louder"}]
+        * 3
+    )
     assert "softer" not in str(current())
+    hass.states.async_set(tv, prior.state, prior.attributes)
     print(
         "pass mapped soundbar only, missing state, capability checks, real level, mute and relative IR routing"
     )
@@ -835,6 +973,7 @@ async def verify_receivers(act, calls, hass, original, rt, scene_path, settings)
     hass.states.async_set(a["tv"], "on", {"source": "HDMI1"})
 
     async def receiver(state, app="receiver-only", delay=0.04):
+        """Simulate an incoming session and allow the receiver listener to run."""
         hass.states.async_set(a["cast"], state, {"app_id": app})
         await asyncio.sleep(delay)
 
@@ -889,6 +1028,7 @@ async def verify_lighting(act, hass, reject, rt, sent, snap):
     """Exercise presets, restore, dimming and binary overrides."""
 
     async def light(op, **params):
+        """Apply a lighting operation through the normal service handler."""
         await act("set_lighting", operation=op, room="atrium", **params)
 
     # Exercise incorrect dimmer metadata even on binary counters.
@@ -990,6 +1130,7 @@ async def verify_occupancy(
     assert count == 324
 
     def snapshot():
+        """Read current occupancy through the same projection used by the browser."""
         return websocket.snapshot(rt, registry.Access(rt, admin))
 
     key = "@occupancy/galley"
@@ -1006,6 +1147,7 @@ async def verify_occupancy(
     a1, a2, a3 = rt.occupancy.groups["galley"]["sensors"]
 
     async def occ(eid, state):
+        """Update or remove a test sensor and give its listeners a chance to run."""
         if state is None:
             hass.states.async_remove(eid)
         else:
@@ -1021,7 +1163,7 @@ async def verify_occupancy(
     assert await occ(a3, "unavailable") == "on"
     assert await occ(a2, "off") == "unknown"
     assert await occ(a3, "off") == "off"
-    assert rt.contacts[key] is event
+    assert rt.contacts[key] is event and event["uncertain"]
     assert await occ(a3, None) == "unknown" and await occ(a3, "off") == "off"
     assert await occ(a1, "on") == "on" and await occ(a1, "off") == "off"
     assert rt.contacts[key]["state"] == "off"
@@ -1090,6 +1232,7 @@ async def verify_commands(a, act, admin, calls, hass, reject, rt, sent, slow):
     """Test remote commands, delayed devices, cancellation and media routing."""
 
     async def press(player, command, **kw):
+        """Send a remote key to the specified player in the test scene."""
         await act("remote", room="atrium", player=player, command=command, **kw)
 
     sample = "regression-search-42"
@@ -1132,6 +1275,7 @@ async def verify_commands(a, act, admin, calls, hass, reject, rt, sent, slow):
     from unittest.mock import patch
 
     async def fake_text(call):
+        """Record a local keyboard submission for routing and redaction checks."""
         sent.append(dict(call.data))
         assert call.context.user_id == admin.id
 

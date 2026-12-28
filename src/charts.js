@@ -1,33 +1,38 @@
+/*
+ * A series is the sequence of readings for one measurement. Legacy profiles can compare daily
+ * temperatures. Some entities publish one statistic per hour and others send an update only when
+ * the temperature changes. The second case needs elapsed time to get a fair daily average.
+ */
 /** History adapters, series selection and chart drawing. */
 class Charts {
   /** Show comparison only when at least two readings are visible. */
   climateView(app) {
-    const rows = app.climate.flatMap((g) => g.rows);
+    const rows = app.climate.flatMap((floorGroup) => floorGroup.rows);
     return (
-      (rows.filter((x) => x.compare && x.temp).length >= 2
-        ? B(
+      (rows.filter((roomRow) => roomRow.compare && roomRow.temp).length >= 2
+        ? renderButton(
             "trend:compare",
-            I("activity", 19) +
-              esc(this.chartSource("compare").title) +
+            renderIcon("activity", 19) +
+              escapeHtml(this.chartSource("compare").title) +
               " · " +
               app.comparison_days +
               " days",
             "wide",
           )
         : "") +
-      join(
+      joinMarkup(
         app.climate,
-        (g) =>
-          section(g.name) +
+        (floorGroup) =>
+          section(floorGroup.name) +
           list(
-            join(g.rows, (r) =>
+            joinMarkup(floorGroup.rows, (room) =>
               line(
                 "temp",
-                r.name,
-                [r.temp && this.value(r.temp), r.humidity && this.value(r.humidity)]
+                room.name,
+                [room.temp && this.value(room.temp), room.humidity && this.value(room.humidity)]
                   .filter(Boolean)
                   .join(" · "),
-                "trend:row:" + rows.indexOf(r),
+                "trend:row:" + rows.indexOf(room),
               ),
             ),
           ),
@@ -37,35 +42,37 @@ class Charts {
 
   /** Resolve visible series in the same order as the metric selector. */
   chartSource(kind, key) {
-    const p = this.d.pages.apps,
-      rows = p.climate.flatMap((g) => g.rows);
+    const appsPage = this.d.pages.apps,
+      rows = appsPage.climate.flatMap((floorGroup) => floorGroup.rows);
     if (kind === "compare")
       return {
         title:
-          p.comparison_title ||
+          appsPage.comparison_title ||
           rows
-            .filter((r) => r.compare && r.temp)
-            .map((r) => r.name)
+            .filter((roomRow) => roomRow.compare && roomRow.temp)
+            .map((roomRow) => roomRow.name)
             .join(" and "),
-        days: p.comparison_days,
-        series: rows.filter((x) => x.compare && x.temp).map((x) => [x.name, x.temp]),
+        days: appsPage.comparison_days,
+        series: rows
+          .filter((roomRow) => roomRow.compare && roomRow.temp)
+          .map((roomRow) => [roomRow.name, roomRow.temp]),
       };
     if (kind === "row") {
       const row = rows[Number(key)];
       return {
         title: row.name,
-        days: (p.atmosphere?.history_hours || 72) / 24,
+        days: (appsPage.atmosphere?.history_hours || 72) / 24,
         series: [
           ["Temperature", row.temp],
           ["Humidity", row.humidity],
-        ].filter((x) => x[1]),
+        ].filter((reading) => reading[1]),
       };
     }
-    const [room, readings] = Object.entries(p.air)[Number(key)];
+    const [room, readings] = Object.entries(appsPage.air)[Number(key)];
     return {
       title: room,
-      days: (p.atmosphere?.history_hours || 72) / 24,
-      series: Object.entries(readings).map(([label, id]) => [label.toUpperCase(), id]),
+      days: (appsPage.atmosphere?.history_hours || 72) / 24,
+      series: Object.entries(readings),
     };
   }
 
@@ -78,6 +85,8 @@ class Charts {
       kind === "air"
         ? Object.entries(app.air || {})
         : (app.climate || []).flatMap((group) => group.rows);
+    // Use the sensor IDs as the identity. A different row may now occupy the original position
+    // after a list was reordered.
     const identity = (item) => JSON.stringify(kind === "air" ? item : [item.temp, item.humidity]);
     if (kind === "compare") {
       const ids = entries.filter((item) => item.compare && item.temp).map(identity);
@@ -104,11 +113,13 @@ class Charts {
       day: "2-digit",
     });
     const days = new Map();
-    function dayStart(t) {
-      const label = date.format(t);
+    function dayStart(timestamp) {
+      const label = date.format(timestamp);
       if (!days.has(label)) {
-        let left = t - 36 * 3600000,
-          right = t;
+        let left = timestamp - 36 * 3600000,
+          right = timestamp;
+        // Halve the time window until the first instant on the requested local date is known to
+        // one millisecond.
         while (right - left > 1) {
           const mid = Math.floor((left + right) / 2);
           if (date.format(mid) === label) right = mid;
@@ -119,10 +130,12 @@ class Charts {
       return days.get(label);
     }
     const bins = new Map();
-    const sorted = points.filter((point) => Number.isFinite(point.t)).sort((a, b) => a.t - b.t);
-    for (const [i, point] of sorted.entries()) {
+    const sorted = points
+      .filter((point) => Number.isFinite(point.t))
+      .sort((left, right) => left.t - right.t);
+    for (const [index, point] of sorted.entries()) {
       if (!Number.isFinite(point.y)) continue;
-      const stop = Math.min(sorted[i + 1]?.t ?? until, until);
+      const stop = Math.min(sorted[index + 1]?.t ?? until, until);
       let cursor = Math.max(point.t, from);
       while (cursor < stop) {
         const start = dayStart(cursor);
@@ -143,12 +156,20 @@ class Charts {
         cursor = end;
       }
     }
-    return Array.from(bins.values(), ({ t, min, max, total, elapsed }) => ({
-      t,
+    return Array.from(bins.values(), ({ t: timestamp, min, max, total, elapsed }) => ({
+      t: timestamp,
       min,
       max,
       y: total / elapsed,
     }));
+  }
+
+  // Use the comparison's day count for a paired graph. Other charts follow the selected room
+  // range.
+  trendHours(parts, days) {
+    // The legacy paired comparison has its own configurable duration.
+    if (parts[1] === "compare") return parts.hours || days * 24;
+    return this.rangeHours(parts, parts[1] === "air" ? "air_quality" : "climate");
   }
 
   /** Ignore late responses when a panel or its selected series has changed. */
@@ -158,9 +179,13 @@ class Charts {
     const one = chart.series[this.chartIndex];
     const compare = kind === "compare",
       ids = compare ? chart.series.map((x) => x[1]) : [one[1]];
-    const hours = kind === "air" ? this.rangeHours(parts, "air_quality") : chart.days * 24;
-    const from = Date.now() - hours * 3600000;
+    const hours = this.trendHours(parts, chart.days);
+    const { from, until } = this.windowFor(parts, hours);
+    parts.plotWindow = { from, until };
+    // Remember the request number before any waiting. A newer chart can finish while an older
+    // request is still in progress.
     const seq = ++this.plotRequest;
+    parts.chart = null;
     this.plot = null;
     this.draw(true);
     // Statistics and thermostat attributes have different wire formats. Isolate failed series.
@@ -180,14 +205,30 @@ class Charts {
               types: ["min", "mean", "max"],
             };
         try {
-          const out = await this.h.callWS({ ...request, start_time: new Date(from).toISOString() });
-          const raw = (out[id] || []).map((x) => {
-            const y = history ? x.a?.current_temperature : x.mean;
-            return { t: history ? x.lu * 1000 : x.start, y, min: x.min ?? y, max: x.max ?? y };
+          const out = await this.h.callWS({
+            ...request,
+            start_time: new Date(from).toISOString(),
+            end_time: new Date(until).toISOString(),
           });
-          const points = raw.filter((x) => [x.t, x.y, x.min, x.max].every(Number.isFinite));
+          // History timestamps arrive in seconds. JavaScript dates and the statistics response
+          // use milliseconds.
+          const raw = (out[id] || []).map((report) => {
+            const measurement = history ? report.a?.current_temperature : report.mean;
+            return {
+              t: history ? report.lu * 1000 : report.start,
+              y: measurement,
+              min: report.min ?? measurement,
+              max: report.max ?? measurement,
+            };
+          });
+          const points = raw.filter(
+            (sample) =>
+              sample.t >= from &&
+              sample.t < until &&
+              [sample.t, sample.y, sample.min, sample.max].every(Number.isFinite),
+          );
           if (!history || !compare) return points;
-          return this.dailyTemperature(raw, this.h.config?.time_zone || "UTC", from, Date.now());
+          return this.dailyTemperature(raw, this.h.config?.time_zone || "UTC", from, until);
         } catch {
           // Keep other series visible even when one recorder request fails.
           return null;
@@ -201,69 +242,16 @@ class Charts {
     }
   }
 
-  /** Draw discontinuities across missing intervals. Compare daily ranges on one scale. */
-  trendView(kind, key) {
-    const { series, title, days } = this.chartSource(kind, key);
-    const compare = kind === "compare";
-    const chips = compare
-      ? ""
-      : grid(
-          join(series, ([name], i) =>
-            B("series:" + i, esc(name), "task" + (this.chartIndex === i ? " selected" : "")),
-          ),
-        );
-    const shown = compare ? series : [series[this.chartIndex]];
-    if (kind === "air") {
-      const parts = this.stack.at(-1),
-        hours = this.rangeHours(parts, "air_quality");
-      const [metric, id] = shown[0],
-        unit = this.attr(id).unit_of_measurement || "";
-      let html = chips + this.rangeButtons(hours);
-      if (!this.plot) html += help("Loading history…");
-      else if (this.plotFailures) html += help("History unavailable. Check Recorder.");
-      else {
-        html += this.historyChart(
-          parts,
-          this.plot,
-          [{ names: [metric] }],
-          unit,
-          hours,
-          metric === "PM2.5",
-        );
-        const values = this.plot[0].map((p) => p.y);
-        if (values.length)
-          html +=
-            '<div class="atmo-metrics">' +
-            join(
-              [
-                ["Low", Math.min(...values)],
-                ["Average", values.reduce((a, b) => a + b, 0) / values.length],
-                ["High", Math.max(...values)],
-              ],
-              ([label, y]) => txt(this.measurement(y, metric === "PM2.5"), label),
-            ) +
-            "</div>";
-      }
-      return [title, html];
-    }
-    const summary = section(
-      compare ? days + " days · daily range and mean" : "Past " + days * 24 + " hours",
-    );
-    let contents = chips + summary;
-    if (!this.plot) return [title, contents + help("Loading history…")];
-    if (this.plotFailures) {
-      contents += help("Some history could not be loaded. Try reopening the chart.");
-      if (this.plot.every((series) => series.length < 2)) return [title, contents];
-    }
-    const samples = this.plot.flat();
-    if (samples.length < 2 || !this.plot.some((x) => x.length > 1))
-      return [title, contents + help("No recorded history available.")];
-    const now = Date.now(),
-      from = now - days * 86400000;
-    const lo = Math.min(...samples.map((x) => x.min)),
-      hi = Math.max(...samples.map((x) => x.max));
+  /**
+   * Convert recorded samples to a drawing and its legend. Use one range across series so equal
+   * values line up and split the line where data is missing.
+   */
+  trendDrawing(panel, hours, samples, shown, compare) {
+    const { from, until: now } = panel.plotWindow || this.windowFor(panel, hours);
+    const minimum = Math.min(...samples.map((x) => x.min)),
+      maximum = Math.max(...samples.map((x) => x.max));
     const x = (t) => Math.max(0, Math.min(304, ((t - from) * 304) / (now - from))) + 8;
-    const y = (n) => (hi === lo ? 72 : 132 - (120 * (n - lo)) / (hi - lo));
+    const y = (n) => (maximum === minimum ? 72 : 132 - (120 * (n - minimum)) / (maximum - minimum));
     let shapes = "",
       labels = "";
     for (const [i, [name, eid]] of shown.entries()) {
@@ -271,25 +259,40 @@ class Charts {
         color = [this.d.appearance.accent_color, "#8bd5ff", "#a0dfbb"][i % 3];
       const unit =
         this.attr(eid).unit_of_measurement || this.h.config?.unit_system?.temperature || "";
-      if (data.length > 1) {
-        const line = join(
+      if (data.length) {
+        if (data.length === 1)
+          shapes +=
+            '<circle cx="' +
+            x(data[0].t) +
+            '" cy="' +
+            y(data[0].y) +
+            '" r="3" fill="' +
+            color +
+            '"/>';
+        const line = joinMarkup(
           data,
-          (a, index) =>
-            (!index || a.t - data[index - 1].t > (compare ? 129600000 : 7200000) ? "M" : "L") +
-            x(a.t).toFixed(2) +
+          (sample, index) =>
+            (!index || sample.t - data[index - 1].t > (compare ? 129600000 : 7200000) ? "M" : "L") +
+            x(sample.t).toFixed(2) +
             " " +
-            y(a.y).toFixed(2) +
+            y(sample.y).toFixed(2) +
             " ",
         );
+        // The daily comparison adds the low and high values to the line showing the mean.
         if (compare)
           shapes +=
             '<path stroke="' +
             color +
             '" opacity=".28" stroke-width="2" d="' +
-            join(
+            joinMarkup(
               data,
-              (a) =>
-                "M" + x(a.t).toFixed(2) + " " + y(a.min).toFixed(2) + "V" + y(a.max).toFixed(2),
+              (sample) =>
+                "M" +
+                x(sample.t).toFixed(2) +
+                " " +
+                y(sample.min).toFixed(2) +
+                "V" +
+                y(sample.max).toFixed(2),
             ) +
             '"/>';
         shapes +=
@@ -302,22 +305,79 @@ class Charts {
       const mean = data.length ? data.reduce((sum, n) => sum + n.y, 0) / data.length : 0;
       const stats = data.length
         ? "Low " +
-          Math.min(...data.map((a) => a.min)).toFixed(1) +
+          Math.min(...data.map((sample) => sample.min)).toFixed(1) +
           unit +
           " · Mean " +
           mean.toFixed(1) +
           unit +
           " · High " +
-          Math.max(...data.map((a) => a.max)).toFixed(1) +
+          Math.max(...data.map((sample) => sample.max)).toFixed(1) +
           unit
         : "No records";
       labels +=
         '<div class="line">' +
-        txt(name, stats) +
+        renderLabel(name, stats) +
         '<span style="color:' +
         color +
         '">●</span></div>';
     }
+    return { shapes, labels };
+  }
+  /** Draw discontinuities across missing intervals. Compare daily ranges on one scale. */
+  trendView(kind, key) {
+    const { series, title, days } = this.chartSource(kind, key);
+    const compare = kind === "compare";
+    const shown = compare ? series : [series[this.chartIndex]];
+    // Secondary readings (for example AQI and NOx) share their own tabs.
+    // Retain the original indices used by the Recorder request.
+    const primary = (name) => ["CO₂", "VOC", "PM2.5"].includes(name);
+    const chips = compare
+      ? ""
+      : '<div class="atmo-tabs air-series">' +
+        joinMarkup(series, ([name], i) => {
+          if (kind === "air" && primary(name) !== primary(shown[0][0])) return "";
+          return renderButton(
+            "series:" + i,
+            escapeHtml(name),
+            "task" + (this.chartIndex === i ? " selected" : ""),
+          );
+        }) +
+        "</div>";
+    const panel = this.stack.at(-1);
+    if (panel.editDate) return this.datePicker(panel, title, compare ? "Climate" : shown[0][0]);
+    if (kind === "air") {
+      const hours = this.rangeHours(panel, "air_quality");
+      const [metric, id] = shown[0],
+        unit = this.attr(id).unit_of_measurement || "";
+      let html = chips + this.rangeButtons(panel, hours, unit);
+      if (!this.plot) html += helpText("Loading history…");
+      else if (this.plotFailures) html += helpText("History unavailable. Check Recorder.");
+      else {
+        html += this.historyChart(
+          panel,
+          this.plot,
+          [{ names: [metric] }],
+          unit,
+          hours,
+          metric === "PM2.5",
+        );
+        html += this.chartReadings(panel, metric);
+      }
+      return [title, html, "Air Quality"];
+    }
+    const hours = this.trendHours(panel, days);
+    const summary = section(compare ? "Daily range and mean" : hours + " hours");
+    let contents = chips + this.rangeButtons(panel, hours) + summary;
+    // A missing plot means the request is pending. A completed plot can still have empty rows
+    // if only some sources answered.
+    if (!this.plot) return [title, contents + helpText("Loading history…")];
+    if (this.plotFailures) {
+      contents += helpText("Some history could not be loaded. Try reopening the chart.");
+      if (this.plot.every((series) => !series.length)) return [title, contents];
+    }
+    const samples = this.plot.flat();
+    if (!samples.length) return [title, contents + helpText("No recorded history available.")];
+    const { shapes, labels } = this.trendDrawing(panel, hours, samples, shown, compare);
     return [
       title,
       contents +

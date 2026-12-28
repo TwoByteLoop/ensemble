@@ -1,3 +1,10 @@
+/*
+ * Start here to see how the dashboard gets its data. Home Assistant (HA) sets this.hass when
+ * something changes. We keep that live connection and entity data in this.h. The separate object
+ * this.d is the last list of pages and controls Ensemble approved for this user. A missing
+ * this.d means there is no dashboard to draw yet. See READING_THE_CODE.md for a walk through a
+ * complete tap.
+ */
 /** HA lifecycle, push subscription and authenticated photo blobs. */
 /**
  * @typedef {object} AuthorizedSnapshot
@@ -10,28 +17,37 @@ class Transport extends HTMLElement {
   /** Initialize the shadow root and state owned by this card instance. */
   constructor() {
     super();
+    // The shadow root is this card's own part of the page. Its buttons and styles stay separate
+    // from other cards, even when two cards use the same names.
     this.attachShadow({ mode: "open" });
     this.shadowRoot.innerHTML = "<style>" + STYLE + "</style>" + panel;
-    this.$ = (s) => this.shadowRoot.querySelector(s);
+    // A short way to find one element in this card. For example, this.$("#scene") finds the area
+    // where we draw the current room.
+    this.$ = (selector) => this.shadowRoot.querySelector(selector);
     this.plotRequest = 0;
     this.starting = {};
     this.tuned = {};
     this.urls = {};
+    // A stack works like a pile of menus. The last entry is visible. Back removes it to expose
+    // the menu underneath.
     this.stack = [];
     this.waiters = [];
+    this.historyRequest = 0;
     this.filters = {};
     this.query = "";
     this.floor = "";
     this.watch = [];
     this.epoch = 0;
     this.request = 0;
-    this.$("#scene").innerHTML = help("Connecting to Ensemble…");
+    this.$("#scene").innerHTML = helpText("Connecting to Ensemble…");
+    // The card may disconnect and come back. Attach its own button listeners only once, then add
+    // and remove window listeners as it connects and disconnects.
     this.bind();
   }
 
   /** Accept dashboard options. The server owns room configuration. */
-  setConfig(c) {
-    this.options = c;
+  setConfig(options) {
+    this.options = options;
   }
 
   /** Report the nominal Lovelace height in grid units. */
@@ -40,26 +56,46 @@ class Transport extends HTMLElement {
   }
 
   /** Reattach on an account or connection change. Ordinary state changes only queue a paint. */
-  set hass(h) {
-    const prev = this.h;
-    this.h = h;
+  set hass(homeAssistant) {
+    const previous = this.h;
+    this.h = homeAssistant;
     if (!this.isConnected) return;
-    if (!this.conn || prev?.connection !== h.connection || prev?.user?.id !== h.user?.id) {
+    if (
+      !this.conn ||
+      previous?.connection !== homeAssistant.connection ||
+      previous?.user?.id !== homeAssistant.user?.id ||
+      previous?.user?.is_admin !== homeAssistant.user?.is_admin
+    ) {
       this.connect();
       return;
     }
-    if (this.d && this.watch.some((k) => prev.states[k] !== h.states[k])) this.queue();
+    // HA replaces a changed entity with a new object. Comparing these references
+    // lets us skip a repaint when an unrelated device reports a change.
+    if (
+      this.d &&
+      (this.watch.some(
+        (entityId) => previous.states[entityId] !== homeAssistant.states[entityId],
+      ) ||
+        previous.services?.apple_tv?.set_keyboard_text !==
+          homeAssistant.services?.apple_tv?.set_keyboard_text ||
+        previous.services?.remote?.send_command !== homeAssistant.services?.remote?.send_command)
+    )
+      this.queue();
   }
 
   /** Track the height available below the host toolbar. */
   connectedCallback() {
     this.watchVisibility();
-    this.size = () => {
-      const top = Math.max(0, this.getBoundingClientRect().top);
-      this.style.setProperty("--available", Math.max(180, window.innerHeight - top) + "px");
+    this.cancelLightInput = () => {
+      if (this.g?.fill || this.lightTap) this.cancelInteraction();
     };
-    this.size();
+    window.addEventListener("blur", this.cancelLightInput);
+    this.size = () => this.measureViewport();
+    this.measureViewport(true);
+    window.visualViewport?.addEventListener("resize", this.size);
+    window.visualViewport?.addEventListener("scroll", this.size);
     window.addEventListener("resize", this.size);
+    window.addEventListener("orientationchange", this.size);
     this.ro = new ResizeObserver(() => this.size());
     this.ro.observe(this.parentElement || this);
     if (this.h) this.connect();
@@ -67,21 +103,39 @@ class Transport extends HTMLElement {
 
   /** Release external observers even when Lovelace keeps the card instance. */
   disconnectedCallback() {
+    window.removeEventListener("blur", this.cancelLightInput);
     this.depart();
     this.unwatchVisibility();
     this.cleanup();
     this.ro?.disconnect();
+    this.releaseFit();
+    window.visualViewport?.removeEventListener("resize", this.size);
+    window.visualViewport?.removeEventListener("scroll", this.size);
     window.removeEventListener("resize", this.size);
+    window.removeEventListener("orientationchange", this.size);
   }
 
   /** Invalidate asynchronous replies, resolve pending callers and forget the previous user. */
   cleanup() {
+    if (this.d) this.cancelInteraction();
+    this.neighbors = null;
+    this.localOnly?.clear();
+    this.lastToggle = null;
+    // Increase the connection number before clearing the old page. A reply sent to login 2 must
+    // be ignored if login 3 is now using the card.
     this.epoch++;
+    this.mediaRecords?.clear();
     this.adjustments?.clear();
     this.activity = null;
     this.scope = null;
     this.leftAt = 0;
-    this.profileDraft = this.profileStatus = null;
+    this.studio = this.profileDraft = this.profileStatus = null;
+    this.profileBusy = false;
+    this.offBusy = false;
+    this.nameDraft = this.channelDraft = "";
+    this.lastSync = 0;
+    // Also remove the wide-screen chart beside the sheet and any open keypad.
+    this.hide();
     this.request++;
     clearInterval(this.poll);
     clearTimeout(this.hold);
@@ -90,6 +144,7 @@ class Transport extends HTMLElement {
     clearTimeout(this.message);
     this.$("#toast").hidden = true;
     clearTimeout(this.refreshTimer);
+    this.refreshTimer = 0;
     this.push = false;
     this.conn?.removeEventListener?.("ready", this.ready);
     this.unsub?.();
@@ -109,23 +164,19 @@ class Transport extends HTMLElement {
     clearTimeout(this.homeKey?.timer);
     this.homeKey = null;
     this.canceledRange = null;
-    this.exit?.cancel();
-    this.exit = null;
     this.busy = false;
     for (const done of this.waiters.splice(0)) done(false);
     this.history = null;
     this.forecast = null;
-    this.stack = [];
-    this.$("#veil").hidden = true;
-    this.$("#sheet").textContent = "";
-    this.$("#scene").inert = false;
-    for (const k of ["#head", "#dock", "#scene"]) this.$(k).textContent = "";
+    for (const selector of ["#head", "#dock", "#scene"]) this.$(selector).textContent = "";
   }
 
   // Never keep the previous account's image blobs after an access change.
   releasePhotos() {
     this.photoGeneration = (this.photoGeneration || 0) + 1;
     for (const [key, url] of Object.entries(this.urls)) {
+      // Release the browser's temporary address for each private photo. Deleting the address
+      // from a JavaScript object alone leaves the image in memory.
       URL.revokeObjectURL(url);
       this.style.removeProperty("--" + key + "-photo");
     }
@@ -135,53 +186,155 @@ class Transport extends HTMLElement {
 
   // Coalesce bursty HA notifications with the refresh following a service call.
   refreshSoon() {
-    clearTimeout(this.refreshTimer);
+    // Keep the first deadline. A busy house can send another change every
+    // 120 ms, so restarting a 160 ms timer on every change could starve it.
+    if (this.refreshTimer) return;
     this.refreshTimer = setTimeout(() => this.sync(true), 160);
   }
 
   /** Subscribe first and retain polling as a recovery path. */
   connect() {
     this.cleanup();
-    if (this.h.user?.id)
-      this.scope = "ensemble:" + this.h.user.id + ":" + location.pathname.split("/")[1] + ":";
-    const e = this.epoch;
+    if (this.h.user?.id) {
+      const dashboard = this.options?.preview
+        ? encodeURIComponent(location.pathname)
+        : location.pathname.split("/")[1];
+      this.scope = "ensemble:" + this.h.user.id + ":" + dashboard + ":";
+    }
+    const connectionId = this.epoch;
     this.conn = this.h.connection;
     this.ready = () => this.sync();
     this.conn.addEventListener?.("ready", this.ready);
-    this.$("#scene").innerHTML = help("Connecting to Ensemble…");
+    this.$("#scene").innerHTML = helpText("Connecting to Ensemble…");
     this.conn
-      .subscribeMessage?.(() => this.refreshSoon(), { type: "ensemble/subscribe" })
-      .then((fn) => {
-        if (e === this.epoch) {
-          this.unsub = fn;
+      .subscribeMessage?.(
+        () => {
+          // A previous subscription can still have an event in transit.
+          if (connectionId === this.epoch) this.refreshSoon();
+        },
+        { type: "ensemble/subscribe" },
+      )
+      .then((unsubscribe) => {
+        if (connectionId === this.epoch) {
+          this.unsub = unsubscribe;
           this.push = true;
-        } else fn();
+        } else unsubscribe();
       })
       .catch(() => {
-        if (e === this.epoch)
+        if (connectionId === this.epoch)
           console.warn("Ensemble subscription unavailable. Refreshing by timer.");
       });
     this.poll = setInterval(() => {
-      if (!document.hidden && (!this.push || Date.now() - this.lastSync > 240000)) this.sync(true);
+      // Push may be working even when the initial snapshot failed. Until
+      // we have a page to show, retry on each visible 30-second tick.
+      if (!document.hidden && (!this.d || !this.push || Date.now() - this.lastSync > 240000))
+        this.sync(true);
     }, 30000);
     this.sync();
   }
 
-  // Epoch identifies a connection. Revision identifies a validated profile.
-  /** @returns {Promise<boolean>} Whether this connection accepted a fresh response. */
+  /**
+   * Compare a new dashboard with the last accepted one. Discard actions and drafts that lost
+   * permission. Return true when the page order or configuration revision also changed.
+   */
+  reconcileAccess(snapshot) {
+    // Registry updates may change visible pages without a configuration reload.
+    const fresh = this.rev !== snapshot.revision || this.d?.order.join() !== snapshot.order.join();
+    // Rights may change without changing the page order. Clear outstanding
+    // intents and private drafts while keeping the read-only remote in place.
+    // A Set answers “is this ID still present?” without scanning the full list for each
+    // device.
+    const watch = new Set(snapshot.watch);
+    const rightsChanged =
+      this.d && (this.d.admin !== snapshot.admin || this.d.controls !== snapshot.controls);
+    // If a registry change retracts a control, a preview built from the old
+    // projection must never be promoted. Ordinary state updates can wait.
+    const invalidate =
+      this.d &&
+      (fresh ||
+        rightsChanged ||
+        this.watch.some((id) => !watch.has(id)) ||
+        Object.entries(this.d.devices).some(
+          ([id, old]) => !snapshot.devices[id] || (old.control && !snapshot.devices[id].control),
+        ));
+    if (invalidate) {
+      this.mediaRecords?.clear();
+      this.cancelInteraction();
+      this.adjustments?.clear();
+      this.neighbors = null;
+    }
+    if (rightsChanged) {
+      this.request++;
+      this.review = this.approval = null;
+      this.starting = {};
+      if (this.stack.some(([kind]) => ["confirm", "keyboard", "review"].includes(kind)))
+        this.hide();
+    }
+    if (!snapshot.admin) {
+      this.studio = null;
+      this.profileDraft = this.profileStatus = null;
+      this.history = null;
+      this.approval = null;
+    }
+    return fresh;
+  }
+
+  /**
+   * Prepare for a new set of pages. Drop old photos, apply appearance settings and choose the
+   * starting scene before the new snapshot replaces the previous one.
+   */
+  resetPages(snapshot) {
+    this.hide();
+    this.releasePhotos();
+    this.rev = snapshot.revision;
+    this.approval = null;
+    this.plot = null;
+    this.plotRequest++;
+    this.starting = {};
+    this.tuned = {};
+    this.touch = null;
+    this.history = null;
+    this.forecast = null;
+    this.filters = {};
+    this.request++;
+    this.query = "";
+    this.floor = "";
+    this.style.setProperty("--gold", snapshot.appearance.accent_color);
+    this.style.setProperty("--gap", "12px");
+    if (snapshot.appearance.font !== "system")
+      this.style.setProperty(
+        "--font",
+        snapshot.appearance.font === "serif" ? "Georgia,serif" : "Arial,sans-serif",
+      );
+    else this.style.removeProperty("--font");
+    this.resume(snapshot, !this.d);
+    this.activity = null;
+    this.adjustments?.clear();
+    for (const pageId of snapshot.order) this.photo(pageId, this.photoGeneration);
+  }
+  /**
+   * Read the current user's dashboard. An epoch is the number of the connection.
+   * A revision identifies the approved profile. Either can change while we wait.
+   * @param {boolean} [poll] A background check may skip a redraw if nothing changed.
+   * @returns {Promise<boolean>} Whether this connection accepted the response.
+   * A failed read clears the displayed private data and offers a retry.
+   */
   async sync(poll = false) {
     if (!this.conn) return false;
     clearTimeout(this.refreshTimer);
+    this.refreshTimer = 0;
     if (this.busy) {
       // Every caller waiting on the next snapshot must observe that response,
       // including a bulk confirmation arriving while an older poll is in flight.
       return new Promise((resolve) => this.waiters.push(resolve));
     }
-    const e = this.epoch;
+    const connectionId = this.epoch;
     this.busy = true;
     try {
-      const d = await this.h.callWS({ type: "ensemble/snapshot" });
-      if (e !== this.epoch) return false;
+      // This sends one message over HA's existing WebSocket. While we wait, the browser can
+      // still process taps, navigation and even a change of login.
+      const snapshot = await this.h.callWS({ type: "ensemble/snapshot" });
+      if (connectionId !== this.epoch) return false;
       this.lastSync = Date.now();
       // Background polling must not replace a stationary sheet on an unchanged snapshot.
       // Direct HA state changes are tracked separately in the hass setter.
@@ -189,58 +342,28 @@ class Transport extends HTMLElement {
         poll &&
         this.d &&
         this.stack.at(-1)?.[0] !== "history" &&
-        JSON.stringify(d) === JSON.stringify(this.d)
+        JSON.stringify(snapshot) === JSON.stringify(this.d)
       )
         return true;
-      // Registry updates may change visible pages without a configuration reload.
-      const fresh = this.rev !== d.revision || this.d?.order.join() !== d.order.join();
-      if (!d.admin) {
-        this.profileDraft = this.profileStatus = null;
-        this.history = null;
-        this.approval = null;
-      }
-      if (!d.order.length) throw Error("No Ensemble pages are assigned to this account.");
-      if (fresh) {
-        this.hide();
-        this.releasePhotos();
-        this.rev = d.revision;
-        this.approval = null;
-        this.plot = null;
-        this.plotRequest++;
-        this.starting = {};
-        this.tuned = {};
-        this.touch = null;
-        this.history = null;
-        this.forecast = null;
-        this.filters = {};
-        this.request++;
-        this.query = "";
-        this.floor = "";
-        this.style.setProperty("--gold", d.appearance.accent_color);
-        this.style.setProperty("--gap", d.appearance.gap_px + "px");
-        if (d.appearance.font !== "system")
-          this.style.setProperty(
-            "--font",
-            d.appearance.font === "serif" ? "Georgia,serif" : "Arial,sans-serif",
-          );
-        else this.style.removeProperty("--font");
-        this.resume(d, !this.d);
-        this.activity = null;
-        this.adjustments?.clear();
-        for (const k of d.order) this.photo(k, this.photoGeneration);
-      }
-      this.d = d;
-      this.collectActivity(d);
+      const fresh = this.reconcileAccess(snapshot);
+      if (!snapshot.order.length) throw Error("No Ensemble pages are assigned to this account.");
+      if (fresh) this.resetPages(snapshot);
+      this.d = snapshot;
+      // At this point the new list of pages is authoritative. Refresh history and remove any
+      // menu that points to a device the user can no longer see.
+      this.collectActivity(snapshot);
       this.reconcilePanels();
-      this.watch = d.watch;
-      if (this.stack.at(-1)?.[0] === "history" && d.admin) await this.fetchHistory();
+      this.watch = snapshot.watch;
+      if (this.stack.at(-1)?.[0] === "history" && snapshot.admin) await this.fetchHistory();
       this.queue();
       return true;
     } catch (err) {
-      if (e !== this.epoch) return false;
+      if (connectionId !== this.epoch) return false;
+      this.cancelInteraction();
+      this.neighbors = null;
       this.$("#scene").innerHTML =
-        help(err.message || "Ensemble is unavailable. Check Devices & services.") +
-        B("retry", "Retry", "wide");
+        helpText(err.message || "Ensemble is unavailable. Check Devices & services.") +
+        renderButton("retry", "Retry", "wide");
       this.$("#head").textContent = "";
       this.$("#dock").textContent = "";
       this.hide();
@@ -251,11 +374,14 @@ class Transport extends HTMLElement {
       this.watch = [];
       this.activity = null;
       this.d = null;
+      this.mediaRecords?.clear();
       this.releasePhotos();
       return false;
     } finally {
-      if (e === this.epoch) {
+      if (connectionId === this.epoch) {
         this.busy = false;
+        // Take the waiting callbacks out of the list before starting the next read. New arrivals
+        // must wait for their own later snapshot.
         const waiting = this.waiters.splice(0);
         if (waiting.length) {
           this.sync().then(
@@ -268,17 +394,19 @@ class Transport extends HTMLElement {
   }
 
   // Discard responses from older connections and profile revisions.
-  async photo(k, generation) {
+  async photo(pageId, generation) {
     try {
-      const res = await this.h.fetchWithAuth("/api/ensemble/background/" + k);
+      const res = await this.h.fetchWithAuth("/api/ensemble/background/" + pageId);
       if (!res.ok) throw Error();
       const blob = await res.blob();
       if (generation !== this.photoGeneration || !this.conn) return;
       const url = URL.createObjectURL(blob);
-      this.urls[k] = url;
-      this.style.setProperty("--" + k + "-photo", "url(" + url + ")");
+      this.urls[pageId] = url;
+      for (const slide of this.neighbors || []) if (slide.key === pageId) this.warmPhoto(slide);
+      this.style.setProperty("--" + pageId + "-photo", "url(" + url + ")");
     } catch {
-      if (generation === this.photoGeneration) this.say("Image unavailable · " + cap(k));
+      if (generation === this.photoGeneration)
+        this.say("Image unavailable · " + displayTitle(pageId));
     }
   }
 
@@ -293,10 +421,10 @@ class Transport extends HTMLElement {
 
   /** Use one transient message at a time and cancel the previous timeout. */
   say(msg) {
-    const t = this.$("#toast");
-    t.textContent = msg;
-    t.hidden = false;
+    const toast = this.$("#toast");
+    toast.textContent = msg;
+    toast.hidden = false;
     clearTimeout(this.message);
-    this.message = setTimeout(() => (t.hidden = true), 3900);
+    this.message = setTimeout(() => (toast.hidden = true), 3900);
   }
 }

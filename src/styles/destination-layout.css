@@ -1,0 +1,493 @@
+
+/* Destination breakpoints */
+@media (min-width: 850px) {
+  :host {
+    --top: clamp(18px, 4.4vh, 46px);
+    --safe: clamp(16px, 4vh, 40px);
+    --dock: 72px;
+    --end: calc(var(--dock) + var(--safe) + 20px);
+    --gap: 14px;
+  }
+  .wrap,
+  #head {
+    width: min(88%, 1320px);
+  }
+  #head .brand svg {
+    height: 31px;
+    width: 31px;
+    margin-right: 11px;
+  }
+  main {
+    grid-template-columns: minmax(0, 1fr) min(46%, 488px);
+    gap: 4%;
+    align-items: center;
+  }
+  .layout-cinema .hero h1 {
+    text-wrap: balance;
+  }
+  .layout-directory .hero .note {
+    margin-top: 14px;
+  }
+  .roomline {
+    margin-top: 15px;
+  }
+  .readings {
+    margin-top: 13px;
+  }
+  .pager {
+    margin-top: 15px;
+  }
+  .pager button,
+  .layout-directory .pager button {
+    min-width: 23px;
+  }
+  .wash {
+    background:
+      linear-gradient(90deg, #100d0a8a, #100d0a23 52%, #130f0b55),
+      linear-gradient(180deg, #120d0969, #110d0a12 22%, #100e0d22 63%, #090808c9);
+  }
+  .layout-directory .wash {
+    background:
+      linear-gradient(90deg, #110b077d, #140f0b16 55%, #110e0c55),
+      linear-gradient(180deg, #0906054d, #100a0605 55%, #090606aa);
+  }
+  .slide .photo {
+    background-position: var(--fx) var(--wide-y);
+  }
+  .layout-directory .content {
+    justify-self: stretch;
+    padding-top: 8px;
+    max-height: 720px;
+  }
+  .layout-directory .hero {
+    padding-top: 0;
+  }
+  .layout-directory main {
+    grid-template-columns: minmax(0, 1fr) min(55%, 608px);
+  }
+  .locals,
+  .service-grid,
+  .directory {
+    max-width: none;
+  }
+  .glass.quick,
+  .ent-row {
+    min-height: 84px;
+  }
+  .quick .big {
+    padding-left: 18px;
+  }
+  .tools button {
+    min-width: 56px;
+  }
+  .tools .power {
+    min-width: 43px;
+  }
+  .nearby {
+    margin-bottom: 22px;
+  }
+  .near-icon {
+    height: 48px;
+    width: 48px;
+  }
+  .nearby .section {
+    margin-bottom: 10px;
+  }
+  .playing {
+    padding: 0 0 24px;
+  }
+  .playing .word {
+    width: 75px;
+  }
+  #sheet {
+    width: min(556px, 88%);
+  }
+}
+
+@media (max-width: 485px) {
+  .room-grid {
+    gap: 8px;
+  }
+  .room-card {
+    padding: 10px 8px;
+    min-height: 83px;
+  }
+  .room-card .disc {
+    height: 25px;
+    width: 25px;
+    margin-right: 6px;
+  }
+  .room-card .disc svg {
+    width: 16px;
+    height: 16px;
+  }
+  .tile-climate {
+    margin-left: 3px;
+  }
+  .layout-directory .chips button {
+    padding: 10px 6px;
+  }
+}
+
+@media (max-width: 400px), (min-width: 850px) and (max-width: 925px) {
+  .ent-row .ent-title {
+    padding-left: 12px;
+  }
+  .tools button {
+    min-width: 44px;
+    padding: 5px 3px;
+  }
+  .tools .power {
+    min-width: 35px;
+  }
+  .ent-title .disc {
+    width: 29px;
+    height: 29px;
+    margin-right: 7px;
+  }
+  .ent-title .disc svg {
+    width: 18px;
+  }
+  .layout-directory .pager button {
+    padding: 0 4px;
+    min-width: 14px;
+  }
+  .overview .pager {
+    bottom: 7px;
+  }
+}
+
+@media (max-width: 354px) {
+  .layout-directory .pager button {
+    padding: 0 3px;
+    min-width: 12px;
+  }
+  .layout-directory .chips button {
+    padding: 10px 4px;
+  }
+  .room-card {
+    padding: 9px 7px;
+  }
+  .room-card .disc {
+    position: absolute;
+    top: 11px;
+    left: 9px;
+    width: 21px;
+    height: 21px;
+  }
+  .room-card .disc svg {
+    width: 14px;
+    height: 14px;
+  }
+  .room-card .label {
+    margin-top: 24px;
+  }
+  .ent-title .disc {
+    display: none;
+  }
+}
+
+@media (max-height: 740px) {
+  :host {
+    --gap: 9px;
+    --dock: 59px;
+    --safe: max(9px, env(safe-area-inset-bottom));
+    --top: max(6px, env(safe-area-inset-top));
+    --end: calc(var(--dock) + var(--safe) + 11px);
+  }
+  .wrap {
+    padding-top: calc(var(--top) + 41px);
+  }
+  .hero .eyebrow {
+    margin-bottom: 7px;
+  }
+  .roomline {
+    margin-top: 6px;
+  }
+  .readings {
+    min-height: 30px;
+    margin-top: 5px;
+  }
+  .pager {
+    height: 33px;
+    margin-top: 0;
+  }
+  .layout-directory .hero {
+    padding: 7px 0;
+  }
+  .layout-directory .hero .note {
+    min-height: 25px;
+  }
+  .layout-directory .hero .eyebrow {
+    display: block;
+  }
+  .glass.quick,
+  .ent-row {
+    min-height: 66px;
+  }
+  .quick .big {
+    min-height: 64px;
+    padding: 7px 12px;
+  }
+  .quick .big:has(+ .details + .mix) {
+    padding-bottom: 18px;
+  }
+  .ent-title {
+    min-height: 62px;
+  }
+  .utility-top {
+    margin-bottom: 4px;
+  }
+  .near-icon {
+    width: 39px;
+    height: 39px;
+    margin-bottom: 4px;
+  }
+  .nearby {
+    margin: 0 0 13px;
+  }
+  .nearby .section {
+    margin-bottom: 4px;
+  }
+  .playing {
+    padding-bottom: 11px;
+  }
+  .near {
+    padding: 1px 5px;
+  }
+  .playing strong {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    display: block;
+  }
+  .ent .volume {
+    margin: -7px 0 2px 9px;
+  }
+}
+
+@media (max-height: 639px) and (max-width: 654px) {
+  :host {
+    --dock: 54px;
+    --gap: 7px;
+    --safe: 7px;
+    --top: 4px;
+  }
+  .hero .eyebrow {
+    display: block;
+    margin-bottom: 4px;
+  }
+  .layout-directory .hero .note {
+    display: flex;
+  }
+  .hero .roomline {
+    margin-top: 3px;
+  }
+  .hero .readings {
+    min-height: 25px;
+    margin-top: 2px;
+  }
+  .pager {
+    height: 29px;
+  }
+  .nearby .section {
+    margin-bottom: 2px;
+  }
+  .nearby {
+    margin-bottom: 7px;
+  }
+  .near-icon {
+    width: 35px;
+    height: 35px;
+    margin-bottom: 3px;
+  }
+  .playing {
+    padding-bottom: 8px;
+  }
+  .playing .word {
+    width: 58px;
+  }
+  .quick .big {
+    min-height: 60px;
+  }
+  .glass.quick,
+  .ent-row,
+  .ent-title {
+    min-height: 60px;
+  }
+  .ent .volume {
+    margin-top: -6px;
+  }
+  .layout-directory .hero {
+    padding: 4px 0 5px;
+  }
+  .layout-directory .chips {
+    margin-top: 4px;
+  }
+}
+
+@media (max-height: 590px) and (min-width: 655px) {
+  .wrap,
+  #head {
+    width: 93%;
+  }
+  .content {
+    max-height: 100%;
+    overflow-y: auto;
+    touch-action: pan-y;
+  }
+  .slide,
+  .wrap {
+    touch-action: pan-y;
+  }
+  .hero,
+  #head {
+    touch-action: none;
+  }
+  .hero .eyebrow {
+    display: block;
+  }
+  .layout-directory .hero .note {
+    display: flex;
+  }
+  .layout-directory main {
+    grid-template-columns: 35% 61%;
+  }
+  .layout-directory .hero .pager {
+    position: static;
+  }
+  .layout-directory .hero .pager button {
+    min-width: 15px;
+    padding: 0 4px;
+  }
+  .nearby .section {
+    margin-bottom: 3px;
+  }
+  .nearby {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 8px;
+  }
+  .near-icon {
+    width: 34px;
+    height: 34px;
+  }
+  .near-icon svg {
+    width: 18px;
+  }
+  .neighbors {
+    gap: 9px;
+  }
+  .playing {
+    padding-bottom: 6px;
+  }
+  .glass.quick,
+  .ent-title,
+  .ent-row {
+    min-height: 55px;
+  }
+  .quick .big {
+    min-height: 55px;
+    padding: 5px 10px;
+  }
+  .tools button {
+    min-width: 41px;
+  }
+  .ent .volume {
+    margin-top: -5px;
+  }
+}
+
+@media (max-width: 654px) and (max-height: 560px) {
+  .slide {
+    touch-action: pan-y;
+  }
+  .wrap {
+    overflow-y: auto;
+  }
+  .hero {
+    touch-action: none;
+  }
+}
+
+@media (min-height: 561px) and (max-height: 590px) and (max-width: 654px) {
+  .slide:not(.overview) main,
+  .slide:not(.overview) .hero {
+    flex: 1 0 auto;
+  }
+}
+
+.overview .finder,
+.overview .chips {
+  flex-shrink: 0;
+}
+
+.room-card .label small {
+  overflow-wrap: normal;
+}
+
+@media (max-width: 654px) and (max-height: 590px) {
+  .wrap {
+    overflow-y: auto;
+    touch-action: pan-y;
+  }
+  .slide.overview .wrap {
+    overflow: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* A constant inset and a 3px overlay avoid any changes in column width. */
+:host {
+  --muted: #e2dedd;
+  --line: #ffffff1f;
+  --faint: #ffffff13;
+  --av-extra: 36px;
+  --playing-h: 68px;
+  --near-gap: 20px;
+}
+
+.results,
+.wrap,
+.body,
+.content,
+.hourly {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+:is(.results, .wrap, .body, .content, .hourly)::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+.scroll-mark {
+  pointer-events: none;
+  position: absolute;
+  z-index: 8;
+  top: 0;
+  left: 0;
+  border-radius: 8px;
+  opacity: 0;
+  background: #ffffff73;
+  transition: opacity 0.28s ease;
+}
+
+.scroll-mark.show {
+  opacity: 1;
+  transition: opacity 0.08s;
+}
+
+#veil {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}

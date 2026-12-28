@@ -16,6 +16,7 @@ def main() -> int:
     results = {}
 
     def run(name, python, script, *args, requires=None, **settings):
+        """Run one independent script and record success, failure or a missing prerequisite."""
         # Never reuse an old snapshot or HTML file after its producer failed.
         if requires and results[requires] != "PASS":
             results[name] = f"BLOCKED by {requires}"
@@ -41,8 +42,12 @@ def main() -> int:
 
     run("Build", sys.executable, "../build.py", "--check")
     run("Profiles", HA, "profiles.py")
+    run("Entertainment safeguards", HA, "av_protections.py")
     run("Profile updates", HA, "profile_updates.py")
     run("Schema 3 profiles", HA, "area_profiles.py")
+    run("Studio transactions", HA, "studio_transactions.py")
+    run("Occupancy replay", HA, "core_data.py")
+    run("Recorder history", HA, "core_recorder.py")
     run("Starter", HA, "ha_integration_lab.py", ENSEMBLE_STARTER="1")
     run("HA integration", HA, "ha_integration_lab.py")
     run("Generate preview", BROWSER, "generate_preview.py", requires="HA integration")
@@ -58,6 +63,28 @@ def main() -> int:
 
     # This check uses the committed Pages demo, independent of the lab snapshot.
     run("Standalone demo", BROWSER, "preview_smoke.py")
+    standalone = str(HERE.parent / "docs/index.html")
+    run("Maintenance and delayed replies", BROWSER, "maintenance.py")
+    run("Entertainment confirmations", BROWSER, "av_protections_ui.py", standalone)
+    run("Demo audio", BROWSER, "demo_audio.py", standalone)
+    run("Balanced typography", BROWSER, "typography_phase1.py", standalone)
+    run("Enlarged dock", BROWSER, "dock_accessibility.py", standalone)
+    run("Scene fit", BROWSER, "scene_fit_phase1.py", standalone)
+    run("Scene lighting and live dimming", BROWSER, "lighting_phase2.py", standalone)
+    run("Backstage diagnostics", BROWSER, "backstage_phase2.py", standalone)
+    run(
+        "Playback icons and device status",
+        BROWSER,
+        "entertainment_phase3.py",
+        standalone,
+    )
+    run("Media identity", BROWSER, "media_identity_phase3.py", standalone)
+    run("Keyboard focus", BROWSER, "keyboard_phase3.py", standalone)
+    run("Weather and source selection", BROWSER, "weather_phase4.py", standalone)
+    run("Atmosphere and history", BROWSER, "atmosphere_phase4.py", standalone)
+    run("Security and occupancy", BROWSER, "security_phase4.py", standalone)
+    run("Scene swipe continuity", BROWSER, "carousel_retest.py", standalone)
+    run("Layout, spacing and target sizes", BROWSER, "layout_rules.py", standalone)
     # A private profile stays outside the repository. Never write its data to docs.
     snapshot = HERE / "evidence/area-snapshot.json"
     demo = HERE / "evidence/area-preview.html"
@@ -82,6 +109,7 @@ def main() -> int:
         "gestures",
         "configurable_ui",
         "household_ui",
+        "beta_ui",
         "release_ui",
     ):
         run(

@@ -1,0 +1,812 @@
+
+/* Keep the touch surface and five-key transport together. */
+button.mini {
+  width: calc(100% - 4px);
+  display: flex;
+  align-items: center;
+}
+
+#sheet button.mini > span {
+  display: flex;
+  align-items: center;
+}
+
+#sheet .volume.locked,
+.ent .volume.locked {
+  opacity: 0.65;
+}
+
+.volume.locked input:disabled {
+  opacity: 1;
+  cursor: default;
+  background: linear-gradient(#ffffff42, #ffffff42) no-repeat center/100% 4px;
+}
+
+.volume.locked input::-webkit-slider-thumb {
+  opacity: 0;
+}
+
+
+.volume .muted {
+  color: var(--gold);
+}
+
+
+#sheet .assignments .label strong,
+#sheet .assignments .label small {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: 1.45;
+}
+
+#sheet .favForm {
+  display: grid;
+  gap: 10px;
+}
+
+#sheet .saved-stations {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(96px, 100%), 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+#sheet .saved-stations button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.volume.locked input::-moz-range-thumb {
+  opacity: 0;
+}
+
+.volume.locked input::-moz-range-progress {
+  background: transparent;
+}
+
+.volume.locked button:disabled {
+  opacity: 0.85;
+}
+
+#sheet .sources .full {
+  grid-column: 1/-1;
+}
+
+#sheet .track > span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  min-width: 0;
+}
+
+#sheet .track svg {
+  flex: none;
+}
+
+#sheet .channels {
+  margin: 12px 0;
+}
+
+#sheet .pad {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+#sheet .pad:active:not(:disabled) {
+  background-color: #ffffff13;
+}
+
+#sheet .pad:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -3px;
+}
+
+#sheet .remoteBtns button {
+  padding: 0;
+  justify-content: center;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+#sheet .remoteBtns button:disabled {
+  cursor: default;
+}
+
+#sheet #keys,
+#sheet #channel {
+  background: none;
+  border: none;
+  padding: 8px;
+  text-align: left;
+  color: var(--ink);
+}
+
+#sheet .finder {
+  margin-top: 12px;
+}
+
+#sheet .body {
+  overflow-anchor: none;
+}
+
+#sheet[data-panel="destination"] .lines {
+  margin-top: 16px;
+}
+
+#sheet[data-panel="destination"] .list + .lines {
+  margin-bottom: 10px;
+}
+
+#sheet .nav-fact {
+  margin-inline-start: auto;
+}
+
+#sheet .sources button {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 365px) {
+  #sheet .av-actions {
+    padding: 0;
+    gap: 3px;
+  }
+  #sheet .av-actions button {
+    gap: 4px;
+    white-space: normal;
+  }
+  #sheet .av-actions svg {
+    width: 16px;
+    flex: none;
+  }
+  #sheet .remoteBtns {
+    gap: 6px;
+  }
+}
+
+@media (max-height: 765px) {
+  #sheet[data-panel="remote"] .pad {
+    height: clamp(132px, calc(100dvh - 479px), 25dvh);
+  }
+  #sheet[data-panel="remote"] .track {
+    margin: 10px 0;
+  }
+  #sheet[data-panel="remote"] .av-controls .section {
+    margin-top: 13px;
+  }
+}
+
+@media (max-height: 625px) {
+  #sheet[data-panel="remote"] .pad {
+    height: 128px;
+  }
+  #sheet[data-panel="remote"] .remoteTop button {
+    min-height: 40px;
+  }
+  #sheet[data-panel="remote"] .track {
+    margin: 6px 0;
+  }
+  #sheet[data-panel="remote"] .remoteBtns {
+    margin-top: 6px;
+  }
+  #sheet[data-panel="remote"] .av-controls .section {
+    margin-top: 9px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 620px) {
+  #sheet[data-panel="remote"]:has(.pad) {
+    width: min(90%, 820px);
+  }
+  #sheet[data-panel="remote"] .body:has(.pad) {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 6px 14px;
+    grid-template-rows: auto auto auto;
+    align-items: center;
+  }
+  #sheet[data-panel="remote"] .body .pad {
+    grid-column: 1;
+    grid-row: 1/4;
+    height: 100%;
+    min-height: 128px;
+  }
+  #sheet[data-panel="remote"] .body:has(.pad) .remoteTop,
+  #sheet[data-panel="remote"] .body:has(.pad) .track,
+  #sheet[data-panel="remote"] .body:has(.pad) .remoteBtns {
+    grid-column: 2;
+    margin: 0;
+  }
+  #sheet[data-panel="remote"] .body:has(.pad) .av-controls {
+    grid-column: 1/-1;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  #sheet[data-panel="remote"] .body:has(.pad) .av-controls .section {
+    display: none;
+  }
+  #sheet[data-panel="remote"] .body:has(.pad) .volume {
+    flex: 1;
+  }
+  #sheet[data-panel="remote"] .body:has(.pad) .av-actions button {
+    min-height: 40px;
+  }
+  #sheet[data-panel="remote"] .body:has(.pad) {
+    padding-bottom: 5px;
+  }
+}
+
+#sheet .sources:has(.full) button:last-child:nth-child(odd) {
+  grid-column: auto;
+}
+
+#sheet .sources:has(.full) button:last-child:nth-child(even) {
+  grid-column: 1/-1;
+}
+
+#sheet[data-panel="remote"],
+#sheet[data-panel="remote"] .remoteTop button,
+#sheet[data-panel="remote"] .pad {
+  line-height: normal;
+}
+
+#sheet[data-panel="remote"] .sheetTop h2 {
+  line-height: 1.16;
+}
+
+/* Grouped applications */
+
+#scene .layout-tools .content:has(.app-group) {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+#scene .layout-tools .app-group {
+  flex: none;
+}
+#scene .layout-tools .utilities {
+  margin-top: auto;
+}
+#scene .layout-tools .app-group .section {
+  margin: 0 2px 9px;
+  justify-content: flex-start;
+  color: #fff1df;
+  text-shadow: 0 1px 6px #000b;
+}
+#scene .layout-tools .app-group .service-grid .entry:last-child:nth-child(odd) {
+  grid-column: 1;
+  width: 100%;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+#scene .layout-tools .app-group .service-grid .entry:last-child .disc {
+  margin-right: 0;
+}
+#scene .layout-tools .app-group .service-grid .entry:last-child:nth-child(odd) > svg {
+  position: absolute;
+}
+
+/* Text identities use the same space as user-supplied artwork. */
+.service-name {
+  display: block;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+.playing .service-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.playing .word:has(.service-name) {
+  border-radius: 9px;
+  padding: 2px;
+}
+#sheet .stream .logo:has(.service-name) {
+  padding-inline: 2px;
+}
+.atmo-tabs,
+.atmo-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.atmo-tabs {
+  margin: 6px 0 14px;
+}
+.atmo-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 1;
+  min-height: 43px;
+  border-radius: 14px;
+  background: #ffffff0d;
+}
+.atmo-tabs button.selected {
+  background: #ffdc9d19;
+  box-shadow: inset 0 0 0 1px #ffdc9d38;
+  color: var(--gold);
+}
+.atmo-row {
+  min-height: 45px;
+  border-bottom: 1px solid #ffffff12;
+  padding: 10px 4px;
+  text-align: left;
+}
+.atmo-row strong {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.atmo-row strong svg {
+  margin-left: 6px;
+  color: var(--gold);
+  vertical-align: middle;
+}
+.atmo-row span {
+  max-width: 60%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.atmo-row > i {
+  width: 13px;
+  height: 3px;
+  border-radius: 2px;
+}
+.atmo-row.muted {
+  opacity: 0.45;
+}
+.atmo-chart,
+.sensor-details,
+.native-calendar {
+  border-radius: 19px;
+  background: #ffffff08;
+  border: 1px solid #ffffff10;
+  padding: 12px;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.atmo-chart svg {
+  display: block;
+  width: 100%;
+  max-height: 270px;
+}
+.atmo-chart div {
+  opacity: 0.75;
+}
+.atmo-chart span {
+  float: right;
+}
+.sensor-details summary {
+  cursor: pointer;
+}
+.native-calendar {
+  color-scheme: dark;
+  --primary-text-color: #fff;
+  --ha-card-background: transparent;
+  --primary-color: var(--gold);
+  overflow: auto;
+}
+#veil.from-top:not([hidden]) ~ #dock {
+  z-index: 5;
+}
+.atmo-row strong svg {
+  display: inline-block;
+}
+.atmo-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 12px 0;
+}
+.atmo-metrics > button,
+.atmo-metrics > .label {
+  background: #ffffff0a;
+  border: 1px solid #ffffff0e;
+  border-radius: 14px;
+  text-align: center;
+  padding: 10px 2px;
+}
+.atmo-metrics .label {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+  min-width: 0;
+}
+.atmo-metrics .label small {
+  color: #e7ded5;
+}
+#sheet .section small {
+  text-transform: none;
+  letter-spacing: 0;
+  opacity: 0.76;
+}
+#sheet .body .ribbon,
+#sheet .body .device.row {
+  border: none;
+  padding: 0;
+  margin: 0;
+  box-shadow: inset 0 0 0 1px #ffffff10;
+  background: linear-gradient(115deg, #ffffff11, #ffffff0a);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 16px;
+  min-height: 55px;
+}
+#sheet .body .ribbon {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px 0 16px;
+}
+#sheet .body .ribbon + .ribbon {
+  margin-top: 21px;
+}
+#sheet .body .ribbon h3 {
+  margin: 0;
+  letter-spacing: 1.4px;
+}
+#sheet .body .ribbon .text-action {
+  padding: 0;
+}
+#sheet .body .ribbon + .list {
+  margin: 8px 0 0;
+  padding: 0;
+  border: none;
+  display: grid;
+  gap: 7px;
+  box-shadow: none;
+  background: none;
+  border-radius: 0;
+}
+#sheet .body .device.row .devbtn {
+  padding: 9px 13px;
+  margin: 0;
+  min-height: 55px;
+  position: relative;
+  gap: 11px;
+}
+/* The face handles touch. Keep the native range focusable for keyboards. */
+.fill {
+  position: relative;
+}
+.fill input[data-range] {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 0;
+  margin: 0 !important;
+  pointer-events: none;
+}
+.fill:has(input:focus-visible) {
+  outline: 2px solid var(--gold);
+  outline-offset: -3px;
+}
+#sheet .fill,
+#sheet .fill button {
+  touch-action: pan-y;
+}
+#scene .quick.light.demo-fill,
+#scene .demo-fill .big {
+  touch-action: none;
+}
+#sheet .body .ribbon {
+  padding: 0;
+}
+#sheet .ribbon button.group-toggle {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 55px;
+  padding: 0 14px;
+  text-align: left;
+  gap: 6px;
+  background: transparent;
+  border: 0;
+}
+#sheet .group-label {
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+}
+#sheet .ribbon .text-action {
+  white-space: nowrap;
+}
+#sheet .device.fill-row .disc {
+  margin-right: 10px;
+}
+#sheet .fill-row .label {
+  flex: 1;
+}
+#sheet .fill-row::after,
+#sheet .ribbon::after,
+#scene .quick.demo-fill::after {
+  pointer-events: none;
+}
+#sheet .fill .devbtn {
+  background: none;
+  border: 0;
+}
+.directory .chips[hidden] {
+  display: none;
+}
+.studyRange {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: rgba(0, 0, 0, 0.17);
+  border-radius: 15px;
+  box-shadow: inset 0 0 0 1px #ffffff0a;
+  margin: 14px 0 10px;
+}
+.studyRange button {
+  text-align: center;
+  flex: 1;
+  line-height: 32px;
+  color: #eeece9;
+  border-radius: 11px;
+  letter-spacing: 0.1px;
+}
+.studyRange .selected {
+  color: #ffe0a5;
+  box-shadow: inset 0 0 0 1px #ffda9347;
+  background: #ffda931f;
+}
+.studyGraph {
+  border-radius: 19px;
+  background: linear-gradient(180deg, #ffffff0b, #ffffff05);
+  box-shadow: inset 0 0 0 1px #ffffff11;
+  padding: 14px 11px 11px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.studyGraph svg.chartArea {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+.studyGraph,
+.studyRange {
+  font-variant-numeric: tabular-nums;
+}
+.studyGraph .chartArea text {
+  letter-spacing: -0.15px;
+  fill: #d9d6d3;
+}
+.studyHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  line-height: 19px;
+  margin: 0 4px 14px;
+  color: #f6f4f0;
+  letter-spacing: -0.15px;
+  white-space: nowrap;
+}
+.studyHead .muted {
+  color: #c9c7c3;
+}
+.studyHead .coverage {
+  color: #ffda93;
+}
+.studyHead .points {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.studyHead .points span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.studyHead .points i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.studyKey {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 12px 0 1px;
+  color: #e1ded7;
+  line-height: 18px;
+}
+.studyKey span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.studyKey i {
+  display: block;
+  width: 15px;
+  height: 2px;
+  border-radius: 4px;
+  background: #e3e0d9;
+}
+.studyKey span:first-child i {
+  border-radius: 2px;
+  background: #d5d1c899;
+  width: 4px;
+  height: 14px;
+}
+/* Fixed tab origin, independent scrolling in each view. */
+#sheet:is([data-panel="recent"], [data-panel="atmosphere"]) {
+  height: min(82dvh, 760px);
+}
+#sheet:is([data-panel="recent"], [data-panel="atmosphere"]) .body {
+  flex: 1;
+}
+#sheet:is([data-panel="recent"], [data-panel="atmosphere"]) .atmo-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #2d2d2f;
+  padding: 6px 0 9px;
+  margin: 0 0 12px;
+}
+#sheet[data-panel="recent"] .atmo-tabs {
+  gap: 3px;
+}
+#sheet[data-panel="recent"] .atmo-tabs button {
+  padding: 3px;
+  min-width: 0;
+}
+#sheet[data-panel="recent"] .atmo-tabs button:nth-child(3) {
+  flex: 1.45;
+}
+.metric-list {
+  background: #ffffff09;
+  border-radius: 17px;
+  padding: 7px 12px;
+}
+.metric-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(var(--cols), min(14vw, 70px));
+  gap: 3px;
+  width: 100%;
+  align-items: center;
+  text-align: right;
+  min-height: 44px;
+  padding: 5px 0;
+  font-variant-numeric: tabular-nums;
+  border-top: 1px solid #ffffff12;
+}
+.metric-grid strong {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.metric-grid svg {
+  margin-left: 4px;
+  color: var(--gold);
+  vertical-align: middle;
+}
+.metrics-head {
+  color: var(--gold);
+  min-height: 30px;
+  border: none;
+}
+/* Empty regions inside the plot must capture a drag as well as the lines. */
+.studyGraph svg.chartArea * {
+  pointer-events: none;
+}
+.studyGraph svg.chartArea {
+  pointer-events: all;
+  touch-action: none;
+  user-select: none;
+}
+.studyGraph .studyHead,
+.studyGraph .studyHead .points {
+  flex-wrap: wrap;
+  gap: 6px;
+  opacity: 1;
+}
+.studyGraph .studyHead span {
+  float: none;
+}
+.studyRange button {
+  min-height: 36px;
+}
+#sheet .full-title {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: 1.35;
+}
+#sheet .track {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: flex;
+  align-items: center;
+}
+#sheet .track > svg:last-child {
+  margin: 0 0 0 6px;
+}
+@media (min-height: 690px) {
+  #sheet .track > span,
+  .hero .playing strong {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    line-height: 1.12;
+  }
+}
+#sheet .pulse,
+#sheet .twice {
+  color: var(--gold);
+  background-color: #ffda9333;
+  box-shadow: inset 0 0 0 1px #ffda9377;
+  border-radius: 15px;
+}
+#sheet .pad .pulse {
+  filter: drop-shadow(0 0 6px #ffda93);
+  background: none;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #sheet .twice {
+    animation: feedback 0.15s ease-out 2;
+  }
+  @keyframes feedback {
+    from {
+      background-color: #ffda9377;
+    }
+    to {
+      background-color: #ffda9311;
+    }
+  }
+}
+#sheet .ribbon .group-toggle .text-action {
+  position: static;
+  align-self: center;
+  line-height: normal;
+  margin: 0;
+}
+.metric-grid strong svg {
+  display: inline-block;
+}
+/* Keep a short title centered exactly where it was. The disclosure stays
+   outside its text flow and reserves no additional height. */
+#sheet .track {
+  position: relative;
+  line-height: normal;
+}
+#sheet .track > span {
+  line-height: normal;
+  max-width: calc(100% - 64px);
+}
+#sheet .track > svg:last-child {
+  position: absolute;
+  right: 3px;
+  opacity: 0.78;
+}
+
+#sheet .full-title {
+  display: grid;
+  gap: 14px;
+  padding: 14px 4px;
+}
+#sheet .full-title .wordmark {
+  width: 96px;
+  max-height: 40px;
+}
+
+#sheet [data-sensor]:not(:last-child) .line {
+  border-bottom: 1px solid #ffffff12;
+}

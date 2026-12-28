@@ -1,0 +1,735 @@
+/* Security B3. The six overview shortcuts keep the 3 x 2 arrangement at 390px. */
+#app :is(#scene .layout-status .content, #veil .companion) .service-grid.security-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+#app[data-size="compact"] #scene .layout-status .content .service-grid.security-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#app :is(#scene .layout-status, #veil .companion) .security-grid .entry:nth-child(n) {
+  display: flex;
+  flex-flow: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  grid-column: auto;
+  gap: 4px;
+  min-height: 111px;
+  height: auto;
+  width: 100%;
+  padding: 8px 3px;
+  border-radius: 18px;
+}
+#app :is(#scene .layout-status, #veil .companion) .security-grid .entry:nth-child(n) > svg {
+  display: none;
+}
+#app :is(#scene .layout-status, #veil .companion) .security-grid .entry .disc {
+  width: 33px;
+  height: 33px;
+  background: none;
+  flex: 0 0 33px;
+}
+#app :is(#scene .layout-status, #veil .companion) .security-grid .entry .disc > :is(svg, ha-icon) {
+  width: var(--icon-primary);
+  height: var(--icon-primary);
+}
+#app :is(#scene .layout-status, #veil .companion) .security-grid .entry .label {
+  flex: 0 1 auto;
+  align-items: center;
+  min-width: 0;
+  width: 100%;
+  max-width: none;
+}
+#app :is(#scene .layout-status, #veil .companion) .security-grid .entry .label :is(strong, small) {
+  display: block;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.24;
+  overflow: visible;
+}
+#app :is(#scene .layout-status, #veil .companion) .security-grid .entry .label strong {
+  letter-spacing: -0.53px;
+  margin-top: 4px;
+}
+#app :is(#scene .layout-status, #veil .companion) .security-grid .entry .label small {
+  margin-top: 3px;
+}
+#app #scene .layout-status .recent-entry {
+  width: 100%;
+  min-height: 62px;
+  margin-block-start: 12px;
+  display: flex;
+  align-items: center;
+  text-align: start;
+  gap: 13px;
+  padding: 12px 14px;
+  border-radius: 18px;
+}
+#app #scene .layout-status .recent-entry > svg:last-child {
+  margin-inline-start: auto;
+}
+#app #scene .layout-status .recent-entry .label :is(strong, small) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  display: block;
+  line-height: 1.3;
+}
+#app[data-size="desktop"] #scene .layout-status main .hero {
+  align-self: start;
+}
+/* H3. Contacts and occupancy use one aligned time table, including contributors. */
+#app #sheet[data-panel="security"] .body .sensor-table {
+  padding: 7px 10px;
+  background: #ffffff08;
+  border-radius: 16px;
+  color: #f5efec;
+  font-variant-numeric: tabular-nums;
+}
+#app #sheet[data-panel="security"] .body .sensor-table :is(.sensor-head, .sensor-record) {
+  display: grid;
+  align-items: center;
+  text-align: end;
+  gap: 6px;
+  min-height: 50px;
+  line-height: 1.3;
+  letter-spacing: -0.16px;
+  padding-block: 8px;
+  overflow-wrap: anywhere;
+}
+#app #sheet[data-panel="security"] .body .sensor-table .sensor-head {
+  min-height: 32px;
+  color: #d6d0cb;
+  text-transform: uppercase;
+  letter-spacing: 0.75px;
+}
+#app #sheet[data-panel="security"] .sensor-head span:first-child {
+  text-align: start;
+}
+#app #sheet[data-panel="security"] .sensor-record {
+  border-block-start: 1px solid #ffffff16;
+}
+#app #sheet[data-panel="security"] .sensor-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  text-align: start;
+  min-width: 0;
+}
+#app #sheet[data-panel="security"] .sensor-name .disc {
+  flex: 0 0 28px;
+  height: 28px;
+  width: 28px;
+  display: grid;
+  place-items: center;
+}
+#app #sheet[data-panel="security"] .sensor-name .label small {
+  color: #ded9d6;
+}
+#app #sheet[data-panel="security"] .unknown-time {
+  grid-column: span 2;
+  color: #cfcbc9;
+}
+#app #sheet[data-panel="security"] .uncertain .sensor-name .label small {
+  font-style: italic;
+  color: #ddd1c8;
+}
+#app[data-size="compact"] #sheet[data-panel="security"] .body .sensor-table {
+  padding-inline: 6px;
+}
+#app[data-size="compact"] #sheet[data-panel="security"] .body .sensor-table .sensor-name .disc {
+  display: none;
+}
+#app #sheet[data-panel="security"] .body details[open] .sensor-table {
+  margin-block: 8px 2px;
+}
+/* The two date columns share the intrinsic width of their headings.
+   Long values can wrap without moving a column or splitting a heading. */
+#app #sheet[data-panel="security"] .body .sensor-table {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(max-content, 25%) minmax(max-content, 31%);
+  column-gap: 8px;
+  container: contacts / inline-size;
+}
+#app #sheet[data-panel="security"] .body .sensor-table :is(.sensor-head, .sensor-record) {
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  column-gap: inherit;
+}
+#app #sheet[data-panel="security"] .body .sensor-table .sensor-head span {
+  white-space: nowrap;
+}
+#app #sheet[data-panel="security"] .body .sensor-table .sensor-record > :is(.duration, time) {
+  min-width: 0;
+  width: 100%;
+  contain: inline-size;
+  text-wrap: balance;
+}
+#app #sheet[data-panel="security"] .body .sensor-name .label :is(strong, small) {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.28;
+}
+@container contacts (width < 18.5rem) {
+  #app #sheet[data-panel="security"] .body .sensor-table .sensor-head {
+    letter-spacing: 0.025em;
+  }
+  #app #sheet[data-panel="security"] .body .sensor-table .sensor-name .disc {
+    display: none;
+  }
+}
+@container contacts (width < 14rem) {
+  #app #sheet[data-panel="security"] .body .sensor-table .sensor-head {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  #app #sheet[data-panel="security"] .body .sensor-table :is(.sensor-head, .sensor-record) {
+    grid-template-columns: 46% minmax(0,1fr);
+  }
+  #app #sheet[data-panel="security"] .body .sensor-table .sensor-head span:first-child {
+    display: none;
+  }
+  #app #sheet[data-panel="security"] .body .sensor-record .sensor-name {
+    grid-column: 1 / -1;
+  }
+  #app #sheet[data-panel="security"] .body .sensor-table .sensor-record > .duration {
+    grid-column-start: 1;
+  }
+}
+#app #sheet[data-panel="security"] {
+  container: security-sheet / inline-size;
+}
+@container security-sheet (width < 16rem) {
+  #app #sheet[data-panel="security"] .sheetTop h2 {
+    font-size: min(var(--type-menu), 9cqi);
+  }
+}
+/* H4. One guide per day. An expanded group keeps its place on the line. */
+#app #sheet[data-panel="recent"] > .atmo-tabs.recent-tabs {
+  display: grid;
+  grid-template-columns: minmax(44px,.71fr) 1fr 1.45fr .92fr;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding-inline: 15px;
+}
+#app #sheet[data-panel="recent"] > .recent-tabs:not(:has(button:nth-child(4))) {
+  grid-template-columns: repeat(3,1fr);
+}
+#app #sheet[data-panel="recent"] > .atmo-tabs.recent-tabs > button {
+  min-width: 44px;
+  padding: 5px 2px;
+  position: relative;
+  isolation: isolate;
+  color: inherit;
+  background: transparent;
+  border-radius: 26px;
+  box-shadow: none;
+  font-weight: var(--type-regular);
+  letter-spacing: -.015em;
+}
+#app #sheet[data-panel="recent"] > .recent-tabs > button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 3px 0;
+  border-radius: inherit;
+  background: #ffffff08;
+  border: 1px solid #ffffff22;
+}
+#app #sheet[data-panel="recent"] > .atmo-tabs.recent-tabs > .selected {
+  color: #2e2314;
+  font-weight: var(--type-bold);
+}
+#app #sheet[data-panel="recent"] .recent-tabs .selected::before {
+  background: var(--gold);
+}
+#app #sheet[data-panel="recent"] .recent-tabs [data-a="recent:access"].selected::before {
+  background: #9dcfff;
+}
+#app #sheet[data-panel="recent"] .recent-tabs [data-a="recent:safety"].selected::before {
+  background: #ff9b8e;
+}
+#app #sheet[data-panel="recent"] {
+  container: activity / inline-size;
+}
+@container activity (width < 19.75rem) {
+  #app #sheet[data-panel="recent"] > .atmo-tabs.recent-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #app #sheet[data-panel="recent"] .sheetTop .av-heading h2 {
+    overflow-wrap: anywhere;
+  }
+}
+#app #sheet[data-panel="recent"] .body {
+  overflow-anchor: none;
+}
+#app #sheet[data-panel="recent"] .body .day-timeline {
+  --time-width: 4.7rem;
+  --trail-gap: 11px;
+  --axis: calc(var(--time-width) + var(--trail-gap) + 15px);
+  margin: 6px 0 18px;
+  position: relative;
+}
+#app #sheet[data-panel="recent"] .body .day-timeline::before {
+  position: absolute;
+  content: "";
+  left: var(--axis);
+  top: 25px;
+  bottom: 25px;
+  width: 1px;
+  background: #ffffff27;
+}
+/* If the last event opens, end at its summary, above the detail list. */
+#app #sheet[data-panel="recent"] .body .day-timeline:has(> details[open]:last-child)::before {
+  content: none;
+}
+#app #sheet[data-panel="recent"] .day-timeline > details {
+  position: relative;
+}
+#app #sheet[data-panel="recent"] .day-timeline:has(> details[open]:last-child) > :not(:last-child)::before,
+#app #sheet[data-panel="recent"] .day-timeline > details[open]:last-child:not(:first-child) summary::before {
+  content: "";
+  position: absolute;
+  left: var(--axis);
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #ffffff27;
+}
+#app #sheet[data-panel="recent"] .day-timeline:has(> details[open]:last-child) > :first-child::before {
+  top: 25px;
+}
+#app #sheet[data-panel="recent"] .day-timeline > details[open]:last-child summary::before {
+  bottom: 50%;
+}
+#app #sheet[data-panel="recent"] .body .day-timeline [data-sensor] {
+  display: grid;
+  grid-template-columns: var(--time-width) minmax(0, 1fr);
+  gap: 0 var(--trail-gap);
+  padding: 0;
+  margin: 0;
+  min-height: 50px;
+  align-items: center;
+  position: relative;
+}
+#app #sheet[data-panel="recent"] .body .day-timeline time {
+  display: block;
+  text-align: end;
+  line-height: 1.3;
+  font-weight: var(--type-regular);
+  font-size: var(--type-section);
+  font-variant-numeric: tabular-nums;
+  color: #ebe4dc;
+  overflow-wrap: anywhere;
+}
+#app #sheet[data-panel="recent"] .day-timeline time span {
+  display: block;
+}
+#app #sheet[data-panel="recent"] .body .day-timeline .line {
+  display: flex;
+  align-items: center;
+  border: 0;
+  box-shadow: none;
+  background: none;
+  padding: 5px 0;
+  gap: var(--trail-gap);
+  min-height: 50px;
+  margin: 0;
+}
+#app #sheet[data-panel="recent"] .body .day-timeline .line .disc {
+  width: 31px;
+  height: 31px;
+  flex: 0 0 31px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, currentColor 12%, #2c2c30);
+  border-radius: 50%;
+  position: relative;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb,currentColor 16%,transparent);
+}
+#app #sheet[data-panel="recent"] .day-timeline .line .disc.muted {
+  color: #cac6c1;
+}
+#app #sheet[data-panel="recent"] .day-timeline .line .disc.gold {
+  color: var(--gold);
+}
+#app #sheet[data-panel="recent"] .day-timeline .line .disc.blue,
+#app #sheet[data-panel="recent"] .day-timeline summary .label small,
+#app #sheet[data-panel="recent"] .day-timeline summary .line > svg {
+  color: #9dcfff;
+}
+#app #sheet[data-panel="recent"] .day-timeline .line .disc.peach,
+#app #sheet[data-panel="recent"] .day-timeline .disc.peach + .label small {
+  color: #ff9b8e;
+}
+#app #sheet[data-panel="recent"] .day-timeline .line .label {
+  flex: 1;
+  min-width: 0;
+  text-align: start;
+  gap: 1px;
+}
+#app #sheet[data-panel="recent"] .day-timeline .line .label :is(strong,small) {
+  display: block;
+  margin: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.24;
+  letter-spacing: -.015em;
+}
+#app #sheet[data-panel="recent"] .day-timeline details {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+#app #sheet[data-panel="recent"] .body .day-timeline details[open]::details-content {
+  background: none;
+  padding: 0;
+}
+#app #sheet[data-panel="recent"] .day-timeline summary {
+  list-style: none;
+}
+#app #sheet[data-panel="recent"] .day-timeline summary::-webkit-details-marker {
+  display: none;
+}
+#app #sheet[data-panel="recent"] .day-timeline summary:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+  border-radius: 9px;
+}
+#app #sheet[data-panel="recent"] .day-timeline details[open] .line > svg {
+  transform: rotate(90deg);
+}
+#app #sheet[data-panel="recent"] .day-timeline .trail-detail {
+  margin: 4px 0 5px calc(var(--axis) + 18px);
+  padding-inline: 10px;
+  background: #ffffff0a;
+  border-radius: 13px;
+}
+#app #sheet[data-panel="recent"] .day-timeline .trail-detail > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  font-size: var(--type-support);
+  line-height: 1.3;
+  min-height: 42px;
+  padding-block: 6px;
+}
+#app #sheet[data-panel="recent"] .day-timeline .trail-detail time {
+  flex: none;
+}
+@container activity (width < 21rem) {
+  #app #sheet[data-panel="recent"] .body .day-timeline {
+    --time-width: 4.2rem;
+    --trail-gap: 7px;
+  }
+  #app #sheet[data-panel="recent"] .day-timeline .trail-detail > div {
+    align-items: start;
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+/* A1. Separate floor groupings, continuous columns and subtle hairlines between rows. */
+#app #sheet[data-panel="atmosphere"] .body .metric-floor .metric-list {
+  padding: 6px 10px 4px;
+  background: #ffffff09;
+  border-radius: 16px;
+}
+#app #sheet[data-panel="atmosphere"] .body .metric-floor .metric-grid {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  position: relative;
+  padding: 5px 0;
+  grid-template-columns: minmax(0, 1fr) repeat(var(--cols), clamp(42px, 13vw, 64px));
+  letter-spacing: -0.2px;
+}
+#app #sheet[data-panel="atmosphere"] .body .metric-floor .metrics-head {
+  color: #dad1cb;
+  letter-spacing: 0.3px;
+}
+#app #sheet[data-panel="atmosphere"] .body .metric-floor button.metric-grid::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: #ffffff18;
+}
+#app #sheet[data-panel="atmosphere"] .body .metric-floor button.metric-grid:active {
+  background: #ffffff10;
+}
+#app #sheet[data-panel="atmosphere"] .body .metric-floor .floor-compare {
+  color: var(--gold);
+}
+/* A4. Current conditions are the disclosure. The forecast remains independent. */
+#app #sheet[data-panel="weather"] .body details[data-run="conditions"] {
+  padding: 0;
+  border: 0;
+  background: none;
+  margin: 0;
+}
+#app #sheet[data-panel="weather"] .body details[data-run="conditions"] summary {
+  list-style: none;
+  display: block;
+  padding: 0;
+  position: relative;
+  border: 0;
+}
+#app
+  #sheet[data-panel="weather"]
+  .body
+  details[data-run="conditions"]
+  summary::-webkit-details-marker {
+  display: none;
+}
+#app #sheet[data-panel="weather"] .body details[data-run="conditions"] summary > svg {
+  position: absolute;
+  left: calc(50% - 9px);
+  bottom: 5px;
+  color: #e8eff6;
+}
+#app #sheet[data-panel="weather"] .body details[data-run="conditions"][open] summary > svg {
+  transform: rotate(180deg);
+}
+#app #sheet[data-panel="weather"] .body .wx-now {
+  width: 100%;
+  gap: 8px;
+  align-items: center;
+  padding: 14px 16px 25px;
+}
+#app #sheet[data-panel="weather"] .body .wx-now > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#app #sheet[data-panel="weather"] .body .wx-now > div + div {
+  text-align: end;
+}
+#app #sheet[data-panel="weather"] .body .wx-now :is(small, .wx-range) {
+  line-height: 1.25;
+}
+#app #sheet[data-panel="weather"] .body details[data-run="conditions"][open] .lines {
+  margin-top: 12px;
+}
+#app #sheet[data-panel="atmosphere"] .body .metric-floor .metric-grid strong {
+  line-height: 1.25;
+}
+#app #sheet[data-panel="atmosphere"] .body .metric-floor .metric-grid strong svg {
+  margin-left: 3px;
+}
+#app #sheet .body .hourly .wx-hour {
+  flex: 0 0 calc(100% / var(--hour-columns, 4));
+  min-width: 0;
+  padding-inline: 4px;
+}
+/* Apps and Backstage share the same grid and dock baseline for both roles. */
+#app #scene .layout-tools .content .service-grid {
+  gap: 11px;
+}
+/* Keep the service name intact when the Apps pane shares a landscape row. */
+#app #scene .layout-tools .app-group {
+  container-type: inline-size;
+}
+@container (max-width: 463px) {
+  #app #scene .layout-tools .app-group .service-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width: 309px) {
+  #app #scene .layout-tools .app-group .service-grid .entry {
+    padding-inline: 10px;
+  }
+}
+@container (max-width: 287px) {
+  #app #scene .layout-tools .app-group .service-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+#app #scene .layout-tools .app-group .entry,
+#app #scene .layout-tools .backstage {
+  border: 0;
+  border-radius: 20px;
+  background: linear-gradient(122deg, #393534cf, #201f22e6);
+  box-shadow:
+    inset 0 0 0 1px #ffffff20,
+    inset 0 1px 2px #ffffff0c,
+    0 5px 12px #0002;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+#app #scene .layout-tools .app-group .entry:has(.blue) {
+  background: linear-gradient(120deg, #2e4150d6, #20272fe8);
+}
+#app #scene .layout-tools .app-group .entry:has(.gold):not(.app-link) {
+  background: linear-gradient(120deg, #644b30d6, #3b3129e6);
+}
+#app #scene .layout-tools .app-group .entry {
+  display: flex;
+  flex-direction: column;
+  min-height: 92px;
+  height: auto;
+  padding: 14px 15px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  position: relative;
+}
+#app #scene .layout-tools .app-group .entry .disc {
+  width: 25px;
+  height: 25px;
+  background: none;
+  box-shadow: none;
+}
+#app #scene .layout-tools .app-group .entry > svg {
+  position: absolute;
+  top: 17px;
+  right: 13px;
+  color: #e9e3dad6;
+  display: block;
+}
+#app #scene .layout-tools .app-group .entry .label {
+  display: block;
+  width: 100%;
+  flex: none;
+  min-width: 0;
+}
+#app #scene .layout-tools .app-group .entry strong {
+  letter-spacing: -0.0335em;
+  white-space: normal;
+  text-align: left;
+}
+#app #scene .layout-tools .backstage {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  margin: 0;
+  padding: 10px 15px;
+  min-height: 58px;
+  gap: 13px;
+  letter-spacing: -0.03em;
+}
+#app #scene .layout-tools .backstage > svg:first-child {
+  color: var(--gold);
+}
+#app #scene .layout-tools .backstage > svg:last-child {
+  margin-left: auto;
+  color: #e9e3dad6;
+}
+#app #scene .layout-tools :is(.entry, .backstage):active {
+  transform: scale(0.985);
+  filter: brightness(1.15);
+}
+#app #sheet[data-panel="setup"] .body .scene-audit {
+  padding: 0;
+  margin-block: 10px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+#app #sheet[data-panel="setup"] .scene-audit > summary,
+#app #sheet .audit-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 6px 8px;
+  list-style: none;
+}
+#app #sheet[data-panel="setup"] .scene-audit > summary::after {
+  display: none;
+}
+#app #sheet[data-panel="setup"] .scene-audit > summary > svg {
+  margin-left: auto;
+  color: var(--gold);
+}
+#app #sheet[data-panel="setup"] .scene-audit[open] > summary > svg {
+  transform: rotate(90deg);
+}
+#app #sheet .body .edit-scene {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--gold);
+  border: 0;
+  background: none;
+  box-shadow: none;
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+}
+#app #sheet .scene-audit .label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#app #sheet .technical small,
+#app #sheet .body details[data-run^="scope-"] p {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+#app #sheet .studio-form .studio-scene {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, 44px);
+  gap: 6px;
+  align-items: center;
+}
+#app #sheet .studio-form .studio-scene button {
+  min-width: 0;
+  min-height: 44px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: 6px;
+}
+#app #sheet .studio-form .studio-scene .task:first-child {
+  text-align: left;
+  justify-content: flex-start;
+  padding-left: 10px;
+}
+@media (max-width: 369px) {
+  #app #sheet .studio-form .studio-scene {
+    grid-template-columns: repeat(3, minmax(44px, 1fr));
+  }
+  #app #sheet .studio-form .studio-scene .task:first-child {
+    grid-column: 1/-1;
+  }
+}
+#app #sheet .audit-name {
+  padding-block: 10px;
+}
+#app #sheet .studio-form .studio-scene {
+  gap: 8px;
+}
+
+/* Keep a disabled group's reason legible without the active fill. */
+#app #sheet .body .ribbon .group-toggle[data-group]:disabled {
+  opacity: 1;
+}
+#app #sheet .body .ribbon .group-toggle:disabled :is(.disc, .group-label) {
+  opacity: 0.72;
+}
+#app #sheet .body .ribbon .group-toggle:disabled .text-action {
+  color: var(--secondary);
+  white-space: normal;
+  text-align: right;
+}
+@media (max-width: 379px) {
+  #app #sheet .body .ribbon .group-toggle[data-group]:disabled {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 2px;
+    align-content: center;
+  }
+  #app #sheet .body .ribbon .group-toggle:disabled .disc {
+    grid-row: 1 / 3;
+  }
+  #app #sheet .body .ribbon .group-toggle:disabled .text-action {
+    grid-column: 2;
+    margin: 0;
+    justify-content: flex-start;
+    text-align: left;
+  }
+}

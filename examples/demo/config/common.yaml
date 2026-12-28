@@ -18,9 +18,6 @@ ensemble:
     - rooms
     - apps
     - security
-  # Default on this profile. Each user can override it in Devices.
-  feedback:
-    haptics: false
   weather: weather.demo_home
   on_off_only:
   - light.demo_relay_1

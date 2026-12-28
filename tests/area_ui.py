@@ -8,6 +8,8 @@ from browser_helpers import launch, sync_playwright
 with sync_playwright() as p:
     browser = launch(p)
     for admin, token in zip((True, False), json.load(sys.stdin), strict=True):
+        # A new page gives this account its own copy of the dashboard and a fresh set of event
+        # listeners.
         tab = browser.new_page(
             viewport={"width": 390, "height": 844},
             has_touch=True,
@@ -30,6 +32,7 @@ with sync_playwright() as p:
         card.locator("#head").first.click(trial=True)
 
         def inspect(expression, card=card):
+            """Evaluate an assertion on the card inside the signed-in dashboard."""
             return card.evaluate("ui=>" + expression)
 
         assert inspect("ui.d.admin") is admin
@@ -48,11 +51,11 @@ with sync_playwright() as p:
         inspect("ui.go('mainstay')")
         card.locator(".playing").first.tap()
         card.locator(".pad").wait_for()
-        assert card.locator(".remoteBtns button").count() == 5
+        assert card.locator(".remoteBtns button").count() == 4
         inspect("ui.act('pick:mainstay')")
         assert card.locator(".stream button").count() == 11
         inspect("ui.go('apps')")
-        assert (card.locator(".utilities").count() == 1) is admin
+        assert (card.locator(".backstage").count() == 1) is admin
         assert inspect("ui.d.pages.apps.items.some(i=>i.sheet==='setup')") is admin
         assert inspect("ui.d.pages.apps.items.some(i=>i.path==='/lovelace')") is admin
         inspect("ui.act('atmosphere')")
@@ -61,13 +64,45 @@ with sync_playwright() as p:
         inspect("ui.hide()")
         inspect("ui.act('calendar')")
         if inspect("ui.d.pages.apps.calendar.entities.length"):
+            # The calendar is a separate HA element. Wait for the browser to attach it before
+            # checking its contents.
             card.locator("hui-calendar-card").wait_for(state="attached", timeout=10000)
         else:
             assert "calendar" in inspect("ui.$('.body').textContent.toLowerCase()")
         inspect("ui.hide()")
+        inspect("ui.act('weather')")
+        assert inspect("ui.$('.wx-location').textContent==='Home forecast'")
+        assert inspect("!!ui.$('button.wx-location')") is admin
+        if admin:
+            card.locator("button.wx-location").press("Shift+F10")
+            card.locator('input[maxlength="80"]').fill("Lakeshore")
+            inspect("ui.act('studio:review')")
+            assert inspect(
+                "!!ui.studio.review?.token && ui.studio.payload.weather_only"
+            ), inspect("ui.studio.error")
+            assert inspect("ui.d.weatherLocation===''")
+            print("PASS authenticated weather-only review leaves profile unchanged")
+        inspect("ui.hide()")
         if admin:
             inspect("ui.act('setup')")
             assert "Reload configuration" in inspect("ui.$('.body').textContent")
+            inspect("ui.act('studio:open')")
+            assert inspect(
+                "ui.stack.at(-1)[0]==='studio' && ui.studio.order.length===4"
+            )
+            inspect("ui.act('studio:check')")
+            assert inspect("ui.studio.step===6 && !!ui.$('.studio-form')")
+            inspect("ui.act('studio:home')")
+            inspect("ui.act('studio:review')")
+            assert inspect("!!ui.studio.review?.token"), inspect("ui.studio.error")
+            print("PASS authenticated Home Studio scan and dry-run review")
+        else:
+            assert (
+                inspect(
+                    "ui.h.fetchWithAuth('/api/ensemble/profile/studio').then(r=>r.status)"
+                )
+                == 403
+            )
         assert not errors, errors
         print(
             "PASS signed-in HA seven pages, remote, apps, calendar and access",

@@ -11,6 +11,7 @@ import yaml
 def area_template(read, common: dict) -> str:
     """Check only configured scene controls. HA resolves the effective area."""
     expected = {}
+    # Only scene pages assign controls. The three utility pages use different file layouts.
     for key in common["navigation"]["swipe_order"]:
         if key in {"rooms", "security", "apps"}:
             continue
@@ -54,6 +55,7 @@ def template(root: Path) -> str:
     """Check individual controls against the configured case-sensitive label and HA areas."""
 
     def read(name):
+        """Extract the Ensemble section from a file in the selected local profile."""
         return yaml.safe_load(
             (root / "config" / (name + ".yaml")).read_text(encoding="utf-8")
         )["ensemble"]

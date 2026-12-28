@@ -2,10 +2,12 @@
 
 [Prerequisites](PREREQUISITES.md) · [Prepare your home](HOME_ASSISTANT_SETUP.md) · [Configuration](CONFIGURATION.md)
 
-1. Open [the offline example](docs/index.html). Swipe down for scenes, up for controls, and horizontally between pages. A tap on an app or device in this demo changes only simulated data.
-2. Check the assigned area and visibility of a light in Home Assistant. Hide unwanted controls or apply the optional **Ensemble Exclude** label. Review other household members' HA permissions.
-3. [Install Ensemble](README.md#install), restart HA, add the integration and paste the [dashboard example](examples/dashboards/dashboard.yaml) into a new dashboard. Keep your existing dashboard available.
-4. In Apps, open **Setup & Diagnostics → Profile Management**. Export your current profile. If you have a trusted complete ZIP, use **Import ZIP**, review it, then apply it. Otherwise [add one scene](CONFIGURATION.md#add-a-first-scene-to-the-neutral-starter).
-5. Select **Reload configuration** after local edits. Check the scene, gesture directions and available controls. Verify with a standard HA account before adding more rooms. A code update needs a restart and frontend refresh.
+If you already use Ensemble, [back up your home and follow the upgrade guide](RELEASE-v0.12.0.md) before changing code. Keep your existing profile during the update.
 
-If a change fails, read Setup & Diagnostics, the HA Repairs list and the integration log. Use the last working profile or restore a saved backup. Keep backups, audit output and any local pictures outside this repository.
+1. Open [the offline example](docs/index.html). Swipe down for scenes, up for controls, and horizontally between pages. Tap **Lights** once to toggle the scene lights, double-tap to open the menu or slide up and down on the tile to dim. A tap on an app or device in this demo changes only simulated data.
+2. Check the assigned area and visibility of a light in Home Assistant. Hide unwanted controls or apply the optional **Ensemble Exclude** label. Review other household members' HA permissions.
+3. [Install Ensemble](README.md#install), restart Home Assistant, add the integration and refresh the frontend. Existing users can keep their current dashboard. Fresh installations have an Ensemble sidebar entry for administrators.
+4. Open **Apps → Backstage → Profile Management** to export a backup. Use **Home Studio → Home Check**, then **Add scene** to choose areas, design the page, select devices and preview the result. Apply only the changes you reviewed. Use **Import ZIP** only to replace the entire profile.
+5. Restart and refresh. Verify the version in **Backstage → About** as an administrator, then test the scene and its permissions using a standard account. Verify [sidebar access](CONFIGURATION.md#sidebar-access) before enabling kiosk mode. A [dedicated dashboard](examples/dashboards/dashboard.yaml) is optional. For manual edits, see the [configuration guide](CONFIGURATION.md) and choose **Reload configuration**.
+
+If a change fails, read Backstage, the HA Repairs list and the integration log. Use the last working profile or restore a saved backup. Keep backups, audit output and any local pictures outside this repository.

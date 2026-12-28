@@ -1,11 +1,14 @@
 /** Run inside a disposable preview. Each check uses a real card method. */
 async () => {
+  // Throwing stops this sequence and lets Playwright report exactly which condition failed.
   const assert = (ok, name) => {
     if (!ok) throw new Error(name);
   };
   const full = structuredClone(ui.d);
   const room = full.home;
   const oldCall = mock.callWS;
+  // Deliver an altered snapshot through the same update path as a live connection. Leave all
+  // other mock operations in place.
   const display = async (data) => {
     mock.callWS = async (request) =>
       request.type === "ensemble/snapshot" ? structuredClone(data) : oldCall(request);
@@ -88,6 +91,7 @@ async () => {
   ui.hide();
   await display(full);
 
+  // A clock change in this zone gives us both a 23-hour day and a 25-hour day to check.
   const zone = "America/New_York";
   for (const [start, hours] of [
     ["2026-03-08T05:00:00Z", 23],

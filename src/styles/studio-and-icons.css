@@ -1,0 +1,330 @@
+/* Home Studio remains read-only through preview. Independent choices keep
+   the same target sizes when sections expand and labels wrap. */
+#app #sheet .body .studio-form {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+#app #sheet .body .studio-form :is(p, .section, .wide, .lines, .studio-scene button) {
+  margin: 0;
+  min-width: 0;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#app #sheet .body .studio-form p {
+  padding: 0;
+  line-height: 1.42;
+  text-align: left;
+}
+#app #sheet .body .studio-form .section {
+  margin-block-start: 8px;
+}
+#app #sheet .body .studio-form :is(button, summary, select, input) {
+  min-width: 44px;
+  min-height: 44px;
+}
+#app #sheet .body .studio-form :is(select, input:not([type="checkbox"])) {
+  margin-top: 8px;
+  max-width: 100%;
+  min-width: 0;
+}
+#app #sheet .body .studio-form .studio-scene {
+  grid-template-columns: minmax(44px, 1fr) repeat(3, 44px);
+  gap: 8px;
+}
+#app #sheet .body .studio-form .studio-choice {
+  padding: 6px 12px 6px 2px;
+  gap: 4px;
+}
+#app #sheet .body .studio-form input[type="checkbox"] {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  margin: 0;
+  cursor: pointer;
+  color: var(--gold);
+}
+#app #sheet .body .studio-form input[type="checkbox"]::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  border: 1px solid #ffffff7d;
+  background: #0002;
+}
+#app #sheet .body .studio-form input[type="checkbox"]:checked::before {
+  background: currentColor;
+  border-color: currentColor;
+}
+#app #sheet .body .studio-form input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  width: 5px;
+  height: 10px;
+  border-right: 2px solid #2c2112;
+  border-bottom: 2px solid #2c2112;
+  transform: translateY(-1px) rotate(45deg);
+}
+#app #sheet .body .studio-form :is(summary, input, button, select):focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+#app #sheet .body .studio-form details {
+  min-width: 0;
+  padding: 4px 12px;
+  margin: 0;
+  border-radius: 16px;
+  background: #ffffff0c;
+}
+#app #sheet .body .studio-form summary {
+  cursor: pointer;
+  margin: 0;
+  line-height: 1.35;
+  padding: 8px 0;
+  align-content: center;
+  white-space: normal;
+}
+#app #sheet .body .studio-form details[open] {
+  padding-bottom: 12px;
+}
+#app #sheet .body .studio-form details[open] > :is(label, button, p, div) {
+  margin-block-start: 12px;
+}
+#app #sheet .body .studio-form :is(.line, .label, .section h3, .label strong, .label small) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  max-height: none;
+  line-height: 1.3;
+  height: auto;
+  text-overflow: clip;
+}
+#app #sheet .body .studio-form .line {
+  padding: 12px 4px;
+  gap: 10px;
+}
+#app #sheet .body .studio-form .studio-preview {
+  display: grid;
+  gap: 12px;
+  background: #ffffff08;
+  padding: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+#app #sheet .body .studio-form .studio-house {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 16px;
+  overflow: hidden;
+  background: #201e1c center / cover;
+  border-radius: 16px;
+}
+#app #sheet .body .studio-house::before,
+#app #sheet .body .studio-house > img {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+#app #sheet .body .studio-house::before {
+  background: linear-gradient(#0009, #0006 45%, #000b);
+  z-index: -1;
+}
+#app #sheet .body .studio-name,
+#app #sheet .body .studio-tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+#app #sheet .body .studio-name h3 {
+  margin: 0;
+  line-height: 1.2;
+}
+#app #sheet .body .studio-name svg,
+#app #sheet .body .studio-tile svg {
+  flex: none;
+  color: var(--gold);
+}
+#app #sheet .body .studio-tiles {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(128px, 100%), 1fr));
+  gap: 12px;
+}
+#app #sheet .body .studio-tile {
+  min-height: 56px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #1515139c;
+  box-shadow: inset 0 0 0 1px #ffffff24;
+}
+#app #sheet .body .studio-tile .label > * {
+  display: block;
+}
+#app #sheet .body .studio-name h3 {
+  text-transform: none;
+  letter-spacing: normal;
+}
+#app #sheet .body .studio-tile.full {
+  grid-column: 1/-1;
+}
+#app #sheet .body .studio-tile:not(.active) svg {
+  color: var(--ink);
+}
+#app #sheet .body .studio-tile.active {
+  box-shadow: inset 0 0 0 1px #ffdc9e77;
+  background: #6c4c1a70;
+}
+#app #sheet .body .studio-house :is(.studio-song, .studio-climate, .studio-climate span) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+#app #sheet .body .studio-house .studio-climate span {
+  gap: 4px;
+}
+#app #sheet .body .studio-house .studio-song {
+  flex-wrap: nowrap;
+  background: #1119;
+  padding: 12px;
+  border-radius: 14px;
+}
+#app #sheet .body .studio-song svg {
+  flex: none;
+  color: var(--gold);
+}
+#app #sheet .body .studio-song .label > * {
+  display: block;
+}
+#app #sheet .body .studio-form p[role="status"] {
+  color: var(--gold);
+}
+/* Shared V1 icons. */
+#app {
+  --icon-primary: 24px;
+  --icon-action: 22px;
+  --icon-supporting: 18px;
+  --icon-chevron: 16px;
+  --stroke-primary: 1.8;
+  --stroke-action: 1.9;
+  --stroke-navigation: 1.85;
+  --stroke-reading: 2;
+  --stroke-weather: 1.75;
+  --stroke-chevron: 2.1;
+  --device-off: #cfccca;
+  --device-on: #ffcd7025;
+  --room-symbol: #fffcf7;
+}
+#app #head .brand {
+  letter-spacing: 0.2em;
+}
+#app #head .weather,
+#app #scene .readings,
+#app #sheet :is(.mini, .reading-set) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Decision 11. Stroke widths are in SVG viewBox units, independent of hit areas. */
+#app svg.icon:not(.vector) {
+  stroke-width: var(--stroke-primary);
+}
+#app #scene .hero .playing .word svg.icon {
+  width: var(--icon-primary);
+  height: var(--icon-primary);
+}
+#app #scene .hero .playing .word [data-glyph="wave"] path {
+  stroke-width: var(--stroke-primary);
+}
+#app #head .weather svg.icon {
+  width: var(--icon-primary);
+  height: var(--icon-primary);
+  stroke-width: var(--stroke-weather);
+}
+#app #scene .hero .readings svg.icon,
+#app #sheet :is(.mini, .reading-set) svg.icon {
+  width: var(--icon-supporting);
+  height: var(--icon-supporting);
+  stroke-width: var(--stroke-reading);
+}
+#app #dock button svg.icon,
+#app #sheet[data-panel="nav"] .body .jump-utility > svg.icon:first-child {
+  width: var(--icon-action);
+  height: var(--icon-action);
+  stroke-width: var(--stroke-navigation);
+}
+#app #scene .ent :is(.tools button, .ent-title .disc) svg.icon,
+#app #sheet :is(.av-actions, .volume, .remoteBtns, .remoteTop) button svg.icon:not(.vector) {
+  flex-shrink: 0;
+  width: var(--icon-action);
+  height: var(--icon-action);
+  stroke-width: var(--stroke-action);
+}
+#app :is(#sheet, #scene) svg.icon:is([data-glyph="next"], [data-glyph="back"], [data-glyph="down"], [data-glyph="up"]) {
+  width: var(--icon-chevron);
+  height: var(--icon-chevron);
+  stroke-width: var(--stroke-chevron);
+}
+
+/* B5. Preserve HA custom-element glyphs and filled native paths. Only the device
+   control receives a tint. The glyph never becomes an additional target. */
+#app ha-icon {
+  display: inline-block;
+  width: var(--mdc-icon-size);
+  height: var(--mdc-icon-size);
+  flex-shrink: 0;
+  line-height: 1;
+  pointer-events: none;
+}
+#app #scene .quick .big > .disc {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  margin: 0;
+  border-radius: 50%;
+  box-shadow: none;
+  background: none;
+  color: var(--device-off);
+}
+#app #scene .quick.lit .big > .disc,
+#app #sheet .body :is(.device.row.enabled, .ribbon.group-on) .disc {
+  color: var(--gold);
+  background: var(--device-on);
+}
+#app #sheet .body :is(.device.row:not(.enabled), .ribbon:not(.group-on)) .disc {
+  color: var(--device-off);
+}
+#app #scene .quick .big > .disc > :is(svg, ha-icon),
+#app #scene .service-grid .entry .disc > :is(svg, ha-icon),
+#app #sheet .body :is(.device.row, .ribbon, .line) .disc > :is(svg, ha-icon),
+#app #sheet .body .active-heading > :is(svg, ha-icon):first-child {
+  --mdc-icon-size: var(--icon-primary);
+  width: var(--icon-primary);
+  height: var(--icon-primary);
+  margin: 0;
+}
+#app #scene .room-grid .room-card > :is(svg, ha-icon),
+#app #scene .nearby .near .near-icon,
+#app #sheet .body .active-heading > :is(svg, ha-icon):first-child {
+  color: var(--room-symbol);
+}
+#app #scene .room-grid .room-card .count :is(svg, ha-icon),
+#app #sheet .body .count :is(svg, ha-icon) {
+  --mdc-icon-size: var(--icon-supporting);
+  height: var(--icon-supporting);
+  width: var(--icon-supporting);
+}
+#app #scene .entry .disc:is(.blue, .peach, .gold),
+#app #sheet .body .line:not(button) .disc:is(.blue, .peach, .gold) {
+  background: none;
+}

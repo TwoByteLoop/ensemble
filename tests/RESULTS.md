@@ -1,32 +1,38 @@
-# Ensemble 0.11.0 regression results
+# Ensemble 0.12.0 regression results
 
-Local validation on December 26, 2026 used Home Assistant Core 2026.12.3, frontend 20261125.7, Python 3.14.11 and Playwright 1.62.0 with Chromium 143.0.7499.0. The browser was provided through CHROMIUM_PATH.
+The stable package passed the full 42-stage local regression suite. The dashboard bundle matches v0.12.0b3 byte for byte. The two changed files inside the integration are the manifest and generated version constant. The bundled demo reports 0.12.0 using the same fictional household.
 
-## Public demo and compatibility fixtures
+## Beta 3 baseline
+
+**42 of 42 local simulation stages passed.** The tagged Beta 2 baseline passed its original 39 stages. The expanded runner adds the delayed-reply browser suite and two existing entertainment suites. The timer regression runs inside the core data stage.
+
+The runs used Home Assistant Core 2026.12.3, frontend 20261125.7, Python 3.14.11 for Home Assistant, Playwright 1.62.0 and Chromium 143.0.7499.0. The browser tests used CHROMIUM_PATH. The integration ran in temporary Home Assistant instances with simulated entities.
 
 | Coverage | Local result |
 | --- | --- |
-| Profiles and receivers | 11 tests, including opt-in wake and protecting active inputs |
-| Upgrade and recovery | 16 tests, including failed swaps, backup failure and rollback |
-| Schema 3 | 10 tests, including optional settings, invalid options and profile round trips |
-| Starter | No initial device targets. Setup protected by HA administrator access |
-| Integration | Authenticated images, registry changes, Repairs, import, restore, service restrictions, permission checks and persistence |
-| Occupancy | 324 combinations in the service lab plus effective area and aggregate tests |
-| Signed-in dashboard | Administrator and standard users. Recorder preserved repeated changes while skipping gaps. Native calendar mounted. |
-| Public example | 18 areas, four scenes, 24 configured controls ready and six security categories |
-| Lighting | Full-surface touch dimming, group isolation, native recall, min/max, lone active lamp, switch-only exceptions and delayed reports |
-| Interaction | 116 behavior checks each for the compatibility fixture and the area demo. No unhandled page errors or unexpected network calls |
-| Layout | Seven pages at nine sizes, 63 views per fixture. All nine responsive comparisons passed for each |
-| Navigation | Dismissal, one-tap navigation, touchpad, keyboard, account isolation, return timeout and long titles |
-| Household features | Aligned tables, missing and zero readings, room and floor overlays, source deduplication, scrolling, touch inspection and history filters |
-| Standalone demo | Phone and desktop checks with outside network traffic blocked |
+| Timing and session changes | Nine offline browser cases and one integration timer case failed on the tagged Beta 2 code and passed with the fixes. Covered pending updates, startup retry, profile and lights-off reviews, stale history and chart replies, brightness steps and disconnect cleanup. |
+| Profiles and recovery | 11 configuration tests, 16 update tests, 12 schema 3 tests. Starter setup, failed updates, rollback, administrator checks and stale changes passed. |
+| Signed-in operation | Administrator and standard users reached all seven authorized pages of the area example. Restricted actions, revoked access and recovery were exercised. |
+| Reference layouts | Both the indexed and area suites passed 63 views and nine reference comparisons each. |
+| Portrait scenes and type | 390 scene layouts, including safe areas and 120% type. 410 layout checks covered 5,780 targets in the bundled demo. The dock passed four selections across 40 layouts through 200% text. |
+| Navigation | Verified swipe reversal, promotion of adjacent pages, interrupted navigation, reduced motion, slider isolation and the first tap after a swipe. |
+| Lighting | Verified scene defaults and Off, menu without toggle, hold without a write, live 35% → 55% → 35% changes from different touch positions, delayed replies, rate limiting and final delivery. On/off groups excluded from dimming. Extra room lights surfaced without joining the scene. |
+| Entertainment | 11 server safeguard tests and 21 browser confirmation checks. Checked app and title updates, connection warnings, keyboard focus and manual entry, absolute and step volume, cancellation, mute, TV fallback and external feedback. |
+| Weather and Atmosphere | Checked conditions, hourly and daily forecasts, reviewed source and label changes, fallback, chart modes, inspection, gaps and calendar boundaries. |
+| Security | 28 core data tests, 324 simulated occupancy combinations, retained Recorder history, permission changes, handoffs and gaps. All six detail tables kept the Duration heading aligned across ten layouts. |
+| Upgrade staging | Used the staging utility on two copies of the tagged Beta 2 component. All 15 files in the area demo and 16 files in the indexed example matched byte-for-byte in the Beta 3 candidates. Both backups matched the entire original trees. |
+| Extra checks outside the 42 stages | Keyboard access, group boundaries, layout and text sizing passed in the separate lighting and presentation retests on the bundled demo. |
 
-## Visual criteria
+## Readability regression procedure
 
-The responsive geometry checks use the frozen nine-size reference. Screens at least 790 CSS pixels high also use the original tall-screen baseline. The 12 pixel samples cover remote top buttons, the dotted touchpad, transport row and track. The existing tolerance is 2.5 CSS pixels for responsive geometry and less than 2.7% of sampled pixels with a channel difference over 12. The suite rejects the discarded control pattern as a negative control. These checks cover specific controls and layout properties. They do not establish pixel equality for entire pages or different display engines.
+Use the same 42 stages on a clean copy after each set of changes. First check the Python and stylesheet organization against the original generated card. Next check JavaScript naming and the regenerated card. Finally exercise the extracted handlers and screen builders together. The fixed layout references remain independent of the candidate. Compare the bundled preview to the starting Beta 3 preview with the same simulated data, time, fonts, device scale and viewport.
 
-## Reproducing the checks
+## Reproduce
 
-Follow the [regression procedure](../CONTRIBUTING.md#regression-procedure). The 21-stage runner includes the new release UI checks. Keep all published screenshots and previews based on simulated public data.
+Follow [the contributor instructions](../CONTRIBUTING.md) to set up the Home Assistant and browser environments. Run `python tests/run_regression.py`, `python build.py --check` and `python tests/validate_release.py` from the project root. The packaged offline example contains the generated card and simulated data.
 
-The HA lab uses temporary storage, short-lived accounts, SQLite Recorder and simulated devices. Real dimmer confirmation time, HDMI-CEC wake, platform vibration, installed calendar content, third-party plugins and live hosting require separate checks. Local HACS validation uses simulated downloads. No remote release or live installation is part of the test.
+The maintenance checks control completion order without arbitrary network delays. Run `python tests/maintenance.py` in the browser environment and `python tests/core_data.py` in the HA environment. The two further demo commands are in [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+## Still requires live verification
+
+Local tests cannot establish physical swipe smoothness, actual command timing, availability of Apple TV focus signals, volume feedback, provider-specific weather or real household history. Check cold start, rotation and resume with the actual phone’s text size, operating system navigation and safe insets. The local tests do not certify GitHub workflows, published release discovery or delivery via HACS.

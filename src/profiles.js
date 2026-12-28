@@ -1,3 +1,8 @@
+/*
+ * This menu handles complete profile ZIP files. Opening, exporting and reviewing are separate
+ * from applying. Only Apply replaces settings. A review token lets the server check that both
+ * the uploaded files and the active profile still match what the administrator reviewed.
+ */
 /** Private profile transfers use the current HA session. Nothing goes into localStorage. */
 class Profiles {
   /** List administrator actions and independent original-backup downloads. */
@@ -6,15 +11,15 @@ class Profiles {
     if (this.options?.preview)
       return [
         title,
-        help(
+        helpText(
           "In Home Assistant, administrators can export a private ZIP, review an import or restore a backup. The offline preview has no file access.",
         ),
       ];
-    if (!this.profileStatus) return [title, help("Reading backups…")];
+    if (!this.profileStatus) return [title, helpText("Reading backups…")];
     const backups = this.profileStatus.backups;
     return [
       title,
-      help("Profiles contain private settings and backgrounds. Store downloads securely.") +
+      helpText("Profiles contain private settings and backgrounds. Store downloads securely.") +
         list(
           line("layers", "Import ZIP", "Review before replacing settings", "profile:choose") +
             line("history", "Export ZIP", "Save the current profile", "profile:download"),
@@ -22,7 +27,9 @@ class Profiles {
         section("Automatic backups") +
         (backups.length
           ? list(
-              join(backups, (id) => {
+              joinMarkup(backups, (id) => {
+                // Backup IDs begin with a UTC timestamp. Rearrange its digits into a date the
+                // browser can display in local time.
                 const date = id.replace(
                   /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})\d+Z-.+$/,
                   "$1-$2-$3T$4:$5:$6Z",
@@ -34,7 +41,7 @@ class Profiles {
                     "Before " + id.split("-").at(-1),
                     "profile:restore:" + id,
                   ) +
-                  B(
+                  renderButton(
                     "profile:original:" + id,
                     "Download original ZIP",
                     "wide",
@@ -43,7 +50,7 @@ class Profiles {
                 );
               }),
             )
-          : help("A backup is saved before each import, restore or migration.")),
+          : helpText("A backup is saved before each import, restore or migration.")),
     ];
   }
 
@@ -53,8 +60,8 @@ class Profiles {
     const access = review.controls ? "can control permitted devices" : "has read-only access";
     return [
       backup ? "Review restore" : "Review import",
-      help(
-        "All YAML, access settings, logos and backgrounds will be replaced. Ensemble saves a backup first.",
+      helpText(
+        "This replaces the entire profile for everyone. Settings, assignments, access, dashboards within Ensemble, logos and backgrounds absent from the new profile will be removed. Ensemble verifies a backup first.",
       ) +
         list(
           line(
@@ -75,10 +82,39 @@ class Profiles {
                 : review.role + " " + access + " · " + review.accounts + " account overrides",
             ),
         ) +
-        help("Review device assignments in Setup & Diagnostics after applying.") +
-        B("profile:apply", backup ? "Restore profile" : "Replace profile", "wide") +
-        (backup ? B("profile:original", "Download original ZIP", "wide") : "") +
-        B("back", "Cancel", "wide"),
+        joinMarkup(review.assignments || [], (reviewData) =>
+          list(
+            line(
+              "house",
+              reviewData.name,
+              reviewData.areas.join(" · ") +
+                " · " +
+                reviewData.lights +
+                " lights" +
+                (reviewData.fan ? " · Fan" : "") +
+                (reviewData.media ? " · Entertainment" : ""),
+            ),
+          ),
+        ) +
+        joinMarkup(Object.entries(review.files || {}), ([action, files]) =>
+          files.length
+            ? '<details data-run="scope-' +
+              escapeHtml(action) +
+              '"><summary>' +
+              escapeHtml(action) +
+              " · " +
+              files.length +
+              "</summary>" +
+              joinMarkup(files, (name) => helpText(name)) +
+              "</details>"
+            : "",
+        ) +
+        helpText(
+          "Check scene assignments in Backstage after applying. Your other Home Assistant dashboards are unchanged.",
+        ) +
+        renderButton("profile:apply", backup ? "Restore profile" : "Replace profile", "wide") +
+        (backup ? renderButton("profile:original", "Download original ZIP", "wide") : "") +
+        renderButton("back", "Cancel", "wide"),
     ];
   }
 
@@ -86,6 +122,7 @@ class Profiles {
   async profileRequest(action, backup = "", file = null, token = "") {
     const url =
       "/api/ensemble/profile/" + action + (backup ? "?backup=" + encodeURIComponent(backup) : "");
+    // Review and Apply send data to the server. Status and Export just read from it.
     const options = ["apply", "review"].includes(action)
       ? {
           method: "POST",
@@ -112,6 +149,7 @@ class Profiles {
     const panel = this.stack.at(-1);
     if (!["profiles", "profileReview"].includes(panel?.[0])) return;
     if (action === "choose") {
+      // Use the browser's own file chooser. Only the selected file is available to this page.
       const picker = document.createElement("input");
       picker.type = "file";
       picker.accept = ".zip,application/zip";
@@ -122,19 +160,25 @@ class Profiles {
       picker.click();
       return;
     }
+    // Record which login and sheet started the operation. Both can change
+    // while the server verifies a ZIP or writes a backup.
+    const epoch = this.epoch;
+    const current = () => this.epoch === epoch && this.d?.admin && this.stack.at(-1) === panel;
     this.profileBusy = true;
     try {
       if (action === "open") {
         const status = await this.profileRequest("status");
-        if (this.stack.at(-1) === panel) {
+        if (current()) {
           this.profileStatus = status;
           this.draw();
         }
       } else if (action === "download" || action === "original") {
         const backup = action === "original" ? id || this.profileDraft?.backup : "";
         const blob = await this.profileRequest("export", backup);
-        if (this.stack.at(-1) !== panel) return;
+        if (!current()) return;
         const link = document.createElement("a");
+        // A blob holds the ZIP bytes in memory. Give the download a temporary address, then let
+        // the browser release it.
         link.href = URL.createObjectURL(blob);
         link.download = "ensemble-" + (backup || "profile") + "-private.zip";
         link.click();
@@ -142,21 +186,26 @@ class Profiles {
       } else if (action === "upload" || action === "restore") {
         if (file?.size > 48000000) throw Error("Use a ZIP under 48 MB.");
         const review = await this.profileRequest("review", id, file);
-        if (this.stack.at(-1) !== panel || !this.d?.admin) return;
+        if (!current()) return;
         this.profileDraft = { review, backup: id, file };
         await this.open(["profileReview"]);
       } else if (action === "apply" && panel[0] === "profileReview" && this.profileDraft) {
         const draft = this.profileDraft;
         await this.profileRequest("apply", draft.backup, draft.file, draft.review.token);
+        // A committed profile will also arrive via the normal update event.
+        // Do not close a different menu if the user already left this one.
+        if (!current()) return;
         this.hide();
-        await this.sync();
-        this.say("Profile loaded · Backup saved");
+        const synced = await this.sync();
+        if (synced && this.epoch === epoch && this.d?.admin)
+          this.say("Profile loaded · Backup saved");
       }
     } catch (error) {
-      if (action === "open" && this.stack.at(-1) === panel) this.act("back");
+      if (!current()) return;
+      if (action === "open") this.act("back");
       this.say(error.message || "Unable to process this profile.");
     } finally {
-      this.profileBusy = false;
+      if (this.epoch === epoch) this.profileBusy = false;
     }
   }
 }
