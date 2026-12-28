@@ -15,6 +15,56 @@ async (name) => {
   }
 
   const cases = {
+    async "playback ticks keep the latest state without hiding other changes"() {
+      const id = ui.d.pages[ui.page].av.apple;
+      const light = ui.watch.find((key) => key.startsWith("light.") && ui.h.states[key]);
+      check(light && ui.watch.includes(id), "Expected a watched player and light");
+      // Put the player first to catch a premature return before the light is checked.
+      ui.watch = [id, light];
+      let queued = 0;
+      let position = 0;
+      ui.queue = () => queued++;
+      function update(label, expected, attributes = {}, changes = {}) {
+        const { state = "playing", others = {}, host = {} } = changes;
+        const player = ui.h.states[id];
+        const tick = {
+          ...player,
+          state,
+          attributes: { ...player.attributes, media_position: position++, ...attributes },
+        };
+        const next = { ...ui.h, states: { ...ui.h.states, [id]: tick, ...others }, ...host };
+        queued = 0;
+        ui.hass = next;
+        check(ui.h === next && ui.h.states[id] === tick, label + " lost the latest state");
+        check(queued === expected, label + " queued " + queued + " redraws");
+      }
+      update("First position", 0);
+      update("Position and timestamp", 0, { media_position_updated_at: "2026-01-01T00:00:01Z" });
+      update("Title", 1, { media_title: "Next episode" });
+      update("Volume", 1, { volume_level: 0.3 });
+      update("Source", 1, { source: "Netflix" });
+      update("Available apps", 1, { source_list: ["Netflix"] });
+      update("Unknown attribute", 1, { extra: true });
+      const player = ui.h.states[id];
+      const attributes = { ...player.attributes, media_position: position++ };
+      delete attributes.extra;
+      queued = 0;
+      ui.hass = { ...ui.h, states: { ...ui.h.states, [id]: { ...player, attributes } } };
+      check(queued === 1, "Removed attribute was ignored");
+      update("Pause", 1, {}, { state: "paused" });
+      update("Resume", 1);
+      update("Unavailable", 1, {}, { state: "unavailable" });
+      update("Available again", 1);
+      update("Invalid position", 1, { media_position: null });
+      const lamp = ui.h.states[light];
+      const changed = { ...lamp, state: lamp.state === "on" ? "off" : "on" };
+      update("Another device", 1, {}, { others: { [light]: changed } });
+      update("Services", 1, {}, { host: { services: { ...ui.h.services, remote: {} } } });
+      update("Position after mixed changes", 0);
+      ui.stack = [["weather"]];
+      update("Unrelated panel", 1);
+    },
+
     async "continuous changes keep the first refresh deadline"() {
       ui.refreshSoon();
       const first = ui.refreshTimer;

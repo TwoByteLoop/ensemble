@@ -52,7 +52,7 @@ For preflight iteration, `python tests/performance/browser.py smoke` exercises 1
 
 ## Checks and evidence
 
-Wrong destinations, extra or missing final commands, stale title or app choices, failed role updates, unrelated redraws, duplicate subscriptions, missing recovery and resources surviving teardown fail the relevant check. Position-only changes must avoid extra snapshot requests in short windows. Bounded event counts allow today's unoptimized behavior. Tighten those bounds when a specific improvement has passed review. Future reduction goals are not enforced against the unchanged release.
+Wrong destinations, extra or missing final commands, stale title or app choices, failed role updates, unrelated redraws, duplicate subscriptions, missing recovery and resources surviving teardown fail the relevant check. The short position-only tests require zero extra snapshot requests. The report also checks each candidate session for zero queued redraws and zero scene or panel replacements during isolated playback ticks on the scene, in the picker and, on extended runs, with Remote open. The pinned v0.12.1 reference keeps its original bounds. Both builds must receive the latest position. If a future view displays progress, revisit the rendering rule for that view.
 
 Timing values show the median, 95th percentile and IQR (75th minus 25th percentile) in milliseconds. Flags are advisory. A timing flag requires an increase greater than both 20% and 5 ms. Other increases over both 20% and two units are marked for review. Positive DOM growth is always flagged. Repeat suspicious results on the same runner and confirm on a physical device.
 

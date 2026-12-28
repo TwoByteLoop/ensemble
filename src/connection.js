@@ -73,14 +73,51 @@ class Transport extends HTMLElement {
     // lets us skip a repaint when an unrelated device reports a change.
     if (
       this.d &&
-      (this.watch.some(
-        (entityId) => previous.states[entityId] !== homeAssistant.states[entityId],
-      ) ||
+      (this.watch.some((id) => {
+        const before = previous.states[id];
+        const after = homeAssistant.states[id];
+        return before !== after && !this.onlyPlaybackPosition(id, before, after, previous);
+      }) ||
         previous.services?.apple_tv?.set_keyboard_text !==
           homeAssistant.services?.apple_tv?.set_keyboard_text ||
         previous.services?.remote?.send_command !== homeAssistant.services?.remote?.send_command)
     )
       this.queue();
+  }
+
+  /** The scene and playback panels don't show a progress bar. Keep the live
+   * state above, but leave their DOM alone when only the playhead moved.
+   * Keep checking the other watched entities in the same HA update. */
+  onlyPlaybackPosition(id, before, after, previous) {
+    if (
+      !id.startsWith("media_player.") ||
+      before?.state !== "playing" ||
+      after?.state !== "playing" ||
+      before.entity_id !== after.entity_id ||
+      before.last_changed !== after.last_changed ||
+      previous.services !== this.h.services ||
+      previous.config !== this.h.config ||
+      previous.language !== this.h.language ||
+      !this.d.pages[this.page]?.av ||
+      (this.stack.length && !["pick", "remote", "playingInfo"].includes(this.stack.at(-1)[0]))
+    )
+      return false;
+
+    const old = before.attributes;
+    const next = after.attributes;
+    if (!old || !Number.isFinite(next?.media_position) || next.media_position < 0) return false;
+    if (old.media_position === next.media_position) return false;
+
+    // Check both directions for added and removed attributes. A new list or
+    // object also triggers a redraw, even if it looks like the previous one.
+    for (const key of Object.keys(next)) {
+      if (key === "media_position" || key === "media_position_updated_at") continue;
+      if (!Object.hasOwn(old, key) || !Object.is(old[key], next[key])) return false;
+    }
+    for (const key of Object.keys(old)) {
+      if (key !== "media_position_updated_at" && !Object.hasOwn(next, key)) return false;
+    }
+    return true;
   }
 
   /** Track the height available below the host toolbar. */

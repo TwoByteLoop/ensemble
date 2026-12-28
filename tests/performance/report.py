@@ -31,6 +31,26 @@ def total(sample, section, *fields):
     return result
 
 
+def check_playback(short, extended):
+    """Apply the rendering requirement to the candidate, leaving the pinned release measurable."""
+    cases = [
+        (profile, short[profile], ("position", "picker"))
+        for profile in ("indexed", "area")
+    ]
+    if extended:
+        cases.append(("watch", extended["watch"], ("playback", "remote")))
+    for profile, group, names in cases:
+        for name in names:
+            for role, client in group[name]["clients"].items():
+                render = client["render"]
+                for field in ("queued", "scenes", "sheets"):
+                    if render[field]:
+                        raise AssertionError(
+                            f"{profile}/{name}/{role} position-only updates "
+                            f"caused {render[field]} {field}"
+                        )
+
+
 def metrics(short):
     browser = short["browser"]
     area = short["area"]
@@ -197,6 +217,7 @@ def main():
     assert history["revision"] == REVISION and history["card_sha256"] == CARD
     short = load(OUT / "short.json")
     extended = load(OUT / "extended.json") if args.extended else None
+    check_playback(short, extended)
     component = ROOT / "custom_components/ensemble"
     card = (component / "frontend/ensemble-card.js").read_bytes()
     revision = subprocess.run(
