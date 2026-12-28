@@ -42,3 +42,9 @@ config/.storage/
 /.idea/
 /.vscode/
 !/tools/read_only_audit.jinja
+
+# Household artwork and private review exports stay local, even outside userdata.
+logos/
+marks.yaml
+*-PRIVATE.*
+*-PRIVATE/

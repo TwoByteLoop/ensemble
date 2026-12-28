@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 
 from offline import render
+from public_assets import REVIEW, ROOT, check_fixture, digest, require
 
 
 def with_demo_audio(sample):
@@ -115,6 +116,15 @@ def with_demo_environment(sample):
 
 def main():
     """Load the local test snapshot, verify the demo data and render the chosen output."""
+    target = Path(os.environ["DEMO_OUTPUT"]).resolve()
+    # A private lab preview is useful, but must never be saved to a public checkout.
+    private = "TEST_PROFILE" in os.environ
+    if private:
+        require(
+            not target.is_relative_to(ROOT)
+            or target.is_relative_to(ROOT / "tests/evidence"),
+            "Save private previews outside the repository or in tests/evidence.",
+        )
     sample = json.loads(Path(os.environ["SNAPSHOT"]).read_bytes())
     # Optional, offline-only examples. Run the normal scenario without a
     # player to keep coverage for installations without audio support.
@@ -126,13 +136,30 @@ def main():
     d["issues"] = []
     d["revision"] = "demo"
     d["directory"] = {k: v for k, v in d["directory"].items()}
-    source = Path(os.environ.get("TEST_PROFILE", "../examples/demo"))
-    if "TEST_PROFILE" not in os.environ:
-        assert not d["artwork"] and not d.get("playbackArt")
+    source = Path(os.environ.get("TEST_PROFILE", ROOT / "examples/demo"))
+    if target.is_relative_to(ROOT / "docs"):
+        approved = json.loads(REVIEW.read_bytes())
+        check_fixture(sample, approved["fixture"])
+        # Check the bytes before copying them into the public HTML, even if a file
+        # was replaced under one of the familiar example names.
+        for page in d["pages"].values():
+            image = ROOT / "examples/demo/backgrounds" / page["background"]
+            require(
+                not image.is_symlink()
+                and digest(image.read_bytes())
+                == approved["files"][image.relative_to(ROOT).as_posix()],
+                "Review the public example pictures before rendering.",
+            )
+    if not private:
+        require(
+            not any(d.get(k) for k in ("artwork", "playbackArt", "playerPaths"))
+            and not sample.get("iconPaths"),
+            "Local artwork found in public input.",
+        )
         assert len(d["directory"]) == 18
         assert list(d["order"][:4]) == ["mainstay", "retreat", "study", "lounge"]
-    page = render(Path("../custom_components/ensemble"), sample, source / "backgrounds")
-    Path(os.environ["DEMO_OUTPUT"]).write_text(page, encoding="utf-8")
+    page = render(ROOT / "custom_components/ensemble", sample, source / "backgrounds")
+    target.write_text(page, encoding="utf-8")
 
 
 if __name__ == "__main__":

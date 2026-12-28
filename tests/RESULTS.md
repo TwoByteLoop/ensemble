@@ -1,6 +1,12 @@
-# Ensemble 0.12.0 regression results
+# Ensemble 0.12.1 regression results
 
-The stable package passed the full 42-stage local regression suite. The dashboard bundle matches v0.12.0b3 byte for byte. The two changed files inside the integration are the manifest and generated version constant. The bundled demo reports 0.12.0 using the same fictional household.
+The public playback artwork update passed the original 42 stages. The final local run passed 45 stages, including the package check, negative privacy tests and playback artwork tests. The latter use generated in-memory pictures and exercise all 11 example apps, the two player paths, square and wide images, legacy artwork and the return to neutral symbols.
+
+The preview and README image use the public example. The static checks cover file contents, drawing instructions and the complete public preview. These checks supplement manual review. They cannot determine whether someone has permission to publish an image.
+
+## Version 0.12.0 baseline
+
+Version 0.12.0 passed the 42-stage local regression suite. Its dashboard bundle matched v0.12.0b3 byte for byte.
 
 ## Beta 3 baseline
 
@@ -25,7 +31,7 @@ The runs used Home Assistant Core 2026.12.3, frontend 20261125.7, Python 3.14.11
 
 ## Readability regression procedure
 
-Use the same 42 stages on a clean copy after each set of changes. First check the Python and stylesheet organization against the original generated card. Next check JavaScript naming and the regenerated card. Finally exercise the extracted handlers and screen builders together. The fixed layout references remain independent of the candidate. Compare the bundled preview to the starting Beta 3 preview with the same simulated data, time, fonts, device scale and viewport.
+Use the full regression suite on a clean copy after each set of changes. First check the Python and stylesheet organization against the original generated card. Next check JavaScript naming and the regenerated card. Finally exercise the extracted handlers and screen builders together. The fixed layout references remain independent of the candidate. Compare the bundled preview to the starting Beta 3 preview with the same simulated data, time, fonts, device scale and viewport.
 
 ## Reproduce
 

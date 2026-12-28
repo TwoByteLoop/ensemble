@@ -1,4 +1,4 @@
-# Configure Ensemble 0.12.0
+# Configure Ensemble 0.12.1
 
 **Edit your private copy in `/config/custom_components/ensemble/userdata/`.** Some editors call the same root `/homeassistant`. Changes inside `defaults/` are replaced on update. Export a backup before editing. Choose **Apps → Backstage → Reload configuration** when finished.
 
@@ -187,7 +187,16 @@ For Google TV or a player without focus feedback, select the search field on the
 
 **Now Playing.** Scene, Remote and details use the current app or a source icon. During a switch, the new selection replaces the previous program until fresh details arrive. Administrators can inspect technical connections in Backstage under the scene’s inventory. Devices keeps controls and reports connection problems on the affected card.
 
-Each common.yaml catalog key maps to three values in order, the display name, Apple source and Android package ID. Leave unavailable destinations empty. Use the actual TV source strings. The public menu uses original text treatments. To use your own art, put one still PNG, WebP or JPEG named after the service key in `userdata/logos/`, for example `youtube.png`. Use artwork you have permission to use. For a separate square Now Playing icon, add a companion file such as `youtube-icon.webp`. The scene, Remote and expanded details use the companion when present. Otherwise they can reuse the local app image. The launcher extends solid logo backgrounds into the tile margins. Transparent artwork retains the configured tile color. Reload the profile after adding or removing artwork. These files belong in the local profile and its private backups. Keep them out of public source and demo files.
+Each catalog key in `common.yaml` has three values in order, the display name, Apple source and Android package ID. Leave unavailable destinations empty. Use the actual TV source strings.
+
+**Optional household artwork.** Public streaming tiles show the app name. The small playback tile uses a waveform, a TV or a broadcast symbol. An existing private profile can still supply its own images. You can add one service at a time.
+
+1. Find the service key in the catalog. For example, the key for YouTube in the demo is `youtube`.
+2. Save one still PNG, WebP or JPEG in `userdata/logos/` using that key, such as `youtube.png`. Use artwork you have permission to use. The launcher extends a solid background into the margins. Transparent artwork keeps the configured tile color.
+3. Optionally add a square companion such as `youtube-icon.webp`. Now Playing, Remote and expanded details prefer the square file, then the ordinary logo. A square file by itself leaves the launcher text intact.
+4. Reload the profile after adding or removing files. To restore neutral icons, remove the corresponding local artwork, including any overrides in `config/marks.yaml`, then reload.
+
+Existing `marks.yaml` wordmarks and player paths still work. Without an app logo, a configured player path takes priority over the generic player symbol. Keep artwork in the private profile and its backups. Do not commit it to the public repository.
 
 ## Profile management and updates
 

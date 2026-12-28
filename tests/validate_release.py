@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
-import base64
 import json
 import re
 import struct
 import subprocess
+import sys
 from pathlib import Path
+
+from offline import render
+from public_assets import check_assets, check_fixture, require
 
 ROOT = Path(__file__).resolve().parents[1]
 COMPONENT = ROOT / "custom_components/ensemble"
@@ -15,12 +18,6 @@ TITLES = ["The Mainstay", "The Retreat", "The Study", "The Lounge"]
 
 
 RELEASE = re.compile(r"[0-9]+[.][0-9]+[.][0-9]+(?:(?:b|rc)[1-9][0-9]*)?")
-
-
-def require(condition, reason):
-    """Fail the release without logging values from the file that failed."""
-    if not condition:
-        raise SystemExit(reason)
 
 
 def check_install_path(path: Path) -> None:
@@ -56,56 +53,53 @@ def check_install_path(path: Path) -> None:
     )
 
 
+def public_files(root):
+    """Check what can ship, including new files and archives without Git metadata."""
+    if (root / ".git").exists():
+        listed = subprocess.check_output(
+            ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+            cwd=root,
+            text=True,
+        )
+        names = set(filter(None, listed.split("\0")))
+        # Git can ignore a stray photo in the actual installation directory or on Pages.
+        folders = [root / name for name in ("custom_components", "docs", "examples")]
+    else:
+        names = set()
+        folders = [root]
+    for folder in folders:
+        for path in folder.rglob("*"):
+            require(not path.is_symlink(), "Unexpected symbolic link.")
+            relative = path.relative_to(root)
+            if path.is_file() and not {"__pycache__", ".ruff_cache"}.intersection(
+                relative.parts
+            ):
+                names.add(relative.as_posix())
+    return names
+
+
 def check_tree():
-    """Catch common accidental exports. Manual review is still required."""
+    """Inspect files before parsing any public data or following image references."""
     require(not (COMPONENT / "userdata").exists(), "Build from a clean public copy.")
-    for path in COMPONENT.rglob("*"):
-        if path.is_file() or path.is_symlink():
-            check_install_path(path)
-    # Check staged files and tracked files in CI. A source archive has no .git.
-    if not (ROOT / ".git").exists():
-        return
-    paths = subprocess.check_output(
-        ["git", "ls-files", "-z"], cwd=ROOT, text=True
-    ).split("\0")
-    forbidden = {"userdata", ".storage", "evidence", "backups", "staging", "candidate"}
-    for name in filter(None, paths):
+    names = public_files(ROOT)
+    for name in names:
         path = ROOT / name
+        require(
+            path.is_file() and not path.is_symlink() and path.resolve() == path,
+            "Missing or linked public file.",
+        )
         check_install_path(path)
-        require(
-            not any(part.startswith(".ensemble-") for part in path.parts),
-            "Recovery path tracked",
-        )
-        require(not path.is_symlink(), "Review tracked symbolic links.")
-        require(
-            not forbidden.intersection(Path(name).parts), "Private directory tracked."
-        )
-        require(
-            path.name not in {"sample.json", "secrets.yaml", "migration.yaml"}
-            and not path.name.startswith(".env"),
-            "Local settings tracked.",
-        )
-        require(
-            path.suffix.lower()
-            not in {".log", ".zip", ".db", ".tar", ".pem", ".har", ".key", ".bak"},
-            "Unexpected private artifact.",
-        )
-        if path.suffix.lower() == ".html":
-            require(
-                name == "docs/index.html", "Only the demo belongs in the repository."
-            )
+    return check_assets(ROOT, names)
 
 
-def check_preview():
-    """Verify every embedded picture against the fictional demo and check card parity."""
+def check_preview(approved, version):
+    """Rebuild the whole offline page in memory to catch extra HTML, art or data."""
     html = (ROOT / "docs/index.html").read_text(encoding="utf-8")
-    card = (COMPONENT / "frontend/ensemble-card.js").read_text(encoding="utf-8")
-    require(
-        card in html and "connect-src 'none'" in html, "Missing card or offline policy."
-    )
-    decoder = json.JSONDecoder()
-    pictures, _ = decoder.raw_decode(html.split("\nconst pictures=", 1)[1])
-    fixture, _ = decoder.raw_decode(html.split(",fixture=", 1)[1])
+    try:
+        fixture, _ = json.JSONDecoder().raw_decode(html.split(",fixture=", 1)[1])
+        check_fixture(fixture, approved["fixture"])
+    except (IndexError, KeyError, TypeError, ValueError, AttributeError):
+        raise SystemExit("Malformed public demo data.") from None
     data = fixture["d"]
     require(data["version"] == version, "Rebuild the preview for this release.")
     order = data["order"]
@@ -115,34 +109,15 @@ def check_preview():
     )
     require(
         order == ["mainstay", "retreat", "study", "lounge", "rooms", "apps", "security"]
-        and set(pictures) == set(data["pages"]) == set(order),
-        "Unexpected demo page.",
+        and set(data["pages"]) == set(order)
+        and all(data["pages"][key]["background"] == key + ".webp" for key in order),
+        "Unexpected demo page or image.",
     )
-    for key, encoded in pictures.items():
-        stem = key
-        require(
-            data["pages"][key]["background"] == stem + ".webp",
-            "Unexpected image assignment",
-        )
-        image = ROOT / f"examples/demo/backgrounds/{stem}.webp"
-        require(
-            base64.b64decode(encoded, validate=True) == image.read_bytes(),
-            "Unexpected picture.",
-        )
+    # render() reads only the approved backgrounds and the local mock service script.
+    expected = render(COMPONENT, fixture, ROOT / "examples/demo/backgrounds")
     require(
-        not data["artwork"] and not data["playerPaths"] and not data.get("playbackArt"),
-        "Unexpected private artwork.",
-    )
-    require(
-        all(
-            key.partition(".")[2].startswith(("demo_", "test_", "mock_"))
-            for key in fixture["states"]
-        ),
-        "Unexpected demo entity.",
-    )
-    require(
-        (ROOT / "tests/mock_home_assistant.js").read_text(encoding="utf-8") in html,
-        "Rebuild the preview after editing simulated services.",
+        html == expected and "connect-src 'none'" in html,
+        "Rebuild the public demo. The bundle, pictures or offline shell differ.",
     )
 
 
@@ -223,9 +198,12 @@ def check_metadata():
 
 
 if __name__ == "__main__":
+    approved = check_tree()
+    # Verify that the generated card contains exactly the reviewed sources and fonts.
+    # Do this here too so running this file alone checks the shipped code.
+    subprocess.run([sys.executable, str(ROOT / "build.py"), "--check"], check=True)
     manifest = json.loads((COMPONENT / "manifest.json").read_text(encoding="utf-8"))
     version = manifest["version"]
-    check_tree()
     check_metadata()
-    check_preview()
+    check_preview(approved, version)
     print(f"Ensemble {version} package checks passed.")

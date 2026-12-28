@@ -41,6 +41,8 @@ def main() -> int:
             results[name] = "PASS"
 
     run("Build", sys.executable, "../build.py", "--check")
+    run("Public release files", sys.executable, "validate_release.py")
+    run("Privacy and artwork safeguards", sys.executable, "privacy.py")
     run("Profiles", HA, "profiles.py")
     run("Entertainment safeguards", HA, "av_protections.py")
     run("Profile updates", HA, "profile_updates.py")
@@ -66,6 +68,7 @@ def main() -> int:
     standalone = str(HERE.parent / "docs/index.html")
     run("Maintenance and delayed replies", BROWSER, "maintenance.py")
     run("Entertainment confirmations", BROWSER, "av_protections_ui.py", standalone)
+    run("Playback artwork", BROWSER, "playback_artwork.py")
     run("Demo audio", BROWSER, "demo_audio.py", standalone)
     run("Balanced typography", BROWSER, "typography_phase1.py", standalone)
     run("Enlarged dock", BROWSER, "dock_accessibility.py", standalone)
