@@ -1,4 +1,35 @@
-# Ensemble 0.12.1 regression results
+# Ensemble regression results
+
+## Version 0.12.2b1
+
+### Release preparation
+
+The local build regenerated the version module and produced the same dashboard bundle as [Phase 4](https://github.com/TwoByteLoop/ensemble/commit/3a66ba36c4c74b50d256bb9ea27eb4eda8d268f4). Only the version field changed in the offline demo. The checks below used the versioned beta.
+
+| Check | Result |
+| --- | --- |
+| Package | Build, public files, seven privacy checks and three benchmark contract tests passed. |
+| Home Assistant lab | The area example passed with the administrator and standard user signed in. Both reached all seven pages. |
+| Offline demo | Both phone and desktop layouts showed 0.12.2b1 in Backstage. Offline navigation, lighting, presentation and Backstage checks passed. |
+| Interactions | All 11 maintenance cases passed. The browser completed 16 swipes with no unintended commands, plus dimming and volume checks. |
+| Upgrade staging | The staging tool preserved all 15 area and 16 indexed example files byte for byte through upgrade from v0.12.1 and rollback. The backups matched the source directories. Live HACS delivery requires a separate check. |
+
+### Performance evidence before the version update
+
+The [full dashboard simulation](https://github.com/TwoByteLoop/ensemble/actions/runs/52355316984) passed 46 stages and both independent demo checks on Phase 4. The table compares the candidate from each [short benchmark](PERFORMANCE.md) run. In each run, the playback tests covered 240 state messages across the two profiles and both users. The source-list tests covered 300 messages, including simulated hidden views and an artwork case. In those tests, the available apps stayed the same.
+
+| GitHub run | Playback scene replacements | Picker replacements | Duplicate snapshot replies for source lists | Scene replacements for source lists |
+| --- | ---: | ---: | ---: | ---: |
+| [Phase 1](https://github.com/TwoByteLoop/ensemble/actions/runs/52324988167) | 240 | 120 | 128 | 300 |
+| [Phase 2](https://github.com/TwoByteLoop/ensemble/actions/runs/52337488527) | 0 | 0 | 134 | 300 |
+| [Phase 3](https://github.com/TwoByteLoop/ensemble/actions/runs/52343501076) | 0 | 0 | 0 | 300 |
+| [Phase 4](https://github.com/TwoByteLoop/ensemble/actions/runs/52353316152) | 0 | 0 | 0 | 0 |
+
+The [release notes](../RELEASE-v0.12.2b1.md#measured-improvements) use the v0.12.1 reference measured alongside Phase 4 on the same runner. That reference returned 142 duplicate snapshots. Counts vary with the timing of rapid changes. In separate tests where available apps actually changed, both users received fresh snapshots and saw the expected choices and titles.
+
+After 24 chart cycles, hosted Chromium 151 showed no net growth in DOM nodes. Local Chromium 143 retained extra nodes on both Phase 3 and Phase 4. Check repeated chart use, resume behavior and battery consumption on a phone using the [Android checklist](../RELEASE-v0.12.2b1.md#android-checklist).
+
+## Version 0.12.1 baseline
 
 The public playback artwork update passed the original 42 stages. The final local run passed 45 stages, including the package check, negative privacy tests and playback artwork tests. The latter use generated in-memory pictures and exercise all 11 example apps, the two player paths, square and wide images, legacy artwork and the return to neutral symbols.
 

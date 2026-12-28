@@ -1,5 +1,14 @@
 # Ensemble releases
 
+## 0.12.2b1
+
+**Opt-in performance beta.** Keep your current profile and dashboard routes. [Measurements, installation, rollback and Android checklist](RELEASE-v0.12.2b1.md).
+
+- Add repeatable [performance benchmarks](tests/PERFORMANCE.md) for playback, traffic, controls and recovery. GitHub Actions compares beta pushes with v0.12.1.
+- Keep the current scene and open controls in place when only the playback position advances.
+- Skip an extra dashboard request when changes to an Apple TV source list leave the configured app choices unchanged.
+- Skip the matching scene and panel redraws while retaining the latest Home Assistant state. Refresh available apps when the choices change.
+
 ## 0.12.1
 
 [Update and rollback instructions](RELEASE-v0.12.1.md)
