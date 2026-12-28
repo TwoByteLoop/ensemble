@@ -65,6 +65,65 @@ async (name) => {
       update("Unrelated panel", 1);
     },
 
+    async "Apple TV list updates preserve live state and redraw real changes"() {
+      const av = ui.d.pages[ui.page].av;
+      const id = av.apple;
+      const light = ui.watch.find((key) => key.startsWith("light.") && ui.h.states[key]);
+      check(light && ui.watch.includes(id), "Expected a watched Apple TV and light");
+      const [first, second] = Object.values(ui.d.catalog)
+        .map((row) => row[1])
+        .filter(Boolean);
+      check(first && second && first !== second, "Expected two configured Apple apps");
+      ui.watch = [id, light];
+      let queued = 0;
+      ui.queue = () => queued++;
+      function send(label, expected, list, attrs = {}, others = {}) {
+        const player = ui.h.states[id];
+        const attributes = { ...player.attributes, source_list: list, ...attrs };
+        if (list === undefined) delete attributes.source_list;
+        const next = { ...player, state: "playing", attributes };
+        queued = 0;
+        ui.hass = { ...ui.h, states: { ...ui.h.states, [id]: next, ...others } };
+        check(ui.h.states[id] === next, label + " discarded a live update");
+        check(queued === expected, label + " queued " + queued + " redraws");
+      }
+      send("Start", 1, [first], { media_position: 1, media_title: "First episode" });
+      send("Unlisted only", 0, [first, "Unlisted"]);
+      send("Reorder and duplicate", 0, ["Other", first, first], { media_position: 2 });
+      for (const panel of ["pick", "remote", "playingInfo"]) {
+        ui.stack = [[panel]];
+        send(panel, 0, [first, "Unlisted " + panel]);
+      }
+      ui.stack = [];
+      send("App added", 1, [first, second]);
+      send("App removed", 1, [second]);
+      send("Equal count swap", 1, [first]);
+      send("Title", 1, [first, "Other"], { media_title: "Next episode" });
+      send("Artwork", 1, [first], { entity_picture: "/new-picture" });
+      send("Active source", 1, [first, "Other"], { source: second });
+      send("Another device", 1, [first], {}, { [light]: { ...ui.h.states[light], state: "off" } });
+      send("Missing list", 1, undefined);
+      send("List returned", 1, [first]);
+      send("Invalid entry", 1, [first, null]);
+      send("Invalid previous list", 1, [first]);
+      send("Invalid list", 1, first);
+      send("List restored", 1, [first]);
+      const dashboard = ui.d;
+      ui.d = { ...dashboard, catalog: { ...dashboard.catalog, extra: ["New", "Other", ""] } };
+      send("Updated catalog", 1, [first, "Other"]);
+      ui.d = dashboard;
+      send("Previous catalog restored", 0, [first]);
+      const page = dashboard.pages[ui.page];
+      ui.d = {
+        ...dashboard,
+        pages: { ...dashboard.pages, [ui.page]: { ...page, av: { ...av, apple: av.tv } } },
+      };
+      send("Other player", 1, [first, "Other"]);
+      ui.d = dashboard;
+      ui.stack = [["weather"]];
+      send("Other panel", 1, [first]);
+    },
+
     async "continuous changes keep the first refresh deadline"() {
       ui.refreshSoon();
       const first = ui.refreshTimer;

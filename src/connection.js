@@ -76,7 +76,7 @@ class Transport extends HTMLElement {
       (this.watch.some((id) => {
         const before = previous.states[id];
         const after = homeAssistant.states[id];
-        return before !== after && !this.onlyPlaybackPosition(id, before, after, previous);
+        return before !== after && !this.canSkipPlaybackRedraw(id, before, after, previous);
       }) ||
         previous.services?.apple_tv?.set_keyboard_text !==
           homeAssistant.services?.apple_tv?.set_keyboard_text ||
@@ -85,10 +85,24 @@ class Transport extends HTMLElement {
       this.queue();
   }
 
-  /** The scene and playback panels don't show a progress bar. Keep the live
-   * state above, but leave their DOM alone when only the playhead moved.
-   * Keep checking the other watched entities in the same HA update. */
-  onlyPlaybackPosition(id, before, after, previous) {
+  /** Apple TV choices depend on exact catalog labels, not list order or duplicates.
+   * Use this viewer's current catalog and fall back to drawing on unfamiliar data. */
+  sameAppleApps(id, before, after) {
+    if (id !== this.d.pages[this.page].av.apple || !this.d.catalog) return false;
+    for (const list of [before, after]) {
+      if (!Array.isArray(list) || !list.every((name) => typeof name === "string")) return false;
+    }
+    const oldApps = new Set(before);
+    const newApps = new Set(after);
+    return Object.values(this.d.catalog).every((row) => {
+      if (!Array.isArray(row) || typeof row[1] !== "string") return false;
+      return !row[1] || oldApps.has(row[1]) === newApps.has(row[1]);
+    });
+  }
+
+  /** These views show neither the playhead nor a raw Apple TV app list. Keep
+   * the live state and check other watched entities in the same HA update. */
+  canSkipPlaybackRedraw(id, before, after, previous) {
     if (
       !id.startsWith("media_player.") ||
       before?.state !== "playing" ||
@@ -105,13 +119,22 @@ class Transport extends HTMLElement {
 
     const old = before.attributes;
     const next = after.attributes;
-    if (!old || !Number.isFinite(next?.media_position) || next.media_position < 0) return false;
-    if (old.media_position === next.media_position) return false;
+    if (!old || !next) return false;
+    const moved = old.media_position !== next.media_position;
+    const listChanged = old.source_list !== next.source_list;
+    if (!moved && !listChanged) return false;
+    if (
+      (moved || Object.hasOwn(next, "media_position")) &&
+      (!Number.isFinite(next.media_position) || next.media_position < 0)
+    )
+      return false;
 
-    // Check both directions for added and removed attributes. A new list or
-    // object also triggers a redraw, even if it looks like the previous one.
+    // Check both directions for added and removed attributes. A simultaneous
+    // title, artwork, input or other change must still reach the renderer.
     for (const key of Object.keys(next)) {
       if (key === "media_position" || key === "media_position_updated_at") continue;
+      if (key === "source_list" && listChanged && this.sameAppleApps(id, old[key], next[key]))
+        continue;
       if (!Object.hasOwn(old, key) || !Object.is(old[key], next[key])) return false;
     }
     for (const key of Object.keys(old)) {

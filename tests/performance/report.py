@@ -52,7 +52,7 @@ def check_playback(short, extended):
 
 
 def check_source_lists(short, extended):
-    """Unlisted Apple TV sources should reach HA clients without an Ensemble refresh."""
+    """Unlisted Apple TV sources should reach clients without a refresh or redraw."""
     cases = [
         ("indexed", short["indexed"], ("churn", "hidden")),
         ("area", short["area"], ("churn", "art", "hidden")),
@@ -62,12 +62,16 @@ def check_source_lists(short, extended):
     for profile, group, names in cases:
         for name in names:
             for role in ROLES:
-                traffic = group[name]["clients"][role]["traffic"]
+                client = group[name]["clients"][role]
+                traffic = client["traffic"]
                 label = f"{profile}/{name}/{role}"
                 if not traffic.get("down_state", {}).get("count"):
                     raise AssertionError(f"{label} received no HA state updates")
                 for field in ("down_push", "up_snapshot", "down_snapshot"):
                     if traffic.get(field, {}).get("count"):
+                        raise AssertionError(f"{label} unlisted sources caused {field}")
+                for field in ("queued", "scenes", "sheets"):
+                    if client["render"][field]:
                         raise AssertionError(f"{label} unlisted sources caused {field}")
 
 
