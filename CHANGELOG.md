@@ -1,5 +1,13 @@
 # Ensemble releases
 
+## 0.12.1
+
+[Update and rollback instructions](RELEASE-v0.12.1.md)
+
+- Replace the built-in service and player emblems with neutral playback symbols. Use original screen-sharing symbols for Cast and AirPlay. Keep app names, commands, controls and existing profile formats.
+- Prefer household-supplied artwork on the scene, Remote and detail view. Preserve separate wide and square logos.
+- Refresh the offline demo and README image. Check published examples, artwork and the complete demo data against reviewed copies before release.
+
 ## 0.12.0
 
 **Stable release for Home Assistant Core 2026.12.3 or later.** [Upgrade instructions and rollback](RELEASE-v0.12.0.md).

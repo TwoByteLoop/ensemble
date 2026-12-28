@@ -88,6 +88,8 @@ The harness uses temporary HA storage and loopback with simulated entities. Leav
 | Check | Evidence |
 | --- | --- |
 | `dock_accessibility.py` | Exercise four destinations at five text scales through 200%, including inset and sheet clearance. |
+| `privacy.py` | Reject unreviewed files, changes to drawings, unexpected demo data and accidental private exports. |
+| `playback_artwork.py` | Check all public service tiles and the private logo order using generated color swatches. |
 | `area_profiles.py` | Validate schema 3 filenames, options, bounds, imported artwork and legacy access. |
 | `area_scenes.py` and `area_ui.py` | Review and import a profile, resolve registries and use signed-in HA as an administrator and a household member. |
 | `studio_transactions.py` | Batch setup, fan-only scenes, stale changes, offline devices and rollback |
@@ -112,6 +114,21 @@ The harness uses temporary HA storage and loopback with simulated entities. Leav
 | `configurable_ui.py` | Alternative labels and dock, zero crop, mixed charts, refresh bursts, starter and readings-only pages. |
 
 The frozen JSON measurements are from the approved prototype, the previous responsive build and the rejected control arrangement. The array file contains only the visible touch surface, track, top controls and key row measured over a neutral backdrop. Allow 2.5 CSS pixels for remote geometry. The selected control comparisons allow under 2.7% of pixels to differ by more than 12 channel values. Do not regenerate these expectations from a candidate release. Inspect changed screens before approving a new baseline.
+
+## Reviewing public artwork and data
+
+Keep personal files outside the checkout. For a local simulation with `TEST_PROFILE`, write the preview outside this repository or under the ignored `tests/evidence/` folder. The public demo must come from the fictional example.
+
+`tests/public_assets.json` stores SHA-256 checksums of reviewed pictures, fonts, test assets, example configuration and starter files. A checksum is a short fingerprint of the file's contents. The same image with added metadata needs review too. The drawing checks cover lines that create SVG shapes and images in the frontend. The fixture check covers the complete public snapshot, including events and labels. Only the version number is checked separately.
+
+If a check fails, review the changed paths and diff locally. Inspect images, metadata and data sources before approving a change. Never copy a checksum from a household profile into the public inventory. To calculate a new value for a deliberately changed public file, run these commands from the repository root. Change the path to the file under review.
+
+```sh
+python -c "import hashlib, pathlib; print(hashlib.sha256(pathlib.Path('assets/preview.webp').read_bytes()).hexdigest())"
+python -c "import sys; sys.path.insert(0, 'tests'); from public_assets import drawing_digest; from pathlib import Path; print(drawing_digest(Path('src/ui_helpers.js').read_text(encoding='utf-8')))"
+```
+
+For a deliberate change to the fictional household, generate the proposed HTML in `tests/evidence/` first. Read the `fixture` object in the new page. Review the data, then use `fixture_digest` in `tests/public_assets.py` to calculate its fingerprint. Update only the approved entries, rebuild the public page and run both the package checks and full regression suite. Never bulk-approve changes to make a failing check pass.
 
 ## Reviewing a release
 

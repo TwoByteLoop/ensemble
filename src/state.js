@@ -543,42 +543,27 @@ class State {
     );
   }
 
-  /** Reuse the same verified identity for the scene, Remote and details. */
+  /** Use the household’s own artwork, or a neutral symbol shared by every service. */
+  playbackGraphic(appId, player) {
+    // The small, square image is optional. A wide logo still works on its own.
+    const image = appId && (this.d.playbackArt?.[appId] || this.d.artwork?.[appId]);
+    const type = logoType(image);
+    if (type) return playbackImage(image, type);
+    // Older profiles can supply a wordmark in marks.yaml.
+    if (image) return this.mark(appId);
+
+    if (player === "live") return renderIcon("broadcast", 24);
+    if (["apple", "google"].includes(player) && this.d.playerPaths?.[player])
+      return renderIcon(this.deviceGlyph(player), 24);
+    return renderIcon(appId ? "wave" : "tv", 24);
+  }
+
+  /** Keep the app and player identity even when several apps use the same symbol. */
   mediaIcon(playback) {
-    const appId = playback.appId,
-      name = this.d.catalog[appId]?.[0]?.toLowerCase(),
-      image = appId && (this.d.playbackArt?.[appId] || this.d.artwork?.[appId]),
-      symbol = Object.hasOwn(playbackSymbols, name) && playbackSymbols[name],
-      player = name === "apple tv" ? "apple" : playback.dest;
-    let art;
-    if (logoType(image))
-      art = playbackArt(
-        "#17171a",
-        '<image width="48" height="48" href="data:image/' +
-          logoType(image) +
-          ";base64," +
-          escapeHtml(image) +
-          '"/>',
-      );
-    else if (symbol) art = playbackArt(...symbol);
-    else if (image && name !== "apple tv") art = this.mark(appId);
-    else if (player === "live")
-      art = playbackArt(
-        "#872a3d",
-        '<rect x="7" y="13" width="34" height="24" rx="5" fill="none" stroke="white" stroke-width="3"/><circle cx="24" cy="25" r="6"/>',
-      );
-    else if (player === "google" && !this.d.playerPaths?.google)
-      art = playbackArt(
-        "#fff",
-        '<path d="M9 9h30" stroke="#4285f4" stroke-width="7"/><path d="M9 20h18" stroke="#ea4335" stroke-width="7"/><path d="M9 31h18" stroke="#fbbc04" stroke-width="7"/><path d="M31 20h8v15h-8Z" fill="#34a853"/>',
-      );
-    else if (player === "apple" && !this.d.playerPaths?.apple)
-      art = playbackArt(
-        "#111114",
-        '<path d="M14 10v20q0 8 7 6M8 19h12m3-1 8 18 8-18" stroke="white" stroke-width="4.5" stroke-linejoin="round" fill="none"/>',
-      );
-    else
-      art = renderIcon(this.deviceGlyph(["apple", "google"].includes(player) ? player : "tv"), 24);
+    const appId = playback.appId;
+    const name = this.d.catalog[appId]?.[0]?.toLowerCase();
+    const player = name === "apple tv" ? "apple" : playback.dest;
+    const art = this.playbackGraphic(appId, player);
     return (
       '<i class="media-icon word' +
       (playback.paused ? " paused" : "") +

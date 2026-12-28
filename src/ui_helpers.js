@@ -75,7 +75,8 @@ const glyphs = {
   check: '<path d="m5 12 5 5 9-10"/>',
   remote:
     '<rect x="6" y="1" width="12" height="22" rx="4"/><circle cx="12" cy="7" r="3"/><path d="M10 14h.1m3.9 0h.1M10 18h.1m3.9 0h.1"/>',
-  cast: '<path d="M2 8V5a1 1 0 0 1 1-1h18a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6M2 11q8 0 9 9M2 15q4 0 5 5M2 19h.2"/>',
+  // Use two screens and a direction arrow for sharing. The labels distinguish the services.
+  cast: '<rect x="2" y="10" width="12" height="10" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h10a2 2 0 0 1 2 2v8a1 1 0 0 1-1 1h-4M14 10l4-3m-3 0h3v3"/>',
 };
 
 // Interface geometry is on a 24-unit grid. A native or supplied vector keeps its own path.
@@ -107,7 +108,7 @@ glyphs.edit =
   '<path d="m15.5 4.5 4 4M3 21l5-1.3L21 6.6a1.6 1.6 0 0 0 0-2.2l-1.5-1.5a1.6 1.6 0 0 0-2.2 0L4.2 16Z"/>';
 glyphs.beyond = '<path d="M6 18 18 6M6.5 6H18v11.5"/>';
 glyphs.airplay =
-  '<path d="M5 17H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-2"/><path d="m12 14 6 7H6z" fill="currentColor"/>';
+  '<rect x="2" y="7" width="8" height="14" rx="2"/><path d="M7 18H5M7 4h13a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7M13 9h6m-3-3 3 3-3 3"/>';
 glyphs.broadcast =
   '<circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M8 7.8a5.8 5.8 0 0 0 0 8.4m8-8.4a5.8 5.8 0 0 1 0 8.4M5 4.8a10 10 0 0 0 0 14.4m14-14.4a10 10 0 0 1 0 14.4"/>';
 glyphs.previous = '<path d="M9 4 4 9l5 5M4 9h10a6 6 0 0 1 0 12h-3"/>';
@@ -403,69 +404,15 @@ const buttonRow = (buttons) => '<div class="btnrow">' + buttons + "</div>";
 const panel =
   '<div id="app"><header id="head"></header><div id="scene"></div><aside id="veil" hidden><article id="sheet" role="dialog" aria-labelledby="sheetTitle" tabindex="-1"></article></aside><nav id="dock" aria-label="Dashboard"></nav><div id="toast" role="status" hidden></div></div>';
 
-// Small offline emblems for the playback row. The launcher keeps its wider
-// wordmarks. Match display names so a reused catalog key cannot mislabel an app.
-// The installed profile loader supplies PNG data. Standalone review
-// fixtures can also embed the original WebP files without transcoding them.
+// The integration converts uploaded logos to PNG. A private offline preview can also
+// contain WebP. These prefixes are the first bytes of each format, written in Base64.
 const logoType = (data) =>
   data?.startsWith("iVBOR") ? "png" : data?.startsWith("UklGR") ? "webp" : null;
 
-const playbackSymbols = {
-  youtube: [
-    "#fff",
-    '<rect x="5" y="11" width="38" height="26" rx="8" fill="#f03"/><path d="M20 17v14l12-7Z"/>',
-  ],
-  "paramount+": [
-    "#174b9a",
-    '<path d="M11 36V12h8a7 7 0 0 1 0 14h-8m17 0h13m-6.5-6.5v13" stroke="white" fill="none" stroke-width="4.3" />',
-  ],
-  netflix: [
-    "#101013",
-    '<path d="M12 41V7h7v33Zm17-1V7h7v34Z" fill="#aa0620"/><path d="M12 7h7l17 34-8-1Z" fill="#ff1631"/>',
-  ],
-  "disney+": [
-    "#003e54",
-    '<path d="M5 18Q23-3 40 15" stroke="#67f4f3" fill="none" stroke-width="2.3"/><path d="M13 38V17Q34 20 31 31Q28 39 9 35M33 16h10m-5-5v10" fill="none" stroke="white" stroke-width="3.5"/>',
-  ],
-  peacock: [
-    "#13131b",
-    ["#ffcc26", "#f38819", "#f53846", "#b769dd", "#2fa7fa", "#21d098"]
-      .map(
-        (color, i) =>
-          '<path d="M24 32V16" transform="rotate(' +
-          (i * 31 - 77.5) +
-          ' 24 34)" stroke="' +
-          color +
-          '" stroke-width="6" stroke-linecap="round"/>',
-      )
-      .join(""),
-  ],
-  tablo: [
-    "#193051",
-    '<path d="M9 15h17m-8.5 0v18m8-18 7 18 7-18" stroke="white" fill="none" stroke-linejoin="round" stroke-width="4.4"/><rect x="9" y="37" width="30" height="3" rx="1.5" fill="#55b7f3"/>',
-  ],
-  "prime video": [
-    "#0967c4",
-    '<path d="M18 9v19l16-9Z"/><path d="M6 30q18 14 34 1l-1 5 4-9-10 1 5 2Q23 38 6 30Z" fill="#84ecff"/>',
-  ],
-  "pluto tv": [
-    "#191521",
-    '<circle cx="24" cy="24" r="14" fill="#ffcf1e"/><path d="M3 37 45 11" stroke="#e62894" stroke-width="5"/><path d="M6 40 44 17" stroke="#833ff7" stroke-width="4"/>',
-  ],
-  "hbo max": [
-    "#2523b0",
-    '<path d="M6 34V15l10 12 8-12v19m6-18 12 18m-12 0 12-18" stroke="white" stroke-width="4" stroke-linejoin="round" fill="none"/>',
-  ],
-  tubi: [
-    "#482680",
-    '<path d="M19 7h8v9h10v7H27v6q0 8 10 4v7q-18 5-18-10v-7h-8v-7h8Z" fill="#ffed26"/>',
-  ],
-};
-// Build the small square playback icon from a chosen background and the drawing instructions
-// above.
-const playbackArt = (bg, body) =>
-  '<svg aria-hidden="true" viewBox="0 0 48 48" fill="white" stroke="none"><rect width="48" height="48" fill="' +
-  bg +
-  '"/>' +
-  body +
-  "</svg>";
+// Keep the image inside an SVG image element. Never insert private artwork as page markup.
+const playbackImage = (image, type) =>
+  '<svg aria-hidden="true" viewBox="0 0 48 48"><image width="48" height="48" href="data:image/' +
+  type +
+  ";base64," +
+  escapeHtml(image) +
+  '"/></svg>';

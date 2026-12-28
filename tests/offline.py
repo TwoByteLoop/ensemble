@@ -32,7 +32,7 @@ def render(p, data, backgrounds):
         + ",fixture="
         + json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
         + ";\n"
-        + Path("mock_home_assistant.js").read_text(encoding="utf-8")
+        + Path(__file__).with_name("mock_home_assistant.js").read_text(encoding="utf-8")
         + "</script></body></html>"
     )
     # Keep the standalone offline page self-contained without changing the UI.

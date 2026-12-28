@@ -248,6 +248,10 @@
   width: 68%;
   height: 68%;
 }
+/* Use the existing accent for the neutral playback symbol. Private logos keep their colors. */
+#app .media-icon .icon[data-glyph="wave"] {
+  color: var(--gold);
+}
 #app #scene .playing:disabled:has(.media-icon) {
   opacity: 1;
 }
