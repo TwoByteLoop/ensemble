@@ -122,6 +122,12 @@ def main() -> int:
             str(demo),
             requires="Render area preview",
         )
+    # Independent public benchmarks have their own temporary test installations.
+    # Run them after the other browsers close to avoid distorting timing samples.
+    if "TEST_PROFILE" not in os.environ:
+        run("Performance and stability", BROWSER, "performance/benchmarks.py", HA=HA)
+    else:
+        print("Public benchmarks excluded from private-profile simulations.")
     rows = ["## Ensemble simulation", "", "| Check | Result |", "| --- | --- |"]
     rows.extend(f"| {name} | {result} |" for name, result in results.items())
     summary = "\n".join(rows)

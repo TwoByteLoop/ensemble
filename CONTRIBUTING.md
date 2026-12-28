@@ -115,6 +115,18 @@ The harness uses temporary HA storage and loopback with simulated entities. Leav
 
 The frozen JSON measurements are from the approved prototype, the previous responsive build and the rejected control arrangement. The array file contains only the visible touch surface, track, top controls and key row measured over a neutral backdrop. Allow 2.5 CSS pixels for remote geometry. The selected control comparisons allow under 2.7% of pixels to differ by more than 12 channel values. Do not regenerate these expectations from a candidate release. Inspect changed screens before approving a new baseline.
 
+The public simulation includes the short [performance benchmarks](tests/PERFORMANCE.md).
+The benchmark harness accepts only public fixtures. Keep the two environments separate.
+A clean archive without a Git index scans every file when validating. Check an untouched
+archive separately because running the tests creates local evidence that must be rejected
+from public packages. Use a clean indexed checkout for the full sequence above.
+
+When comparing a fresh demo with the committed HTML, check the embedded card bytes
+and the public fixture separately. The order of keys in `d.names` and
+`d.pages.security.areaInfo` can vary across processes. Confirm any difference is
+limited to those key orders. Preserve display order, visual references and approved
+hashes. Investigate any change in values or other content before proceeding.
+
 ## Reviewing public artwork and data
 
 Keep personal files outside the checkout. For a local simulation with `TEST_PROFILE`, write the preview outside this repository or under the ignored `tests/evidence/` folder. The public demo must come from the fictional example.
@@ -155,7 +167,7 @@ python tests/presentation_retest.py docs/index.html
 
 For each authorized distribution, use a unique matching tag and GitHub Release. Mark beta and release-candidate builds as pre-releases. Never reuse an earlier tag. Confirm opt-in discovery and stable-channel isolation separately after publication.
 
-The **Validate Ensemble** workflow checks local package invariants, HACS and Hassfest. **Run full dashboard simulation** is manual. Both workflows are read-only. The HACS action skips the catalog license check for this custom repository. The local package check verifies the personal-use terms, the commercial reservation and the shipped notices. Never submit this edition for default catalog listing. GitHub supplies the public metadata for the HACS action, so local tests are only a preflight for a custom repository. This license excludes default catalog listing.
+The **Validate Ensemble** workflow checks local package invariants, HACS and Hassfest. **Run full dashboard simulation** is manual and includes the short benchmark suite. **Run performance benchmarks** compares the current revision with the pinned v0.12.1 release on one runner. Review its [trigger rules, artifacts and limits](tests/PERFORMANCE.md) before a release. All three workflows are read-only. The HACS action skips the catalog license check for this custom repository. The local package check verifies the personal-use terms, the commercial reservation and the shipped notices. Never submit this edition for default catalog listing. GitHub supplies the public metadata for the HACS action, so local tests are only a preflight for a custom repository. This license excludes default catalog listing.
 
 Before publishing, inspect every tracked path, staged diff and release attachment. Review [privacy guidance](SECURITY.md) and the license. Test HACS install, upgrade and rollback on a disposable instance. Verify that a saved `userdata/` tree survives byte-for-byte. Check that the starter is administrator-only, the sidebar remains available after an ordinary first import and an existing dashboard does not gain a duplicate route. Test both accounts after a cold restart. Roll back by version with the matching profile, keeping the integration entry installed.
 

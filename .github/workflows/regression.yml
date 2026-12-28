@@ -1,17 +1,27 @@
 name: Run full dashboard simulation
-# Explicit opt-in. All simulated entities live in a temporary local HA instance.
+# The full simulation stays manual. The performance workflow reuses the same setup.
 on:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      benchmarks:
+        type: boolean
+        default: false
+      extended:
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   dashboard:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
         with:
           persist-credentials: false
+          # Only the comparative benchmark needs the fixed v0.12.1 commit.
+          fetch-depth: ${{ inputs.benchmarks && '0' || '1' }}
       - uses: actions/setup-python@bb5e5575e12eb054fcabfc659449102a2e4d0c9d
         with:
           python-version: "3.14"
@@ -28,6 +38,7 @@ jobs:
       - name: Install browser dependencies
         id: browser
         run: |
+          echo "BROWSER_PYTHON=$(command -v python)" >> "$GITHUB_ENV"
           python -m pip install -r tests/requirements-browser.txt
           python -m playwright install --with-deps --only-shell chromium
       - name: Install the fonts used for the approved screenshots
@@ -49,5 +60,48 @@ jobs:
           python -m ruff format --check .
       - name: Check the starter, real HA frontend, interaction, design and standalone demo
         # Keep reporting independent failures even when lint or font checks fail.
-        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        if: ${{ !cancelled() && !inputs.benchmarks && steps.browser.outcome == 'success' }}
         run: python -B tests/run_regression.py
+      - name: Verify the shipped offline demo independently
+        if: ${{ !inputs.benchmarks }}
+        run: |
+          python tests/lighting_retest.py docs/index.html
+          python tests/presentation_retest.py docs/index.html
+      - name: Validate public inputs and measure the pinned reference
+        if: inputs.benchmarks
+        run: |
+          python build.py --check
+          python tests/validate_release.py
+          python tests/performance/contracts.py
+          python tests/performance/reference.py
+      - name: Measure the current dashboard with the same harness
+        if: inputs.benchmarks
+        run: python -Bu tests/performance/benchmarks.py
+      - name: Run sustained playback, idle, background, control and reconnect workloads
+        if: inputs.benchmarks && inputs.extended
+        run: python -Bu tests/performance/benchmarks.py --extended
+      - name: Summarize the measured results
+        env:
+          COMPARE: ${{ inputs.benchmarks }}
+          EXTENDED: ${{ inputs.extended }}
+        run: |
+          args=()
+          if [[ "$COMPARE" == true ]]; then
+            args+=(--reference tests/evidence/benchmarks/reference.json)
+          fi
+          if [[ "$EXTENDED" == true ]]; then
+            args+=(--extended)
+          fi
+          python tests/performance/report.py "${args[@]}"
+      - name: Save only the public benchmark reports
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ensemble-benchmarks-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          if-no-files-found: error
+          path: |
+            tests/evidence/benchmarks/summary.md
+            tests/evidence/benchmarks/comparison.json
+            tests/evidence/benchmarks/short.json
+            tests/evidence/benchmarks/reference.json
+            tests/evidence/benchmarks/extended.json

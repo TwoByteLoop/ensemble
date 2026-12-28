@@ -19,6 +19,9 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import label_registry as lr
 from homeassistant.setup import async_setup_component
 
+# Separate benchmark workers use independent loopback ports and temporary HA homes.
+PORT = 18223
+frontend_probe = None
 BROWSER = os.getenv("ENSEMBLE_BROWSER") == "1"
 STARTER = os.getenv("ENSEMBLE_STARTER") == "1"
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,7 +56,7 @@ async def lab(path):
                 "unit_system": "metric",
                 "country": "US",
             },
-            "http": {"server_host": "127.0.0.1", "server_port": 18223},
+            "http": {"server_host": "127.0.0.1", "server_port": PORT},
             "frontend": None,
             "config": None,
         }
@@ -313,11 +316,11 @@ async def verify_http(admin, aiohttp, entry, hass, ir, normal, path, raw, rt):
     async def auth(user):
         """Create a temporary in-memory credential, valid only for this isolated HA."""
         token = await hass.auth.async_create_refresh_token(
-            user, client_id="http://127.0.0.1:18223/"
+            user, client_id=f"http://127.0.0.1:{PORT}/"
         )
         return hass.auth.async_create_access_token(token)
 
-    base = "http://127.0.0.1:18223"
+    base = f"http://127.0.0.1:{PORT}"
     async with aiohttp.ClientSession() as session:
 
         async def get(url, who=None):
@@ -629,6 +632,9 @@ async def verify_frontend(admin, aiohttp, auth, base, hass, json, normal, rt):
         "access_token": hass.auth.async_create_access_token(second),
         "refresh_token": second.token,
     }
+    if frontend_probe is not None:
+        # Pass the two disposable sessions in memory. Never log or persist them.
+        return await frontend_probe(hass, admin, normal, rt, [obj, guest])
     browser = await asyncio.create_subprocess_exec(
         os.getenv("BROWSER_PYTHON", "python3"),
         "-u",

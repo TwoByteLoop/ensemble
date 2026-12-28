@@ -536,7 +536,7 @@ async def check_area_scenes(hass, entry, path):
             await asyncio.sleep(0.015)
         await get_instance(hass).async_block_till_done()
 
-        base = "http://127.0.0.1:18223"
+        base = f"http://127.0.0.1:{lab.PORT}"
 
         async def auth(user):
             """Create a short-lived login for the local test instance."""
@@ -546,6 +546,8 @@ async def check_area_scenes(hass, entry, path):
             return hass.auth.async_create_access_token(token)
 
         await lab.verify_frontend(owner, aiohttp, auth, base, hass, json, viewer, rt)
+        if lab.frontend_probe is not None:
+            return  # The benchmark owns this disposable fixture until teardown.
     sent = []
 
     async def fake(call):
