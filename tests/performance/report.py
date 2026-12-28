@@ -9,7 +9,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from common import HERE, OUT, ROOT, public_only, save
+from common import HERE, OUT, ROLES, ROOT, public_only, save
 
 REVISION = "05e7ba59a50bac732d57bfaede136c60042e1a18"
 CARD = "3b5eddc03d854b8b8f915d62df58e1e8bb7d242b64f737e423bcb0174a198f95"
@@ -49,6 +49,26 @@ def check_playback(short, extended):
                             f"{profile}/{name}/{role} position-only updates "
                             f"caused {render[field]} {field}"
                         )
+
+
+def check_source_lists(short, extended):
+    """Unlisted Apple TV sources should reach HA clients without an Ensemble refresh."""
+    cases = [
+        ("indexed", short["indexed"], ("churn", "hidden")),
+        ("area", short["area"], ("churn", "art", "hidden")),
+    ]
+    if extended:
+        cases.append(("stress", extended["stress"], ("burst",)))
+    for profile, group, names in cases:
+        for name in names:
+            for role in ROLES:
+                traffic = group[name]["clients"][role]["traffic"]
+                label = f"{profile}/{name}/{role}"
+                if not traffic.get("down_state", {}).get("count"):
+                    raise AssertionError(f"{label} received no HA state updates")
+                for field in ("down_push", "up_snapshot", "down_snapshot"):
+                    if traffic.get(field, {}).get("count"):
+                        raise AssertionError(f"{label} unlisted sources caused {field}")
 
 
 def metrics(short):
@@ -218,6 +238,7 @@ def main():
     short = load(OUT / "short.json")
     extended = load(OUT / "extended.json") if args.extended else None
     check_playback(short, extended)
+    check_source_lists(short, extended)
     component = ROOT / "custom_components/ensemble"
     card = (component / "frontend/ensemble-card.js").read_bytes()
     revision = subprocess.run(
