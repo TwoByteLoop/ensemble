@@ -119,6 +119,26 @@ class PublicRelease(unittest.TestCase):
                 check_text(example)
             self.assertNotIn(example, str(error.exception))
 
+    def test_rehearsal_boundaries(self):
+        """Keep example captures and side effects out of the public pilot."""
+        examples = ["Example"]
+        for payload in (
+            {"captured": "2000-01-" + "01", "rows": examples},
+            {"rooms": examples, "hasFloors": False},
+            {"unassigned": examples, "withheld": {}},
+            {"entity_id": "light." + "demo_example", "area_id": "fictional"},
+        ):
+            with self.assertRaises(SystemExit):
+                check_text(json.dumps(payload))
+        for name, code in (
+            ("src/rehearsal.js", b"console.log(data)"),
+            ("src/rehearsal.js", b"localStorage.setItem(key, data)"),
+            ("src/rehearsal.js", b"this.h.callService()"),
+            ("custom_components/ensemble/rehearsal.py", b"hass.services.async_call()"),
+        ):
+            with self.assertRaises(SystemExit):
+                check_file(name, code, APPROVED)
+
     def test_private_preview_guard(self):
         """Stop before opening the input file if an export would overwrite the public page."""
         settings = {

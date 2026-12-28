@@ -104,6 +104,19 @@ def check_text(text):
         ),
         "Unexpected embedded asset. Use a reviewed public file.",
     )
+    # Block pasted JSON projections even inside a source comment or Markdown file.
+    require(
+        not re.search(
+            r'"(?:unassigned|offline|rooms)"\s*:\s*\[[\s\S]{0,4096}?'
+            r'"(?:withheld|hasFloors|unassigned)"\s*:\s*(?:\{|\[|true|false)'
+            r'|"captured"\s*:\s*"\d{4}-\d{2}-\d{2}[^"]{0,48}"[\s\S]{0,500}?'
+            r'"(?:loaded|masked|floors|areas|rows)"\s*:'
+            r'|"entity_id"\s*:\s*"[a-z_]+\.[a-z0-9_]+"\s*,\s*'
+            r'"(?:device_id|area_id|unique_id)"\s*:',
+            text,
+        ),
+        "Possible registry export or Rehearsal response. Keep local data out of source.",
+    )
     require(
         not PRIVATE_TEXT.search(text),
         "Possible private data. Review the changed text locally.",
@@ -154,6 +167,16 @@ def check_file(name, content, approved):
         raise SystemExit("Unexpected binary file.") from None
     require("\0" not in text, "Binary content in source file.")
     check_text(text)
+    if name in {"src/rehearsal.js", "custom_components/ensemble/rehearsal.py"}:
+        require(
+            not re.search(
+                r"\b(?:callService|callWS|async_call|async_update_entity|async_set|"
+                r"localStorage|sessionStorage|indexedDB|sendBeacon|console|logging|"
+                r"write_text|write_bytes|POST|PATCH|PUT|DELETE|fetch)\b",
+                text,
+            ),
+            "Review a possible command, export, log or persistent write in Rehearsal.",
+        )
     if path.parts[0] == "src":
         require(
             drawing_digest(text) == approved["drawings"].get(name),

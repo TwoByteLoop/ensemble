@@ -7,7 +7,7 @@ The benchmark suite runs the released dashboard against an offline demo and temp
 | GitHub Actions workflow | Event | Coverage |
 |---|---|---|
 | Validate Ensemble | Existing pushes, pull requests, manual checks and published releases | Package, Hassfest and HACS. The package job also checks benchmark contracts and browser script syntax. |
-| Run full dashboard simulation | Manual | Original 45 stages and one additional performance stage. Runs the two shipped-demo retests independently and compares the short results with the recorded reference. |
+| Run full dashboard simulation | Manual | The original 45 functional stages, two Rehearsal stages and one performance stage. Runs the two shipped-demo retests independently and compares the short results with the recorded reference. |
 | Run performance benchmarks | Push to `beta`, `release/**` or `release-*` | Short comparison against a fresh pinned reference on the same runner. |
 | Run performance benchmarks | Pull request into `main` | Same comparison plus sustained scenarios. |
 | Run performance benchmarks | Manual on a chosen branch | Sustained scenarios are selected by default. Clear the checkbox for a short comparison. |

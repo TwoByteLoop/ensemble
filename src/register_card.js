@@ -19,6 +19,7 @@ for (const feature of [
   Diagnostics,
   Inventory,
   Adaptive,
+  Rehearsal,
   Studio,
   Profiles,
   Controls,

@@ -26,6 +26,7 @@ jobs:
         run: |
           python3 build.py --check
           python3 tests/validate_release.py
+          python3 tests/privacy.py
           node --check custom_components/ensemble/frontend/ensemble-card.js
       - name: Check benchmark contracts and browser probe syntax
         run: |

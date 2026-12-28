@@ -90,6 +90,24 @@ with sync_playwright() as p:
             assert inspect(
                 "ui.stack.at(-1)[0]==='studio' && ui.studio.order.length===4"
             )
+            assert inspect("""!!ui.$('[data-a="rehearsal:open"]')""")
+            inspect("ui.act('rehearsal:open')")
+            inspect("ui.act('rehearsal:current')")
+            assert inspect("ui.stack.at(-1).pilot.data?.saved.length") == 4
+            inspect("ui.act('rehearsal:exit')")
+            inspect("ui.act('rehearsal:open')")
+            inspect("ui.act('rehearsal:fresh')")
+            assert inspect(
+                "ui.stack.at(-1).pilot.data?.rooms.some(r=>r.controls.length)"
+            )
+            assert inspect("ui.stack.at(-1).pilot.data.saved.length===0")
+            inspect("ui.act('rehearsal:exit')")
+            assert inspect(
+                "ui.studio.order.length===4 && ui.stack.at(-1)[0]==='studio'"
+            )
+            print(
+                "PASS authenticated fresh and current Rehearsal, preserved Studio draft"
+            )
             inspect("ui.act('studio:check')")
             assert inspect("ui.studio.step===6 && !!ui.$('.studio-form')")
             inspect("ui.act('studio:home')")
@@ -97,6 +115,14 @@ with sync_playwright() as p:
             assert inspect("!!ui.studio.review?.token"), inspect("ui.studio.error")
             print("PASS authenticated Home Studio scan and dry-run review")
         else:
+            inspect("ui.act('rehearsal:open')")
+            assert inspect("!ui.stack.length")
+            assert (
+                inspect(
+                    "ui.h.fetchWithAuth('/api/ensemble/profile/rehearsal?mode=fresh').then(r=>r.status)"
+                )
+                == 403
+            )
             assert (
                 inspect(
                     "ui.h.fetchWithAuth('/api/ensemble/profile/studio').then(r=>r.status)"

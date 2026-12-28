@@ -13,7 +13,7 @@ from homeassistant.components.http import KEY_HASS_USER, HomeAssistantView
 from homeassistant.core import Context
 from homeassistant.exceptions import HomeAssistantError
 
-from . import migrations, schema, studio
+from . import migrations, rehearsal, schema, studio
 from . import profile_files as files
 from .const import DATA, DOMAIN, SCHEMA_VERSION
 from .execution_history import Run
@@ -194,6 +194,29 @@ class ProfileView(HomeAssistantView):
         runtime = admin_runtime(self.hass, request)
         try:
             async with runtime.file_lock:
+                if action == "rehearsal":
+                    # The request may have waited behind an import or unload.
+                    if admin_runtime(self.hass, request) is not runtime:
+                        raise web.HTTPConflict
+                    mode = request.query.get("mode")
+                    if mode not in ("fresh", "current"):
+                        raise web.HTTPBadRequest
+                    try:
+                        data = rehearsal.scan(runtime, request[KEY_HASS_USER], mode)
+                        return web.json_response(data, headers=HEADERS)
+                    except (
+                        ValueError,
+                        TypeError,
+                        KeyError,
+                        AttributeError,
+                        RuntimeError,
+                    ):
+                        # Never serialize exception details, entity IDs or profile data.
+                        return web.json_response(
+                            {"error": "Rehearsal could not read this home."},
+                            status=503,
+                            headers=HEADERS,
+                        )
                 if action == "studio":
                     draft = await self.hass.async_add_executor_job(studio.load, DATA)
                     return web.json_response(

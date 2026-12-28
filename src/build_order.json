@@ -20,6 +20,7 @@
   "gestures.js",
   "inventory.js",
   "adaptive.js",
+  "rehearsal.js",
   "studio.js",
   "register_card.js"
 ]
