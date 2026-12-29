@@ -6,20 +6,18 @@ on:
         description: Include the sustained workloads and 20 reconnect cycles
         type: boolean
         default: true
+  # Validate Ensemble owns candidate pushes and main PRs.
   push:
-    branches: ["beta", "release/**", "release-*"]
-  pull_request:
-    branches: [main]
+    branches: ["release/**", "release-*"]
 
 permissions:
   contents: read
 concurrency:
-  group: ensemble-performance-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ensemble-performance-${{ github.event_name }}-${{ github.ref }}-${{ inputs.extended || false }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
   compare:
     uses: ./.github/workflows/regression.yml
     with:
-      benchmarks: true
-      extended: ${{ github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.extended) }}
+      role: ${{ inputs.extended && 'extended' || 'short' }}

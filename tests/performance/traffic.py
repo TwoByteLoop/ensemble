@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import time
 
 
 class Traffic:
@@ -18,9 +19,11 @@ class Traffic:
         self.connections += 1
         requests = {}
         previous = None
+        previous_full = None
+        started = {}
 
         def frame(message, side):
-            nonlocal previous
+            nonlocal previous, previous_full
             if not isinstance(message, str):
                 return
             data = json.loads(message)
@@ -32,6 +35,8 @@ class Traffic:
                 key = item.get("id")
                 if side == "up":
                     requests[key] = kind
+                    if kind == "ensemble/snapshot":
+                        started[key] = time.monotonic()
                 command = requests.get(key, kind)
                 category = {
                     "subscribe_entities": "state",
@@ -64,6 +69,20 @@ class Traffic:
                         ).digest()
                         row["same"] = row.get("same", 0) + int(previous == fingerprint)
                         previous = fingerprint
+                        # Preserve the original all-reply count, including repeated
+                        # acknowledgements. Also measure full transfers separately.
+                        if item["result"] == {"unchanged": True}:
+                            row["ack"] = row.get("ack", 0) + 1
+                        else:
+                            row["full"] = row.get("full", 0) + 1
+                            row["same_full"] = row.get("same_full", 0) + int(
+                                previous_full == fingerprint
+                            )
+                            previous_full = fingerprint
+                        if key in started:
+                            elapsed = (time.monotonic() - started[key]) * 1000
+                            row["reply_ms"] = row.get("reply_ms", 0) + elapsed
+                    started.pop(key, None)
                     if (
                         not command.startswith("subscribe")
                         and command != "ensemble/subscribe"

@@ -1,5 +1,11 @@
 # Ensemble regression results
 
+## Version 0.14.0b2
+
+Use the [CI and performance guide](PERFORMANCE.md) to verify the tested commit. The beta preserves the 49-stage local run, both independent demo retests and the five sustained workers. CI also checks the release decision, invalid evidence and public archive identity.
+
+The installed lab tests both account types against matching, outdated and malformed snapshot tokens. The chart test checks whether closed contents remain reachable after garbage collection. Listener measurements include external callbacks owned by the card and separate browser-wide counts. Simulated visibility, device doubles and desktop browsers cannot certify actual mobile background behavior. Check [the saved scene and hardware](../CONFIGURATION.md#check-a-saved-scene) before broad deployment.
+
 ## Version 0.14.0b1
 
 Beta coverage uses isolated Home Assistant Core 2026.12.3 installations and Chromium with fictional entities.

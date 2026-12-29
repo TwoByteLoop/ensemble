@@ -1,12 +1,12 @@
-# Configure Ensemble 0.14.0b1
+# Configure Ensemble 0.14.0b2
 
 Administrators can [check the home](#rehearsal), [create a scene](#compose) or [restore a profile](#storage-and-rollback). Existing installations keep their profile and opening page during the upgrade.
 
 ## Install or update
 
 1. Confirm Home Assistant Core 2026.12.3 or later. Back up Home Assistant. For an existing installation, use **Apps → Backstage → Profile Management → Export ZIP** and keep a separate copy of `userdata/`. Store both backups outside the repository.
-2. For a first installation, [add the custom repository](README.md#install). Once published, select **v0.14.0b1** with pre-releases enabled in HACS or Marketplace. On an upgrade, keep the existing integration entry and profile files in place.
-3. Restart Home Assistant. Only new installations need to add the Ensemble integration. Refresh the frontend and verify **0.14.0b1** in **Backstage → About**.
+2. For a first installation, [add the custom repository](README.md#install). Once published, select **v0.14.0b2** with pre-releases enabled in HACS or Marketplace. On an upgrade, keep the existing integration entry and profile files in place.
+3. Restart Home Assistant. Only new installations need to add the Ensemble integration. Refresh the frontend and verify **0.14.0b2** in **Backstage → About**.
 4. On a new installation, open **Ensemble** in the administrator sidebar. Choose **Rehearsal** for recommendations, **Compose** to start a scene, **Encore** to import an existing profile or **Backstage** for diagnostics. On an existing dashboard, open **Apps → Backstage**.
 
 ## Rehearsal

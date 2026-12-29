@@ -1,6 +1,6 @@
 # Ensemble
 
-**v0.14.0b1 · Pre-release for Home Assistant Core 2026.12.3 or later**
+**v0.14.0b2 · Pre-release for Home Assistant Core 2026.12.3 or later**
 
 **Rehearsal** checks your Home Assistant setup and offers a downloadable report. **Compose** creates and edits dashboard scenes from your rooms. [Check your setup](CONFIGURATION.md#rehearsal) or [create a scene](CONFIGURATION.md#compose). Read the [rollback steps](CONFIGURATION.md#storage-and-rollback) before testing the beta.
 

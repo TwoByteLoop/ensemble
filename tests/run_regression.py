@@ -1,5 +1,7 @@
 """Run independent regressions even if another suite fails. Use loopback HA only."""
 
+import argparse
+import json
 import os
 import subprocess
 import sys
@@ -12,7 +14,16 @@ HA = os.getenv("HA", sys.executable)
 
 def main() -> int:
     """Report every result, including checks blocked by a missing prerequisite."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--functional-only",
+        action="store_true",
+        help="Coordinated CI only. The release gate requires separate benchmark evidence.",
+    )
+    args = parser.parse_args()
     (HERE / "evidence").mkdir(exist_ok=True)
+    output = HERE / "evidence" / "stages.json"
+    output.unlink(missing_ok=True)
     results = {}
 
     def run(name, python, script, *args, requires=None, **settings):
@@ -127,10 +138,14 @@ def main() -> int:
         )
     # Independent public benchmarks have their own temporary test installations.
     # Run them after the other browsers close to avoid distorting timing samples.
-    if "TEST_PROFILE" not in os.environ:
+    if args.functional_only:
+        print("Performance runs separately. This job alone cannot qualify a release.")
+    elif "TEST_PROFILE" not in os.environ:
         run("Performance and stability", BROWSER, "performance/benchmarks.py", HA=HA)
     else:
         print("Public benchmarks excluded from private-profile simulations.")
+    if "TEST_PROFILE" not in os.environ:
+        output.write_text(json.dumps(results, indent=2), encoding="utf-8")
     rows = ["## Ensemble simulation", "", "| Check | Result |", "| --- | --- |"]
     rows.extend(f"| {name} | {result} |" for name, result in results.items())
     summary = "\n".join(rows)

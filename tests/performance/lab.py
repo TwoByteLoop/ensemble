@@ -20,6 +20,7 @@ PORTS = {
     "hidden": 18264,
     "stress": 18265,
     "recovery": 18266,
+    "catalog": 18267,
 }
 
 

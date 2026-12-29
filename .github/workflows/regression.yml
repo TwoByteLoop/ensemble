@@ -1,30 +1,43 @@
 name: Run full dashboard simulation
-# The full simulation stays manual. The performance workflow reuses the same setup.
 on:
   workflow_dispatch:
   workflow_call:
     inputs:
-      benchmarks:
+      role:
+        description: One of functional, pair, sustained, simulation, short or extended
+        type: string
+        required: true
+      coordinated:
         type: boolean
         default: false
-      extended:
-        type: boolean
-        default: false
+    outputs:
+      artifact:
+        value: ${{ jobs.dashboard.outputs.artifact }}
+
 permissions:
   contents: read
+
 jobs:
   dashboard:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 50
+    outputs:
+      artifact: ${{ steps.part.outputs.artifact-id }}
+    env:
+      ROLE: ${{ inputs.role || 'simulation' }}
     steps:
+      - name: Start timing setup and tests
+        run: echo "LANE_START=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
         with:
           persist-credentials: false
           # Only the comparative benchmark needs the fixed v0.12.1 commit.
-          fetch-depth: ${{ inputs.benchmarks && '0' || '1' }}
+          fetch-depth: ${{ contains(fromJSON('["pair","short","extended"]'), inputs.role) && '0' || '1' }}
       - uses: actions/setup-python@bb5e5575e12eb054fcabfc659449102a2e4d0c9d
         with:
           python-version: "3.14"
+          cache: pip
+          cache-dependency-path: tests/requirements-ha.txt
       - name: Install the test Home Assistant
         run: |
           sudo apt-get update
@@ -35,6 +48,8 @@ jobs:
       - uses: actions/setup-python@bb5e5575e12eb054fcabfc659449102a2e4d0c9d
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tests/requirements-browser.txt
       - name: Install browser dependencies
         id: browser
         run: |
@@ -58,45 +73,62 @@ jobs:
         run: |
           python -m ruff check .
           python -m ruff format --check .
-      - name: Check the starter, real HA frontend, interaction, design and standalone demo
-        # Keep reporting independent failures even when lint or font checks fail.
-        if: ${{ !cancelled() && !inputs.benchmarks && steps.browser.outcome == 'success' }}
-        run: python -B tests/run_regression.py
-      - name: Verify the shipped offline demo independently
-        if: ${{ !inputs.benchmarks }}
+      - name: Run the dashboard suite
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' && (env.ROLE == 'functional' || env.ROLE == 'simulation') }}
         run: |
-          python tests/lighting_retest.py docs/index.html
-          python tests/presentation_retest.py docs/index.html
-      - name: Validate public inputs and measure the pinned reference
-        if: inputs.benchmarks
+          if [[ "$ROLE" == functional ]]; then
+            python -Bu tests/run_regression.py --functional-only
+          else
+            python -Bu tests/run_regression.py
+          fi
+      - name: Retest both shipped demo paths
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' && (env.ROLE == 'functional' || env.ROLE == 'simulation') }}
         run: |
-          python build.py --check
+          status=0
+          python tests/lighting_retest.py docs/index.html || status=1
+          python tests/presentation_retest.py docs/index.html || status=1
+          exit "$status"
+      - name: Check inputs and measure the pinned release
+        if: env.ROLE == 'pair' || env.ROLE == 'short' || env.ROLE == 'extended'
+        run: |
           python tests/validate_release.py
           python tests/performance/contracts.py
           python tests/performance/reference.py
-      - name: Measure the current dashboard with the same harness
-        if: inputs.benchmarks
+      - name: Measure the candidate on the reference runner
+        if: env.ROLE == 'pair' || env.ROLE == 'short' || env.ROLE == 'extended'
         run: python -Bu tests/performance/benchmarks.py
-      - name: Run sustained playback, idle, background, control and reconnect workloads
-        if: inputs.benchmarks && inputs.extended
+      - name: Run all sustained workloads
+        if: env.ROLE == 'sustained' || env.ROLE == 'extended'
         run: python -Bu tests/performance/benchmarks.py --extended
-      - name: Summarize the measured results
-        env:
-          COMPARE: ${{ inputs.benchmarks }}
-          EXTENDED: ${{ inputs.extended }}
+      - name: Apply benchmark assertions and record the comparison
+        if: env.ROLE != 'functional' && env.ROLE != 'sustained'
         run: |
           args=()
-          if [[ "$COMPARE" == true ]]; then
+          if [[ "$ROLE" != simulation ]]; then
             args+=(--reference tests/evidence/benchmarks/reference.json)
           fi
-          if [[ "$EXTENDED" == true ]]; then
-            args+=(--extended)
-          fi
+          if [[ "$ROLE" == extended ]]; then args+=(--extended); fi
           python tests/performance/report.py "${args[@]}"
-      - name: Save only the public benchmark reports
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - name: Repeat the changed catalog on b1 and the candidate
+        if: env.ROLE == 'pair'
+        run: python -Bu tests/performance/catalog.py
+      - name: Prepare only the required public measurements
+        if: inputs.coordinated
+        run: python tests/performance/qualification.py collect "$ROLE"
+      - name: Send evidence to release readiness
+        id: part
+        if: inputs.coordinated
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: ensemble-benchmarks-${{ github.sha }}-${{ github.run_attempt }}
+          name: ensemble-part-${{ env.ROLE }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: tests/evidence/part/
+          retention-days: 7
+          if-no-files-found: error
+      - name: Save standalone benchmark reports
+        if: ${{ !inputs.coordinated }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ensemble-benchmarks-${{ env.ROLE }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           retention-days: 30
           if-no-files-found: error
           path: |

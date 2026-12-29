@@ -396,11 +396,48 @@ async def verify_http(admin, aiohttp, entry, hass, ir, normal, path, raw, rt):
                             x.get("sheet") == "setup"
                             for x in snap["pages"]["apps"]["items"]
                         ) == (user == admin)
-                await conn.send_json({"id": 3, "type": "ensemble/subscribe"})
+                # The benchmark harness also exercises an older release that sends
+                # only full snapshots. This check belongs to the installed b2 lab.
+                if __name__ == "__main__":
+                    from custom_components.ensemble import websocket
+
+                    tag = snap["snapshotTag"]
+                    assert len(tag) == 64
+                    await conn.send_json(
+                        {"id": 3, "type": "ensemble/snapshot", "if_current": tag}
+                    )
+                    same = await conn.receive_json()
+                    assert same["success"] and same["result"] == {"unchanged": True}
+                    await conn.send_json(
+                        {"id": 4, "type": "ensemble/snapshot", "if_current": "0" * 64}
+                    )
+                    fresh = await conn.receive_json()
+                    assert fresh["success"] and fresh["result"] == snap
+                    await conn.send_json(
+                        {"id": 5, "type": "ensemble/snapshot", "if_current": "invalid"}
+                    )
+                    assert not (await conn.receive_json())["success"]
+                    for key in (
+                        "admin",
+                        "controls",
+                        "pages",
+                        "issues",
+                        "watch",
+                        "catalog",
+                    ):
+                        changed = {**snap, key: None}
+                        changed.pop("snapshotTag")
+                        assert (
+                            websocket.snapshot_reply(changed, tag)["snapshotTag"] != tag
+                        )
+                    print(
+                        "pass conditional snapshot, stale token and full authorization scope"
+                    )
+                await conn.send_json({"id": 6, "type": "ensemble/subscribe"})
                 assert (await conn.receive_json())["success"]
                 rt.changed()
                 m = await asyncio.wait_for(conn.receive_json(), 3)
-                assert m["type"] == "event" and m["id"] == 3 and m["event"] == {}
+                assert m["type"] == "event" and m["id"] == 6 and m["event"] == {}
 
         await ws(admin)
         await ws(normal)

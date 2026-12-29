@@ -10,9 +10,28 @@ on:
 permissions:
   contents: read
 
+# Never let another branch, a tag, or publication cancel a candidate.
+concurrency:
+  group: validate-${{ github.event_name }}-${{ github.event.pull_request.number || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/feature/') && github.ref != 'refs/heads/feature/ci-optimization' && github.ref) || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      mode: ${{ steps.select.outputs.mode }}
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+      - name: Select the event policy
+        id: select
+        env:
+          CI_MODE: ${{ vars.ENSEMBLE_CI_MODE }}
+        run: python3 tests/ci_control.py plan
+
   package:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
         with:
@@ -24,25 +43,33 @@ jobs:
           python3 -m ruff format --check .
       - name: Verify repository metadata, privacy boundaries and built assets
         run: |
-          python3 build.py --check
           python3 tests/validate_release.py
           python3 tests/privacy.py
           node --check custom_components/ensemble/frontend/ensemble-card.js
       - name: Check benchmark contracts and browser probe syntax
         run: |
           python3 tests/performance/contracts.py
+          python3 -B tests/ci_tests.py
           for probe in tests/performance/*.js; do
             node --check "$probe"
           done
+      - name: Verify tag and source identity
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: python3 -B tests/ci_release.py tag
+      - name: Check published archive and channel
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B tests/ci_release.py published
   hassfest:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
         with:
           persist-credentials: false
       - uses: home-assistant/actions/hassfest@9e9565e68f5a70d874202871f4c4064d23814235
   hacs:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Validate the integration in HACS
         uses: hacs/action@1ebf01c408f29afcb6406bd431bc98fd8cbb15aa
@@ -51,3 +78,105 @@ jobs:
           # Personal-use terms are checked separately in tests/validate_release.py.
           ignore: license
           comment: "false"
+
+  functional:
+    needs: plan
+    if: needs.plan.outputs.mode == 'compare' || needs.plan.outputs.mode == 'optimized'
+    uses: ./.github/workflows/regression.yml
+    with:
+      role: functional
+      coordinated: true
+
+  pair:
+    needs: plan
+    if: needs.plan.outputs.mode == 'compare' || needs.plan.outputs.mode == 'optimized'
+    uses: ./.github/workflows/regression.yml
+    with:
+      role: pair
+      coordinated: true
+
+  sustained:
+    needs: plan
+    if: needs.plan.outputs.mode == 'compare' || needs.plan.outputs.mode == 'optimized'
+    uses: ./.github/workflows/regression.yml
+    with:
+      role: sustained
+      coordinated: true
+
+  simulation:
+    needs: plan
+    if: needs.plan.outputs.mode == 'compare'
+    uses: ./.github/workflows/regression.yml
+    with:
+      role: simulation
+      coordinated: true
+
+  short:
+    needs: plan
+    if: needs.plan.outputs.mode == 'compare'
+    uses: ./.github/workflows/regression.yml
+    with:
+      role: short
+      coordinated: true
+
+  extended:
+    needs: plan
+    if: needs.plan.outputs.mode == 'compare'
+    uses: ./.github/workflows/regression.yml
+    with:
+      role: extended
+      coordinated: true
+
+  readiness:
+    name: Ensemble readiness
+    permissions:
+      contents: read
+      actions: read
+    if: always()
+    needs: [plan, package, hassfest, hacs, functional, pair, sustained, simulation, short, extended]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+          fetch-depth: ${{ github.event_name == 'pull_request' && github.base_ref == 'main' && '0' || '1' }}
+      - name: Verify every required job
+        id: policy
+        env:
+          JOBS: ${{ toJSON(needs) }}
+          CI_MODE: ${{ vars.ENSEMBLE_CI_MODE }}
+        run: python3 -B tests/ci_control.py check
+      - name: Record validation scope
+        if: steps.policy.outputs.mode == 'quick'
+        run: echo 'Package and repository checks only. This is not candidate qualification.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Fetch the exact evidence from successful producers
+        if: steps.policy.outputs.ids != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ steps.policy.outputs.ids }}
+          github-token: ${{ github.token }}
+          digest-mismatch: error
+          path: tests/evidence/incoming
+      - name: Assemble the release report and compare coverage
+        if: steps.policy.outputs.ids != ''
+        env:
+          MODE: ${{ steps.policy.outputs.mode }}
+        run: python3 -B tests/performance/qualification.py review "$MODE"
+      - name: Assess promotion without skipping any tests
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        run: python3 -B tests/ci_release.py promotion
+      - name: Save the consolidated report
+        if: steps.policy.outputs.ids != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ensemble-readiness-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: tests/evidence/readiness/
+          retention-days: 30
+          if-no-files-found: error
+      - name: Report an incomplete check
+        if: failure() || cancelled()
+        run: |
+          echo '## Blocked' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Check failed or incomplete. Inspect the jobs above before publishing.' >> "$GITHUB_STEP_SUMMARY"
+          exit 1

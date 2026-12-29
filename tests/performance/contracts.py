@@ -52,6 +52,25 @@ class Contracts(unittest.TestCase):
         with self.assertRaises(ValueError):
             compare({"tap ms": 80}, {"frame ms": 25})
 
+    def test_count_acknowledgements_and_full_transfers(self):
+        page, socket = Socket(), Socket()
+        traffic = Traffic(page)
+        page.handlers["websocket"](socket)
+        a, b = {"apps": 1}, {"apps": 2}
+        ack = {"unchanged": True}
+        for number, payload in enumerate([a, ack, ack, b, b], 1):
+            socket.send({"type": "ensemble/snapshot", "id": number})
+            socket.receive(
+                {"id": number, "type": "result", "success": True, "result": payload}
+            )
+        totals = traffic.snapshot()["down_snapshot"]
+        self.assertEqual((totals["count"], totals["same"]), (5, 2))
+        self.assertEqual(
+            (totals["full"], totals["same_full"], totals["ack"]), (3, 1, 2)
+        )
+        self.assertGreater(totals["bytes"], 0)
+        self.assertGreaterEqual(totals["reply_ms"], 0)
+
     def test_batch_order_and_sample_isolation(self):
         page = Socket()
         traffic = Traffic(page)

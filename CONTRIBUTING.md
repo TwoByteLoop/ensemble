@@ -37,7 +37,7 @@ The card starts with `connection.js`. Methods in the other modules run on the sa
 ## Trace a change through the application
 
 1. **Startup and reload.** `async_setup_entry` restores HA stores. `profile_api.initialize` recovers unfinished swaps and seeds missing initial files. The executor runs `migrations.load`, `schema.load` and image verification. `Runtime.prepare_activation` creates an inert subscription. Publishing replaces its revision and retires the old listener on the HA event loop.
-2. **Rendering.** `Access` intersects roles with HA permissions. `navigation_snapshot` limits navigation, `populate_pages` projects each visible scene, and `finalize_snapshot` filters history and media. The HA setter performs a cheap repaint for local state changes. Push notifications call `sync` for server-derived choices. `reconcilePanels` handles disappearing sources or groups before paint.
+2. **Rendering.** `Access` intersects roles with HA permissions. `navigation_snapshot` limits navigation, `populate_pages` projects each visible scene, and `finalize_snapshot` filters history and media. The HA setter performs a cheap repaint for local state changes. Push notifications call `sync` for server-derived choices. A background refresh can send the last `snapshotTag` as `if_current`. The server builds and authorizes a fresh reply including administrator issues before comparing it. An exact match returns a small acknowledgment. No snapshot history is stored. Explicit refreshes and reconnects request complete data. `reconcilePanels` handles disappearing sources or groups before paint.
 3. **Interaction.** `ui_helpers.js` assembles escaped markup. A `data-a` value contains an action and optional target, argument and destination separated by colons. `gestures.js` distinguishes scrolling from an intentional command. `Actions.act` dispatches to a feature handler. The service layer resolves the caller and the device module asks `Run.send` to check the target again. A read-only TV can show its status while the Live TV keypad stays disabled.
 4. **Profile replacement.** Read-only ZIP review serializes file access. Device actions check the writer lock only. Apply rechecks both digests and the revision, verifies a backup and stages the candidate. An existing `.ensemble-previous` directory signals an unfinished swap. Retiring that marker commits the replacement. Failures before retirement restore the old tree. Failure to delete retired files is a cleanup warning. Unload waits for the file transaction before saving HA stores. A recovery directory is private and outside the normal persistent folder. Recover a failed swap before replacing integration code.
 
@@ -80,7 +80,9 @@ For a quick profile-only check run `"$HA" -B tests/profile_updates.py`. Run the 
 ```sh
 python build.py --check
 python tests/run_regression.py
-python tests/validate_release.py
+python tests/ci_tests.py
+python tests/performance/contracts.py
+python tests/performance/report.py
 ruff check .
 ruff format --check .
 ```
@@ -171,7 +173,9 @@ python tests/presentation_retest.py docs/index.html
 
 For each authorized distribution, use a unique matching tag and GitHub Release. Mark beta and release-candidate builds as pre-releases. Never reuse an earlier tag. Confirm opt-in discovery and stable-channel isolation separately after publication.
 
-The **Validate Ensemble** workflow checks local package invariants, HACS and Hassfest. **Run full dashboard simulation** is manual and includes the short benchmark suite. **Run performance benchmarks** compares the current revision with the pinned v0.12.1 release on one runner. Review its [trigger rules, artifacts and limits](tests/PERFORMANCE.md) before a release. All three workflows are read-only. The HACS action skips the catalog license check for this custom repository. The local package check verifies the personal-use terms, the commercial reservation and the shipped notices. Never submit this edition for default catalog listing. GitHub supplies the public metadata for the HACS action, so local tests are only a preflight for a custom repository. This license excludes default catalog listing.
+**Validate Ensemble** owns candidate testing on beta pushes and pull requests into main. Its stable **Ensemble readiness** job checks the expected result of every prerequisite. A quick validation does not qualify a candidate. **Run full dashboard simulation** and **Run performance benchmarks** remain independently runnable. See the [comparison procedure, artifacts and limits](tests/PERFORMANCE.md) before a release. The workflows have read-only repository permissions and publish no releases.
+
+The HACS action skips the catalog license check for this custom repository. The local package check verifies the personal-use terms, the commercial reservation and the shipped notices. Never submit this edition for default catalog listing. GitHub supplies the public metadata for the HACS action, so local tests are only a preflight for a custom repository. This license excludes default catalog listing.
 
 Before publishing, inspect every tracked path, staged diff and release attachment. Review [privacy guidance](SECURITY.md) and the license. Test HACS install, upgrade and rollback on a disposable instance. Verify that a saved `userdata/` tree survives byte-for-byte. Check that the starter is administrator-only, the sidebar remains available after an ordinary first import and an existing dashboard does not gain a duplicate route. Test both accounts after a cold restart. Roll back by version with the matching profile, keeping the integration entry installed.
 

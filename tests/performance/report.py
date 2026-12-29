@@ -31,6 +31,13 @@ def total(sample, section, *fields):
     return result
 
 
+def check_chart(short):
+    """Require discarded chart contents to be collectible, independently of DOM totals."""
+    chart = short["browser"]["chart"]
+    if any(chart[phase]["retained_chart"] for phase in ("12", "24", "removed")):
+        raise AssertionError("Closed chart content is still reachable")
+
+
 def check_playback(short, extended):
     """Apply the rendering requirement to the candidate, leaving the pinned release measurable."""
     cases = [
@@ -241,6 +248,7 @@ def main():
     assert history["revision"] == REVISION and history["card_sha256"] == CARD
     short = load(OUT / "short.json")
     extended = load(OUT / "extended.json") if args.extended else None
+    check_chart(short)
     check_playback(short, extended)
     check_source_lists(short, extended)
     component = ROOT / "custom_components/ensemble"

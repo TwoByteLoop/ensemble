@@ -217,6 +217,7 @@ class Transport extends HTMLElement {
     this.review = null;
     this.plot = null;
     this.plotRequest++;
+    this.snapshotTag = null;
     this.d = null;
     this.g = null;
     this.starting = {};
@@ -396,8 +397,22 @@ class Transport extends HTMLElement {
     try {
       // This sends one message over HA's existing WebSocket. While we wait, the browser can
       // still process taps, navigation and even a change of login.
-      const snapshot = await this.h.callWS({ type: "ensemble/snapshot" });
+      // Only background refreshes may reuse the accepted view. A new connection,
+      // a manual refresh and an open history sheet always ask for a complete reply.
+      const request = { type: "ensemble/snapshot" };
+      if (poll && this.d && this.snapshotTag && this.stack.at(-1)?.[0] !== "history")
+        request.if_current = this.snapshotTag;
+      const snapshot = await this.h.callWS(request);
       if (connectionId !== this.epoch) return false;
+      if (snapshot.unchanged === true) {
+        if (!request.if_current || request.if_current !== this.snapshotTag || !this.d)
+          throw Error("No matching dashboard. Refresh to try again.");
+        this.lastSync = Date.now();
+        return true;
+      }
+      // A previous server or the offline demo can still send an untagged reply.
+      this.snapshotTag = snapshot.snapshotTag || null;
+      if (this.snapshotTag) delete snapshot.snapshotTag;
       this.lastSync = Date.now();
       // Background polling must not replace a stationary sheet on an unchanged snapshot.
       // Direct HA state changes are tracked separately in the hass setter.
@@ -439,6 +454,7 @@ class Transport extends HTMLElement {
       this.plotRequest++;
       this.watch = [];
       this.activity = null;
+      this.snapshotTag = null;
       this.d = null;
       this.mediaRecords?.clear();
       this.releasePhotos();

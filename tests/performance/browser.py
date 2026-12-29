@@ -166,8 +166,27 @@ def memory(browser, with_chart, art):
         for delay in (750, 150):
             page.wait_for_timeout(delay)
             cdp.send("HeapProfiler.collectGarbage")
+        # Count only callbacks bound by this card on external DOM targets.
+        # Do not retain those callbacks, and leave the browser's event API intact.
+        listeners = cdp.send(
+            "Runtime.evaluate",
+            {
+                "includeCommandLineAPI": True,
+                "expression": """(() => {
+              const owned = [ui.visibility,ui.onLeave,ui.routeChanged,ui.size,ui.cancelLightInput];
+              return [window,document,visualViewport].filter(Boolean)
+                .flatMap(t=>Object.values(getEventListeners(t)).flat())
+                .filter(event=>owned.includes(event.listener)).length;
+            })()""",
+                "returnByValue": True,
+            },
+        )["result"]["value"]
         return {
+            "outside_listeners": listeners,
             **page.evaluate("resources()"),
+            "retained_chart": page.evaluate(
+                "()=>(window.chartRefs||[]).filter(ref=>ref.deref()).length"
+            ),
             **cdp.send("Memory.getDOMCounters"),
             "heap_bytes": cdp.send("Runtime.getHeapUsage")["usedSize"],
         }
@@ -182,6 +201,9 @@ def memory(browser, with_chart, art):
             await ui.open(panel);
             await ui.inspectReading(0);
             if (!panel.samples?.length) throw Error('No chart samples');
+            const body=ui.$('#sheet .body');
+            if (!body?.querySelector('.chartArea')) throw Error('No chart rendered');
+            (window.chartRefs??=[]).push(new WeakRef(body.firstElementChild));
           } else {
             await ui.act('remote:'+ui.page);
             await ui.act('playingInfo:'+ui.page);
@@ -205,6 +227,12 @@ def memory(browser, with_chart, art):
         if n in (12, 24):
             snapshots[str(n)] = sample()
     last = snapshots["24"]
+    assert snapshots["start"]["outside_listeners"] > 0
+    for step in ("12", "24"):
+        assert (
+            snapshots[step]["outside_listeners"]
+            == snapshots["start"]["outside_listeners"]
+        )
     assert not last["samples"] and not last["panels"] and not last["plot"]
     for name in (
         "intervals",
@@ -225,6 +253,7 @@ def memory(browser, with_chart, art):
     last["detached_trees"] = len(cdp.send("DOM.getDetachedDomNodes")["detachedNodes"])
     page.evaluate("ui.remove()")
     gone = snapshots["removed"] = sample()
+    assert gone["outside_listeners"] == 0
     assert not any(
         gone[k]
         for k in (
