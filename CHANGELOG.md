@@ -1,8 +1,19 @@
 # Ensemble releases
 
+[GitHub Releases](https://github.com/TwoByteLoop/ensemble/releases) · [Install or update](CONFIGURATION.md#install-or-update) · [Roll back](CONFIGURATION.md#storage-and-rollback)
+
+## 0.14.0b1
+
+**Beta · [Rehearsal](CONFIGURATION.md#rehearsal) and [Compose](CONFIGURATION.md#compose)**
+
+- Report-only Rehearsal with on-demand comparisons and two local download options.
+- Compose for ordered room selection, readings, backgrounds, lighting, fans, labelled switches and entertainment. Ensemble pickers replace native dropdowns in the new flow.
+- Independent button groups, up to five custom moods and a scene-wide Max. Optional live tests operate lights, fans and switches.
+- Administrator review, profile backup and explicit activation. Use Scene Management to edit composed scenes. Restore a compatible profile before downgrading.
+
 ## 0.13.0
 
-**Stable release · [Rehearsal and onboarding](RELEASE-v0.13.0.md)**
+**Stable release · [Rehearsal and onboarding](https://github.com/TwoByteLoop/ensemble/releases/tag/v0.13.0)**
 
 - New administrators can try a simulated dashboard from Welcome before configuring a room. Existing installations keep their profile and opening page.
 - Administrators can review saved scenes or preview a fresh setup. The checklist separates control choices, offline devices and optional improvements.
@@ -12,7 +23,7 @@ The runtime behavior matches v0.13.0b1. No profile migration is required when up
 
 ## 0.13.0b1
 
-**Beta · [Read-only Rehearsal pilot](RELEASE-v0.13.0b1.md)**
+**Beta · [Read-only Rehearsal pilot](https://github.com/TwoByteLoop/ensemble/releases/tag/v0.13.0b1)**
 
 - Start from Welcome after adding the integration. Existing dashboards keep their normal opening page.
 - Review saved scenes or try suggested scenes with simulated controls. Review missing areas, monitored devices and optional improvements separately.
@@ -20,7 +31,7 @@ The runtime behavior matches v0.13.0b1. No profile migration is required when up
 
 ## 0.12.2
 
-**Stable release.** [Installation, update and rollback](RELEASE-v0.12.2.md).
+**Stable release.** [Installation, update and rollback](https://github.com/TwoByteLoop/ensemble/releases/tag/v0.12.2).
 
 - Keep Atmosphere chart headings, measurements and time controls in place while loading history. Preserve the highlighted room when its readings are available.
 - Keep the scene and open controls in place when only playback position changes.
@@ -29,7 +40,7 @@ The runtime behavior matches v0.13.0b1. No profile migration is required when up
 
 ## 0.12.2b2
 
-**Opt-in Atmosphere beta.** [Installation, test steps and rollback](RELEASE-v0.12.2b2.md).
+**Opt-in Atmosphere beta.** [Installation, test steps and rollback](https://github.com/TwoByteLoop/ensemble/releases/tag/v0.12.2b2).
 
 - Keep the panel, heading and controls in place as chart history loads. Show progress inside the graph and update the results when the matching request returns.
 - Follow the highlighted room across measurements even when sensors are shared or room order changes. Use an available line if the selected room lacks data.
@@ -37,7 +48,7 @@ The runtime behavior matches v0.13.0b1. No profile migration is required when up
 
 ## 0.12.2b1
 
-**Opt-in performance beta.** Keep your current profile and dashboard routes. [Measurements, installation, rollback and Android checklist](RELEASE-v0.12.2b1.md).
+**Opt-in performance beta.** Keep your current profile and dashboard routes. [Measurements, installation, rollback and Android checklist](https://github.com/TwoByteLoop/ensemble/releases/tag/v0.12.2b1).
 
 - Add repeatable [performance benchmarks](tests/PERFORMANCE.md) for playback, traffic, controls and recovery. GitHub Actions compares beta pushes with v0.12.1.
 - Keep the current scene and open controls in place when only the playback position advances.
@@ -46,7 +57,7 @@ The runtime behavior matches v0.13.0b1. No profile migration is required when up
 
 ## 0.12.1
 
-[Update and rollback instructions](RELEASE-v0.12.1.md)
+[Update and rollback instructions](https://github.com/TwoByteLoop/ensemble/releases/tag/v0.12.1)
 
 - Replace the built-in service and player emblems with neutral playback symbols. Use original screen-sharing symbols for Cast and AirPlay. Keep app names, commands, controls and existing profile formats.
 - Prefer household-supplied artwork on the scene, Remote and detail view. Preserve separate wide and square logos.
@@ -54,7 +65,7 @@ The runtime behavior matches v0.13.0b1. No profile migration is required when up
 
 ## 0.12.0
 
-**Stable release for Home Assistant Core 2026.12.3 or later.** [Upgrade instructions and rollback](RELEASE-v0.12.0.md).
+**Stable release for Home Assistant Core 2026.12.3 or later.** [Upgrade instructions and rollback](https://github.com/TwoByteLoop/ensemble/releases/tag/v0.12.0).
 
 - Set up and review scenes in Home Studio. Use Home Check to spot missing assignments before saving.
 - Tap Lights for defaults or Off, double-tap for the menu, and slide to dim the active lights together.
@@ -65,7 +76,7 @@ The runtime behavior matches v0.13.0b1. No profile migration is required when up
 
 ## 0.12.0b3
 
-**Maintenance beta.** Keep the Beta 2 profile. [Changes, limits and rollback](RELEASE-v0.12.0b3.md).
+**Maintenance beta.** Keep the Beta 2 profile. [Changes, limits and rollback](https://github.com/TwoByteLoop/ensemble/releases/tag/v0.12.0b3).
 
 - Recover the first dashboard read and keep continuous activity from postponing a scheduled refresh.
 - Keep older replies from replacing current history, room readings and profile interactions. Reset unfinished station text, side panels and pending reviews on disconnect.
@@ -75,7 +86,7 @@ The runtime behavior matches v0.13.0b1. No profile migration is required when up
 
 ## 0.12.0b2
 
-**Opt-in beta.** Keep your current profile when updating. Save a matching backup for rollback before using the optional weather label. [Changes, limits and rollback](RELEASE-v0.12.0b2.md).
+**Opt-in beta.** Keep your current profile when updating. Save a matching backup for rollback before using the optional weather label. [Changes, limits and rollback](https://github.com/TwoByteLoop/ensemble/releases/tag/v0.12.0b2).
 
 - Fit ordinary portrait scenes to the available height, prepare adjacent scenes for swipes and reflow navigation at large text sizes.
 - Tap Lights once for the defaults or Off, double-tap for controls and slide for live relative dimming. Keep on/off groups and unassigned room lights outside brightness commands. Show assignment guidance in Backstage.
@@ -84,7 +95,7 @@ The runtime behavior matches v0.13.0b1. No profile migration is required when up
 
 ## 0.12.0b1
 
-**Opt-in beta.** Back up Home Assistant and save the original profile before updating. Keep your current profile for a code upgrade. Version 0.11.0 needs a compatible pre-beta profile for rollback. [Known limits, installation and rollback](RELEASE-v0.12.0b1.md).
+**Opt-in beta.** Back up Home Assistant and save the original profile before updating. Keep your current profile for a code upgrade. Version 0.11.0 needs a compatible pre-beta profile for rollback. [Known limits, installation and rollback](https://github.com/TwoByteLoop/ensemble/releases/tag/v0.12.0b1).
 
 - Keep the existing dock, page arrows and swipe order. Read-only position dots and Quick Navigation show where you are, including All Rooms, Apps and Security.
 - Align menu titles, control icons and state labels. Improve contrast over bright photos and keep service names intact in narrow Apps panes. Use consistent insets and guides for expanded controls.
@@ -105,7 +116,7 @@ The runtime behavior matches v0.13.0b1. No profile migration is required when up
 - Read longer titles, inspect Now Playing from the remote and enable optional haptic feedback. Off cancels a pending launch. Compatible displays can opt in to player-assisted wake.
 - Retain Home Assistant names and identifiers while using concise control labels. Unassigned rooms remain available without increasing the floor count.
 
-**Upgrade** — Keep your existing profile. The integration reads optional settings without rewriting schema 3 YAML. See [Configuration](CONFIGURATION.md#optional-settings-in-0120b1) for defaults and overrides.
+**Upgrade** — Keep your existing profile. The integration reads optional settings without rewriting schema 3 YAML. See [Configuration](CONFIGURATION.md#optional-navigation-and-chart-settings) for defaults and overrides.
 
 ## 0.10.0
 

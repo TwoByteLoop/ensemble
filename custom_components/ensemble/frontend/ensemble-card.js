@@ -12877,6 +12877,103 @@ button.mini {
 #app #sheet .rh-form .rh-on {
   background-color: var(--gold);
 }
+/* Use the same type and palette as the active scene. The native dialog only
+   manages focus. Its contents, including every choice list, are Ensemble UI. */
+#composer {
+  width:100vw;max-width:none;height:100dvh;max-height:none;inset:0;margin:0;
+  padding:var(--top) clamp(14px,4vw,72px) var(--safe);border:0;color:var(--ink);
+  background:#191615;overflow:auto;overscroll-behavior:contain;
+  font:400 16px/1.4 var(--font);letter-spacing:-.02em;overflow-wrap:anywhere;
+}
+#composer[open]{display:flex;flex-direction:column;gap:18px}
+#composer::backdrop{background:#171414}
+#composer [hidden]{display:none!important}
+#composer .cs-photo{position:fixed;inset:0;z-index:-1;background:linear-gradient(120deg,#171419,#493026);background-position:center;background-size:cover}
+#composer .cs-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#090709bb,#180e0866),linear-gradient(transparent,#120e1066)}
+#composer :is(.cs-photo,.thumb) img{width:100%;height:100%;object-fit:cover}
+#composer :is(header,footer,.cs-row,.cs-grid,.cs-chosen,.cs-tabs,.cs-control,.cs-range){display:flex;align-items:center;gap:10px;min-width:0}
+#composer header{justify-content:space-between}
+#composer header small,#composer .cs-tag,#composer h3{font-size:.78em;letter-spacing:.13em;text-transform:uppercase;font-weight:700;color:var(--gold)}
+#composer header{flex-shrink:0}
+#composer main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);width:min(1480px,100%);gap:5vw;align-items:center;margin:auto;padding-bottom:4vh;flex-shrink:0}
+#composer .cs-intro{display:block;min-width:0;text-align:left}
+#composer h1,#composer h1 .cs-title{display:block;min-height:0;font:700 clamp(2.6rem,5.4vw,5.7rem)/1.03 var(--font);letter-spacing:-.067em;white-space:normal;color:var(--ink);padding:0;text-align:left;overflow-wrap:anywhere;text-wrap:balance}
+#composer h1{margin:.24em 0 .32em;outline:none}
+#composer h1 button.cs-title{display:flex;align-items:center;justify-content:flex-start;gap:10px}
+#composer .cs-title svg{flex-shrink:0;vertical-align:middle;color:var(--gold)}
+#composer p{margin:8px 0 14px;color:#e3dedb;font:inherit;line-height:1.5;white-space:normal}
+#composer .cs-intro p{font-size:clamp(1rem,1.5vw,1.45rem);color:var(--ink);max-width:40ch}
+#composer .cs-panel{background:linear-gradient(140deg,#312c2bfa,#211e20fa);border:1px solid #fff2;border-radius:28px;min-width:0;box-shadow:0 18px 60px #0004;display:flex;flex-direction:column;max-height:calc(100dvh - 132px);padding:clamp(16px,2.25vw,34px);text-align:left}
+#composer .cs-body{overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff3b transparent}
+#composer h3{margin:20px 0 8px}
+#composer h3:first-child{margin-top:0}
+#composer button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:0;max-width:100%;background:transparent;border:0;border-radius:14px;font:700 1em/1.3 var(--font);padding:8px;color:var(--ink);cursor:pointer;text-align:center;white-space:normal;overflow-wrap:anywhere;touch-action:manipulation}
+#composer button[disabled]{opacity:.48;cursor:default}
+#composer :is(button,input,summary):focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+#composer button:not(:disabled):hover{background-color:#ffffff14}
+#composer button:is(.soft,.chosen),#composer .cs-chosen{background:#fff1;border:1px solid #fff2;padding:8px 14px}
+#composer button.primary{color:#271b0e;background:var(--gold);padding:14px 18px;flex:1}
+#composer button.primary:hover{background:#ffe6b9}
+#composer button.chosen{background:#ffdc9d20;color:var(--gold);border-color:#ffdc9d66}
+#composer button.link,#composer .cs-mini,#composer svg,#composer ha-icon{color:var(--gold)}
+#composer button.primary svg{color:inherit}
+#composer footer{padding-top:15px;flex-shrink:0}
+#composer .cs-row{display:flex;width:100%;text-align:left;justify-content:flex-start;min-height:66px;border-bottom:1px solid var(--line);border-radius:10px;padding:10px 6px}
+#composer .cs-row i{width:38px;height:38px;background:#fff1;border-radius:50%;display:grid;place-items:center;flex-shrink:0}
+#composer :is(.cs-row>span:not(.thumb),.cs-chosen b,.cs-control span){flex:1;min-width:0}
+#composer :is(.cs-row span,.cs-grid span,.cs-control span){display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+#composer small{display:block;color:var(--muted);font:400 .86em/1.35 var(--font);margin-top:3px}
+#composer em{color:var(--gold);font-size:.91em;font-style:normal;white-space:nowrap}
+#composer .thumb{display:block;width:75px;height:50px;overflow:hidden;border-radius:10px;background:#221e1b center/cover}
+#composer .cs-input{display:block;margin:12px 0;font-weight:700}
+#composer input:not([type=checkbox],[type=range]){display:block;width:100%;height:auto;margin:6px 0 10px;padding:12px;border:1px solid #ffffff30;border-radius:14px;background:#0003;color:var(--ink);font:400 16px var(--font);user-select:text}
+#composer input{accent-color:var(--gold)}
+#composer .cs-chosen,#composer .cs-control{padding:6px 8px;border-radius:16px;margin:6px 0;gap:4px}
+#composer .cs-mini{width:42px;min-width:39px;flex-shrink:0;padding:4px;font-size:.93em}
+#composer .cs-control{border:1px solid #ffdc9d57;background:#ffffff09}
+#composer .cs-control.empty{border-style:dashed}
+#composer .tile{flex:1;justify-content:flex-start;text-align:left;min-height:62px}
+#composer .cs-grid{display:grid;grid-template-columns:minmax(0,1fr) repeat(2,minmax(85px,23%));min-height:62px;gap:5px;border-bottom:1px solid var(--line);padding:5px 0}
+#composer .cs-grid label{display:grid;place-items:center;min-height:52px;cursor:pointer}
+#composer input[type=checkbox]{width:22px;height:22px;appearance:auto;cursor:pointer}
+#composer .labels{position:sticky;top:0;z-index:2;background:#302b2c;text-align:center;font-size:.88em}
+#composer .labels>b{text-align:left}
+#composer .labels em{display:block;margin-top:4px}
+#composer .labels .cs-mini{min-width:32px;width:48%}
+#composer .cs-tabs{display:flex;flex-wrap:wrap;background:#130f114d;padding:4px;border-radius:15px;margin:10px 0;gap:4px}
+#composer .cs-tabs button{flex:1 1 auto;padding:7px 9px;font-size:.92em}
+#composer .cs-range{justify-content:space-between}
+#composer input[type=range]{appearance:auto;opacity:1;position:static;flex:1;width:85%;min-width:0;min-height:44px}
+#composer .cs-lamp{padding:12px 0;border-bottom:1px solid var(--line)}
+#composer .read-edit{display:flex;padding:0;margin-bottom:8px}
+#composer [role=alert]:not(:empty){color:#ffe1a5;padding:10px 0}
+#composer summary,.rh-notes summary{padding:15px 0;color:var(--gold);cursor:pointer}
+#app .rh-notes article{padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#app .rh-notes p{color:var(--muted);margin:5px 0}
+#app .rh-notes .wide{margin-top:8px}
+#app .moods{flex-wrap:wrap}
+#app .moods button{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:800px){
+  #composer{padding-inline:14px;font-size:15px}
+  #composer[open]{gap:12px}
+  #composer header small{font-size:.68em}
+  #composer header .soft{padding-inline:10px}
+  #composer main{grid-template-columns:minmax(0,1fr);gap:16px;padding:0;flex:1 0 auto;align-content:safe center}
+  #composer .cs-intro{padding:0 5px}
+  #composer h1,#composer h1 .cs-title{font-size:clamp(2rem,9vw,3rem)}
+  #composer .cs-intro p{margin-bottom:0}
+  #composer .cs-panel{max-height:max(420px,calc(100dvh - 264px));border-radius:21px;padding:14px}
+  #composer footer button{font-size:.93em;padding:9px;flex:1}
+  #composer .cs-chosen{font-size:.9em;gap:1px}
+  #composer .cs-grid{grid-template-columns:minmax(0,1fr) repeat(2,82px);font-size:.91em;gap:2px}
+  #composer .labels .cs-mini{min-height:38px;font-size:.93em;padding-inline:2px}
+}
+@media(max-height:570px){
+  #composer main{align-items:start}
+  #composer .cs-panel{max-height:none}
+  #composer .cs-body{overflow:visible}
+  #composer .labels{position:static}
+}
 `;
 const words = {
   "en": {
@@ -13544,6 +13641,7 @@ class Transport extends HTMLElement {
 
   /** Invalidate asynchronous replies, resolve pending callers and forget the previous user. */
   cleanup() {
+    this.composer?.close(); this.composeDraft=null;
     if (this.d) this.cancelInteraction();
     this.neighbors = null;
     this.localOnly?.clear();
@@ -13684,6 +13782,7 @@ class Transport extends HTMLElement {
         Object.entries(this.d.devices).some(
           ([id, old]) => !snapshot.devices[id] || (old.control && !snapshot.devices[id].control),
         ));
+    if (invalidate || !snapshot.admin) { this.composeDraft=null; if (!snapshot.admin || !this.composer?.applying) this.composer?.close(); }
     if (invalidate) {
       if (this.stack.some(([kind]) => kind === "rehearsal")) this.hide();
       this.mediaRecords?.clear();
@@ -14665,9 +14764,9 @@ class Scenes {
   }
 
   /** Keep a native range for keyboard access. Pointer gestures use the whole face. */
-  groupFill(sceneId, zone = null) {
+  groupFill(sceneId, zone = null, shortcut = false) {
     const scene = this.d.pages[sceneId];
-    const ids = Object.keys(scene.lighting).filter(
+    const ids = (shortcut && scene.composition ? scene.composition.lights : Object.keys(scene.lighting)).filter(
       (id) => !zone || scene.lighting[id].zone === zone,
     );
     const visible = ids.filter(
@@ -14776,7 +14875,7 @@ class Scenes {
    * Its label counts only the visible lights that are on.
    */
   sceneLightTile(sceneId, scene, ids, lightsOn, top) {
-    const group = this.groupFill(sceneId);
+    const group = this.groupFill(sceneId,null,true);
     const count = lightsOn ? lightsOn + " on" : "Off";
     return (
       this.fillFace(
@@ -14822,7 +14921,7 @@ class Scenes {
   controls(sceneId) {
     const scene = this.d.pages[sceneId],
       dashboard = this.d,
-      ids = this.visibleLights(scene),
+      ids = scene.composition?.lights || this.visibleLights(scene),
       lightsOn = ids.filter((entityId) => this.level(entityId)).length;
     const top = (icon, subtitle, title, active) =>
       disc(localIcon(icon), active ? "gold" : "", 24) +
@@ -14836,6 +14935,17 @@ class Scenes {
     // order in which these tiles appear.
     const tiles = { lights };
     for (const control of scene.controls.filter((t) => t !== "lights")) {
+      if (scene.composition && (control==="fan" || control==="switch")) {
+        const members=scene.composition[control+"_button"];
+        const count=members.filter(id=>this.level(id)).length;
+        const ready=members.length && members.every(id=>dashboard.devices[id]?.control && !offline(this.state(id)));
+        const fan=control==="fan";
+        tiles[control]='<div class="quick glass fan'+(count?' lit':'')+'">'+
+          renderButton("light:"+sceneId+":"+(fan?"fans":"switches"),
+            top(fan?"fan":"plug", !ready?"Unavailable":count?count+" on":"Off",
+                fan?"Fans":"Switches & Outlets", !!count),"big","",!ready)+"</div>";
+        continue;
+      }
       const tools = control === "equipment";
       const fan = scene.fan,
         active = tools
@@ -14877,7 +14987,11 @@ class Scenes {
     }
     // A pair shares a row. A single control needs no extra container.
     lights = joinMarkup(scene.controls, (id) => tiles[id]);
-    if (scene.controls.length > 1) lights = '<div class="pair">' + lights + "</div>";
+    if (scene.controls.length > 2 && scene.composition)
+      lights = '<div class="pair">'+tiles.lights+tiles.fan+'</div>'+tiles.switch;
+    else if (scene.controls.length > 1) lights = '<div class="pair">' + lights + "</div>";
+    if (scene.composition && !lights && (this.visibleLights(scene).length || scene.composition.fans.length || scene.composition.switches.length))
+      lights = renderButton("destination:"+sceneId, "Scene controls "+renderIcon("next",18),"wide glass");
     const ent = this.entertainment(sceneId);
     const nearby = joinMarkup(scene.nearby, (areaId) =>
       renderButton(
@@ -18267,8 +18381,8 @@ class Controls {
           joinMarkup(scene.presets, (id) =>
             renderButton(
               "light:" + sceneId + ":" + id,
-              renderIcon({ calm: "moon", movie: "clapper", focus: "focus", max: "sun" }[id], 19) +
-                displayTitle(id),
+              renderIcon({ calm: "moon", movie: "clapper", focus: "focus", max: "sun" }[id] || "moon", 19) +
+                escapeHtml(scene.moodNames?.[id] || displayTitle(id)),
               dashboard.moods[sceneId] === id ? "selected" : "",
               ready ? "" : displayTitle(id) + " · " + reason,
               !ready,
@@ -18284,6 +18398,14 @@ class Controls {
                   : "Group controls need every listed light labeled and assigned to the correct area."
                 : "View only",
             );
+    if (scene.composition) {
+      return moods + (ids.length ? renderButton("light:"+sceneId+":off",
+        "All Off · "+ids.length+(ids.length===1?" light":" lights"),"wide","",!ready) : "") +
+        joinMarkup(this.sceneAreas(scene), area => {
+          const selected=ids.filter(id=>dashboard.devices[id].area===area);
+          return selected.length ? section(this.label(area)) + this.devices(selected,names) : "";
+        });
+    }
     if (!ids.length && rooms) return this.sceneRooms(sceneId, rooms);
     let markup =
       moods +
@@ -18372,6 +18494,7 @@ class Controls {
       configured = this.visibleLights(scene);
     // These extra lamps are useful for individual control. They must stay outside every command
     // addressed to the scene.
+    if(scene.composition) return this.lightingGroups(sceneId);
     const other = areas
       .flatMap((areaId) => this.visibleDevices(areaId))
       .filter((id) => this.d.devices[id].kind === "light" && !Object.hasOwn(scene.lighting, id));
@@ -18504,6 +18627,12 @@ class Controls {
           (playback.pending ? "sources:" : playback.dest ? "remote:" : "pick:") + sceneId,
         ),
       );
+    }
+    if(scene.composition) {
+      return html + joinMarkup(areas,area=>{
+        const ids=[...scene.composition.fans,...scene.composition.switches].filter(id=>devices[id]?.area===area);
+        return ids.length ? section(this.label(area)) + this.devices(ids) : "";
+      });
     }
     if (grouped) return html;
     const other = areas
@@ -19680,8 +19809,10 @@ class Actions {
     if (kind === "retry") return this.sync();
     if (!dashboard) return;
     if (!dashboard.admin && this.requiresAdmin(kind)) return;
+    if(kind==="compose" && this.d.admin && !this.options?.preview && this.stack.at(-1)?.[0]!=="rehearsal")
+      return openComposer(this,targetKey);
     if (kind === "rehearsal") return this.rehearsalAction(targetKey, argument, via);
-    // Nothing from the live dashboard can be dispatched through the practice sheet.
+    // Only the report router may leave the read-only report for Compose.
     if (this.stack.at(-1)?.[0] === "rehearsal" && !["back", "dismiss"].includes(kind)) return;
     if (kind === "keyboard" && !this.canKey(targetKey, argument, "keyboard")) return;
     if (kind === "level") return this.stepBrightness(dashboard, targetKey, argument);
@@ -20484,7 +20615,7 @@ class LightGestures {
     );
     if (lightControl.vertical) {
       const page = this.d.pages[lightControl.button.dataset.a.split(":")[1]];
-      lightControl.members = this.visibleLights(page).map((id) => {
+      lightControl.members = (page.composition?.lights || this.visibleLights(page)).map((id) => {
         const level = this.level(id),
           spec = page.lighting[id];
         return { level, spec, dim: spec.dim && !this.d.devices[id].on_off_only };
@@ -20749,7 +20880,7 @@ class LightGestures {
   levelMatches(cmd) {
     if (cmd.device) return Math.abs(this.level(cmd.device) - cmd.level) <= 2;
     const lights = this.d.pages[cmd.room]?.lighting || {};
-    const active = Object.keys(lights).filter(
+    const active = (!cmd.zone && this.d.pages[cmd.room]?.composition?.lights || Object.keys(lights)).filter(
       (id) => lights[id].dim && (!cmd.zone || lights[id].zone === cmd.zone),
     );
     return Math.abs(Math.max(0, ...active.map((id) => this.level(id))) - cmd.level) <= 2;
@@ -23067,6 +23198,7 @@ class Inventory {
       section("Configuration") +
       list(
         this.rehearsalLink() +
+          (this.options?.preview ? "" : line("edit", "Scene Management", "Create and edit scenes in Compose", "compose:manage")) +
           line("house", "Home Studio", "Scenes, Home Check and settings", "studio:open") +
           line("layers", "Profile Management", "Import, export and restore", "profile:open") +
           line("layers", "Reload configuration", "Validate household files", "reload"),
@@ -23720,376 +23852,778 @@ class Adaptive {
 
 
 // src/rehearsal.js
-/*
- * Rehearsal owns only a sheet. Never pass a candidate to the live dashboard,
- * Studio draft, preference store or device handlers. Button arguments are
- * positions in this projection, never household identifiers.
- */
+/** An administrator's read-only, in-memory home report. No profile or state mutations. */
 class Rehearsal {
-  /** The installer already added the integration. Start here without a scan. */
   rehearsalWelcome() {
-    return (
-      '<div class="rh-welcome">' +
-      '<strong>See your home in Ensemble</strong>' +
-      "<p>Rehearsal checks your rooms and devices locally. Try a dashboard without switching anything on or changing your setup.</p>" +
-      renderButton("rehearsal:fresh", "Get started " + renderIcon("next", 18), "wide") +
-      "<small>Other ways to set up · live tools</small>" +
-      list(
-        line("layers", "Import existing profile", "Open Profile Management", "profile:open") +
-        line("house", "Set up manually", "Open Home Studio", "studio:open") +
-        line("backstage", "Backstage", "Diagnostics and settings", "setup"),
-      ) +
-      "</div>"
-    );
+    return '<div class="rh-welcome"><strong>Where would you like to start?</strong>' +
+      list(line("layers","Rehearsal","Discover recommendations for your home","rehearsal:fresh")+
+        line("edit","Compose","Create your first scene","compose:start")+
+        line("house","Encore","Import an existing Ensemble profile","profile:open")+
+        line("backstage","Backstage","Diagnostics and settings","setup"))+"</div>";
   }
 
-  /** The public, offline demonstration never offers a live home scan. */
   rehearsalLink() {
-    return this.options?.preview || !this.d.admin
-      ? ""
-      : line("layers", "Rehearsal", "Review this home or try a fresh setup", "rehearsal:open");
+    return this.options?.preview || !this.d.admin ? "" :
+      line("layers","Rehearsal","Check Home Assistant and review recommendations","rehearsal:open");
   }
 
-  /** A single local read per explicit start or recheck. Ignore late replies. */
-  async rehearsalScan(panel, mode) {
-    const p = panel.pilot, epoch = this.epoch;
-    p.mode = mode;
-    p.view = "loading";
-    p.data = null;
-    p.on.clear();
-    this.draw();
-    const current = () =>
-      this.stack.at(-1) === panel && this.epoch === epoch && this.d?.admin;
-    try {
-      const response = await this.h.fetchWithAuth("/api/ensemble/profile/rehearsal?mode=" + mode, {
-        method: "GET",
-        cache: "no-store",
-      });
-      if (!current()) return;
-      if (response.status === 401 || response.status === 403) return this.hide();
-      if (!response.ok) throw new Error();
-      const data = await response.json();
-      if (!current()) return;
-      if (data.mode !== mode || data.revision !== this.d.revision) throw new Error();
-      const valid = new Set(data.rooms.flatMap(r => r.controls.map(c => this.rehearsalKey(c))));
-      p.picks = new Set([...p.picks].filter(k => valid.has(k)));
-      p.data = data;
-      p.view = "home";
-      p.active = 0;
-      p.checked = (p.checked || 0) + 1;
-    } catch {
-      if (!current()) return;
-      p.data = null;
-      p.view = "error";
-    }
-    this.draw();
-  }
-
-  /** Moving a control or changing group membership invalidates a choice. */
-  rehearsalKey(c) {
-    return JSON.stringify([c.area, c.key, c.kind, c.group || ""]);
-  }
-
-  /** A proposed scene needs a light, fan or display. Switches stay in All Rooms. */
-  rehearsalModel(p) {
-    const { rooms, saved } = p.data;
-    const picked = c => p.picks.has(this.rehearsalKey(c));
-    const areas = rooms.map((r, index) => {
-      const controls = [], checks = [], directory = [];
-      for (const [i, c] of r.controls.entries()) {
-        if (c.group) checks.push({ i, c, group: true, selected: picked(c) });
-        if (c.group && !picked(c)) continue;
-        directory.push(c);
-        if (c.kind === "light") controls.push(c);
+  rehearsalNotes(data) {
+    const groups=[[],[],[]], add=(i,title,body)=>groups[i].push([title,body]);
+    for(const scene of data.saved)
+      for(const issue of scene.issues) add(0,scene.name,issue);
+    for(const r of data.rooms) {
+      for(const c of r.controls) {
+        if(c.group) add(0,c.name+" · "+r.name,"Some members of this light group are hidden. If the group controls the intended lights, leave it as it is. Otherwise review its members in Home Assistant.");
+        if(c.duplicate) add(2,c.name+" · "+r.name,"Several controls share this name. Give each a distinctive display name.");
       }
-      for (const kind of ["fan", "tv"]) {
-        const items = directory.filter(c => c.kind === kind);
-        const primary = items.length === 1 ? items[0] : items.find(picked);
-        if (primary) controls.push(primary);
-        if (items.length > 1) {
-          for (const c of items)
-            checks.push({ i: r.controls.indexOf(c), c, selected: c === primary, primary });
-        }
-      }
-      return { ...r, index, controls, directory, checks };
-    });
-    let pages;
-    if (p.mode === "current") {
-      const all = new Map(rooms.flatMap(r => r.controls.map(c => [c.key, c])));
-      pages = saved.map(s => ({
-        ...s,
-        controls: s.controls.map(k => all.get(k)).filter(Boolean),
-        why: "Saved scene",
-        available: areas.filter(r => s.areas.includes(r.area)).flatMap(r =>
-          r.directory.filter(c => c.kind !== "switch" && !s.controls.includes(c.key) &&
-            (c.kind === "light" || r.area === s.area))),
-      }));
-    } else {
-      const viable = areas.filter(r => r.controls.length);
-      const recommended = viable.filter(r => r.score >= 15 || r.controls.some(picked));
-      // Useful rooms with unfamiliar names can qualify without an English name bonus.
-      const ordinary = viable.filter(r => !r.utility && r.controls.length >= 2);
-      const defaults = recommended.length ? recommended : ordinary.length ? ordinary : viable.slice(0, 1);
-      const included = p.order?.map(id => viable.find(r => r.area === id)).filter(Boolean);
-      pages = included?.length ? included : defaults.slice(0, 4);
+      if(r.controls.length && !r.floor && data.hasFloors) add(2,r.name,"Assign a floor to group this room with nearby rooms.");
+      for(const c of r.choices) add(2,r.name+" · "+c.metric,"Choose a preferred reading from "+c.count+" sensors if you want a value on the scene.");
     }
-    return { areas, pages, picked };
+    for(const name of data.unassigned) add(2,name,"Assign an area in Home Assistant to make this control available in a room.");
+    for(const c of data.offline) add(1,c.name+" · "+(data.rooms.find(r=>r.area===c.area)?.name || "Home"),"Unavailable at this check. Recheck when in use.");
+    return groups.map(items=>[...new Map(items.map(x=>[JSON.stringify(x),x])).values()]);
   }
 
-  /** Only practice buttons can mutate this sheet's temporary selections. */
-  async rehearsalAction(action, index, item) {
-    if (this.options?.preview || !this.d.admin) return;
-    let panel = this.stack.at(-1);
-    if (panel?.[0] !== "rehearsal") {
-      if (!["open", "fresh"].includes(action)) return;
-      panel = ["rehearsal"];
-      panel.pilot = { view: "intro", on: new Set(), picks: new Set() };
+  async rehearsalAction(action) {
+    if (this.options?.preview || !this.d?.admin || this.composer) return;
+    let panel=this.stack.at(-1);
+    if(panel?.[0]!=="rehearsal"){
+      if(!["open","fresh"].includes(action))return;
+      panel=["rehearsal"];
+      panel.pilot={mode:action==="fresh"||this.d.starter?"fresh":"current",busy:false};
       await this.open(panel);
-      if (this.stack.at(-1) !== panel || !this.d?.admin) return;
+      if(this.stack.at(-1)!==panel||!this.d?.admin)return;
     }
-    const p = panel.pilot;
-    if (action === "exit") return this.act("back");
-    if (action === "open" || p.view === "loading") return;
-    if (action === "recheck" && p.mode) return this.rehearsalScan(panel, p.mode);
-    if (p.view === "intro" && ["current", "fresh"].includes(action))
-      return this.rehearsalScan(panel, action);
-    if (!p.data) return;
-    const { areas, pages, picked } = this.rehearsalModel(p);
-    const room = areas[+index];
-    if (action === "toggle") {
-      const row = (p.view === "room" ? areas[p.room]?.directory : pages[p.active]?.controls)?.[+index];
-      if (!row) return;
-      if (p.on.has(row.key)) p.on.delete(row.key);
-      else p.on.add(row.key);
-      return this.draw(true);
+    const p=panel.pilot;
+    if(action==="exit")return this.act("back");
+    if(p.busy)return;
+    if(p.data && action==="compose")return openComposer(this,"report");
+    if(p.data && action==="return"){
+      window.open("/lovelace","_blank","noopener,noreferrer");
+      return;
     }
-    if (action === "pick" && room && p.mode === "fresh") {
-      const check = room.checks.find(x => x.i === +item);
-      if (!check) return;
-      const c = check.c, undo = picked(c);
-      for (const other of room.checks) {
-        if (other.c === c || (!check.group && other.c.kind === c.kind))
-          p.picks.delete(this.rehearsalKey(other.c));
-      }
-      if (!undo) p.picks.add(this.rehearsalKey(c));
-      p.on.clear();
-      p.active = 0;
-      if (p.view === "home" && !pages.length) return this.draw();
-      return this.draw(true);
+    if(p.data && ["download","summary"].includes(action)){
+      const privateCopy=action==="download";
+      const text=["Ensemble · Conductor’s Notes",privateCopy?"Private home report":"Summary without names",p.time,
+        ...p.groups.flatMap((rows,i)=>["",this.noteHeaders()[i]+" · "+rows.length,
+          ...(privateCopy?rows.map(([title,body])=>"• "+title+"\n  "+body):[])])].join("\n");
+      const link=document.createElement("a");
+      link.href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));
+      link.download="Conductors-Notes-"+(privateCopy?"PRIVATE":"Summary")+".txt";
+      link.click(); setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+      return;
     }
-    if (action === "scene" && pages[+index]) {
-      p.active = +index;
-      p.view = "home";
-    } else if (action === "room" && room) {
-      p.room = +index;
-      p.view = "room";
-    } else if (action === "first" && room?.controls.length && p.mode === "fresh") {
-      p.order = [room.area, ...pages.map(r => r.area).filter(id => id !== room.area)].slice(0, 4);
-      p.active = 0;
-      p.view = "home";
-    } else if (["home", "report", "rooms"].includes(action)) {
-      p.view = action;
-    }
+    if(!["open","fresh","current","recheck"].includes(action))return;
+    if(["fresh","current"].includes(action))p.mode=action;
+    const epoch=this.epoch, current=()=>this.stack.at(-1)===panel && this.epoch===epoch && this.d?.admin;
+    p.busy=true; p.failed=false;
     this.draw();
+    try {
+      const res=await this.h.fetchWithAuth("/api/ensemble/profile/rehearsal?mode="+p.mode,{method:"GET",cache:"no-store"});
+      if(!current())return;
+      if([401,403].includes(res.status))return this.hide();
+      if(!res.ok)throw Error();
+      const data=await res.json();
+      if(!current())return;
+      if(data.mode!==p.mode||data.revision!==this.d.revision)throw Error();
+      const groups=this.rehearsalNotes(data);
+      const keys=lists=>new Set(lists.flat().map(x=>JSON.stringify(x)));
+      const old=keys(p.groups||[]), now=keys(groups);
+      p.diff=p.groups?[...old].filter(x=>!now.has(x)).length+" no longer flagged · "+[...now].filter(x=>!old.has(x)).length+" new · "+now.size+" remaining":"";
+      p.data=data; p.groups=groups; p.time=new Date().toLocaleString();
+    }catch{p.failed=true;p.data=null;}
+    finally{p.busy=false;if(current())this.draw()}
   }
 
-  /** Only the local Set can change. Do not copy or display actual states. */
-  rehearsalTiles(rows, p) {
-    return '<div class="rh-tiles">' + joinMarkup(rows, (c, i) => {
-      const on = p.on.has(c.key);
-      const icon = { light: "bulb", tv: "tv", fan: "fan", switch: "plug" }[c.kind];
-      return renderButton(
-        "rehearsal:toggle:" + i,
-        renderIcon(icon, 22) + renderLabel(c.name, on ? "Preview on" : "Preview off"),
-        "rh-tile" + (on ? " rh-on" : ""),
-      );
-    }) + "</div>";
-  }
+  noteHeaders() { return ["Needs a check","Monitor","Optional improvements"]; }
 
-  /** Show each ambiguity once. Undo removes its effect from both views. */
-  rehearsalChecks(r) {
-    if (!r.checks.length) return "";
-    return section(r.name) + list(joinMarkup(r.checks, ({ i, c, group, selected }) => {
-      const advice = group
-        ? "Hidden group members · confirm as one light or leave it out"
-        : "Choose primary " + (c.kind === "tv" ? "display" : "fan") + " or leave the slot empty";
-      return line(selected ? "check" : "layers", c.name, selected ? "Included · tap to undo" : advice,
-        "rehearsal:pick:" + r.index + ":" + i);
+  rehearsalView(panel){
+    const p=panel.pilot, button=(a,t,cls="")=>renderButton("rehearsal:"+a,t,"wide "+cls);
+    let html="";
+    if(p.failed)html=helpText("Couldn’t read your home. Check your connection.")+button("recheck","Try again");
+    else if(!p.data||p.busy)html='<p role="status">Checking your rooms and devices…</p>';
+    else {
+      html="<h2>Conductor’s Notes</h2>"+helpText("Review these suggestions, then make any changes in Home Assistant. You can continue without fixing them.")+
+        (p.diff?'<p role="status">'+escapeHtml(p.diff)+"</p>":"")+
+        joinMarkup(p.groups,(items,i)=>{
+          const label=this.noteHeaders()[i]+" · "+items.length;
+          const inner=joinMarkup(items,([name,advice])=>'<article><strong>'+escapeHtml(name)+"</strong><p>"+escapeHtml(advice)+"</p></article>");
+          return i===2 && items.length?"<details><summary>"+label+"</summary>"+inner+"</details>":section(label)+inner;
+        })+
+        (Object.keys(p.data.withheld).length?"<details><summary>Excluded from this check</summary>"+joinMarkup(Object.entries(p.data.withheld),([name,n])=>"<p>"+escapeHtml(name)+" · "+n+"</p>")+"</details>":"")+
+        button("compose","Continue to Compose","studio-primary")+
+        button("return","Return to Home Assistant ↗")+button("recheck","Rerun Rehearsal")+
+        "<details><summary>Download notes</summary>"+button("download","Private report with names")+button("summary","Summary without names")+"</details>";
+    }
+    return ["Rehearsal",'<div class="studio-form rh-form rh-notes">'+html+button("exit","Back")+"</div>","Read only · Checked locally"];
+  }
+}
+
+
+// src/composer.js
+/** Explicitly opened, admin-only editor. Only a reviewed proposal may be committed. */
+function openComposer(card,entry) {
+  if (!card.d?.admin || card.options?.preview || card.composer) return;
+  const editor=card.composer=new SceneComposer(card,entry);
+  return editor.start();
+}
+class SceneComposer {
+  constructor(card,entry){
+    this.card=card;
+    this.entry=entry;
+    this.epoch=card.epoch;
+    this.el=document.createElement("dialog");
+    this.el.id="composer";
+    this.el.setAttribute("aria-label","Compose");
+    this.origin=card.shadowRoot.activeElement;
+    card.shadowRoot.append(this.el);
+    for(const name of ["click","input","change","keydown","keyup","pointerdown","pointerup","pointercancel","pointermove","touchstart","touchmove","touchend","dblclick","contextmenu"])
+      this.el.addEventListener(name,e=>e.stopPropagation());
+    this.el.oncancel=e=>{e.preventDefault();if(!this.busy)this.back?.()};
+    this.el.onclick=e=>{
+      const btn=e.target.closest("[data-c]");
+      if(!btn || btn.disabled || this.busy || !this.current())return;
+      const cb=this.handlers[btn.dataset.c];
+      if(cb)this.run(cb);
+    };
+    this.el.oninput=e=>{
+      const cb=this.handlers[e.target.dataset.input];
+      if(cb && !this.busy && this.current()) cb(e.target);
+    };
+    this.el.onchange=e=>{
+      const cb=this.handlers[e.target.dataset.change];
+      if(cb && !this.busy && this.current())this.run(()=>cb(e.target));
+    };
+    this.el.showModal();
+  }
+  current(){return this.card.composer===this && this.epoch===this.card.epoch && this.card.d?.admin && this.el.open}
+  close(){
+    this.el.close();this.el.remove();this.handlers=[];
+    clearTimeout(this.tapTimer);
+    if(this.card.composer===this)this.card.composer=null;
+    if(this.origin?.isConnected)this.origin.focus({preventScroll:true});
+  }
+  async run(cb){
+    if(!this.current()||this.busy)return;
+    this.busy=true;this.el.setAttribute("aria-busy","true");
+    try {await cb()}
+    catch(e){
+      if(this.current()){
+        const node=this.el.querySelector('[role="alert"]');
+        node.textContent=e.message||"Couldn’t finish. Check your connection.";
+        node.scrollIntoView({block:"nearest"});
+      }
+    }finally{this.busy=false;this.el.removeAttribute("aria-busy")}
+  }
+  start(){
+    return this.run(async()=>{
+      this.page("Compose","Opening Home Studio","Reading your rooms and saved scenes…",()=>this.close());
+      this.mount("");
+      await this.load();
+      if(!this.current())return;
+      if(this.s.order.length)this.library();else this.create();
+    });
+  }
+  async load(){
+    const raw=await this.card.studioRequest("");
+    if(!this.current())return;
+    if(raw.revision!==this.card.d.revision)throw Error("Your profile changed. Reopen Compose.");
+    this.s=this.card.studioDraft(raw);this.e=raw.entities;this.meta=raw.areaInfo||{};
+    this.options=Object.keys(this.e).filter(id=>{
+      const x=this.e[id];
+      return !x.reason || (x.reason==="Offline" && id.startsWith("media_player.") && x.kind==="tv");
+    });
+  }
+  page(tag,title,text,back,label="Back",preserve=false){
+    this.y=preserve?this.el.querySelector(".cs-body")?.scrollTop||0:0;
+    this.handlers=[];this.back=back;
+    this.top=this.btn(renderIcon("back",17)+escapeHtml(label),back,"soft")+
+      "<small>ENSEMBLE</small>"+this.btn("Close",()=>this.exit(),"soft");
+    this.intro='<span class="cs-tag">'+escapeHtml(tag)+'</span><h1 tabindex="-1">'+escapeHtml(title)+'</h1>'+(text?"<p>"+escapeHtml(text)+"</p>":"");
+  }
+  mount(content,footer=""){
+    if(!this.current())return;
+    const photo=this.card.studioBackground(this.s||{pictures:{}},{background:this.d?.background||this.card.d.pages.apps?.background});
+    this.el.innerHTML=`<div class="cs-photo"${photo.background}>${photo.photo}</div>
+      <header>${this.top}</header><main><div class="cs-intro">${this.intro}</div>
+      <section class="cs-panel"><div class="cs-body">${content}</div><div role="alert"></div>
+      ${footer?'<footer>'+footer+'</footer>':""}</section></main>`;
+    this.el.querySelector(".cs-body").scrollTop=this.y;
+    this.el.scrollTop=0;this.el.querySelector("h1")?.focus({preventScroll:true});
+  }
+  on(fn){return this.handlers.push(fn)-1}
+  btn(body,fn,cls="",disabled=false,label=""){
+    return `<button type="button" class="${cls}" data-c="${this.on(fn)}" ${disabled?"disabled":""} ${label?'aria-label="'+escapeHtml(label)+'"':""}>${body}</button>`
+  }
+  primary(label,fn,disabled=false){return this.btn(escapeHtml(label)+renderIcon("next",18),fn,"primary",disabled)}
+  row(title,hint,fn,icon="layers",value="",selected=false){
+    return this.btn(`<i>${renderIcon(icon,21)}</i><span><b>${escapeHtml(title)}</b>${hint?'<small>'+escapeHtml(hint)+'</small>':""}</span><em>${escapeHtml(value)}</em>${renderIcon(selected?"check":"next",18)}`,fn,"cs-row"+(selected?" chosen":""));
+  }
+  heading(label){return '<h3>'+escapeHtml(label)+'</h3>'}
+  input(label,value,cb,limit=48){
+    return `<label class="cs-input">${escapeHtml(label)}<input type="text" maxlength="${limit}" value="${escapeHtml(value||"")}" data-input="${this.on(t=>cb(t.value))}"></label>`
+  }
+  search(label){
+    return `<input type="search" placeholder="${label}" aria-label="${label}" data-input="${this.on(i=>{
+      const q=i.value.toLocaleLowerCase().trim();
+      let matched=0;
+      for(const item of this.el.querySelectorAll("[data-find]")){
+        item.hidden=!item.dataset.find.toLocaleLowerCase().includes(q);
+        if(!item.hidden)matched++;
+      }
+      for(const group of this.el.querySelectorAll("[data-section]")){
+        group.hidden=!group.querySelector("[data-find]:not([hidden])");
+        if(group.tagName==="DETAILS")group.open=!!q;
+      }
+      this.el.querySelector(".no-results").hidden=matched>0;
+    })}"><p hidden class="no-results">No matches. Try another name.</p>`
+  }
+  picker(title,options,selected,done,back){
+    this.page("Compose",title,"",back);
+    let html=options.length>5?this.search("Search options"):"";
+    html+=options.map(o=>`<div data-find="${escapeHtml(o.title+" "+(o.hint||"")+" "+(o.id||""))}">${this.row(o.title,o.hint,()=>{done(o.id);back()},o.icon||"layers",o.value,selected===o.id)}</div>`).join("");
+    this.mount(html||"<p>No available choices.</p>",this.btn("Cancel",back,"soft"));
+  }
+  exit(){
+    if(!this.d)return this.close();
+    if(this.confirming)return;
+    this.confirming=true;
+    const resume=()=>{this.confirming=false;this.resume?.()};
+    this.page("Compose","Discard draft?","Your saved scenes stay in place. Live device changes remain.",resume);
+    this.mount(this.btn("Discard Draft",()=>this.close(),"soft"),this.primary("Keep editing",resume));
+  }
+  library(){
+    this.d=null;this.live=false;this.resume=null;
+    const s=this.s;
+    this.page("Home Studio","Your Scenes","Open a scene to change its rooms and controls, or add another.",()=>this.close(),this.entry==="report"?"Rehearsal":this.entry==="saved"?"Dashboard":"Backstage");
+    const html=s.order.map(k=>this.row(s.scenes[k].title,k===s.home?"Opens first":s.scenes[k].areas.map(a=>s.areas[a]||a).join(" · "),()=>this.create(k),"edit")+
+      (s.home===k?"":this.btn("Open first",()=>this.review(k,true),"link"))).join("");
+    this.mount(html,this.btn("+ Add Scene",()=>this.create(),"soft")+this.primary("Finish",()=>{
+      const card=this.card;this.close();card.hide();
+      if(card.d.pages[s.home])card.go(s.home);
     }));
   }
-
-  /** A suggested scene is separate from the physical directory. */
-  rehearsalHome(p, model) {
-    const { pages, areas } = model, fresh = p.mode === "fresh";
-    const scene = pages[p.active] || pages[0];
-    const affected = pages.filter(s => s.issues?.length);
-    let html = "";
-    if (!fresh && affected.length)
-      html += section("Needs attention") + list(joinMarkup(affected, s =>
-        line("house", s.name, s.issues.join(" "), "rehearsal:scene:" + pages.indexOf(s)))) +
-        helpText("Review these assignments in Home Studio after exiting. Saved scenes stay unchanged.");
-    if (scene) {
-      const checks = pages.filter(r => r.checks?.some(c => !c.selected && !c.primary));
-      const monitored = p.data.offline.filter(c =>
-        pages.some(r => (r.areas || [r.area]).includes(c.area)));
-      html += '<div class="studio-house rh-stage">' +
-        '<div class="rh-strip">' + joinMarkup(pages, (r, i) =>
-          renderButton("rehearsal:scene:" + i, escapeHtml(r.name),
-            "rh-tab" + (r === scene ? " rh-on" : ""))) + "</div>" +
-        renderLabel(scene.name, (fresh && scene === pages[0] ? "Opens first · " : "") + scene.why) +
-        (scene.controls.length ? this.rehearsalTiles(scene.controls, p) :
-          helpText("No saved light, fan or display is ready to try.")) + "</div>" +
-        helpText("Tap a tile to simulate it. All Rooms also includes devices outside these scenes.");
-      if (fresh && scene.readings.length)
-        html += helpText("Reading sources · " + scene.readings.map(c => c.name).join(", "));
-      if (fresh && checks.length)
-        html += section("Control checks") + joinMarkup(checks, r => this.rehearsalChecks(r));
-      if (fresh) {
-        const extras = this.rehearsalExtras(p.data, pages);
-        if (extras.length)
-          html += list(line("layers", "Optional improvements · " + extras.length,
-            "For these scenes · review in the checklist", "rehearsal:report"));
+  create(key=""){
+    const s=this.s;
+    this.card.studioEdit(s,key);
+    const e=this.d=s.edit;
+    this.key=key;this.maps=new Map();this.live=false;this.confirming=false;this.catalog=structuredClone(s.catalog);
+    const oldMoods=["calm","movie","focus"].map(k=>{
+      const levels={};
+      for(const [id,x] of Object.entries(e.lights)){
+        const n=x[k];
+        if(n!=null && n!=="keep")levels[id]=n==="on"||n===true?100:n==="off"||n===false?0:+n;
       }
-      if (!fresh && scene.available.length)
-        html += section("Available in this scene’s areas") +
-          helpText("Unassigned to this scene. Review in Home Studio if useful.") +
-          list(joinMarkup(scene.available, c => line("layers", c.name, c.kind)));
-      if (monitored.length)
-        html += section("Monitored in these areas") +
-          list(joinMarkup(monitored, c => line("history", c.name, "Offline · check again when available")));
-    } else if (!fresh) {
-      html += helpText("No saved scenes to review. Exit and try Preview a fresh setup.");
-    } else {
-      const choices = areas.filter(r => r.checks.length);
-      const example = p.data.firstControl;
-      html += section("One control can start a scene");
-      if (choices.length)
-        html += helpText("Make one temporary choice here to preview your first room.") +
-          this.rehearsalChecks(choices[0]);
-      else if (example)
-        html += helpText("Assign " + example + " to an area in Home Assistant under Settings → Devices & services. Then recheck.");
-      else if (p.data.firstOffline)
-        html += helpText("Reconnect " + p.data.firstOffline + " in Home Assistant, then recheck.");
-      else
-        html += helpText("No eligible lights, fans or displays yet. In Home Assistant, enable one and give it an area. Switches alone stay in All Rooms.") +
-          this.rehearsalExclusions(p.data);
+      return {name:displayTitle(k),levels};
+    }).filter(m=>Object.keys(m.levels).length);
+    e.spec=structuredClone(e.base.composition||{lights:Object.keys(e.lights),fans:e.fan?[e.fan]:[],fan_button:e.fan?[e.fan]:[],switches:[],switch_button:[],moods:oldMoods});
+    e.spec.hide??=[];
+    e.ready=new Set(key?["light","fan","switch"].filter(k=>this.ids(k).length):[]);
+    e.av=structuredClone(e.base.av||null);
+    if(key)this.editor();
+    else {
+      const previous=this.card.composeDraft;
+      if(previous?.revision===s.revision && previous.digest===s.digest)e.areas=previous.areas.filter(id=>Object.hasOwn(s.areas,id));
+      this.rooms();
     }
-    return html;
   }
-
-  /** Exclusions are informational. Never encourage bypassing a permission. */
-  rehearsalExclusions(data) {
-    return list(joinMarkup(Object.entries(data.withheld), ([why, n]) =>
-      line("layers", why, n + " omitted")));
+  ids(k){return k==="light"?Object.keys(this.d.lights):this.d.spec[k==="fan"?"fans":"switches"]}
+  mainKey(k){return k==="light"?"lights":k+"_button"}
+  candidates(kind,areas=this.d.areas){
+    return areas.flatMap(area=>this.options.filter(id=>id.startsWith(kind+".") && this.e[id].area===area));
   }
-
-  /** Reuse the same guidance for the starter count and the full report. */
-  rehearsalExtras(data, areas) {
-    const extras = [];
-    for (const r of areas) {
-      if (!r.directory.length) continue;
-      if (data.hasFloors && !r.floor)
-        extras.push(line("house", r.name, "Set a floor in Home Assistant to group this area, or keep it ungrouped."));
-      for (const choice of r.choices)
-        extras.push(line("layers", r.name, choice.count + " " + choice.metric +
-          " sensors · choose a preferred sensor in Home Assistant or leave the reading blank."));
-      const duplicate = r.directory.filter(c => c.duplicate);
-      if (duplicate.length)
-        extras.push(line("edit", r.name, "Distinguish matching names in Home Assistant. Keep entity IDs unchanged. " +
-          duplicate.map(c => c.name).join(", ")));
+  rooms(returning=false,keep=false){
+    const d=this.d,s=this.s;
+    if(!keep)this.pending=[...d.areas];
+    const a=this.pending,redraw=()=>this.rooms(returning,true);
+    this.resume=redraw;
+    const back=returning?()=>this.editor():()=>{this.card.composeDraft={revision:s.revision,digest:s.digest,areas:[...a]};s.order.length?this.library():this.close()};
+    const label=returning?"Scene":s.order.length?"Your Scenes":this.entry==="report"?"Rehearsal":this.entry==="manage"?"Backstage":"Welcome";
+    this.page("Compose",this.key?"Edit a Scene":"Create a Scene","You’re the composer. Bring the controls for one or more rooms together on a single dashboard page.",back,label,keep);
+    const names=s.areas;
+    const selections=a.map((id,i)=>'<div class="cs-chosen"><b>'+ (i+1)+" · "+escapeHtml(names[id]||id)+'</b>'+(i===0?"<em>Primary</em>":"")+
+      (a.length>1?[-1,1].map(delta=>this.btn(delta<0?"↑":"↓",()=>{a.splice(i+delta,0,...a.splice(i,1));redraw()},"cs-mini",!a[i+delta],delta<0?"Move earlier":"Move later")).join(""):"")+
+      this.btn("×",()=>{a.splice(i,1);redraw()},"cs-mini",false,"Remove "+names[id])+"</div>").join("");
+    const floors=new Map((s.floors||[]).map(f=>[f,[]]));
+    let total=0;
+    for(const area of Object.keys(names).sort((a,b)=>names[a].localeCompare(names[b]))){
+      const rows=["light","fan","switch","media_player"].map((k,i)=>{
+        const ids=this.candidates(k,[area]);
+        return ids.length?ids.length+" "+["light","fan","switch","player"][i]+(ids.length===1?"":i===2?"es":"s"):"";
+      }).filter(Boolean);
+      if(!rows.length)continue;
+      total++;
+      const {floor,icon}=this.meta[area]||{},key=floor||"Other rooms";
+      if(!floors.has(key))floors.set(key,[]);
+      const search=names[area]+" "+this.options.filter(id=>this.e[id].area===area).map(id=>this.e[id].name).join(" ");
+      floors.get(key).push('<div data-find="'+escapeHtml(search)+'">'+this.row(names[area],rows.join(" · "),()=>{
+        if(a.includes(area))a.splice(a.indexOf(area),1);else a.push(area);
+        redraw()
+      },isNativeIcon(icon)?icon:"house","",a.includes(area))+"</div>");
     }
-    return extras;
+    const hint=!a.length?"Choose your primary room first.":a.length===1?"Add rooms to complement "+names[a[0]]+", or continue with just this room.":"Use the arrows to set room order. The first room sets the suggested controls.";
+    const list=[...floors].map(([f,rows])=>rows.length?'<div data-section>'+this.heading(f)+rows.join("")+'</div>':"").join("");
+    const info="<p>For switches and outlets, add the "+escapeHtml(s.common.label)+" label to each eligible entity in Home Assistant, then reopen Compose.</p>";
+    this.mount(this.heading("Choose rooms · "+total)+selections+"<p>"+escapeHtml(hint)+"</p>"+(total?this.search("Find a room or control")+list:"<p>Assign a light, fan or supported player to a room in Home Assistant to get started.</p>")+info,
+      this.primary("Compose Your Scene",()=>this.acceptRooms(),!a.length));
   }
-
-  /** Keep every optional suggestion and observation off the critical path. */
-  rehearsalReport(p, model) {
-    const { areas } = model, data = p.data;
-    const loose = data.unassigned, room = id => areas.find(r => r.area === id)?.name || "";
-    let html = section("Whole home") + helpText("These totals include the areas in your preview.");
-    if (p.mode === "fresh") {
-      const checks = areas.filter(r => r.checks.length);
-      if (checks.length)
-        html += section("Control checks") + joinMarkup(checks, r => this.rehearsalChecks(r));
+  acceptRooms(force=false){
+    const d=this.d, a=this.pending;
+    const removed=d.areas.filter(x=>!a.includes(x)),belongs=id=>removed.includes(this.e[id]?.area);
+    const av=d.av && ["apple","google","cast","tv","appleRemote","googleRemote"].some(k=>belongs(d.av[k]));
+    if(removed.length && !force){
+      const back=()=>this.rooms(true,true);
+      this.page("Compose","Remove rooms?","Their controls and moods will leave this scene."+(av?" Set up entertainment again after removing its equipment.":""),back);
+      return this.mount(this.btn("Keep rooms",back,"soft"),this.primary("Remove rooms",()=>this.acceptRooms(true)));
     }
-    if (p.mode === "fresh" && model.pages.length) {
-      const starters = new Set(model.pages.map(r => r.area));
-      const relevant = this.rehearsalExtras(data, model.pages);
-      if (relevant.length)
-        html += section("Optional for these scenes · " + relevant.length) + list(relevant.join(""));
-      // Show the remainder only once, even if an area has multiple findings.
-      for (const r of areas) r.featured = starters.has(r.area);
-    }
-    if (loose.length)
-      html += section("Missing areas · " + loose.length) +
-        helpText("These controls stay out. In Home Assistant → Settings → Devices & services, assign the device to an area. An entity’s own area takes priority. Recheck here.") +
-        list(joinMarkup(loose, name => line("house", name, "No area assigned")));
-    html += section("Monitored · " + data.offline.length) +
-      (data.offline.length ? list(joinMarkup(data.offline,
-        c => line("history", c.name, room(c.area) + " · offline, recheck when available"))) :
-        helpText("No eligible controls are offline."));
-    const extras = this.rehearsalExtras(data, areas.filter(r => !r.featured));
-    html += section((areas.some(r => r.featured) ? "Other optional improvements · " :
-      "Optional improvements · ") + extras.length) +
-      (list(extras.join("")) || helpText("No other naming, floor or reading suggestions."));
-    const exclusions = this.rehearsalExclusions(data);
-    if (exclusions) html += section("Outside the preview") + exclusions;
-    return html;
+    if(av)d.av=null;
+    for(const [k,id] of Object.entries(d.sensors))if(belongs(id))delete d.sensors[k];
+    for(const id of Object.keys(d.lights))if(belongs(id))delete d.lights[id];
+    for(const key of ["fans","fan_button","switches","switch_button","lights"])d.spec[key]=d.spec[key].filter(id=>!belongs(id));
+    this.trimMoods(d.spec.moods,Object.keys(d.lights));
+    d.areas=[...a];delete this.card.composeDraft;this.editor();
   }
-
-  /** Render an authorized projection. The Back action disposes of this sheet. */
-  rehearsalView(panel) {
-    const p = panel.pilot;
-    const button = (action, label, primary = false) =>
-      renderButton("rehearsal:" + action, escapeHtml(label), "wide" + (primary ? " studio-primary" : ""));
-    let title = "Rehearsal", html = "";
-    if (p.view === "intro") {
-      html = helpText("Run one local, read-only check. Only you see the results. Exiting discards them.") +
-        list(line("house", "Review current dashboard", "Check saved scenes against this home", "rehearsal:current") +
-          line("layers", "Preview a fresh setup", "Try suggested scenes with your devices", "rehearsal:fresh"));
-    } else if (p.view === "loading") {
-      html = '<div role="status">Checking your rooms and controls…</div>';
-    } else {
-      if (p.view === "error") {
-        html = helpText("Couldn’t read this home. Check your connection and try again.");
-      } else {
-        const model = this.rehearsalModel(p);
-        if (p.view === "home") {
-          title = p.mode === "fresh" ? "Dashboard preview" : "Current dashboard";
-          html = this.rehearsalHome(p, model);
-          if (model.areas.some(r => r.directory.length))
-            html += button("rooms", "All Rooms");
-          html += button("report", "Whole-home checklist");
-        } else {
-          html = button("home", "Back to preview");
-          if (p.view === "report") html += this.rehearsalReport(p, model);
-          if (p.view === "rooms") {
-            title = "All Rooms";
-            html += helpText("Browse by physical area. Opening a room leaves your starting scene unchanged.") +
-              list(joinMarkup(model.areas.filter(r => r.directory.length), r =>
-                line("house", r.name, [r.floor, r.directory.length + " available"].filter(Boolean).join(" · "),
-                  "rehearsal:room:" + r.index)));
-          }
-          if (p.view === "room") {
-            const r = model.areas[p.room];
-            title = r.name;
-            html += this.rehearsalTiles(r.directory, p) +
-              list(joinMarkup(r.readings, c => line("layers", c.name, c.metric + " source")));
-            if (p.mode === "fresh") {
-              html += this.rehearsalChecks(r);
-              if (r.controls.length)
-                html += button("first:" + r.index, "Open this scene first") +
-                  helpText("Try this room first. With four scenes, the last moves to All Rooms only.");
-            }
-            html += button("rooms", "Browse All Rooms");
-          }
+  floor(){
+    const a=this.d.areas,floors=new Set(a.map(id=>this.meta[id]?.floor).filter(Boolean));
+    return this.d.spec.floor||this.meta[a[0]]?.floor||(floors.size===1?[...floors][0]:"");
+  }
+  sensor(metric){
+    const d=this.d;
+    if(d.spec.hide.includes(metric))return "";
+    const room=d.areas[0],list=this.sensorIds(metric).filter(id=>this.e[id].area===room);
+    return d.sensors[metric]||this.meta[room]?.preferred?.[metric]||(list.length===1?list[0]:"");
+  }
+  sensorIds(metric){return this.options.filter(id=>id.startsWith("sensor.")&&this.e[id].kind===metric)}
+  reading(id){
+    const state=this.card.h.states[id];
+    if(!state||offline(state.state))return "—";
+    return state.state+(state.attributes.unit_of_measurement||"");
+  }
+  readings(tab="temperature"){
+    const d=this.d,selected=this.sensor(tab),list=this.sensorIds(tab);
+    this.page("Compose","Room Readings","Choose a source for each reading. Only the values appear on your scene.",()=>this.editor());
+    let html='<div class="cs-tabs">'+["temperature","humidity"].map(metric=>this.btn(displayTitle(metric),()=>this.readings(metric),metric===tab?"chosen":"")).join("")+"</div>";
+    html+=this.search("Find a room or sensor");
+    const choose=id=>{
+      d.spec.hide=d.spec.hide.filter(x=>x!==tab);delete d.sensors[tab];
+      if(id)d.sensors[tab]=id;else if(id==="")d.spec.hide.push(tab);
+      this.readings(tab);
+    };
+    const area=id=>this.e[id].area;
+    const entries=(ids,group)=>'<div data-section>'+this.heading(group)+ids.map(id=>{
+      const name=this.s.areas[area(id)]||"No area";
+      const many=list.filter(x=>area(x)===area(id)).length>1;
+      const title=this.e[id].name;
+      return '<div data-find="'+escapeHtml(name+" "+title+" "+id)+'">'+this.row(name,many?title:"",()=>choose(id),tab==="temperature"?"temp":"drop",this.reading(id),id===d.sensors[tab])+'</div>';
+    }).join("")+"</div>";
+    html+=this.row("Automatic","Use the primary room’s preferred or only sensor",()=>choose(null),"house",selected&&!d.sensors[tab]?this.reading(selected):"",!d.spec.hide.includes(tab)&&!d.sensors[tab]);
+    const current=d.areas.flatMap(k=>list.filter(id=>area(id)===k)),other=list.filter(id=>!d.areas.includes(area(id)));
+    if(current.length)html+=entries(current,"In this scene");
+    if(other.length)html+='<details data-section '+(other.includes(selected)?"open":"")+'><summary>Other rooms</summary>'+entries(other,"")+"</details>";
+    html+=this.row("Don’t display","",()=>choose(""),"close","",d.spec.hide.includes(tab));
+    this.mount(html,this.primary("Done",()=>this.editor()));
+  }
+  editor(){
+    const d=this.d,back=()=>this.editor();
+    this.resume=back;
+    this.page("Home Studio",d.title||"Name Your Scene","",()=>this.rooms(true),"Rooms");
+    this.intro=this.btn(escapeHtml(this.floor()||"Select Floor")+renderIcon("edit",16),()=>this.picker("Scene Floor",
+      [{id:"",title:"Automatic"},...(this.s.floors||[]).map(id=>({id,title:id}))],d.spec.floor||"",id=>{if(id)d.spec.floor=id;else delete d.spec.floor},back),"cs-tag")+
+      '<h1 tabindex="-1">'+this.btn(escapeHtml(d.title||"Name Your Scene")+renderIcon("edit",24),()=>this.rename(),"cs-title")+"</h1><p>"+
+      escapeHtml(d.areas.map(id=>this.s.areas[id]).join(" · "))+"</p>";
+    const readings=["temperature","humidity"].filter(k=>this.sensor(k)).map(k=>renderIcon(k==="temperature"?"temp":"drop",20)+escapeHtml(this.reading(this.sensor(k)))).join(" ");
+    this.intro+=this.btn(readings?readings+renderIcon("edit",18):"Select Readings",()=>this.readings(),"read-edit")+this.btn("Select Background",()=>this.backgrounds(),"soft");
+    let content="";
+    for(const [k,name,icon] of [["light","Lights","bulb"],["fan","Fans","fan"],["switch","Switches & Outlets","plug"]]){
+      if(!this.candidates(k).length&&!this.ids(k).length)continue;
+      const selected=this.ids(k),main=d.spec[this.mainKey(k)],ready=d.ready.has(k);
+      const state=main.filter(id=>this.card.h.states[id]?.state==="on").length;
+      const note=!ready?"Set up":main.length?this.live?state+" on":main.length+" on button":selected.length?"Individual only":"Disabled";
+      const configure=()=>this.configure(k);
+      content+='<div class="cs-control '+(ready?"":"empty")+'">'+this.btn(renderIcon(icon,25)+"<span><b>"+name+"</b><small>"+note+"</small></span>",!ready?configure:()=>this.use(k),"tile "+k,ready&&!main.length)+
+        this.btn(ready?renderIcon("edit",18):"+",configure,"cs-mini",false,"Edit "+name)+"</div>";
+    }
+    if(d.av || this.candidates("media_player").length)
+      content+=this.row("Entertainment",d.av?"Edit display, inputs and audio":"Set up entertainment",()=>this.entertainment(),"tv");
+    const count=["light","fan","switch"].reduce((s,k)=>s+this.ids(k).length,0);
+    const footer=this.primary("Review Scene",()=>d.title.trim()?this.review():this.rename(),!count&&!d.av);
+    this.mount(this.heading("Scene controls")+(content||"<p>Choose rooms with available equipment.</p>")+
+      (count?this.btn("Individual controls"+(this.ids("light").length?" & moods":""),()=>this.individual(),"link"):"")+
+      (count?this.btn(this.live?"Live controls on · Disable":"Enable live controls",()=>this.live?this.disable():this.enable(back),"soft"):"")+
+      "<p>"+(this.live?"Taps operate real devices. Use the pencils to edit.":"Choose a control to set it up. Only assigned buttons appear after saving.")+"</p>",footer);
+    this.gestures();
+  }
+  rename(){
+    let title=this.d.title || this.d.areas.map(a=>this.s.areas[a]).join(" + ").slice(0,48);
+    this.page("Compose","Name Your Scene","Choose the title you’ll see on the dashboard.",()=>this.editor());
+    this.mount(this.input("Scene title",title,t=>{title=t}),this.primary("Set Title",()=>{
+      if(!title.trim())throw Error("Enter a title.");
+      this.d.title=title.trim();this.editor()
+    }));
+    this.el.querySelector("input").select();
+  }
+  backgrounds(){
+    const d=this.d;
+    this.page("Compose","Select Background","Use a profile image or add a JPG, PNG or WebP file.",()=>this.editor());
+    const pick=async t=>{
+      const file=t.files[0];if(!file)return;
+      if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>4*1024**2)throw Error("Choose a JPG, PNG or WebP up to 4 MB.");
+      const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file)});
+      if(!this.current())return;
+      const name="scene_"+Date.now()+"."+file.type.split("/")[1].replace("jpeg","jpg");
+      this.s.pictures[name]=data.split(",")[1];d.background=name;this.editor();
+    };
+    const items=[...this.s.photos,...Object.keys(this.s.pictures)].map(name=>{
+      const img=this.card.studioBackground(this.s,{background:name});
+      return this.btn('<span class="thumb"'+img.background+'>'+img.photo+'</span><span>'+escapeHtml(name)+'</span>'+renderIcon(d.background===name?"check":"next",18),()=>{d.background=name;this.editor()},"cs-row");
+    }).join("");
+    this.mount(items+`<label class="cs-input">Add a photo<input type="file" accept="image/jpeg,image/png,image/webp" data-change="${this.on(pick)}"></label>`);
+  }
+  trimMoods(moods,ids){
+    for(const m of moods)for(const id of Object.keys(m.levels))if(!ids.includes(id))delete m.levels[id];
+    for(let i=moods.length-1;i>=0;i--)if(!Object.keys(moods[i].levels).length)moods.splice(i,1);
+  }
+  configure(k){
+    const d=this.d,ids=this.ids(k);
+    const choices=[...new Set([...this.candidates(k),...ids])];
+    const all=d.ready.has(k)?ids:choices.filter(id=>k!=="switch" && !this.e[id]?.group);
+    const main=d.ready.has(k)?d.spec[this.mainKey(k)]:all.filter(id=>this.e[id]?.area===d.areas[0]);
+    this.work={k,choices,all:new Set(all),main:new Set(main),moods:structuredClone(d.spec.moods)};
+    this.matrix();
+  }
+  matrix(keep=false){
+    const {k,choices,all,main}=this.work;
+    const name=k==="light"?"Lights":k==="fan"?"Fans":"Switches";
+    const noun=k==="switch"?"switches and outlets":name.toLowerCase();
+    this.page("Compose · "+name,k==="light"?"Light the Stage":k==="fan"?"Set Up Fans":"Switches & Outlets",
+      "Include the "+noun+" you want to see when you swipe up. Choose which ones switch together when you tap "+name+".",()=>this.editor(),"Scene",keep);
+    const bulk=(which,on)=>{
+      if(which===all){all.clear();if(on)choices.forEach(id=>all.add(id));else main.clear()}
+      else {main.clear();if(on)all.forEach(id=>main.add(id))}
+      this.matrix(true)
+    };
+    const col=(title,set)=>'<div><b>'+title+"</b><em>"+set.size+" selected</em><div>"+this.btn("All",()=>bulk(set,true),"cs-mini",false,title+" · All")+this.btn("Clear",()=>bulk(set,false),"cs-mini",false,title+" · Clear")+"</div></div>";
+    let html='<div class="cs-grid labels"><b>'+name+'</b>'+col("Include in Scene",all)+col("Control with "+name+" Button",main)+'</div>';
+    const check=(id,set,disabled=false)=>`<label><input type="checkbox" aria-label="${escapeHtml(this.e[id]?.name||id)} · ${set===all?"Include in scene":"Control with "+name+" button"}" ${disabled?"disabled":""} ${set.has(id)?"checked":""} data-change="${this.on(t=>{
+      if(t.checked)set.add(id);else {set.delete(id);if(set===all)main.delete(id)}
+      this.matrix(true)
+    })}"></label>`;
+    let group;
+    for(const id of choices){
+      const item=this.e[id]||{},room=item.area||"missing";
+      if(room!==group){group=room;html+=this.heading((this.s.areas[room]||"Review assignment")+(room===this.d.areas[0]?" · Primary":""))}
+      html+='<div class="cs-grid"><span>'+escapeHtml(item.name||id)+'<small>'+escapeHtml(item.reason||(item.group?"Light group":item.dim?"Dimmable":"On and off"))+'</small></span>'+check(id,all)+check(id,main,!all.has(id))+"</div>";
+    }
+    this.mount(html,(k==="light"?this.btn("Mood Lighting",()=>this.moods(),"soft",!all.size):"")+this.primary("Done",()=>this.done()));
+  }
+  done(){
+    const w=this.work,d=this.d,ids=w.choices.filter(id=>w.all.has(id));
+    d.spec[this.mainKey(w.k)]=ids.filter(id=>w.main.has(id));
+    if(w.k==="light"){
+      d.lights=Object.fromEntries(ids.map(id=>{
+        const row={entity:id,...d.lights[id]};
+        const [lo,hi]=this.e[id]?.bounds||[0,100];
+        if(lo && row.min==null)row.min=lo;
+        if(hi!==100 && row.max==null)row.max=hi;
+        return [id,row];
+      }));
+      this.trimMoods(w.moods,ids);d.spec.moods=w.moods;
+    }else d.spec[w.k==="fan"?"fans":"switches"]=ids;
+    d.ready.add(w.k);this.editor();
+  }
+  moods(){
+    const w=this.work;
+    this.trimMoods(w.moods,[...w.all]);
+    this.page("Compose · Lighting","Set the Mood","Choose a suggestion or create a mood. Set up to five, plus Max.",()=>this.matrix(),"Lights");
+    let html=this.heading("Scene moods · "+w.moods.length+" of 5 custom");
+    w.moods.forEach((m,i)=>{
+      const levels=Object.values(m.levels);
+      const shift=n=>{w.moods.splice(i+n,0,...w.moods.splice(i,1));this.moods()};
+      html+='<div class="cs-chosen">'+this.btn(escapeHtml(m.name)+renderIcon("edit",16),()=>this.tune(i),"link")+
+        this.btn("↑",()=>shift(-1),"cs-mini",!i,"Earlier")+this.btn("↓",()=>shift(1),"cs-mini",i===w.moods.length-1,"Later")+
+        this.btn("×",()=>{w.moods.splice(i,1);this.moods()},"cs-mini",false,"Remove "+m.name)+"</div><small>"+
+        levels.filter(v=>v>0).length+" on · "+levels.filter(v=>v===0).length+" off · "+(w.all.size-levels.length)+" unchanged</small>";
+    });
+    html+='<p><b>Max</b> · Every light in this scene at its highest allowed brightness.</p>';
+    if(w.moods.length<5){
+      html+=this.heading("Suggestions");
+      for(const [name,desc] of [["Calm","Soft light for unwinding"],["Movie","Low light for watching a movie"]]){
+        if(!w.moods.some(m=>m.name===name))html+=this.row(name,desc,()=>this.tune(-1,name),name==="Calm"?"moon":"clapper");
+      }
+      html+=this.btn("+ Add a mood",()=>this.tune(-1),"soft");
+    }
+    this.mount(html,this.primary("Done",()=>this.done()));
+  }
+  tune(index,suggestion=""){
+    const w=this.work;
+    this.mood=structuredClone(w.moods[index]||{name:suggestion,levels:{}});
+    if(suggestion)for(const id of w.all){
+      const x=this.e[id];
+      if(x && x.area===this.d.areas[0])this.mood.levels[id]=x.dim?(suggestion==="Calm"?35:12):0;
+    }
+    this.tuning(index);
+  }
+  tuning(i,preserve=false){
+    const w=this.work,m=this.mood,levels=m.levels,again=()=>this.tuning(i,true);
+    this.page("Mood Lighting","Set the Mood","Choose a level for each light. Unchanged leaves its current setting alone.",()=>this.moods(),"Moods",preserve);
+    let html=this.input("Mood name",m.name,t=>{m.name=t},32);
+    let group;
+    for(const id of w.choices.filter(id=>w.all.has(id))){
+      const x=this.e[id];if(!x)continue;
+      if(group!==x.area){group=x.area;html+=this.heading(this.s.areas[group])}
+      const v=levels[id];
+      const set=val=>{if(val===undefined)delete levels[id];else levels[id]=val;again()};
+      html+='<div class="cs-lamp"><b>'+escapeHtml(x.name)+'</b><div class="cs-tabs">'+
+        this.btn("Unchanged",()=>set(undefined),v==null?"chosen":"")+
+        this.btn("Off",()=>set(0),v===0?"chosen":"")+this.btn("On",()=>set(100),v>0?"chosen":"")+"</div>"+
+        (v>0 && x.dim?this.range(id,v,n=>{levels[id]=n}):"")+"</div>";
+    }
+    this.mount(html,this.btn(this.live?"Test on lights":"Enable live test",()=>this.live?this.send(levels,again):this.enable(again),"soft",!Object.keys(levels).length)+this.primary("Set Mood",()=>{
+      m.name=m.name.trim();
+      if(!m.name || m.name.toLowerCase()==="max"||w.moods.some((v,j)=>i!==j&&v.name.toLowerCase()===m.name.toLowerCase()))throw Error("Give this mood a unique name. Max is reserved.");
+      if(!Object.keys(levels).length)throw Error("Choose a setting for at least one light.");
+      if(i>=0)w.moods[i]=m;else w.moods.push(m);
+      this.moods();
+    }));
+  }
+  range(id,v,input,change){
+    const [lo,hi]=this.e[id].bounds||[0,100];
+    return `<label class="cs-range"><input type="range" min="${Math.max(1,lo)}" max="${hi}" value="${v}" aria-label="${escapeHtml(this.e[id].name)} brightness" data-input="${this.on(t=>{t.nextElementSibling.textContent=t.value+"%";input(+t.value)})}" data-change="${this.on(t=>change?.(+t.value))}"><output>${Math.max(lo,Math.min(v,hi))}%</output></label>`;
+  }
+  disable(){this.live=false;this.editor()}
+  enable(back){
+    this.page("Compose","Enable live controls?","Your taps and tests will operate real lights, fans and switches. Leaving without saving won’t undo those changes.",back);
+    this.mount("<p>Lighting groups and entertainment become available on the saved dashboard.</p>",
+      this.btn("Cancel",back,"soft")+this.primary("Enable live controls",()=>{this.live=true;back()}));
+  }
+  async send(values,after){
+    if(!this.live || !this.current())return;
+    if(!Object.keys(values).length)throw Error("Select a device to test.");
+    if(Object.keys(values).some(id=>!this.e[id]||this.e[id].group))throw Error("Test light groups from the saved dashboard.");
+    for(const [id,level] of Object.entries(values)){
+      if(!this.current()||!this.live)return;
+      await this.card.h.callService("ensemble","set_lighting",{operation:"studio_test",device:id,level,studio_area:this.e[id].area,studio_revision:this.s.revision});
+    }
+    if(this.current())after();
+  }
+  use(k){
+    if(!this.live)return this.enable(()=>this.editor());
+    if(this.tapTimer){
+      clearTimeout(this.tapTimer);this.tapTimer=null;
+      if(this.tapKind===k && this.tapView===this.handlers)return this.individual(k);
+    }
+    this.tapKind=k;this.tapView=this.handlers;
+    const token=this.handlers;
+    this.tapTimer=setTimeout(()=>{
+      this.tapTimer=null;
+      if(this.handlers!==token)return;
+      const ids=this.d.spec[this.mainKey(k)];
+      const on=ids.some(id=>this.card.h.states[id]?.state==="on");
+      this.run(()=>this.send(Object.fromEntries(ids.map(id=>[id,on?0:100])),()=>this.editor()));
+    },285);
+  }
+  gestures(){
+    const tile=this.el.querySelector(".tile.light");
+    if(!tile||!this.live || !this.d.ready.has("light"))return;
+    let y=null;
+    tile.onpointerdown=e=>{y=e.clientY;tile.setPointerCapture(e.pointerId)};
+    tile.onpointercancel=()=>{y=null};
+    tile.onpointerup=e=>{
+      if(y===null || Math.abs(e.clientY-y)<9)return;
+      const ids=this.d.spec.lights.filter(id=>this.e[id]?.dim);
+      const n=Math.round(Math.max(1,Math.min(100,100*(tile.getBoundingClientRect().bottom-e.clientY)/tile.offsetHeight)));
+      y=null;tile.disabled=true;
+      this.run(()=>this.send(Object.fromEntries(ids.map(id=>[id,n])),()=>this.editor())).finally(()=>tile.disabled=false);
+    };
+    tile.style.touchAction="none";
+  }
+  individual(kind=""){
+    const back=()=>this.editor(),again=()=>this.individual(kind),d=this.d;
+    this.page("Compose","Scene controls",this.live?"Changes here operate real devices.":"Enable live controls to test these devices.",back,"Scene");
+    let html="";
+    if((!kind||kind==="light")&&this.ids("light").length){
+      const all=n=>Object.fromEntries(this.ids("light").map(id=>[id,n]));
+      html='<div class="cs-tabs">'+d.spec.moods.map(m=>this.btn(escapeHtml(m.name),()=>this.send(m.levels,again),"soft",!this.live)).join("")+this.btn("Max",()=>this.send(all(100),again),"soft",!this.live)+this.btn("All Off",()=>this.send(all(0),again),"soft",!this.live)+"</div>";
+    }
+    for(const a of d.areas){
+      const ids=(kind?[kind]:["light","fan","switch"]).flatMap(k=>this.ids(k)).filter(id=>this.e[id]?.area===a);
+      if(ids.length)html+=this.heading(this.s.areas[a]);
+      for(const id of ids){
+        const x=this.e[id],state=this.card.h.states[id],on=state?.state==="on";
+        html+='<div class="cs-chosen"><b>'+escapeHtml(x.name)+"</b>"+this.btn(on?"On":"Off",()=>this.send({[id]:on?0:100},again),on?"chosen":"soft",!this.live||x.group)+"</div>";
+        if(this.live && x.dim && !x.group)html+=this.range(id,on?Math.round((state.attributes.brightness||255)/2.55):0,()=>{},n=>this.send({[id]:n},again));
+      }
+    }
+    this.mount(html,this.live?this.primary("Done",back):this.primary("Enable live controls",()=>this.enable(again)));
+  }
+  entertainment(){
+    this.maps=new Map();
+    this.av=structuredClone(this.d.av||{});
+    this.apps=structuredClone(this.catalog);
+    this.av.ports??={};this.av.inputs??={};this.av.googleApps??=[];
+    this.avScreen();
+  }
+  avScreen(){
+    const v=this.av,back=()=>this.editor(),refresh=()=>this.avScreen();
+    const names=id=>this.e[id]?.name||id||"Choose";
+    const players=this.candidates("media_player"),remotes=this.candidates("remote");
+    const pick=(title,key,ids,icon)=>{
+      const options=[{id:"",title:"None"},...ids.map(id=>({id,title:names(id),hint:this.s.areas[this.e[id].area],icon}))];
+      return this.row(title,names(v[key]),()=>this.picker(title,options,v[key]||"",id=>{
+        if(key==="tv"&&id!==v.tv){
+          this.maps??=new Map();
+          this.maps.set(v.tv,{ports:v.ports,inputs:v.inputs,channels:v.channels});
+          Object.assign(v,this.maps.get(id)||{ports:{},inputs:{},channels:[]});
         }
-      }
-      if (p.checked > 1 && p.data) html += helpText("Rechecked · showing the latest results.");
-      html += button("recheck", "Recheck", !p.data);
+        if(id)v[key]=id;else delete v[key];
+        if(!id&&["apple","google"].includes(key)){
+          delete v[key+"Remote"];delete v.ports[key];
+          if(key==="google"){delete v.cast;v.googleApps=[]}
+        }
+      },refresh),icon);
+    };
+    const state=this.card.h.states[v.tv],ats=state?.attributes||{};
+    const ports=Array.isArray(ats.source_list)?[...new Set(ats.source_list.filter(x=>typeof x==="string"&&x.trim()&&x.length<=160))]:[];
+    const screens=players.filter(id=>this.e[id].kind==="tv" && !["apple_tv","cast","androidtv","roku"].includes(this.e[id].platform));
+    this.page("Compose · Entertainment",v.tv?names(v.tv):"Choose a display","Select a display first. Assign only inputs you recognize. You can also use a player with a manual display.",back,"Scene");
+    let html=this.heading("Display")+pick("TV or display","tv",[...new Set([...screens,...players])],"tv");
+    if(v.tv){
+      html+=this.heading("Inputs on "+names(v.tv));
+      if(!ports.length)html+="<p>Your TV may be off. Turn it on and refresh to see available inputs, enter an input yourself, or finish this step later.</p>";
+      html+=this.btn("Refresh inputs",refresh,"link");
+      const source=(name)=>{
+        const key=Object.keys(v.ports).find(k=>v.ports[k]===name);
+        return this.row(name,key?(v.inputs[key]?.name||({apple:"Apple TV",google:"Google TV",live:"Live TV"})[key]||key):"Unassigned",()=>this.inputSource(name),"tv");
+      };
+      html+=[...new Set([...ports,...Object.values(v.ports)])].map(source).join("");
+      html+=this.btn("+ Add an input",()=>this.inputSource(""),"link");
     }
-    html += button("exit", "Exit preview");
-    return [title, '<div class="studio-form rh-form">' + html + "</div>",
-      "Simulation only · nothing is saved or operated"];
+    html+=this.heading("Players and remotes");
+    for(const [k,label] of [["apple","Apple TV"],["google","Google TV"]]){
+      html+=pick(label,k,players.filter(id=>id!==v.tv && !this.e[id].reason),"tv");
+      if(v[k])html+=pick(label+" remote",k+"Remote",remotes,"remote");
+    }
+    if(v.google)html+=pick("Cast receiver","cast",players.filter(id=>id!==v.tv&&!this.e[id].reason),"tv");
+    if(v.apple||v.google){
+      html+=this.heading("Apps")+Object.entries(this.apps).map(([key,[name,,google]])=>{
+        const on=v.googleApps.includes(key);
+        return google && v.google ? this.btn(escapeHtml(name)+" · Google TV "+(on?"✓":"+"),()=>{
+          v.googleApps=on?v.googleApps.filter(x=>x!==key):[...v.googleApps,key];refresh()
+        },"soft"):"<p>"+escapeHtml(name)+"</p>";
+      }).join("")+this.btn("+ Add an app",()=>this.addApp(),"link");
+    }
+    html+=this.heading("Audio and volume")+this.row("Audio output",v.soundbar?.remote?"Existing IR remote":v.soundbar?.player?names(v.soundbar.player):"Display or player",()=>{
+      this.picker("Audio output",[{id:"",title:"Display or player"},...players.filter(id=>id!==v.tv&&!this.e[id].reason).map(id=>({id,title:names(id),hint:this.s.areas[this.e[id].area]}))],v.soundbar?.player||"",id=>{if(id)v.soundbar={player:id};else delete v.soundbar},refresh);
+    },"activity");
+    this.mount(html,this.btn("Remove",()=>{this.d.av=null;back()},"soft")+this.primary("Done",()=>{
+      const active=["apple","google"].filter(k=>v[k]);
+      for(const id of active)if(!v[id+"Remote"])throw Error("Pair each player with its remote.");
+      const auto=Object.keys(v.ports).length>0;
+      if(!auto&&!active.length)throw Error("Assign a TV input or a supported player. To skip entertainment, go back to Scene.");
+      if(auto&&(!v.tv||["apple","google"].some(k=>!!v.ports[k]!==!!v[k])))throw Error("Assign one matching input to each selected player or leave every input unassigned for manual switching.");
+      v.adapter=auto?"lg":"player";
+      v.preferred=[...new Set([...(v.preferred||[]).filter(k=>active.includes(k)),...active])];
+      this.d.av=structuredClone(v);this.catalog=this.apps;back();
+    }));
+  }
+  inputSource(name){
+    const v=this.av,back=()=>this.avScreen();
+    const key=Object.keys(v.ports).find(k=>v.ports[k]===name);
+    let port=name,custom=v.inputs[key]?.name||"";
+    this.page("Entertainment",name||"Add an input","Assign this input on "+this.e[v.tv].name+".",back);
+    const assign=k=>{
+      if(!port.trim())throw Error("Enter the exact input name from your display.");
+      if(k && v.ports[k] && k!==key)throw Error("Unassign the previous input for this device first.");
+      if(k==="custom"&&!custom.trim())throw Error("Name the connected device.");
+      if(key){delete v.ports[key];delete v.inputs[key];if(key==="live"&&k!=="live")v.channels=[]}
+      if(k==="custom"){k="input_"+Date.now();v.inputs[k]={name:custom.trim(),icon:"tv",protect:true}}
+      if(k)v.ports[k]=port.trim();back();
+    };
+    const items=[["apple","Apple TV"],["google","Google TV"],["live","Live TV"],["","Unassigned"]];
+    this.mount((name?"":this.input("Input name",port,t=>port=t,160))+items.map(([k,label])=>this.row(label,"",()=>assign(k),"tv","",key===k)).join("")+
+      this.input("Other connected device",custom,t=>custom=t)+this.btn("Assign device",()=>assign("custom"),"soft"));
+  }
+  addApp(){
+    let title="",apple="",google="";
+    this.page("Entertainment","Add an app","Use the source name or package supplied by your player. New apps join the shared catalog.",()=>this.avScreen());
+    this.mount(this.input("App name","",t=>title=t)+(this.av.apple?this.input("Apple TV source","",t=>apple=t,160):"")+(this.av.google?this.input("Google TV package","",t=>google=t,160):""),
+      this.primary("Add app",()=>{
+        if(!title.trim()||(!apple.trim()&&!google.trim()))throw Error("Enter the app name and at least one source.");
+        const key="app_"+Date.now();
+        this.apps[key]=[title.trim(),apple.trim(),google.trim()];
+        if(google.trim())this.av.googleApps.push(key);
+        this.avScreen();
+      }));
+  }
+
+  buildScene(){
+    const d=this.d,scene=structuredClone(d.base);
+    if(!d.title.trim())throw Error("Name your scene.");
+    if(this.s.order.some(id=>id!==this.key&&this.s.scenes[id].title.trim().toLowerCase()===d.title.trim().toLowerCase()))throw Error("Choose a different scene title.");
+    Object.assign(scene,{title:d.title.trim(),areas:[...d.areas],background:d.background,icon:d.icon,sensors:d.sensors,composition:d.spec});
+    delete scene.fan;delete scene.controls;delete scene.lights;delete scene.zones;
+    if(d.av)scene.av=d.av;else delete scene.av;
+    const ids=this.ids("light");
+    const zoned=ids.some(id=>d.lights[id].zone);
+    for(const id of ids){
+      const {zone,calm,movie,focus,...row}=d.lights[id];
+      if(zoned)((scene.zones??=Object.create(null))[zone||"Lighting"]??=[]).push(row);
+      else (scene.lights??=[]).push(row);
+    }
+    return scene;
+  }
+  async review(opening="",only=false){
+    const s=this.s,scenes=structuredClone(s.scenes),order=[...s.order];
+    let title,body="",home=opening||s.home,pictures={};
+    if(!only){
+      const scene=this.buildScene();
+      const key=this.key||"scene_"+crypto.getRandomValues(new Uint32Array(2)).join("_");
+      scenes[key]=scene;
+      if(!order.includes(key))order.push(key);
+      if(order.length===1)home=key;
+      title=scene.title;
+      if(s.pictures[scene.background])pictures[scene.background]=s.pictures[scene.background];
+      body=this.heading(scene.areas.map(a=>s.areas[a]).join(" · "));
+      for(const [k,label] of [["light","Lights"],["fan","Fans"],["switch","Switches"]]){
+        const all=this.ids(k),main=scene.composition[this.mainKey(k)];
+        if(all.length)body+="<p><b>"+label+"</b> · "+all.length+" in scene · "+main.length+" on button</p>";
+      }
+      if(this.ids("light").length)body+="<p>Moods · "+escapeHtml([...scene.composition.moods.map(m=>m.name),"Max"].join(" · "))+"</p>";
+      if(scene.av)body+="<p>Entertainment · "+escapeHtml(this.e[scene.av.tv]?.name||"Player")+"</p>";
+    }else title=scenes[home].title;
+    const payload=structuredClone({digest:s.digest,revision:s.revision,scenes,order,home,pictures,catalog:only?s.catalog:this.catalog,resume:s.resume});
+    const review=await this.card.studioRequest("-review",payload);
+    if(!this.current())return;
+    if(!review.token)throw Error("Review expired. Please try again.");
+    const back=only?()=>this.library():()=>this.editor();
+    this.resume=back;
+    this.page("Home Studio · Review",title,only?"Make this the first scene when you open Ensemble.":"Saving updates the installed dashboard and creates a private backup.",back,only?"Your Scenes":"Scene");
+    if(!s.order.length)body+="<p>First setup enables the dashboard and room directory for household users, subject to their Home Assistant permissions.</p>";
+    body+="<p>Opening scene · "+escapeHtml(scenes[home]?.title)+"</p>"+
+      '<details><summary>Profile changes</summary>'+Object.entries(review.files||{}).map(([verb,files])=>files.length?"<p>"+escapeHtml(verb+" · "+files.join(", "))+"</p>":"").join("")+"</details>";
+    this.mount(body,this.btn("Back",back,"soft")+this.primary(only?"Set opening scene":"Save Scene",()=>this.apply(payload,review.token)));
+  }
+  async apply(payload,token){
+    if(!this.current()||this.applying || this.card.d.revision!==payload.revision)return;
+    this.applying=true;
+    this.el.querySelector("footer").innerHTML="<p>Saving your dashboard…</p>";
+    try{
+      await this.card.studioRequest("-apply",payload,token);
+      if(!this.current())return;
+      const c=this.card;
+      c.hide();c.studio=null;c.composeDraft=null;this.d=null;
+      this.entry="saved";
+      await c.sync();
+      if(!this.current())return;
+      await this.load();
+      if(this.current())this.library();
+    }catch(err){
+      if(this.current()){
+        this.page("Compose","Check your dashboard","Reopen Scene Management to verify the saved version before retrying.",()=>this.close());
+        this.mount("");
+        throw err;
+      }
+    }finally{this.applying=false}
   }
 }
 
@@ -25485,6 +26019,7 @@ class Studio {
       draft.previous = this.studio;
     } else if (action === "open") draft.step = 0;
     else {
+      if (draft.scenes[key]?.composition) return openComposer(this, "manage");
       this.studioEdit(draft, key);
       if (action === "fixLighting") draft.step = 3;
       if (action === "fixAudio") draft.step = 4;
@@ -25581,6 +26116,8 @@ class Studio {
         this.studioEdit(session);
         break;
       case "edit":
+        if (session.scenes[key]?.composition)
+          throw Error("Edit this scene in Backstage → Scene Management. Finish any open Home Studio edits first.");
         this.studioEdit(session, key);
         break;
       case "up":

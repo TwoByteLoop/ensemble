@@ -1,0 +1,97 @@
+/* Use the same type and palette as the active scene. The native dialog only
+   manages focus. Its contents, including every choice list, are Ensemble UI. */
+#composer {
+  width:100vw;max-width:none;height:100dvh;max-height:none;inset:0;margin:0;
+  padding:var(--top) clamp(14px,4vw,72px) var(--safe);border:0;color:var(--ink);
+  background:#191615;overflow:auto;overscroll-behavior:contain;
+  font:400 16px/1.4 var(--font);letter-spacing:-.02em;overflow-wrap:anywhere;
+}
+#composer[open]{display:flex;flex-direction:column;gap:18px}
+#composer::backdrop{background:#171414}
+#composer [hidden]{display:none!important}
+#composer .cs-photo{position:fixed;inset:0;z-index:-1;background:linear-gradient(120deg,#171419,#493026);background-position:center;background-size:cover}
+#composer .cs-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#090709bb,#180e0866),linear-gradient(transparent,#120e1066)}
+#composer :is(.cs-photo,.thumb) img{width:100%;height:100%;object-fit:cover}
+#composer :is(header,footer,.cs-row,.cs-grid,.cs-chosen,.cs-tabs,.cs-control,.cs-range){display:flex;align-items:center;gap:10px;min-width:0}
+#composer header{justify-content:space-between}
+#composer header small,#composer .cs-tag,#composer h3{font-size:.78em;letter-spacing:.13em;text-transform:uppercase;font-weight:700;color:var(--gold)}
+#composer header{flex-shrink:0}
+#composer main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);width:min(1480px,100%);gap:5vw;align-items:center;margin:auto;padding-bottom:4vh;flex-shrink:0}
+#composer .cs-intro{display:block;min-width:0;text-align:left}
+#composer h1,#composer h1 .cs-title{display:block;min-height:0;font:700 clamp(2.6rem,5.4vw,5.7rem)/1.03 var(--font);letter-spacing:-.067em;white-space:normal;color:var(--ink);padding:0;text-align:left;overflow-wrap:anywhere;text-wrap:balance}
+#composer h1{margin:.24em 0 .32em;outline:none}
+#composer h1 button.cs-title{display:flex;align-items:center;justify-content:flex-start;gap:10px}
+#composer .cs-title svg{flex-shrink:0;vertical-align:middle;color:var(--gold)}
+#composer p{margin:8px 0 14px;color:#e3dedb;font:inherit;line-height:1.5;white-space:normal}
+#composer .cs-intro p{font-size:clamp(1rem,1.5vw,1.45rem);color:var(--ink);max-width:40ch}
+#composer .cs-panel{background:linear-gradient(140deg,#312c2bfa,#211e20fa);border:1px solid #fff2;border-radius:28px;min-width:0;box-shadow:0 18px 60px #0004;display:flex;flex-direction:column;max-height:calc(100dvh - 132px);padding:clamp(16px,2.25vw,34px);text-align:left}
+#composer .cs-body{overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff3b transparent}
+#composer h3{margin:20px 0 8px}
+#composer h3:first-child{margin-top:0}
+#composer button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:0;max-width:100%;background:transparent;border:0;border-radius:14px;font:700 1em/1.3 var(--font);padding:8px;color:var(--ink);cursor:pointer;text-align:center;white-space:normal;overflow-wrap:anywhere;touch-action:manipulation}
+#composer button[disabled]{opacity:.48;cursor:default}
+#composer :is(button,input,summary):focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+#composer button:not(:disabled):hover{background-color:#ffffff14}
+#composer button:is(.soft,.chosen),#composer .cs-chosen{background:#fff1;border:1px solid #fff2;padding:8px 14px}
+#composer button.primary{color:#271b0e;background:var(--gold);padding:14px 18px;flex:1}
+#composer button.primary:hover{background:#ffe6b9}
+#composer button.chosen{background:#ffdc9d20;color:var(--gold);border-color:#ffdc9d66}
+#composer button.link,#composer .cs-mini,#composer svg,#composer ha-icon{color:var(--gold)}
+#composer button.primary svg{color:inherit}
+#composer footer{padding-top:15px;flex-shrink:0}
+#composer .cs-row{display:flex;width:100%;text-align:left;justify-content:flex-start;min-height:66px;border-bottom:1px solid var(--line);border-radius:10px;padding:10px 6px}
+#composer .cs-row i{width:38px;height:38px;background:#fff1;border-radius:50%;display:grid;place-items:center;flex-shrink:0}
+#composer :is(.cs-row>span:not(.thumb),.cs-chosen b,.cs-control span){flex:1;min-width:0}
+#composer :is(.cs-row span,.cs-grid span,.cs-control span){display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+#composer small{display:block;color:var(--muted);font:400 .86em/1.35 var(--font);margin-top:3px}
+#composer em{color:var(--gold);font-size:.91em;font-style:normal;white-space:nowrap}
+#composer .thumb{display:block;width:75px;height:50px;overflow:hidden;border-radius:10px;background:#221e1b center/cover}
+#composer .cs-input{display:block;margin:12px 0;font-weight:700}
+#composer input:not([type=checkbox],[type=range]){display:block;width:100%;height:auto;margin:6px 0 10px;padding:12px;border:1px solid #ffffff30;border-radius:14px;background:#0003;color:var(--ink);font:400 16px var(--font);user-select:text}
+#composer input{accent-color:var(--gold)}
+#composer .cs-chosen,#composer .cs-control{padding:6px 8px;border-radius:16px;margin:6px 0;gap:4px}
+#composer .cs-mini{width:42px;min-width:39px;flex-shrink:0;padding:4px;font-size:.93em}
+#composer .cs-control{border:1px solid #ffdc9d57;background:#ffffff09}
+#composer .cs-control.empty{border-style:dashed}
+#composer .tile{flex:1;justify-content:flex-start;text-align:left;min-height:62px}
+#composer .cs-grid{display:grid;grid-template-columns:minmax(0,1fr) repeat(2,minmax(85px,23%));min-height:62px;gap:5px;border-bottom:1px solid var(--line);padding:5px 0}
+#composer .cs-grid label{display:grid;place-items:center;min-height:52px;cursor:pointer}
+#composer input[type=checkbox]{width:22px;height:22px;appearance:auto;cursor:pointer}
+#composer .labels{position:sticky;top:0;z-index:2;background:#302b2c;text-align:center;font-size:.88em}
+#composer .labels>b{text-align:left}
+#composer .labels em{display:block;margin-top:4px}
+#composer .labels .cs-mini{min-width:32px;width:48%}
+#composer .cs-tabs{display:flex;flex-wrap:wrap;background:#130f114d;padding:4px;border-radius:15px;margin:10px 0;gap:4px}
+#composer .cs-tabs button{flex:1 1 auto;padding:7px 9px;font-size:.92em}
+#composer .cs-range{justify-content:space-between}
+#composer input[type=range]{appearance:auto;opacity:1;position:static;flex:1;width:85%;min-width:0;min-height:44px}
+#composer .cs-lamp{padding:12px 0;border-bottom:1px solid var(--line)}
+#composer .read-edit{display:flex;padding:0;margin-bottom:8px}
+#composer [role=alert]:not(:empty){color:#ffe1a5;padding:10px 0}
+#composer summary,.rh-notes summary{padding:15px 0;color:var(--gold);cursor:pointer}
+#app .rh-notes article{padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#app .rh-notes p{color:var(--muted);margin:5px 0}
+#app .rh-notes .wide{margin-top:8px}
+#app .moods{flex-wrap:wrap}
+#app .moods button{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:800px){
+  #composer{padding-inline:14px;font-size:15px}
+  #composer[open]{gap:12px}
+  #composer header small{font-size:.68em}
+  #composer header .soft{padding-inline:10px}
+  #composer main{grid-template-columns:minmax(0,1fr);gap:16px;padding:0;flex:1 0 auto;align-content:safe center}
+  #composer .cs-intro{padding:0 5px}
+  #composer h1,#composer h1 .cs-title{font-size:clamp(2rem,9vw,3rem)}
+  #composer .cs-intro p{margin-bottom:0}
+  #composer .cs-panel{max-height:max(420px,calc(100dvh - 264px));border-radius:21px;padding:14px}
+  #composer footer button{font-size:.93em;padding:9px;flex:1}
+  #composer .cs-chosen{font-size:.9em;gap:1px}
+  #composer .cs-grid{grid-template-columns:minmax(0,1fr) repeat(2,82px);font-size:.91em;gap:2px}
+  #composer .labels .cs-mini{min-height:38px;font-size:.93em;padding-inline:2px}
+}
+@media(max-height:570px){
+  #composer main{align-items:start}
+  #composer .cs-panel{max-height:none}
+  #composer .cs-body{overflow:visible}
+  #composer .labels{position:static}
+}

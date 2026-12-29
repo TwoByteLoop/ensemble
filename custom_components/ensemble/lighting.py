@@ -300,6 +300,62 @@ async def execute(run, data: dict) -> None:
         if {"dim_session", "dim_step", "final"} & data.keys():
             await live_dim(run, data)
             return
+        if operation == "studio_test":
+            # The starter has no published controls. Rebuild the authorized
+            # inventory on every explicit test. Never trust the editor snapshot.
+            from . import studio
+
+            require(
+                run.access.admin
+                and run.access.user
+                and data.get("studio_revision") == run.rt.revision
+            )
+            eid = data.get("device", "")
+            item = studio.inventory(run.rt, run.access.user)["entities"].get(eid)
+            kind = eid.partition(".")[0]
+            require(
+                item
+                and not item["reason"]
+                and item["area"]
+                and item["area"] == data.get("studio_area")
+                and kind in {"light", "fan", "switch"}
+                and not item["group"]
+                and run.access.control(eid),
+                "Check device, permission and area before testing.",
+            )
+            value = data.get("level")
+            require(value is not None and (item["dim"] or value in (0, 100)))
+            args = {}
+            if value and item["dim"]:
+                lo, hi = item["bounds"]
+                args["brightness_pct"] = min(hi, max(lo, value))
+            invalidate(run.rt, eid)
+            supersede(run.rt, [eid])
+            await run.send(eid, kind + (".turn_on" if value else ".turn_off"), **args)
+            return
+        if operation in ("fans", "switches"):
+            scene = run.access.scene(run.room)
+            kind = "fan" if operation == "fans" else "switch"
+            ids = scene.get("_composition", {}).get(kind + "_button", [])
+            require(ids, "No group assigned")
+
+            def checked(eid):
+                item = check_target(run, eid)
+                require(
+                    item["area"] in scene["areas"] and item["kind"] == kind,
+                    "Check the assigned area",
+                )
+                return level(run.rt, eid)
+
+            before = {eid: checked(eid) for eid in ids}
+            target = 0 if any(before.values()) else 100
+            for eid in ids:
+                require(
+                    checked(eid) == before[eid], "Device changed during group command"
+                )
+                if bool(target) != bool(before[eid]):
+                    await set_one(run, eid, target, False)
+            return
         if operation in ("device", "toggle_device"):
             await change_device(run, data, operation)
             return
@@ -363,8 +419,10 @@ def checked_group(run, data: dict, operation: str) -> dict:
         require(operation in {"off", "default", "dim"}, "Unsupported zone action")
         group = {k: v for k, v in group.items() if v["zone"] == data["zone"]}
         require(group, "Unknown lighting zone")
+    elif operation in ("toggle", "dim") and (spec := scene.get("_composition")):
+        group = {eid: group[eid] for eid in spec["lights"]}
     require(group, "This scene has no lighting")
-    if operation in {"calm", "movie", "focus", "max"}:
+    if operation in {"calm", "movie", "focus", "max"} or operation.startswith("mood_"):
         require(
             operation in scene["presets"] and run.access.allowed("presets", operation),
             "Preset unavailable",
@@ -395,7 +453,11 @@ def plan_levels(
         old = None
     targets = {}
     source = None
-    if operation == "restore" or (old and old["name"] == operation):
+    if operation == "restore" or (
+        old
+        and old["name"] == operation
+        and not (operation == "max" and run.access.scene(room).get("_composition"))
+    ):
         require(old, "No active preset")
         targets = old["original"].copy()
         run.log("Restore original levels")

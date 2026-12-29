@@ -2,13 +2,13 @@
 
 [Prerequisites](PREREQUISITES.md) · [Prepare your home](HOME_ASSISTANT_SETUP.md) · [Configuration](CONFIGURATION.md)
 
-If you already use Ensemble, [back up your home and follow the upgrade guide](RELEASE-v0.13.0.md#install-or-update) before changing code. Keep your existing profile during the update.
+[Install or update Ensemble](CONFIGURATION.md#install-or-update) first. You can also explore the [offline example](docs/index.html) with fictional devices. The example skips the live check and scene editor.
 
-1. Open [the offline example](docs/index.html). Swipe down for scenes, up for controls, and horizontally between pages. Tap **Lights** once to toggle the scene lights, double-tap to open the menu or slide up and down on the tile to dim. A tap on an app or device in this demo changes only simulated data.
-2. Check the assigned area and visibility of a light in Home Assistant. Hide unwanted controls or apply the optional **Ensemble Exclude** label. Review other household members' HA permissions.
-3. [Install Ensemble](README.md#install), restart Home Assistant, add the integration and refresh the frontend. Existing users can keep their current dashboard. Fresh installations have an Ensemble sidebar entry for administrators.
-4. Try **Welcome to Ensemble → Get started** or **Apps → Backstage → Rehearsal → Preview a fresh setup**. Try the simulated tiles, browse **All Rooms** and review the checklist. **Recheck** reads the latest information. **Exit preview** discards the exercise.
-5. To configure the live home separately, open **Backstage → Profile Management** to export a backup. Use **Home Studio → Home Check**, then **Add scene** to choose areas, design the page, select devices and preview the result. Apply only the changes you reviewed. Use **Import ZIP** only to replace the entire profile.
-6. Restart and refresh. Verify the version in **Backstage → About** as an administrator, then test the scene and its permissions using a standard account. Verify [sidebar access](CONFIGURATION.md#sidebar-access) before enabling kiosk mode. A [dedicated dashboard](examples/dashboards/dashboard.yaml) is optional. For manual edits, see the [configuration guide](CONFIGURATION.md) and choose **Reload configuration**.
+1. Assign a light to a room in Home Assistant and confirm it is visible. Check which household accounts can control it.
+2. Open **Ensemble** as an administrator. Choose [Rehearsal](CONFIGURATION.md#rehearsal) for a read-only report or go straight to **Compose**. If you make changes in Home Assistant, choose **Rerun Rehearsal**. You can continue with recommendations remaining.
+3. [Create a scene](CONFIGURATION.md#compose). Select the primary room, choose **Compose Your Scene**, then tap **Name Your Scene**. Choose a background and any readings you want to display.
+4. Open **Lights**. Include the lights you want to see when you swipe up. In **Control with Lights Button**, select just the ones that should switch together. Select **Done**. Live testing is optional and operates real devices.
+5. Choose **Review Scene**. Check the opening scene and household access, then **Save Scene**. Choose **Add Scene** or **Finish**. To edit later, use **Apps → Backstage → Scene Management**.
+6. Confirm the scene and permissions from a household account. Review [sidebar access](CONFIGURATION.md#sidebar-access) before enabling kiosk mode. A [dedicated dashboard](examples/dashboards/dashboard.yaml) is optional.
 
-If a change fails, read Backstage, the HA Repairs list and the integration log. Use the last working profile or restore a saved backup. Keep backups, audit output and any local pictures outside this repository.
+If a change fails, read Backstage, the HA Repairs list and the integration log. Follow the [rollback instructions](CONFIGURATION.md#storage-and-rollback) before downgrading. Keep backups, audit output and any local pictures outside this repository.

@@ -1,5 +1,15 @@
 # Ensemble regression results
 
+## Version 0.14.0b1
+
+Beta coverage uses isolated Home Assistant Core 2026.12.3 installations and Chromium with fictional entities.
+
+- [Report and Compose](rehearsal_ui.py) exercises private and summary downloads, the mobile and desktop picker, room order, navigation, two-column selection, TV input assignment, explicit review and stale replies.
+- [Compose lab](compose_lab.py) checks authorization, device scope, custom moods, Max, profile reload and rollback. With `ENSEMBLE_BROWSER=1` the [signed-in walkthrough](compose_ui.py) starts at Welcome, creates a two-room scene, removes the main Lights assignment and checks that Max remains available. The lab rejects unexpected equipment commands.
+- The approved public demonstration retains its fictional fixture. No private audit or production device is needed for these tests.
+
+Review the [hardware checks](../CONFIGURATION.md#check-a-saved-scene) and [rollback instructions](../CONFIGURATION.md#storage-and-rollback) before testing on real devices. The local regression runner includes the short benchmark. Hosted validation and extended benchmarks are separate.
+
 ## Version 0.13.0
 
 The stable package preserves the application code from [v0.13.0b1](https://github.com/TwoByteLoop/ensemble/releases/tag/v0.13.0b1). The only component files that change are the manifest and the generated version constant. The offline demo uses the same fixture with the stable version number.
@@ -15,7 +25,7 @@ The v0.12.2 source passed the original 46 stages. The beta passed all 48 local s
 - [Signed-in area checks](area_ui.py) cover both modes, returning to Home Studio and a standard account receiving HTTP 403.
 - [Privacy checks](privacy.py) reject unreviewed captures and common side effects in the pilot modules. The public demo fixture is unchanged apart from the release number.
 
-The [beta guide](../RELEASE-v0.13.0b1.md) covers installation, manual checks and rollback. Physical devices require separate testing.
+The [beta guide](https://github.com/TwoByteLoop/ensemble/releases/tag/v0.13.0b1) covers installation, manual checks and rollback. Physical devices require separate testing.
 
 ## Version 0.12.2
 
@@ -23,7 +33,7 @@ The dashboard bundle and integration logic match [v0.12.2b2](https://github.com/
 
 ## Version 0.12.2b2
 
-The [Atmosphere test](atmosphere_phase4.py) holds Recorder replies while checking the panel, heading, tabs, time selection, graph area and selected room. All 24 changes passed across four viewport sizes in local Chromium. Shared sensors, late replies, empty history, a failed request and closing during a request also passed. The [Android checklist](../RELEASE-v0.12.2b2.md#android-checklist) covers physical-device testing.
+The [Atmosphere test](atmosphere_phase4.py) holds Recorder replies while checking the panel, heading, tabs, time selection, graph area and selected room. All 24 changes passed across four viewport sizes in local Chromium. Shared sensors, late replies, empty history, a failed request and closing during a request also passed. The [Android checklist](https://github.com/TwoByteLoop/ensemble/blob/v0.12.2b2/RELEASE-v0.12.2b2.md#android-checklist) covers physical-device testing.
 
 ## Version 0.12.2b1
 
@@ -50,9 +60,9 @@ The [full dashboard simulation](https://github.com/TwoByteLoop/ensemble/actions/
 | [Phase 3](https://github.com/TwoByteLoop/ensemble/actions/runs/52343501076) | 0 | 0 | 0 | 300 |
 | [Phase 4](https://github.com/TwoByteLoop/ensemble/actions/runs/52353316152) | 0 | 0 | 0 | 0 |
 
-The [release notes](../RELEASE-v0.12.2b1.md#measured-improvements) use the v0.12.1 reference measured alongside Phase 4 on the same runner. That reference returned 142 duplicate snapshots. Counts vary with the timing of rapid changes. In separate tests where available apps actually changed, both users received fresh snapshots and saw the expected choices and titles.
+The [release notes](https://github.com/TwoByteLoop/ensemble/blob/v0.12.2b1/RELEASE-v0.12.2b1.md#measured-improvements) use the v0.12.1 reference measured alongside Phase 4 on the same runner. That reference returned 142 duplicate snapshots. Counts vary with the timing of rapid changes. In separate tests where available apps actually changed, both users received fresh snapshots and saw the expected choices and titles.
 
-After 24 chart cycles, hosted Chromium 151 showed no net growth in DOM nodes. Local Chromium 143 retained extra nodes on both Phase 3 and Phase 4. Check repeated chart use, resume behavior and battery consumption on a phone using the [Android checklist](../RELEASE-v0.12.2b1.md#android-checklist).
+After 24 chart cycles, hosted Chromium 151 showed no net growth in DOM nodes. Local Chromium 143 retained extra nodes on both Phase 3 and Phase 4. Check repeated chart use, resume behavior and battery consumption on a phone using the [Android checklist](https://github.com/TwoByteLoop/ensemble/blob/v0.12.2b1/RELEASE-v0.12.2b1.md#android-checklist).
 
 ## Version 0.12.1 baseline
 

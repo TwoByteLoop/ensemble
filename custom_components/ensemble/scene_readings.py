@@ -74,7 +74,12 @@ def resolve(hass, scenes: dict, exclusions=()) -> None:
         area = areas.async_get_area(scene["area"])
         auto = {}
         for kind in _METRICS:
-            if kind in readings or "zone" in readings or not area:
+            if (
+                kind in readings
+                or "zone" in readings
+                or not area
+                or kind in scene.get("_composition", {}).get("hide", ())
+            ):
                 continue
             preferred = getattr(area, kind + "_entity_id", None)
             matches = candidates[area.id, kind]

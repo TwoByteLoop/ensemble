@@ -28,7 +28,8 @@ Edit the modules in `src/`. Use `python build.py` to produce the ready-to-load c
 | `activity.py` | Load a permission-filtered history on the Recorder executor. Seed each group at the cutoff, fold simultaneous updates and recheck access before replying. A second batched read can recover earlier interval starts for unresolved occupancy readings without adding older events to the feed. |
 | `lighting.py` and `occupancy.py` | Scope changes to the approved circuit set. Protect manual overrides and preserve unknown values. |
 | `entertainment.py`, `receivers.py` and `soundbar.py` | Compute eligible destinations, serialize actions per scene and confirm wake and input before launch. Check incoming signals after each wait. |
-| `rehearsal.py` and `src/rehearsal.js` | Project authorized registry data into a temporary administrator sheet. Keep controls simulated and use fictional data for every test. |
+| `rehearsal.py` and `src/rehearsal.js` | Build a read-only administrator report from permitted data. Keep comparisons in memory and downloads local and user-initiated. Use fictional data in tests. |
+| `src/composer.js` and `studio.py` | Keep scene membership separate from button assignments. Require administrator access and a reviewed save. Make live testing opt-in. Verify permissions and revision on the server. |
 | `setup_tools.py`, `repairs.py` and `diagnostics.py` | Recheck approvals, display active issues and export a small diagnostic summary. |
 
 The card starts with `connection.js`. Methods in the other modules run on the same custom element. `register_card.js` combines them once and rejects duplicate method names. `build_order.json` lists each JavaScript source. [The style guide](src/styles/README.md) maps the CSS files to the screens they affect. `STYLE_PARTS` in `build.py` defines their order. `translations.json` contains localized security state vocabulary. Most other card text is English. Keep profile values escaped before inserting them into markup.
@@ -92,6 +93,8 @@ The harness uses temporary HA storage and loopback with simulated entities. Leav
 | `privacy.py` | Reject unreviewed files, changes to drawings, unexpected demo data and accidental private exports. |
 | `playback_artwork.py` | Check all public service tiles and the private logo order using generated color swatches. |
 | `area_profiles.py` | Validate schema 3 filenames, options, bounds, imported artwork and legacy access. |
+| `rehearsal_lab.py` and `rehearsal_ui.py` | Verify read-only checks, authorization, local downloads and the onboarding interface on fictional data. |
+| `compose_lab.py` and `compose_ui.py` | Exercise scene creation, button assignments, live command limits, saved moods, profile reload and rollback in a disposable Home Assistant instance. |
 | `area_scenes.py` and `area_ui.py` | Review and import a profile, resolve registries and use signed-in HA as an administrator and a household member. |
 | `studio_transactions.py` | Batch setup, fan-only scenes, stale changes, offline devices and rollback |
 | `beta_ui.py` | Responsive boundaries, administration, inline and detailed charts, date shifts and event grouping |
@@ -159,7 +162,7 @@ The public demo includes optional simulated audio and environmental readings. To
 )
 ```
 
-Inspect the result before replacing `docs/index.html`. Keep the new demo, README illustration, change list, release notes and test record in sync. Rerun the full procedure on the final tree. These focused checks on the exact demo are additional to the main regression suite.
+Inspect the result before replacing `docs/index.html`. Keep the demo, README illustration, [changelog](CHANGELOG.md) and [test record](tests/RESULTS.md) in sync. Publish version-specific notes in GitHub Releases. Keep installation, configuration and rollback steps in the maintained guides. For historical instructions, link to the original tag and section. Rerun the full procedure on the final tree. These focused checks on the exact demo are additional to the main regression suite.
 
 ```sh
 python tests/lighting_retest.py docs/index.html

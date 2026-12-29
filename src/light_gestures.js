@@ -83,7 +83,7 @@ class LightGestures {
     );
     if (lightControl.vertical) {
       const page = this.d.pages[lightControl.button.dataset.a.split(":")[1]];
-      lightControl.members = this.visibleLights(page).map((id) => {
+      lightControl.members = (page.composition?.lights || this.visibleLights(page)).map((id) => {
         const level = this.level(id),
           spec = page.lighting[id];
         return { level, spec, dim: spec.dim && !this.d.devices[id].on_off_only };
@@ -348,7 +348,7 @@ class LightGestures {
   levelMatches(cmd) {
     if (cmd.device) return Math.abs(this.level(cmd.device) - cmd.level) <= 2;
     const lights = this.d.pages[cmd.room]?.lighting || {};
-    const active = Object.keys(lights).filter(
+    const active = (!cmd.zone && this.d.pages[cmd.room]?.composition?.lights || Object.keys(lights)).filter(
       (id) => lights[id].dim && (!cmd.zone || lights[id].zone === cmd.zone),
     );
     return Math.abs(Math.max(0, ...active.map((id) => this.level(id))) - cmd.level) <= 2;

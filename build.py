@@ -36,6 +36,7 @@ STYLE_PARTS = (
     "styles/forecast.css",
     "styles/atmosphere-and-calendar.css",
     "styles/rehearsal.css",
+    "styles/composer.css",
 )
 
 

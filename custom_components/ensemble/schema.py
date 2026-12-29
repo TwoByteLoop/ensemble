@@ -268,6 +268,41 @@ def expand_scene(page: dict, configuration: dict) -> None:
     page["presets"] = [
         key for key in presets if any(x[key] is not None for x in group.values())
     ]
+    if "composition" in page:
+        # Never serialize this raw structure to clients. Project it against
+        # the caller's current HA permissions in websocket.scene_page.
+        spec = page["_composition"] = page.pop("composition")
+        if "fan" in page:
+            raise ValueError("Use the composed fan list only")
+        for key, permitted in (
+            ("lights", group),
+            ("fans", spec["fans"]),
+            ("fan_button", spec["fans"]),
+            ("switches", spec["switches"]),
+            ("switch_button", spec["switches"]),
+        ):
+            ids = spec[key]
+            if len(ids) != len(set(ids)) or not set(ids) <= set(permitted):
+                raise ValueError("Check selections for " + key)
+        page["controls"] = ["lights"] if spec["lights"] else []
+        page["presets"] = []
+        names = {"max"}
+        for index, mood in enumerate(spec["moods"], 1):
+            name = mood["name"].strip().casefold()
+            if (
+                not name
+                or name in names
+                or not mood["levels"]
+                or not set(mood["levels"]) <= set(group)
+            ):
+                raise ValueError("Check mood names and assigned lights")
+            names.add(name)
+            slot = f"mood_{index}"
+            for eid, circuit in group.items():
+                circuit[slot] = mood["levels"].get(eid)
+                if not circuit["dim"] and circuit[slot] not in (None, 0, 100):
+                    raise ValueError("Use on or off for binary lights")
+            page["presets"].append(slot)
     if group:
         page["presets"].append("max")
     for key, value in page["readings"].items():
@@ -753,6 +788,24 @@ def flat_scene(root, key):
             },
         }
     )
+    spec[O("composition")] = {
+        R("lights"): [entity("light")],
+        R("fans"): [entity("fan")],
+        R("fan_button"): [entity("fan")],
+        R("switches"): [entity("switch")],
+        R("switch_button"): [entity("switch")],
+        O("floor"): text,
+        O("hide", default=[]): [v.In(["temperature", "humidity"])],
+        R("moods"): v.All(
+            [
+                {
+                    R("name"): v.All(str, v.Length(min=1, max=32)),
+                    R("levels"): {entity("light"): percent},
+                }
+            ],
+            v.Length(max=5),
+        ),
+    }
     page = read(root, "scenes/" + key, {R("scene"): spec})["scene"]
     sensors = page.pop("sensors")
     if "illuminance" in sensors:

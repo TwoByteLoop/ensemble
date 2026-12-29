@@ -104,6 +104,8 @@ def _saved(config, access, by_id):
         links = [
             *scene["lighting"],
             scene.get("fan"),
+            *scene.get("_composition", {}).get("fans", []),
+            *scene.get("_composition", {}).get("switches", []),
             (scene.get("av") or {}).get("tv"),
         ]
         controls, issues = [], []
@@ -115,7 +117,9 @@ def _saved(config, access, by_id):
             row = by_id.get(eid)
             if not row:
                 issues.append("A saved control needs review in Home Studio.")
-            elif row["area"] not in (areas if row["kind"] == "light" else [area]):
+            elif row["area"] not in (
+                areas if row["kind"] == "light" or "_composition" in scene else [area]
+            ):
                 issues.append(row["name"] + " is outside its assigned area.")
             elif row["reason"] == "Offline":
                 # Availability is a watch item, not a configuration task.
@@ -261,7 +265,8 @@ def scan(runtime, user, mode):
         if reason:
             if kind != "switch" and not first_offline:
                 first_offline = name
-            offline.append({"name": name, "area": area})
+            if kind != "tv":
+                offline.append({"name": name, "area": area})
             continue
         if eid in groups and any(entities.async_get(m).hidden_by for m in groups[eid]):
             # Membership stays server-side. A changed group must be reconsidered

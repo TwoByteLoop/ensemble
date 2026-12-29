@@ -24,8 +24,8 @@ class Controls {
           joinMarkup(scene.presets, (id) =>
             renderButton(
               "light:" + sceneId + ":" + id,
-              renderIcon({ calm: "moon", movie: "clapper", focus: "focus", max: "sun" }[id], 19) +
-                displayTitle(id),
+              renderIcon({ calm: "moon", movie: "clapper", focus: "focus", max: "sun" }[id] || "moon", 19) +
+                escapeHtml(scene.moodNames?.[id] || displayTitle(id)),
               dashboard.moods[sceneId] === id ? "selected" : "",
               ready ? "" : displayTitle(id) + " · " + reason,
               !ready,
@@ -41,6 +41,14 @@ class Controls {
                   : "Group controls need every listed light labeled and assigned to the correct area."
                 : "View only",
             );
+    if (scene.composition) {
+      return moods + (ids.length ? renderButton("light:"+sceneId+":off",
+        "All Off · "+ids.length+(ids.length===1?" light":" lights"),"wide","",!ready) : "") +
+        joinMarkup(this.sceneAreas(scene), area => {
+          const selected=ids.filter(id=>dashboard.devices[id].area===area);
+          return selected.length ? section(this.label(area)) + this.devices(selected,names) : "";
+        });
+    }
     if (!ids.length && rooms) return this.sceneRooms(sceneId, rooms);
     let markup =
       moods +
@@ -129,6 +137,7 @@ class Controls {
       configured = this.visibleLights(scene);
     // These extra lamps are useful for individual control. They must stay outside every command
     // addressed to the scene.
+    if(scene.composition) return this.lightingGroups(sceneId);
     const other = areas
       .flatMap((areaId) => this.visibleDevices(areaId))
       .filter((id) => this.d.devices[id].kind === "light" && !Object.hasOwn(scene.lighting, id));
@@ -261,6 +270,12 @@ class Controls {
           (playback.pending ? "sources:" : playback.dest ? "remote:" : "pick:") + sceneId,
         ),
       );
+    }
+    if(scene.composition) {
+      return html + joinMarkup(areas,area=>{
+        const ids=[...scene.composition.fans,...scene.composition.switches].filter(id=>devices[id]?.area===area);
+        return ids.length ? section(this.label(area)) + this.devices(ids) : "";
+      });
     }
     if (grouped) return html;
     const other = areas

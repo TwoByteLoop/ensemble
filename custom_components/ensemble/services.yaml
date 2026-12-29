@@ -59,7 +59,7 @@ set_lighting:
       required: true
       selector:
         select:
-          options: [toggle, 'off', default, dim, calm, movie, focus, max, restore, toggle_device, device]
+          options: [toggle, 'off', default, dim, calm, movie, focus, mood_1, mood_2, mood_3, mood_4, mood_5, max, fans, switches, restore, toggle_device, device]
     device:
       name: Labeled entity
       selector:

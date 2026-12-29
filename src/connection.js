@@ -177,6 +177,7 @@ class Transport extends HTMLElement {
 
   /** Invalidate asynchronous replies, resolve pending callers and forget the previous user. */
   cleanup() {
+    this.composer?.close(); this.composeDraft=null;
     if (this.d) this.cancelInteraction();
     this.neighbors = null;
     this.localOnly?.clear();
@@ -317,6 +318,7 @@ class Transport extends HTMLElement {
         Object.entries(this.d.devices).some(
           ([id, old]) => !snapshot.devices[id] || (old.control && !snapshot.devices[id].control),
         ));
+    if (invalidate || !snapshot.admin) { this.composeDraft=null; if (!snapshot.admin || !this.composer?.applying) this.composer?.close(); }
     if (invalidate) {
       if (this.stack.some(([kind]) => kind === "rehearsal")) this.hide();
       this.mediaRecords?.clear();

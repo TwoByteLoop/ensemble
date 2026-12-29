@@ -202,8 +202,10 @@ class Actions {
     if (kind === "retry") return this.sync();
     if (!dashboard) return;
     if (!dashboard.admin && this.requiresAdmin(kind)) return;
+    if(kind==="compose" && this.d.admin && !this.options?.preview && this.stack.at(-1)?.[0]!=="rehearsal")
+      return openComposer(this,targetKey);
     if (kind === "rehearsal") return this.rehearsalAction(targetKey, argument, via);
-    // Nothing from the live dashboard can be dispatched through the practice sheet.
+    // Only the report router may leave the read-only report for Compose.
     if (this.stack.at(-1)?.[0] === "rehearsal" && !["back", "dismiss"].includes(kind)) return;
     if (kind === "keyboard" && !this.canKey(targetKey, argument, "keyboard")) return;
     if (kind === "level") return this.stepBrightness(dashboard, targetKey, argument);

@@ -10,7 +10,13 @@ Use the redacted integration diagnostics when reporting bugs. Check all diagnost
 
 An active administrator must explicitly start or repeat a check. The authenticated GET reads a copy of the running configuration and the permitted registry data. Its response has private, no-store cache instructions. It includes local display names and temporary identifiers for matching selections. Group member lists, raw state attributes and the complete registry stay on the server.
 
-Treat screenshots, names and network responses as private. Rehearsal keeps its results in the open sheet. It has no export, persistent history, telemetry, device command or profile save path. Closing the preview, disconnecting or losing administrator access discards the sheet. Existing live management tools retain their own permissions and write paths.
+Checks run on demand and leave devices and profiles unchanged. Rehearsal keeps the current results and comparison in the open panel. Closing it, disconnecting or losing administrator access discards that view. There is no persistent report history or telemetry.
+
+**Download notes** creates a local text file only when an administrator requests it. The private report includes names and recommendations. The summary contains the check time and category counts without names. Closing Rehearsal leaves downloaded files on your device. Keep downloads, screenshots and network responses private and out of Git.
+
+## Compose
+
+Only administrators can edit scenes. **Enable live controls** and live mood tests can operate real devices before a save. Discarding a draft or restoring a profile cannot reverse those commands. **Review Scene** shows the proposed profile changes. **Save Scene** applies them and creates a private backup. Follow the [rollback procedure](CONFIGURATION.md#storage-and-rollback) before downgrading.
 
 ## Before sharing code
 

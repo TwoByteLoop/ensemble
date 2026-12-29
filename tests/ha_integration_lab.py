@@ -564,7 +564,7 @@ async def verify_frontend(admin, aiohttp, auth, base, hass, json, normal, rt):
     """Sign in as two clients and compare the installed dashboard with the preview."""
     for eid in rt.occupancy.owner:
         hass.states.async_set(eid, "off")
-    if not rt.config.get("discovery"):
+    if not rt.config.get("discovery") and not rt.config.get("starter"):
         er.async_get(hass).async_update_entity("light.demo_desk_lamp", labels=set())
         await asyncio.sleep(0.63)
         assert "light.demo_desk_lamp" not in rt.devices

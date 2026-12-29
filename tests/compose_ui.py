@@ -1,0 +1,90 @@
+"""Round-trip a starter scene through a signed-in, disposable HA dashboard."""
+
+import json
+import sys
+
+from browser_helpers import launch, sync_playwright
+
+user = json.load(sys.stdin)
+with sync_playwright() as p:
+    browser = launch(p)
+    tab = browser.new_page(
+        viewport={"width": 390, "height": 844},
+        has_touch=True,
+        is_mobile=True,
+        reduced_motion="reduce",
+    )
+    tab.set_default_timeout(12000)
+    tab.add_init_script(
+        "localStorage.setItem('hassTokens'," + json.dumps(json.dumps(user)) + ");"
+    )
+    errors = []
+    tab.on("pageerror", lambda e: errors.append(str(e)))
+    tab.goto(user["hassUrl"] + "/dashboard-ensemble/home")
+    card = tab.locator("ensemble-card").first
+    first = card.locator('[data-a="rehearsal:fresh"]').first
+    confirm = tab.get_by_role("button", name="Confirm", exact=True).last
+    first.or_(confirm).first.wait_for(timeout=27000)
+    if confirm.is_visible():
+        confirm.click()
+    first.wait_for(timeout=14000)
+
+    def js(body):
+        return card.evaluate("ui=>" + body)
+
+    def click(name):
+        card.locator("#composer button").filter(has_text=name).first.click()
+
+    try:
+        first.click()
+        card.locator('[data-a="rehearsal:compose"]').click()
+        click("Gallery")
+        click("Terrace")
+        click("Compose Your Scene")
+        click("Name Your Scene")
+        card.locator("#composer input").first.fill("Evening")
+        click("Set Title")
+        click("Lights")
+        click("Mood Lighting")
+        click("Calm")
+        click("Set Mood")
+        click("Done")
+        click("Fans")
+        click("Done")
+        click("Switches")
+        card.locator("#composer .cs-grid input").first.click()
+        card.locator("#composer .cs-grid input").nth(1).click()
+        click("Done")
+        click("Review Scene")
+        click("Save Scene")
+        card.locator("#composer").get_by_text("Your Scenes", exact=True).first.wait_for(
+            timeout=9000
+        )
+        click("Finish")
+        card.locator("h1").filter(has_text="Evening").first.wait_for()
+        assert js("ui.d.pages[ui.page].title==='Evening'")
+        js("ui.act('destination:'+ui.page)")
+        card.locator("#sheet .moods").first.wait_for()
+        assert js(
+            "ui.$('#sheet').innerText.includes('Calm')&&ui.$('#sheet').innerText.includes('Max')"
+        )
+        js("ui.hide()")
+        js("ui.act('compose:manage')")
+        click("Evening")
+        card.locator('#composer [aria-label="Edit Lights"]').click()
+        card.locator("#composer .cs-grid.labels button").last.click()
+        click("Done")
+        click("Review Scene")
+        click("Save Scene")
+        click("Finish")
+        card.locator("h1").filter(has_text="Evening").first.wait_for()
+        assert js("ui.d.pages[ui.page].composition.lights.length===0")
+        js("ui.act('destination:'+ui.page)")
+        card.locator("#sheet .moods").first.wait_for()
+        assert js("ui.$('#sheet').innerText.includes('Max')")
+        assert not errors, errors
+        print(
+            "PASS actual signed-in fresh setup, report, scene activation, controls, edit and Max without a main light button"
+        )
+    finally:
+        browser.close()

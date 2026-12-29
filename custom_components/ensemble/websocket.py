@@ -106,6 +106,36 @@ def scene_page(runtime, access, key: str, data, missing) -> dict:
     visible_page["presets"] = [
         p for p in source["presets"] if access.allowed("presets", p)
     ]
+    if spec := source.get("_composition"):
+        # Never expose an inaccessible member or silently operate a subset.
+        subset = spec["lights"]
+        layout = {"lights": [eid for eid in subset if eid in visible_page["lighting"]]}
+        for kind, name in (("fan", "fans"), ("switch", "switches")):
+            allowed = [
+                eid
+                for eid in spec[name]
+                if eid in devices
+                and devices[eid]["kind"] == kind
+                and devices[eid]["area"] in visible_page["areas"]
+                and not devices[eid].get("hidden")
+            ]
+            layout[name] = allowed
+            button = kind + "_button"
+            members = spec[button]
+            layout[button] = (
+                members
+                if all(eid in allowed and devices[eid]["control"] for eid in members)
+                else []
+            )
+        visible_page["composition"] = layout
+        visible_page["moodNames"] = {
+            f"mood_{i}": m["name"]
+            for i, m in enumerate(spec["moods"], 1)
+            if f"mood_{i}" in visible_page["presets"]
+        }
+        visible_page["controls"] = (["lights"] if layout["lights"] else []) + [
+            k for k in ("fan", "switch") if layout[k + "_button"]
+        ]
     if access.admin:
         missing.extend(
             field_id

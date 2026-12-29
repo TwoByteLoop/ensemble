@@ -11,10 +11,11 @@ import yaml
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import floor_registry as fr
 from homeassistant.helpers import label_registry as lr
 
 from . import profile_files as files
-from . import registry, schema
+from . import registry, scene_readings, schema
 
 
 def inventory(runtime, user):
@@ -85,7 +86,18 @@ def inventory(runtime, user):
             if registry_entry.device_id
             else None
         )
-        if registry_entry.disabled:
+        if registry_entry.entity_category and registry_entry.domain in (
+            "switch",
+            "light",
+            "fan",
+            "sensor",
+        ):
+            reason = "Configuration or diagnostic entity"
+        elif registry_entry.domain == "sensor" and scene_readings.is_air_monitor(
+            device
+        ):
+            reason = "Equipment reading"
+        elif registry_entry.disabled:
             reason = "Disabled in Home Assistant"
         elif device and device.disabled_by:
             reason = "Device disabled in Home Assistant"
@@ -138,9 +150,41 @@ def inventory(runtime, user):
             or registry_entry.domain.capitalize(),
             "reason": reason,
         }
+        if registry_entry.domain in ("light", "switch", "fan"):
+            if not reason and entity_id not in controls:
+                result[entity_id]["reason"] = "Outside this profile"
+            result[entity_id]["dim"] = bool(controls.get(entity_id, {}).get("dim"))
+            result[entity_id]["group"] = registry_entry.platform == "group"
+            result[entity_id]["bounds"] = list(
+                configuration.get("limits", {}).get(entity_id, (0, 100))
+            )
+        if registry_entry.domain in ("media_player", "remote"):
+            result[entity_id]["platform"] = registry_entry.platform
         if registry_entry.domain == "weather":
             result[entity_id]["weatherArea"] = schema.weather_area(attrs)
-    return {"areas": areas, "entities": result, "revision": runtime.revision}
+    floors = fr.async_get(hass)
+    meta = {}
+    for row in ar.async_get(hass).async_list_areas():
+        if not access.area(row.id):
+            continue
+        floor = floors.async_get_floor(row.floor_id) if row.floor_id else None
+        meta[row.id] = {
+            "floor": floor.name if floor else "",
+            "icon": row.icon or "",
+            "preferred": {
+                metric: eid
+                for metric in ("temperature", "humidity")
+                if (eid := getattr(row, metric + "_entity_id", None)) in result
+                and not result[eid]["reason"]
+            },
+        }
+    return {
+        "areas": areas,
+        "entities": result,
+        "areaInfo": meta,
+        "floors": [f.name for f in floors.async_list_floors()],
+        "revision": runtime.revision,
+    }
 
 
 def documents(tree):
@@ -324,15 +368,35 @@ def _validate_room_controls(scene, scan):
     )
     if scene.get("fan"):
         ids.append(scene["fan"])
+    if (spec := scene.get("composition")) is not None:
+        for name in ("fans", "switches"):
+            ids.extend(spec[name])
+        for metric, eid in scene.get("sensors", {}).items():
+            row = scan["entities"].get(eid)
+            if not row or row["reason"] or row["kind"] != metric:
+                raise ValueError("Select an available room reading.")
+        for mood in spec["moods"]:
+            if any(
+                value not in (0, 100) and not scan["entities"].get(eid, {}).get("dim")
+                for eid, value in mood["levels"].items()
+            ):
+                raise ValueError(
+                    "Only dimmable lights can use a brightness percentage."
+                )
     if not ids and not scene.get("av"):
-        raise ValueError("Select a working light, fan or entertainment system.")
+        raise ValueError("Select a light, fan, switch or entertainment system.")
     for entity_id in ids:
         item = scan["entities"].get(entity_id)
         if not item or item["reason"] or item["area"] not in eligible:
             raise ValueError("Check area, permission and availability for " + entity_id)
-        if entity_id.startswith("fan.") and areas[0] not in (
-            item["area"],
-            scan["areas"][item["area"]],
+        if (
+            not spec
+            and entity_id.startswith("fan.")
+            and areas[0]
+            not in (
+                item["area"],
+                scan["areas"][item["area"]],
+            )
         ):
             raise ValueError("Choose a fan in the primary area.")
 
@@ -347,6 +411,11 @@ def _validate_playback_targets(scene, prior, scan):
             (entity_id := equipment.get(field))
             and entity_id != prior_equipment.get(field)
             and scan["entities"].get(entity_id, {}).get("reason") != ""
+            and not (
+                field == "tv"
+                and "composition" in scene
+                and scan["entities"].get(entity_id, {}).get("reason") == "Offline"
+            )
         ):
             raise ValueError(
                 "Check media permissions and availability for " + entity_id

@@ -1,6 +1,49 @@
-# Configure Ensemble 0.13.0
+# Configure Ensemble 0.14.0b1
 
-**Edit your private copy in `/config/custom_components/ensemble/userdata/`.** Some editors call the same root `/homeassistant`. Changes inside `defaults/` are replaced on update. Export a backup before editing. Choose **Apps → Backstage → Reload configuration** when finished.
+Administrators can [check the home](#rehearsal), [create a scene](#compose) or [restore a profile](#storage-and-rollback). Existing installations keep their profile and opening page during the upgrade.
+
+## Install or update
+
+1. Confirm Home Assistant Core 2026.12.3 or later. Back up Home Assistant. For an existing installation, use **Apps → Backstage → Profile Management → Export ZIP** and keep a separate copy of `userdata/`. Store both backups outside the repository.
+2. For a first installation, [add the custom repository](README.md#install). Once published, select **v0.14.0b1** with pre-releases enabled in HACS or Marketplace. On an upgrade, keep the existing integration entry and profile files in place.
+3. Restart Home Assistant. Only new installations need to add the Ensemble integration. Refresh the frontend and verify **0.14.0b1** in **Backstage → About**.
+4. On a new installation, open **Ensemble** in the administrator sidebar. Choose **Rehearsal** for recommendations, **Compose** to start a scene, **Encore** to import an existing profile or **Backstage** for diagnostics. On an existing dashboard, open **Apps → Backstage**.
+
+## Rehearsal
+
+Choose **Rehearsal** from Welcome or Backstage to check Home Assistant locally. **Conductor’s Notes** groups the results under **Needs a check**, **Monitor** and **Optional improvements**. The check sends no device commands and makes no configuration changes.
+
+- Choose **Return to Home Assistant** to make any corrections yourself. Come back to the same panel and select **Rerun Rehearsal** to see what has changed since the previous check.
+- **Download notes** offers a private report with names or a summary of counts without names. [Keep both files private](SECURITY.md#rehearsal). Closing the panel clears the comparison and leaves downloaded files on your device.
+- Select **Continue to Compose** whenever you are ready. Recommendations can wait.
+
+## Compose
+
+A scene is one dashboard page for one or more rooms. Open **Compose** from Welcome, **Continue to Compose** from Rehearsal or **Apps → Backstage → Scene Management** on an existing dashboard. Compose works with area-based profiles. Use **Profile Management** for indexed profiles.
+
+1. **Choose rooms.** Pick the primary room first. It supplies suggested controls and readings. Add rooms from any floor, adjust their order and choose **Compose Your Scene**.
+2. **Name the page.** Tap **Name Your Scene** or the pencil. Check the floor and rooms. Select a background and confirm temperature and humidity sources if you want readings.
+3. **Assign devices.** Open **Lights**, **Fans** or **Switches & Outlets** when available. Switches and outlets require the configured label on each entity, usually **Ensemble**. Use the two columns below, then choose **Done**.
+4. **Set lighting moods.** In **Lights → Mood Lighting**, choose a suggestion or add a mood. Name it, set each light and select **Set Mood**. Choose **Unchanged** for lights that should keep their current state. You can save up to five custom moods. **Max** covers all included lights, even with an empty Lights button group.
+5. **Set up entertainment.** Choose the display first. Assign sources to known inputs. The TV may be off if inputs are missing. Turn it on and select **Refresh inputs**, enter a known input yourself or return later. The saved scene offers apps, remote, volume and power controls where supported.
+6. **Review and save.** Select **Review Scene** and check the device counts, opening scene and profile changes. **Save Scene** updates the installed dashboard and creates a private backup. The first save enables the dashboard and room directory for household users, subject to their Home Assistant permissions. Choose **Add Scene** or **Finish**. Edit saved scenes in **Scene Management**.
+
+| Selection | Effect on the saved scene |
+| --- | --- |
+| **Include in Scene** | Swipe up to find each selected device and operate it individually. |
+| **Control with Lights Button** | Tapping Lights operates just the checked group. The same rule applies to Fans and Switches. You can leave the group empty and still reach included devices individually. |
+
+For example, include seven lights and assign three to **Lights**. Swipe up to find all seven. Tap **Lights** to switch the three together. Choose **Max** to raise all seven to their allowed maximum.
+
+**Live testing is optional.** Enabling live controls lets you operate eligible lights, fans and switches before saving. A live mood test also changes real lights. Discarding a draft or restoring a profile cannot undo device commands.
+
+### Check a saved scene
+
+Try one room, multiple rooms and an empty main button group. Verify the button group, swipe-up list and **Max** separately. Edit a saved scene, then restart and check that the scene persists. Confirm a household account cannot open administrator tools. Report the version, screen size, steps and expected and actual behavior with fictional names. Keep logs, screenshots, exports and household identifiers private.
+
+## Manual configuration
+
+Edit your private copy in `/config/custom_components/ensemble/userdata/`. Some editors call the same root `/homeassistant`. An update replaces files inside `defaults/`. Export a backup before editing YAML. Choose **Apps → Backstage → Reload configuration** after manual changes.
 
 ## Where each setting belongs
 
@@ -17,18 +60,11 @@
 
 [Complete fictional example](examples/demo/config/) · [Prepare Home Assistant](HOME_ASSISTANT_SETUP.md) · [Icons](ICONS.md)
 
-## Rehearsal
-
-No configuration file is required. On a starter installation, **Get started** requests one local check. With a configured dashboard, choose **Apps → Backstage → Rehearsal**. The same link appears in Home Studio. For an indexed profile, open Rehearsal directly from Backstage.
-
-- **Review current dashboard** compares saved assignments with the current inventory. Check affected scenes first. Available devices are suggestions and stay outside their saved scenes.
-- **Preview a fresh setup** builds a temporary list of up to four scenes. Try the tiles, choose a primary fan or display, or confirm a light group for this preview. **All Rooms** follows physical areas. Opening a room leaves the first scene unchanged. **Open this scene first** changes the temporary order.
-- **Whole-home checklist** separates unresolved choices, offline controls and optional improvements. An entity’s own area takes precedence over its device’s area. Choose a relevant area in Home Assistant and recheck. Floors are optional. Keep existing entity IDs.
-- **Exit preview** drops temporary choices. Rehearsal only runs on request. To use a suggestion, exit the preview and configure it separately in Home Studio or Home Assistant.
+Compose stores optional `composition` settings in area-based scene files. The Lights button targets a subset of the scene’s `lights` or `zones`. The fan and switch button groups are subsets of their respective device lists. Edit these assignments in **Scene Management**.
 
 ## Home Studio
 
-For a fresh home, choose **Set up manually** on Welcome. On an existing dashboard, open **Apps → Backstage → Home Studio**. Run Home Check first. Select one or several physical areas. Choose the primary area for readings and fans. Include individual lights or organize them by zone. Configure only the entertainment equipment you use. A named, protected HDMI input can represent a console without remote controls. Use the automatic adapter only when the TV can select inputs. When creating multiple scenes at once, add entertainment to each scene afterward.
+For the earlier editor on an existing dashboard, open **Apps → Backstage → Home Studio**. Run Home Check first. Select one or several physical areas. Choose the primary area for readings and fans. Include individual lights or organize them by zone. Configure only the entertainment equipment you use. A named, protected HDMI input can represent a console without remote controls. Use the automatic adapter only when the TV can select inputs. When creating multiple scenes at once, add entertainment to each scene afterward.
 
 Review the household effect before saving. A stale review must be reopened. Edited YAML is serialized again, so keep an export if comments or formatting matter. Untouched files retain their original bytes. Removed scenes become inactive files. Reuse a different ID when adding a replacement. The first guided save from the starter enables `navigation.sidebar`. Indexed profiles continue to use Profile Management.
 
@@ -44,7 +80,9 @@ Set `sidebar: false` only after verifying a separate dashboard works. After chan
 
 ## Add a first scene to the neutral starter
 
-1. In Home Assistant, check the area name and the entity ID of one visible light. Assign floors and areas before continuing.
+These manual YAML steps are optional. For guided setup, use [Compose](#compose).
+
+1. In Home Assistant, check the area name and the entity ID of one visible light. Assign the light to an area. Floors are optional.
 2. Create `userdata/config/scenes/reading.yaml`. The filename supplies the ID. Replace the area and entity below. The supplied starter image lets you test before choosing a photo.
 
 ```yaml
@@ -97,7 +135,7 @@ In an area profile, an administrator can hold the location under **Weather** or 
 
 The optional `weather_location` field belongs beside `weather` under `ensemble` in `config/common.yaml`. It accepts a single line of up to 80 characters. An empty or omitted label uses the provider’s city or locality with its region when available. Without geographic information the heading reads **Home forecast**. Ensemble does not use the Home Assistant instance name or look up coordinates.
 
-## Optional settings in 0.12.0b1
+## Optional navigation and chart settings
 
 Existing schema 3 profiles need no conversion. Merge individual settings into the indicated sections if you want to override the defaults. Each example shows part of an existing file. Preserve its other keys, including the page order and calendars.
 
@@ -130,9 +168,13 @@ Allowed range choices are `24h`, `72h`, `7d` and `30d`. If omitted, `climate` in
 
 ## Lighting and fans
 
-Double-tap the scene’s **Lights** tile or focus it and press Shift+F10 to open the lighting controls. **Scene Lights** counts only the lights assigned to this scene. **Other Lights** appears when additional lights are visible in the same areas. You can control them individually. All Rooms and What’s On include eligible lights from both sections.
+Double-tap **Lights** or focus it and press Shift+F10 to open lighting controls. In [Compose](#compose), inclusion determines which lights you can reach from the scene. The button assignment determines which respond to a tap or group dimming. **Max** and **All Off** in the lighting menu act on every included light.
+
+For scenes without `composition`, **Scene Lights** lists assigned lights. **Other Lights** can show additional lights in the same areas for individual control. Scene commands and moods leave those additional lights alone. All Rooms and What’s On follow Home Assistant visibility and permissions.
 
 **Unavailable** means a device is offline or has an unknown state. **View only** indicates a control restriction. **Check setup** means the group needs a configuration review. A disabled group can still have a working disclosure arrow. Open it to inspect individual devices. In the scene menu, a room heading expands its controls without sending a device command.
+
+### YAML lighting and legacy presets
 
 Use one row per light. A scene can have an ordinary `lights` list or named `zones`. Use zones when several sections share one HA area. These snippets go inside `ensemble.scene`.
 
@@ -154,13 +196,13 @@ Use one row per light. A scene can have an ordinary `lights` list or named `zone
 ```
 
 - Omit `default` for native device memory. Ensemble sends a plain turn-on command. The dimmer decides what it remembers, including physical changes and previous moods.
-- Set an explicit percentage from 1 to 100, or use `'off'`, `'on'` or `keep`. Missing Calm, Movie or Focus values leave the light alone. A mood appears when at least one row sets a value for it. Max uses full brightness subject to the light's limit.
+- Set an explicit percentage from 1 to 100, or use `'off'`, `'on'` or `keep`. For legacy per-light presets, missing Calm, Movie or Focus values leave that light alone. A preset appears when at least one row sets a value. Use **Mood Lighting** for custom Compose moods. Max respects each light’s brightness limit.
 - Tap a light to toggle it. Tap a group to apply its defaults when all members are off, or to turn them all off when any are on. Double-tap a light or group for its controls.
 - Hold to see the current percentage. Slide vertically on the scene tile or horizontally along a light, zone or group row. Each drag starts at the current level wherever you touch. Changes go to Home Assistant as you drag. Release to confirm the last level.
 - Dimming affects active dimmers only. When the entire group is off, sliding up from zero brings up the dimmers with an enabled default. Lights set to `keep` or `'off'` stay off. A stationary hold sends no command.
 - The relative slider preserves the mix of active dimmers. A positive minimum keeps a light at that floor during group dimming. Explicit off still works. Use the same bounds everywhere the light appears. Native recall is controlled by the dimmer.
 - If a relay advertises brightness, list its entity ID in `ensemble.on_off_only` in common.yaml. Omit brightness limits and use only on/off, keep or full output. Fans use an on/off control. Set `fan: fan.ceiling` for a featured fan.
-- A zone's short `name` stays local to the scene. All Rooms uses the HA name in the room context. Scene commands and moods leave **Other Lights** alone. Check **Available to add** in Backstage.
+- A zone's short `name` stays local to the scene. All Rooms uses the HA name in the room context. Check **Available to add** in Backstage.
 - A [Home Assistant light group](HOME_ASSISTANT_SETUP.md#light-groups) can supply one control for several bulbs. Review **Backstage → Needs attention** for unresolved assignments. A corrected assignment clears on refresh.
 
 ## Apps, permissions and security
@@ -216,6 +258,14 @@ Existing `marks.yaml` wordmarks and player paths still work. Without an app logo
 New profiles use schema 3. Existing indexed profiles retain schema 2, their explicit labels, access rules and identifiers. A schema 1 profile first upgrades to schema 2 with a verified backup. Installing the new code does not silently opt an existing household into discovery. To adopt schema 3, prepare a separate complete profile using the example, check its entity IDs and permissions, then import it. Simply deleting the old index breaks the old format. Never merge the two layouts in one folder.
 
 ## Storage and rollback
+
+**Returning to v0.13.0 after saving a composed scene requires a compatible profile.** The older integration cannot read the new scene settings.
+
+1. While the beta is still installed, open **Apps → Backstage → Profile Management**. Review and restore the matching pre-beta backup or import your original export. For a new test installation, restore the starter or recover the pre-test Home Assistant backup.
+2. If you are rolling back the integration separately, install [v0.13.0](https://github.com/TwoByteLoop/ensemble/releases/tag/v0.13.0), disable pre-releases and keep the existing integration entry.
+3. Restart Home Assistant, refresh the frontend and verify the opening scene, household access and device states. A profile restore cannot reverse live tests.
+
+### Backup retention and older versions
 
 Backups are private ZIPs in `/config/.storage/ensemble_profiles/`. Ensemble retains five pre-migration copies and five recent import or restore copies. They survive entry removal. Keep an independent copy away from the host. Never commit a profile or a backup to a repository.
 

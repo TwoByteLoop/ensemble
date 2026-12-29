@@ -6,7 +6,7 @@
     "custom_components/ensemble/defaults/backgrounds/welcome.webp": "99116141feff1b8788facb6d4d9573fece13a21472de40d0caa216d9645b62fe",
     "custom_components/ensemble/defaults/config/apps.yaml": "c430acf092d90bf8b2b9bb74a8ce96b64724f214643cbaf4df715ec3981bc0e7",
     "custom_components/ensemble/defaults/config/common.yaml": "7246e7c9afef2dccca2adfe247d866f979786d6afe5c9457bc9742e3b762eb74",
-    "custom_components/ensemble/services.yaml": "bb93b11af0b18b08ee68f64e0935ee7279f490834a918ba4f6225dcae749ace6",
+    "custom_components/ensemble/services.yaml": "923c46d231a2b492569e9d7db0ffa42559d2acbb82b31769b8210f030827ce02",
     "examples/dashboards/dashboard-kiosk.yaml": "3f86db14a9b5f0787842c53d6370bc99765a074e6c6054cd1a5e771dcbeb3f55",
     "examples/dashboards/dashboard.yaml": "05d84b59642a0ab4674d2250d0b5ca5b4e6293b18c9c05e31b40ebbc71906431",
     "examples/demo/backgrounds/apps.webp": "f06eb28559ee2c596d26551dacadeefb6383520329126f6b4bbd4e45c1f83944",

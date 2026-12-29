@@ -1,8 +1,8 @@
 # Ensemble
 
-**v0.13.0 · Stable release for Home Assistant Core 2026.12.3 or later**
+**v0.14.0b1 · Pre-release for Home Assistant Core 2026.12.3 or later**
 
-**Rehearsal** lets an administrator try a dashboard using the rooms in Home Assistant. Start from Welcome on a fresh installation or open **Apps → Backstage → Rehearsal** in an existing home. The preview simulates every tap. [Read the release notes](RELEASE-v0.13.0.md) for setup, updates and rollback.
+**Rehearsal** checks your Home Assistant setup and offers a downloadable report. **Compose** creates and edits dashboard scenes from your rooms. [Check your setup](CONFIGURATION.md#rehearsal) or [create a scene](CONFIGURATION.md#compose). Read the [rollback steps](CONFIGURATION.md#storage-and-rollback) before testing the beta.
 
 An in-room dashboard and local Home Assistant integration. Use one screen for lighting, fans, entertainment and household status. Each scene can cover multiple areas. A dotted touchpad, playback controls and an optional Live TV keypad share the same remote.
 
@@ -29,9 +29,10 @@ With enlarged text, the dock can use two rows and short scenes can scroll to kee
 | Gesture | Result |
 | --- | --- |
 | Swipe down from the top | Quick Navigation shows All Rooms, Apps and Security above the scene list. The current destination is marked. Swipe up to close. |
-| Swipe up on a scene | Expand a room to see its lights and other devices. Tap the blurred background or swipe down to close. |
+| Swipe up on a scene | In a composed scene, swipe up to reach all included devices, even those left off the main buttons. Tap the blurred background or swipe down to close. |
 | Swipe left or right | Move between pages. The dots show your position. Use the arrows to step through the same order. |
-| Tap Lights | A single tap applies scene defaults when all scene lights are off or turns them off when any are on. Double-tap to open the menu. Tap **Check lights** to inspect a problem. |
+| Tap Lights | Only lights assigned to this button toggle together. If any are on, a tap turns the group off. Otherwise, it applies the group’s defaults. Double-tap to open the menu. Tap **Check lights** to inspect a problem. |
+| Choose **Max** | Bring every included scene light to its allowed maximum, including lights outside the button group. |
 | Adjust a dimmer | Hold to see the current level. Slide vertically on the Lights tile or horizontally on a dimmer or group row. Brightness changes as you move. Release to return to the normal view. |
 | Tap Weather | See current conditions, the next hours and the daily forecast together. Tap the conditions to expand them. In an area profile, administrators can hold the location to edit the shared label or source. |
 | Open Atmosphere | Tap a room for readings or the chart beside a floor to compare rooms. Drag the chart to inspect an hour. Reset returns to the latest reading. |
@@ -47,16 +48,16 @@ With enlarged text, the dock can use two rows and short scenes can scroll to kee
 
 **[Add to Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=TwoByteLoop&repository=ensemble&category=integration)** or follow the manual steps below. This source-available edition uses a custom repository. It is ineligible for the default HACS catalog under its current terms. Read the [license](LICENSE) before installing.
 
-A real installation controls real devices. For stable updates, leave pre-releases disabled and confirm **v0.13.0** in Marketplace or HACS. See the [installation and rollback guide](RELEASE-v0.13.0.md#install-or-update).
+For the beta, [follow the backup and installation steps](CONFIGURATION.md#install-or-update). For stable updates, leave pre-releases disabled and use [v0.13.0](https://github.com/TwoByteLoop/ensemble/releases/tag/v0.13.0).
 
 1. Open **Settings → Marketplace → Add from link**. Connect GitHub if prompted. Enter `https://github.com/TwoByteLoop/ensemble`, choose **Integration** and add the repository. Open Ensemble and install it. For a new manual installation, copy only [custom_components/ensemble](custom_components/ensemble/) into the Home Assistant configuration directory under `custom_components/ensemble/`.
-2. Restart Home Assistant. Open [Add Ensemble](https://my.home-assistant.io/redirect/config_flow_start/?domain=ensemble) or **Settings → Devices & services → Add integration → Ensemble** and confirm. Refresh the browser or reopen the Companion app.
-3. On a fresh installation, open **Ensemble** from the administrator sidebar. Choose **Get started** for a local, temporary preview. Exit to return to Welcome. **Set up manually** opens Home Studio, and **Import existing profile** opens Profile Management. These separate tools can change the live installation after review.
+2. Restart Home Assistant. On a new installation only, open [Add Ensemble](https://my.home-assistant.io/redirect/config_flow_start/?domain=ensemble) or **Settings → Devices & services → Add integration → Ensemble** and confirm. Refresh the browser or reopen the Companion app.
+3. Open **Ensemble** from the administrator sidebar. Choose **Rehearsal** to check your home, **Compose** to build a scene or **Encore** to import a profile. On an existing installation, open **Apps → Backstage → Scene Management**.
 4. Existing dashboard routes stay in place. For a dedicated dashboard, create a dashboard under **Settings → Dashboards** and paste the [example](examples/dashboards/dashboard.yaml) in the raw configuration editor. Keep the normal dashboard accessible. The optional [kiosk example](examples/dashboards/dashboard-kiosk.yaml) requires Kiosk Mode.
 
 ## Your configuration
 
-Edit **`/config/custom_components/ensemble/userdata/config/`** in File editor or Studio Code Server. Place private photos in **`/config/custom_components/ensemble/userdata/backgrounds/`**. Some editors show the configuration root as `/homeassistant`. The [demo files](examples/demo/config/) illustrate the format. The starter files in `defaults/` ship with the code and can change during an update.
+For an area-based profile, use **Apps → Backstage → Scene Management** to edit scenes. For manual changes, edit **`/config/custom_components/ensemble/userdata/config/`** in File editor or Studio Code Server. Place private photos in **`/config/custom_components/ensemble/userdata/backgrounds/`**. Some editors show the configuration root as `/homeassistant`. The [demo files](examples/demo/config/) illustrate the format. The starter files in `defaults/` ship with the code and can change during an update.
 
 Choose **Apps → Backstage → Reload configuration** after changing YAML or photos. No rebuild, extra dashboard resource, public image folder or edit to `configuration.yaml` is needed.
 

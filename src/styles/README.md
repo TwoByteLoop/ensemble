@@ -32,5 +32,7 @@ For example, to understand the volume control, search the JavaScript for `volume
 | [dimmers-and-media.css](dimmers-and-media.css) | Brightness controls and media details |
 | [forecast.css](forecast.css) | Weather panel and forecast layout |
 | [atmosphere-and-calendar.css](atmosphere-and-calendar.css) | Sensor charts, date selection and calendar |
+| [rehearsal.css](rehearsal.css) | Welcome layout and Rehearsal controls |
+| [composer.css](composer.css) | Scene editor, device selection and Compose dialogs |
 
 If you add a chapter, include it once in `STYLE_PARTS`. The builder checks for missing and repeated entries. Run `python build.py` from the project root. Follow [the contributor guide](../../CONTRIBUTING.md) to refresh the preview and test both orientations. The packaged card is generated, so direct edits there would disappear on the next build.

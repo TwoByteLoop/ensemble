@@ -1388,6 +1388,7 @@ class Studio {
       draft.previous = this.studio;
     } else if (action === "open") draft.step = 0;
     else {
+      if (draft.scenes[key]?.composition) return openComposer(this, "manage");
       this.studioEdit(draft, key);
       if (action === "fixLighting") draft.step = 3;
       if (action === "fixAudio") draft.step = 4;
@@ -1484,6 +1485,8 @@ class Studio {
         this.studioEdit(session);
         break;
       case "edit":
+        if (session.scenes[key]?.composition)
+          throw Error("Edit this scene in Backstage → Scene Management. Finish any open Home Studio edits first.");
         this.studioEdit(session, key);
         break;
       case "up":

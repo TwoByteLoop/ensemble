@@ -201,9 +201,9 @@ class Scenes {
   }
 
   /** Keep a native range for keyboard access. Pointer gestures use the whole face. */
-  groupFill(sceneId, zone = null) {
+  groupFill(sceneId, zone = null, shortcut = false) {
     const scene = this.d.pages[sceneId];
-    const ids = Object.keys(scene.lighting).filter(
+    const ids = (shortcut && scene.composition ? scene.composition.lights : Object.keys(scene.lighting)).filter(
       (id) => !zone || scene.lighting[id].zone === zone,
     );
     const visible = ids.filter(
@@ -312,7 +312,7 @@ class Scenes {
    * Its label counts only the visible lights that are on.
    */
   sceneLightTile(sceneId, scene, ids, lightsOn, top) {
-    const group = this.groupFill(sceneId);
+    const group = this.groupFill(sceneId,null,true);
     const count = lightsOn ? lightsOn + " on" : "Off";
     return (
       this.fillFace(
@@ -358,7 +358,7 @@ class Scenes {
   controls(sceneId) {
     const scene = this.d.pages[sceneId],
       dashboard = this.d,
-      ids = this.visibleLights(scene),
+      ids = scene.composition?.lights || this.visibleLights(scene),
       lightsOn = ids.filter((entityId) => this.level(entityId)).length;
     const top = (icon, subtitle, title, active) =>
       disc(localIcon(icon), active ? "gold" : "", 24) +
@@ -372,6 +372,17 @@ class Scenes {
     // order in which these tiles appear.
     const tiles = { lights };
     for (const control of scene.controls.filter((t) => t !== "lights")) {
+      if (scene.composition && (control==="fan" || control==="switch")) {
+        const members=scene.composition[control+"_button"];
+        const count=members.filter(id=>this.level(id)).length;
+        const ready=members.length && members.every(id=>dashboard.devices[id]?.control && !offline(this.state(id)));
+        const fan=control==="fan";
+        tiles[control]='<div class="quick glass fan'+(count?' lit':'')+'">'+
+          renderButton("light:"+sceneId+":"+(fan?"fans":"switches"),
+            top(fan?"fan":"plug", !ready?"Unavailable":count?count+" on":"Off",
+                fan?"Fans":"Switches & Outlets", !!count),"big","",!ready)+"</div>";
+        continue;
+      }
       const tools = control === "equipment";
       const fan = scene.fan,
         active = tools
@@ -413,7 +424,11 @@ class Scenes {
     }
     // A pair shares a row. A single control needs no extra container.
     lights = joinMarkup(scene.controls, (id) => tiles[id]);
-    if (scene.controls.length > 1) lights = '<div class="pair">' + lights + "</div>";
+    if (scene.controls.length > 2 && scene.composition)
+      lights = '<div class="pair">'+tiles.lights+tiles.fan+'</div>'+tiles.switch;
+    else if (scene.controls.length > 1) lights = '<div class="pair">' + lights + "</div>";
+    if (scene.composition && !lights && (this.visibleLights(scene).length || scene.composition.fans.length || scene.composition.switches.length))
+      lights = renderButton("destination:"+sceneId, "Scene controls "+renderIcon("next",18),"wide glass");
     const ent = this.entertainment(sceneId);
     const nearby = joinMarkup(scene.nearby, (areaId) =>
       renderButton(

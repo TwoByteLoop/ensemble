@@ -52,7 +52,8 @@ def main() -> int:
     run("Recorder history", HA, "core_recorder.py")
     run("Starter", HA, "ha_integration_lab.py", ENSEMBLE_STARTER="1")
     run("Rehearsal isolation", HA, "rehearsal_lab.py")
-    run("Onboarding and simulation", BROWSER, "rehearsal_ui.py")
+    run("Onboarding and report", BROWSER, "rehearsal_ui.py")
+    run("Compose activation and rollback", HA, "compose_lab.py", ENSEMBLE_BROWSER="1")
     run("HA integration", HA, "ha_integration_lab.py")
     run("Generate preview", BROWSER, "generate_preview.py", requires="HA integration")
     run(

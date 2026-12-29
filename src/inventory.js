@@ -746,6 +746,7 @@ class Inventory {
       section("Configuration") +
       list(
         this.rehearsalLink() +
+          (this.options?.preview ? "" : line("edit", "Scene Management", "Create and edit scenes in Compose", "compose:manage")) +
           line("house", "Home Studio", "Scenes, Home Check and settings", "studio:open") +
           line("layers", "Profile Management", "Import, export and restore", "profile:open") +
           line("layers", "Reload configuration", "Validate household files", "reload"),

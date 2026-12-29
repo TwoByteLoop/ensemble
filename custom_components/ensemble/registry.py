@@ -330,6 +330,19 @@ def bind_scene(page, areas, floors, devices) -> None:
         else None
     )
     page["floor"] = floor.name if floor else ""
+    if spec := page.get("_composition"):
+        known = {
+            f.name
+            for aid in page["areas"]
+            if (a := areas.async_get_area(aid))
+            and a.floor_id
+            and (f := floors.async_get_floor(a.floor_id))
+        }
+        page["floor"] = (
+            spec.get("floor")
+            or page["floor"]
+            or (next(iter(known)) if len(known) == 1 else "")
+        )
     for entity_id, light in page["lighting"].items():
         device = devices.get(entity_id)
         valid = bool(primary and device and device["area"] in page["areas"])
