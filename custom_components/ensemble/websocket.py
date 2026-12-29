@@ -520,6 +520,8 @@ def navigation_snapshot(runtime, access: Access) -> Snapshot:
             if area_id in visible_areas
         },
     }
+    if configuration.get("starter") and access.admin:
+        data["starter"] = True
     if data["weather"]:
         weather_state = runtime.hass.states.get(data["weather"])
         data["weatherLocation"] = configuration.get("weather_location", "")

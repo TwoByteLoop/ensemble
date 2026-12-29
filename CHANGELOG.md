@@ -1,5 +1,23 @@
 # Ensemble releases
 
+## 0.13.0
+
+**Stable release · [Rehearsal and onboarding](RELEASE-v0.13.0.md)**
+
+- New administrators can try a simulated dashboard from Welcome before configuring a room. Existing installations keep their profile and opening page.
+- Administrators can review saved scenes or preview a fresh setup. The checklist separates control choices, offline devices and optional improvements.
+- Rehearsal checks the home on request. Exiting discards preview choices. Home Studio and Profile Management remain separate live tools.
+
+The runtime behavior matches v0.13.0b1. No profile migration is required when upgrading from v0.12.2 or v0.13.0b1.
+
+## 0.13.0b1
+
+**Beta · [Read-only Rehearsal pilot](RELEASE-v0.13.0b1.md)**
+
+- Start from Welcome after adding the integration. Existing dashboards keep their normal opening page.
+- Review saved scenes or try suggested scenes with simulated controls. Review missing areas, monitored devices and optional improvements separately.
+- Restrict the local audit to administrators and discard its results on exit. Keep the offline demo and automated tests fictional.
+
 ## 0.12.2
 
 **Stable release.** [Installation, update and rollback](RELEASE-v0.12.2.md).

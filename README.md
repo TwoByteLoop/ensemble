@@ -1,8 +1,8 @@
 # Ensemble
 
-**v0.12.2 · Stable release for Home Assistant Core 2026.12.3 or later**
+**v0.13.0 · Stable release for Home Assistant Core 2026.12.3 or later**
 
-Atmosphere keeps chart controls in place while history loads. Playback updates leave the current scene and open controls in place, and Apple TV source changes trigger fewer dashboard requests. [Read the update and rollback steps](RELEASE-v0.12.2.md) or [try the bundled demo](docs/index.html).
+**Rehearsal** lets an administrator try a dashboard using the rooms in Home Assistant. Start from Welcome on a fresh installation or open **Apps → Backstage → Rehearsal** in an existing home. The preview simulates every tap. [Read the release notes](RELEASE-v0.13.0.md) for setup, updates and rollback.
 
 An in-room dashboard and local Home Assistant integration. Use one screen for lighting, fans, entertainment and household status. Each scene can cover multiple areas. A dotted touchpad, playback controls and an optional Live TV keypad share the same remote.
 
@@ -47,11 +47,11 @@ With enlarged text, the dock can use two rows and short scenes can scroll to kee
 
 **[Add to Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=TwoByteLoop&repository=ensemble&category=integration)** or follow the manual steps below. This source-available edition uses a custom repository. It is ineligible for the default HACS catalog under its current terms. Read the [license](LICENSE) before installing.
 
-A real installation controls real devices. For stable updates, leave pre-releases disabled and confirm **v0.12.2** in Marketplace or HACS. See the [installation and rollback guide](RELEASE-v0.12.2.md#install-or-update).
+A real installation controls real devices. For stable updates, leave pre-releases disabled and confirm **v0.13.0** in Marketplace or HACS. See the [installation and rollback guide](RELEASE-v0.13.0.md#install-or-update).
 
 1. Open **Settings → Marketplace → Add from link**. Connect GitHub if prompted. Enter `https://github.com/TwoByteLoop/ensemble`, choose **Integration** and add the repository. Open Ensemble and install it. For a new manual installation, copy only [custom_components/ensemble](custom_components/ensemble/) into the Home Assistant configuration directory under `custom_components/ensemble/`.
 2. Restart Home Assistant. Open [Add Ensemble](https://my.home-assistant.io/redirect/config_flow_start/?domain=ensemble) or **Settings → Devices & services → Add integration → Ensemble** and confirm. Refresh the browser or reopen the Companion app.
-3. On a fresh installation, open **Ensemble** from the administrator sidebar. Visit **Apps → Backstage → Home Studio → Home Check**. Verify area assignments, add a scene and review the changes before applying them. To replace the entire setup with a trusted profile, use **Backstage → Profile Management → Import ZIP**. Restart and refresh before checking household access.
+3. On a fresh installation, open **Ensemble** from the administrator sidebar. Choose **Get started** for a local, temporary preview. Exit to return to Welcome. **Set up manually** opens Home Studio, and **Import existing profile** opens Profile Management. These separate tools can change the live installation after review.
 4. Existing dashboard routes stay in place. For a dedicated dashboard, create a dashboard under **Settings → Dashboards** and paste the [example](examples/dashboards/dashboard.yaml) in the raw configuration editor. Keep the normal dashboard accessible. The optional [kiosk example](examples/dashboards/dashboard-kiosk.yaml) requires Kiosk Mode.
 
 ## Your configuration

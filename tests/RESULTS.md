@@ -1,5 +1,22 @@
 # Ensemble regression results
 
+## Version 0.13.0
+
+The stable package preserves the application code from [v0.13.0b1](https://github.com/TwoByteLoop/ensemble/releases/tag/v0.13.0b1). The only component files that change are the manifest and the generated version constant. The offline demo uses the same fixture with the stable version number.
+
+The [full dashboard simulation](https://github.com/TwoByteLoop/ensemble/actions/runs/52398630738) and [extended performance benchmarks](https://github.com/TwoByteLoop/ensemble/actions/runs/52400743052) passed on [the beta commit](https://github.com/TwoByteLoop/ensemble/commit/4367941b8573bd9a7032085f2b7d62cce026b949). Those runs cover the shared implementation. Validation of the stable commit is tracked separately in [GitHub Actions](https://github.com/TwoByteLoop/ensemble/actions).
+
+## Version 0.13.0b1
+
+The v0.12.2 source passed the original 46 stages. The beta passed all 48 local stages, including the short performance suite. Both independent offline-demo checks passed. These results use disposable Home Assistant Core 2026.12.3 installations and Chromium with fictional devices.
+
+- [Rehearsal isolation](rehearsal_lab.py) checks administrator access, rejected writes, group permissions, missing areas, a recheck and unchanged profile data. It includes 10,000 additional configuration entities.
+- [Onboarding and simulation](rehearsal_ui.py) checks the first scan, temporary controls, primary choices, cancellation, access loss and late responses on phone and desktop layouts.
+- [Signed-in area checks](area_ui.py) cover both modes, returning to Home Studio and a standard account receiving HTTP 403.
+- [Privacy checks](privacy.py) reject unreviewed captures and common side effects in the pilot modules. The public demo fixture is unchanged apart from the release number.
+
+The [beta guide](../RELEASE-v0.13.0b1.md) covers installation, manual checks and rollback. Physical devices require separate testing.
+
 ## Version 0.12.2
 
 The dashboard bundle and integration logic match [v0.12.2b2](https://github.com/TwoByteLoop/ensemble/releases/tag/v0.12.2b2). This release updates version metadata, the offline demo version and documentation. The [dashboard simulation](https://github.com/TwoByteLoop/ensemble/actions/runs/52378218803) and [extended benchmarks](https://github.com/TwoByteLoop/ensemble/actions/runs/52377784834) cover that beta build. The [benchmark guide](PERFORMANCE.md) explains the browser measurements and their limits. Phone battery life and network usage require separate device measurements.

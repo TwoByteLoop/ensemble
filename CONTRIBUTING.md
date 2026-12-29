@@ -28,6 +28,7 @@ Edit the modules in `src/`. Use `python build.py` to produce the ready-to-load c
 | `activity.py` | Load a permission-filtered history on the Recorder executor. Seed each group at the cutoff, fold simultaneous updates and recheck access before replying. A second batched read can recover earlier interval starts for unresolved occupancy readings without adding older events to the feed. |
 | `lighting.py` and `occupancy.py` | Scope changes to the approved circuit set. Protect manual overrides and preserve unknown values. |
 | `entertainment.py`, `receivers.py` and `soundbar.py` | Compute eligible destinations, serialize actions per scene and confirm wake and input before launch. Check incoming signals after each wait. |
+| `rehearsal.py` and `src/rehearsal.js` | Project authorized registry data into a temporary administrator sheet. Keep controls simulated and use fictional data for every test. |
 | `setup_tools.py`, `repairs.py` and `diagnostics.py` | Recheck approvals, display active issues and export a small diagnostic summary. |
 
 The card starts with `connection.js`. Methods in the other modules run on the same custom element. `register_card.js` combines them once and rejects duplicate method names. `build_order.json` lists each JavaScript source. [The style guide](src/styles/README.md) maps the CSS files to the screens they affect. `STYLE_PARTS` in `build.py` defines their order. `translations.json` contains localized security state vocabulary. Most other card text is English. Keep profile values escaped before inserting them into markup.

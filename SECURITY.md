@@ -6,9 +6,15 @@ Administrators can see device assignments, Repairs and temporary execution histo
 
 Use the redacted integration diagnostics when reporting bugs. Check all diagnostic output before sharing. Report possible security problems privately through GitHub’s private vulnerability reporting feature if it is enabled. Avoid attaching details of a real home to a public issue.
 
+## Rehearsal
+
+An active administrator must explicitly start or repeat a check. The authenticated GET reads a copy of the running configuration and the permitted registry data. Its response has private, no-store cache instructions. It includes local display names and temporary identifiers for matching selections. Group member lists, raw state attributes and the complete registry stay on the server.
+
+Treat screenshots, names and network responses as private. Rehearsal keeps its results in the open sheet. It has no export, persistent history, telemetry, device command or profile save path. Closing the preview, disconnecting or losing administrator access discards the sheet. Existing live management tools retain their own permissions and write paths.
+
 ## Before sharing code
 
-Run `python build.py --check` and `python tests/validate_release.py` from the repository root before pushing. The release checks reject unreviewed pictures, unexpected configuration files, changes to the public demo data and common signs of private credentials. The checks report the type of problem without printing a matching value. A local scan cannot reliably recognize every name, secret or recognizable floor plan. Review the diff and the pictures yourself. If private information has already been published, treat it as exposed even after removing it from the current release.
+Run `python build.py --check`, `python tests/validate_release.py` and `python tests/privacy.py` from the repository root before pushing. The release checks reject unreviewed pictures, unexpected configuration files, changes to the public demo data and common signs of private credentials. The checks report the type of problem without printing a matching value. A local scan cannot reliably recognize every name, secret or recognizable floor plan. Review the diff and the pictures yourself. If private information has already been published, treat it as exposed even after removing it from the current release.
 
 ## Profile transfers
 

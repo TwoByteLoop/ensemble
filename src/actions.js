@@ -19,6 +19,7 @@ class Actions {
       "apply",
       "history",
       "reload",
+      "rehearsal",
       "studio",
       "profile",
       "profileReview",
@@ -201,6 +202,9 @@ class Actions {
     if (kind === "retry") return this.sync();
     if (!dashboard) return;
     if (!dashboard.admin && this.requiresAdmin(kind)) return;
+    if (kind === "rehearsal") return this.rehearsalAction(targetKey, argument, via);
+    // Nothing from the live dashboard can be dispatched through the practice sheet.
+    if (this.stack.at(-1)?.[0] === "rehearsal" && !["back", "dismiss"].includes(kind)) return;
     if (kind === "keyboard" && !this.canKey(targetKey, argument, "keyboard")) return;
     if (kind === "level") return this.stepBrightness(dashboard, targetKey, argument);
     if (kind === "inspect") return this.inspectReading(+targetKey);

@@ -51,6 +51,8 @@ def main() -> int:
     run("Occupancy replay", HA, "core_data.py")
     run("Recorder history", HA, "core_recorder.py")
     run("Starter", HA, "ha_integration_lab.py", ENSEMBLE_STARTER="1")
+    run("Rehearsal isolation", HA, "rehearsal_lab.py")
+    run("Onboarding and simulation", BROWSER, "rehearsal_ui.py")
     run("HA integration", HA, "ha_integration_lab.py")
     run("Generate preview", BROWSER, "generate_preview.py", requires="HA integration")
     run(
