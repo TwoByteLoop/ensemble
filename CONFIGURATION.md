@@ -1,4 +1,4 @@
-# Configure Ensemble 0.13.0b1
+# Configure Ensemble 0.13.0
 
 **Edit your private copy in `/config/custom_components/ensemble/userdata/`.** Some editors call the same root `/homeassistant`. Changes inside `defaults/` are replaced on update. Export a backup before editing. Choose **Apps → Backstage → Reload configuration** when finished.
 
@@ -24,7 +24,7 @@ No configuration file is required. On a starter installation, **Get started** re
 - **Review current dashboard** compares saved assignments with the current inventory. Check affected scenes first. Available devices are suggestions and stay outside their saved scenes.
 - **Preview a fresh setup** builds a temporary list of up to four scenes. Try the tiles, choose a primary fan or display, or confirm a light group for this preview. **All Rooms** follows physical areas. Opening a room leaves the first scene unchanged. **Open this scene first** changes the temporary order.
 - **Whole-home checklist** separates unresolved choices, offline controls and optional improvements. An entity’s own area takes precedence over its device’s area. Choose a relevant area in Home Assistant and recheck. Floors are optional. Keep existing entity IDs.
-- **Exit preview** drops temporary choices. Saving, activation and scheduled checks are outside this pilot. The live editor cannot import a Rehearsal draft.
+- **Exit preview** drops temporary choices. Rehearsal only runs on request. To use a suggestion, exit the preview and configure it separately in Home Studio or Home Assistant.
 
 ## Home Studio
 

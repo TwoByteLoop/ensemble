@@ -1,8 +1,8 @@
 # Ensemble
 
-**v0.13.0b1 · Beta for Home Assistant Core 2026.12.3 or later**
+**v0.13.0 · Stable release for Home Assistant Core 2026.12.3 or later**
 
-**Rehearsal** lets an administrator try a dashboard using the rooms in Home Assistant. Start from Welcome on a fresh installation or open **Apps → Backstage → Rehearsal** in an existing home. The preview simulates every tap. [Read the beta guide](RELEASE-v0.13.0b1.md) before testing.
+**Rehearsal** lets an administrator try a dashboard using the rooms in Home Assistant. Start from Welcome on a fresh installation or open **Apps → Backstage → Rehearsal** in an existing home. The preview simulates every tap. [Read the release notes](RELEASE-v0.13.0.md) for setup, updates and rollback.
 
 An in-room dashboard and local Home Assistant integration. Use one screen for lighting, fans, entertainment and household status. Each scene can cover multiple areas. A dotted touchpad, playback controls and an optional Live TV keypad share the same remote.
 
@@ -47,7 +47,7 @@ With enlarged text, the dock can use two rows and short scenes can scroll to kee
 
 **[Add to Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=TwoByteLoop&repository=ensemble&category=integration)** or follow the manual steps below. This source-available edition uses a custom repository. It is ineligible for the default HACS catalog under its current terms. Read the [license](LICENSE) before installing.
 
-A real installation controls real devices. For stable updates, leave pre-releases disabled and confirm **v0.12.2** in Marketplace or HACS. See the [installation and rollback guide](RELEASE-v0.12.2.md#install-or-update).
+A real installation controls real devices. For stable updates, leave pre-releases disabled and confirm **v0.13.0** in Marketplace or HACS. See the [installation and rollback guide](RELEASE-v0.13.0.md#install-or-update).
 
 1. Open **Settings → Marketplace → Add from link**. Connect GitHub if prompted. Enter `https://github.com/TwoByteLoop/ensemble`, choose **Integration** and add the repository. Open Ensemble and install it. For a new manual installation, copy only [custom_components/ensemble](custom_components/ensemble/) into the Home Assistant configuration directory under `custom_components/ensemble/`.
 2. Restart Home Assistant. Open [Add Ensemble](https://my.home-assistant.io/redirect/config_flow_start/?domain=ensemble) or **Settings → Devices & services → Add integration → Ensemble** and confirm. Refresh the browser or reopen the Companion app.
