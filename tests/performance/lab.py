@@ -186,12 +186,12 @@ if __name__ == "__main__":
     sys.path.insert(0, str(HERE.parent))
     os.environ.update(ENSEMBLE_BROWSER="1", ENSEMBLE_STARTER="0")
     os.environ.pop("SNAPSHOT", None)
-    import ha_integration_lab as lab
+    import test_ha_integration as lab
 
     lab.PORT = PORTS[worker]
     lab.frontend_probe = probe
     if worker != "indexed":
-        import area_scenes
+        import test_area_scenes as area_scenes
 
         area_scenes.lab = lab
         lab.checks = area_scenes.check_area_scenes

@@ -4,13 +4,12 @@ import argparse
 import hashlib
 import json
 import os
-import shutil
 import subprocess
 import tempfile
 import zipfile
 from pathlib import Path
 
-from common import HERE, ROOT, public_only, request, save
+from common import ROOT, install_harness, public_only, request, save
 
 B1 = "37c2c6588a99d618c068da307b4a568be688ac17"
 ARCHIVE = "e601e4b92b0755073fd6d09d1861bf40628e1a870bab06b1b7bc5df3a1a1263b"
@@ -112,9 +111,7 @@ def main():
             if source.comment.decode() != B1:
                 raise ValueError("Wrong b1 release")
             source.extractall(root if args.tag_zip else old)
-        for pattern in ("*.py", "*.js"):
-            for src in HERE.glob(pattern):
-                shutil.copyfile(src, old / "tests/performance" / src.name)
+        install_harness(old)
         comparison = {"revision": B1, "before": measure(old), "after": measure(ROOT)}
         save("catalog-comparison.json", comparison)
         print(json.dumps(comparison, indent=2))

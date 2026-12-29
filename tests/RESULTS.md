@@ -2,6 +2,8 @@
 
 ## Version 0.14.0b2
 
+The [weather regression](test_weather.py) checks native scrolling before one tap opens the humidity details, then verifies closing and editing the source. The [touch walkthrough](test_touch_walkthrough.py) resolves a single target before sending both taps. The [lab](test_ha_integration.py) observes queued registry events and stalled TV requests. The scripted checks keep the original input and benchmark windows. See the [timing guidance](../CONTRIBUTING.md#timing-and-interaction-checks).
+
 Use the [CI and performance guide](PERFORMANCE.md) to verify the tested commit. The beta preserves the 49-stage local run, both independent demo retests and the five sustained workers. CI also checks the release decision, invalid evidence and public archive identity.
 
 The installed lab tests both account types against matching, outdated and malformed snapshot tokens. The chart test checks whether closed contents remain reachable after garbage collection. Listener measurements include external callbacks owned by the card and separate browser-wide counts. Simulated visibility, device doubles and desktop browsers cannot certify actual mobile background behavior. Check [the saved scene and hardware](../CONFIGURATION.md#check-a-saved-scene) before broad deployment.
@@ -10,8 +12,8 @@ The installed lab tests both account types against matching, outdated and malfor
 
 Beta coverage uses isolated Home Assistant Core 2026.12.3 installations and Chromium with fictional entities.
 
-- [Report and Compose](rehearsal_ui.py) exercises private and summary downloads, the mobile and desktop picker, room order, navigation, two-column selection, TV input assignment, explicit review and stale replies.
-- [Compose lab](compose_lab.py) checks authorization, device scope, custom moods, Max, profile reload and rollback. With `ENSEMBLE_BROWSER=1` the [signed-in walkthrough](compose_ui.py) starts at Welcome, creates a two-room scene, removes the main Lights assignment and checks that Max remains available. The lab rejects unexpected equipment commands.
+- [Report and Compose](test_rehearsal_ui.py) exercises private and summary downloads, the mobile and desktop picker, room order, navigation, two-column selection, TV input assignment, explicit review and stale replies.
+- [Compose lab](test_compose.py) checks authorization, device scope, custom moods, Max, profile reload and rollback. With `ENSEMBLE_BROWSER=1` the [signed-in walkthrough](test_compose_ui.py) starts at Welcome, creates a two-room scene, removes the main Lights assignment and checks that Max remains available. The lab rejects unexpected equipment commands.
 - The approved public demonstration retains its fictional fixture. No private audit or production device is needed for these tests.
 
 Review the [hardware checks](../CONFIGURATION.md#check-a-saved-scene) and [rollback instructions](../CONFIGURATION.md#storage-and-rollback) before testing on real devices. The local regression runner includes the short benchmark. Hosted validation and extended benchmarks are separate.
@@ -26,10 +28,10 @@ The [full dashboard simulation](https://github.com/TwoByteLoop/ensemble/actions/
 
 The v0.12.2 source passed the original 46 stages. The beta passed all 48 local stages, including the short performance suite. Both independent offline-demo checks passed. These results use disposable Home Assistant Core 2026.12.3 installations and Chromium with fictional devices.
 
-- [Rehearsal isolation](rehearsal_lab.py) checks administrator access, rejected writes, group permissions, missing areas, a recheck and unchanged profile data. It includes 10,000 additional configuration entities.
-- [Onboarding and simulation](rehearsal_ui.py) checks the first scan, temporary controls, primary choices, cancellation, access loss and late responses on phone and desktop layouts.
-- [Signed-in area checks](area_ui.py) cover both modes, returning to Home Studio and a standard account receiving HTTP 403.
-- [Privacy checks](privacy.py) reject unreviewed captures and common side effects in the pilot modules. The public demo fixture is unchanged apart from the release number.
+- [Rehearsal isolation](test_rehearsal.py) checks administrator access, rejected writes, group permissions, missing areas, a recheck and unchanged profile data. It includes 10,000 additional configuration entities.
+- [Onboarding and simulation](test_rehearsal_ui.py) checks the first scan, temporary controls, primary choices, cancellation, access loss and late responses on phone and desktop layouts.
+- [Signed-in area checks](test_area_ui.py) cover both modes, returning to Home Studio and a standard account receiving HTTP 403.
+- [Privacy checks](test_privacy.py) reject unreviewed captures and common side effects in the pilot modules. The public demo fixture is unchanged apart from the release number.
 
 The [beta guide](https://github.com/TwoByteLoop/ensemble/releases/tag/v0.13.0b1) covers installation, manual checks and rollback. Physical devices require separate testing.
 
@@ -39,7 +41,7 @@ The dashboard bundle and integration logic match [v0.12.2b2](https://github.com/
 
 ## Version 0.12.2b2
 
-The [Atmosphere test](atmosphere_phase4.py) holds Recorder replies while checking the panel, heading, tabs, time selection, graph area and selected room. All 24 changes passed across four viewport sizes in local Chromium. Shared sensors, late replies, empty history, a failed request and closing during a request also passed. The [Android checklist](https://github.com/TwoByteLoop/ensemble/blob/v0.12.2b2/RELEASE-v0.12.2b2.md#android-checklist) covers physical-device testing.
+The [Atmosphere test](test_atmosphere.py) holds Recorder replies while checking the panel, heading, tabs, time selection, graph area and selected room. All 24 changes passed across four viewport sizes in local Chromium. Shared sensors, late replies, empty history, a failed request and closing during a request also passed. The [Android checklist](https://github.com/TwoByteLoop/ensemble/blob/v0.12.2b2/RELEASE-v0.12.2b2.md#android-checklist) covers physical-device testing.
 
 ## Version 0.12.2b1
 
@@ -109,7 +111,7 @@ Use the full regression suite on a clean copy after each set of changes. First c
 
 Follow [the contributor instructions](../CONTRIBUTING.md) to set up the Home Assistant and browser environments. Run `python tests/run_regression.py`, `python build.py --check` and `python tests/validate_release.py` from the project root. The packaged offline example contains the generated card and simulated data.
 
-The maintenance checks control completion order without arbitrary network delays. Run `python tests/maintenance.py` in the browser environment and `python tests/core_data.py` in the HA environment. The two further demo commands are in [CONTRIBUTING.md](../CONTRIBUTING.md).
+The maintenance checks control completion order without arbitrary network delays. Run `python tests/test_delayed_replies.py` in the browser environment and `python tests/test_occupancy.py` in the HA environment. The two further demo commands are in [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Still requires live verification
 

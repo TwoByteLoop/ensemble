@@ -94,7 +94,7 @@ Next look for changes the function leaves behind. `session.step = 1` changes an 
 
 Open a temperature chart, close it and immediately reopen the same reading. A slow first request could finish after the second one. Comparing room names would accept both replies. In [household.js](src/household.js), `inspectReading` gives each request a number. After `await`, the number must still match. Closing the reading invalidates the earlier number. The same idea works at a larger scale with `epoch`, a number that changes when a connection is cleared.
 
-See [maintenance.js](tests/maintenance.js) for a small experiment. Find `reply(25)` and `reply(12)`. The test deliberately delivers the older 12 last. The visible sample should stay at 25. Each test gets a fresh page so one failure cannot change the next experiment.
+See [test_delayed_replies.js](tests/test_delayed_replies.js) for a small experiment. Find `reply(25)` and `reply(12)`. The test deliberately delivers the older 12 last. The visible sample should stay at 25. Each test gets a fresh page so one failure cannot change the next experiment.
 
 ## Find your way around the rest of the card
 

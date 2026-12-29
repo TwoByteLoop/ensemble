@@ -32,8 +32,8 @@ Follow the [pinned setup](../CONTRIBUTING.md#regression-procedure). Use a fresh 
 
 ```sh
 python tests/validate_release.py
-python tests/ci_tests.py
-python tests/performance/contracts.py
+python tests/test_ci.py
+python tests/performance/test_contracts.py
 python tests/performance/benchmarks.py
 python tests/performance/report.py
 ```

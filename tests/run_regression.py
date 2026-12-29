@@ -53,62 +53,62 @@ def main() -> int:
 
     run("Build", sys.executable, "../build.py", "--check")
     run("Public release files", sys.executable, "validate_release.py")
-    run("Privacy and artwork safeguards", sys.executable, "privacy.py")
-    run("Profiles", HA, "profiles.py")
-    run("Entertainment safeguards", HA, "av_protections.py")
-    run("Profile updates", HA, "profile_updates.py")
-    run("Schema 3 profiles", HA, "area_profiles.py")
-    run("Studio transactions", HA, "studio_transactions.py")
-    run("Occupancy replay", HA, "core_data.py")
-    run("Recorder history", HA, "core_recorder.py")
-    run("Starter", HA, "ha_integration_lab.py", ENSEMBLE_STARTER="1")
-    run("Rehearsal isolation", HA, "rehearsal_lab.py")
-    run("Onboarding and report", BROWSER, "rehearsal_ui.py")
-    run("Compose activation and rollback", HA, "compose_lab.py", ENSEMBLE_BROWSER="1")
-    run("HA integration", HA, "ha_integration_lab.py")
+    run("Privacy and artwork safeguards", sys.executable, "test_privacy.py")
+    run("Profiles", HA, "test_profiles.py")
+    run("Entertainment safeguards", HA, "test_av_protections.py")
+    run("Profile updates", HA, "test_profile_updates.py")
+    run("Schema 3 profiles", HA, "test_area_profiles.py")
+    run("Studio transactions", HA, "test_studio_transactions.py")
+    run("Occupancy replay", HA, "test_occupancy.py")
+    run("Recorder history", HA, "test_recorder.py")
+    run("Starter", HA, "test_ha_integration.py", ENSEMBLE_STARTER="1")
+    run("Rehearsal isolation", HA, "test_rehearsal.py")
+    run("Onboarding and report", BROWSER, "test_rehearsal_ui.py")
+    run("Compose activation and rollback", HA, "test_compose.py", ENSEMBLE_BROWSER="1")
+    run("HA integration", HA, "test_ha_integration.py")
     run("Generate preview", BROWSER, "generate_preview.py", requires="HA integration")
     run(
         "Signed-in dashboard",
         HA,
-        "ha_integration_lab.py",
+        "test_ha_integration.py",
         requires="Generate preview",
         ENSEMBLE_BROWSER="1",
     )
     for suite in ("behavior", "visual", "gestures", "configurable_ui"):
-        run(suite, BROWSER, f"{suite}.py", requires="Generate preview")
+        run(suite, BROWSER, f"test_{suite}.py", requires="Generate preview")
 
     # This check uses the committed Pages demo, independent of the lab snapshot.
-    run("Standalone demo", BROWSER, "preview_smoke.py")
+    run("Standalone demo", BROWSER, "test_demo_smoke.py")
     standalone = str(HERE.parent / "docs/index.html")
-    run("Maintenance and delayed replies", BROWSER, "maintenance.py")
-    run("Entertainment confirmations", BROWSER, "av_protections_ui.py", standalone)
-    run("Playback artwork", BROWSER, "playback_artwork.py")
-    run("Demo audio", BROWSER, "demo_audio.py", standalone)
-    run("Balanced typography", BROWSER, "typography_phase1.py", standalone)
-    run("Enlarged dock", BROWSER, "dock_accessibility.py", standalone)
-    run("Scene fit", BROWSER, "scene_fit_phase1.py", standalone)
-    run("Scene lighting and live dimming", BROWSER, "lighting_phase2.py", standalone)
-    run("Backstage diagnostics", BROWSER, "backstage_phase2.py", standalone)
+    run("Maintenance and delayed replies", BROWSER, "test_delayed_replies.py")
+    run("Entertainment confirmations", BROWSER, "test_av_protections_ui.py", standalone)
+    run("Playback artwork", BROWSER, "test_playback_artwork.py")
+    run("Demo audio", BROWSER, "test_demo_audio.py", standalone)
+    run("Balanced typography", BROWSER, "test_typography.py", standalone)
+    run("Enlarged dock", BROWSER, "test_dock_accessibility.py", standalone)
+    run("Scene fit", BROWSER, "test_scene_fit.py", standalone)
+    run("Scene lighting and live dimming", BROWSER, "test_lighting.py", standalone)
+    run("Backstage diagnostics", BROWSER, "test_backstage.py", standalone)
     run(
         "Playback icons and device status",
         BROWSER,
-        "entertainment_phase3.py",
+        "test_entertainment.py",
         standalone,
     )
-    run("Media identity", BROWSER, "media_identity_phase3.py", standalone)
-    run("Keyboard focus", BROWSER, "keyboard_phase3.py", standalone)
-    run("Weather and source selection", BROWSER, "weather_phase4.py", standalone)
-    run("Atmosphere and history", BROWSER, "atmosphere_phase4.py", standalone)
-    run("Security and occupancy", BROWSER, "security_phase4.py", standalone)
-    run("Scene swipe continuity", BROWSER, "carousel_retest.py", standalone)
-    run("Layout, spacing and target sizes", BROWSER, "layout_rules.py", standalone)
+    run("Media identity", BROWSER, "test_media_identity.py", standalone)
+    run("Keyboard focus", BROWSER, "test_keyboard.py", standalone)
+    run("Weather and source selection", BROWSER, "test_weather.py", standalone)
+    run("Atmosphere and history", BROWSER, "test_atmosphere.py", standalone)
+    run("Security and occupancy", BROWSER, "test_security.py", standalone)
+    run("Scene swipe continuity", BROWSER, "test_scene_swipes.py", standalone)
+    run("Layout, spacing and target sizes", BROWSER, "test_layout_rules.py", standalone)
     # A private profile stays outside the repository. Never write its data to docs.
     snapshot = HERE / "evidence/area-snapshot.json"
     demo = HERE / "evidence/area-preview.html"
     run(
         "Area profile and signed-in UI",
         HA,
-        "area_scenes.py",
+        "test_area_scenes.py",
         ENSEMBLE_BROWSER="1",
         SNAPSHOT=str(snapshot),
     )
@@ -120,19 +120,21 @@ def main() -> int:
         DEMO_OUTPUT=str(demo),
         requires="Area profile and signed-in UI",
     )
-    for suite in (
-        "behavior",
-        "visual",
-        "gestures",
-        "configurable_ui",
-        "household_ui",
-        "beta_ui",
-        "release_ui",
-    ):
+    # Display names remain stable for historical reports and coverage checks.
+    area_tests = {
+        "behavior": "test_behavior.py",
+        "visual": "test_visual.py",
+        "gestures": "test_gestures.py",
+        "configurable_ui": "test_configurable_ui.py",
+        "household_ui": "test_household_ui.py",
+        "beta_ui": "test_adaptive_ui.py",
+        "release_ui": "test_area_controls.py",
+    }
+    for suite, script in area_tests.items():
         run(
             "Area " + suite,
             BROWSER,
-            suite + ".py",
+            script,
             str(demo),
             requires="Render area preview",
         )

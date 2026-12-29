@@ -85,14 +85,14 @@ jobs:
         if: ${{ !cancelled() && steps.browser.outcome == 'success' && (env.ROLE == 'functional' || env.ROLE == 'simulation') }}
         run: |
           status=0
-          python tests/lighting_retest.py docs/index.html || status=1
-          python tests/presentation_retest.py docs/index.html || status=1
+          python tests/test_lighting_boundaries.py docs/index.html || status=1
+          python tests/test_presentation.py docs/index.html || status=1
           exit "$status"
       - name: Check inputs and measure the pinned release
         if: env.ROLE == 'pair' || env.ROLE == 'short' || env.ROLE == 'extended'
         run: |
           python tests/validate_release.py
-          python tests/performance/contracts.py
+          python tests/performance/test_contracts.py
           python tests/performance/reference.py
       - name: Measure the candidate on the reference runner
         if: env.ROLE == 'pair' || env.ROLE == 'short' || env.ROLE == 'extended'

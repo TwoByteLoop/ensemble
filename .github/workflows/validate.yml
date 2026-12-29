@@ -44,12 +44,12 @@ jobs:
       - name: Verify repository metadata, privacy boundaries and built assets
         run: |
           python3 tests/validate_release.py
-          python3 tests/privacy.py
+          python3 tests/test_privacy.py
           node --check custom_components/ensemble/frontend/ensemble-card.js
       - name: Check benchmark contracts and browser probe syntax
         run: |
-          python3 tests/performance/contracts.py
-          python3 -B tests/ci_tests.py
+          python3 tests/performance/test_contracts.py
+          python3 -B tests/test_ci.py
           for probe in tests/performance/*.js; do
             node --check "$probe"
           done

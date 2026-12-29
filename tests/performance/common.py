@@ -3,6 +3,7 @@
 import json
 import math
 import os
+import shutil
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -54,3 +55,15 @@ def request(*args):
     """Use the process pipe for local lab control. Never print sessions or responses."""
     print(json.dumps(args), flush=True)
     return json.loads(input())
+
+
+def install_harness(checkout):
+    """Use the same lab and benchmark sources with each archived runtime."""
+    tests = checkout / "tests"
+    for name in ("test_ha_integration.py", "test_area_scenes.py"):
+        shutil.copyfile(HERE.parent / name, tests / name)
+    bench = tests / "performance"
+    bench.mkdir(exist_ok=True)
+    for pattern in ("*.py", "*.js"):
+        for source in HERE.glob(pattern):
+            shutil.copyfile(source, bench / source.name)
