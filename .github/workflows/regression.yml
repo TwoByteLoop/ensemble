@@ -41,7 +41,7 @@ jobs:
       - name: Install the test Home Assistant
         run: |
           sudo apt-get update
-          sudo apt-get install -y libturbojpeg0 fontconfig
+          sudo apt-get install -y libturbojpeg fontconfig
           python -m venv "$RUNNER_TEMP/ha"
           "$RUNNER_TEMP/ha/bin/python" -m pip install -r tests/requirements-ha.txt
           echo "HA=$RUNNER_TEMP/ha/bin/python" >> "$GITHUB_ENV"
