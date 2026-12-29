@@ -634,6 +634,7 @@ class Sheets {
     this.$(".companion")?.remove();
     if (!updating || !this.updateHistory(dialog, title, subtitle, content, back)) {
       dialog.style.removeProperty("height");
+      this.releaseChartBody();
       dialog.innerHTML =
         (nav ? "" : handle) +
         '<div class="sheetTop">' +
@@ -836,6 +837,13 @@ class Sheets {
     }
   }
 
+  // Some Chromium builds keep the detached body of a chart sheet alive.
+  // Empty it while still attached, before replacing the parent or hiding it.
+  releaseChartBody() {
+    const body = this.$("#sheet .body");
+    if (body?.querySelector(".chartArea")) body.replaceChildren();
+  }
+
   /** Cancel dismissal animation and clear ephemeral confirmation state. */
   hide(restoreFocus = false) {
     this.clearLightTap();
@@ -847,6 +855,7 @@ class Sheets {
     this.exit = null;
     this.stack = [];
     this.$("#scene").inert = false;
+    this.releaseChartBody();
     this.$("#veil").hidden = true;
     this.$(".companion")?.remove();
     this.graphAnchor = null;

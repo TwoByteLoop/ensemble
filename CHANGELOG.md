@@ -2,6 +2,16 @@
 
 [GitHub Releases](https://github.com/TwoByteLoop/ensemble/releases) · [Install or update](CONFIGURATION.md#install-or-update) · [Roll back](CONFIGURATION.md#storage-and-rollback)
 
+## 0.14.0b2
+
+**Beta · Performance, Stability & CI Optimization**
+
+- Name tests by feature. Wait for forecast scrolling, dashboard transitions and Home Assistant updates before checking the results. Keep gesture timing and benchmark workloads intact.
+- Background refreshes can acknowledge an unchanged authorized dashboard without retransmitting the full view. Account and device access checks still run on every request.
+- Release closed chart contents before replacing the sheet. Track external listeners separately from browser-wide counts.
+- Run dashboard tests, paired comparisons and sustained workloads independently. Verify the exact evidence in one readiness report. Compare both paths before selecting optimized mode.
+- Keep current profiles and onboarding behavior. See the [test guide](tests/PERFORMANCE.md) and [rollback instructions](CONFIGURATION.md#storage-and-rollback).
+
 ## 0.14.0b1
 
 **Beta · [Rehearsal](CONFIGURATION.md#rehearsal) and [Compose](CONFIGURATION.md#compose)**

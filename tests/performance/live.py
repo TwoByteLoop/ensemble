@@ -66,7 +66,20 @@ class Client:
 
     def memory(self):
         self.cdp.send("HeapProfiler.collectGarbage")
+        focus = self.cdp.send(
+            "Runtime.evaluate",
+            {
+                "includeCommandLineAPI": True,
+                "returnByValue": True,
+                "expression": """(() => {
+                    const listeners = getEventListeners(window);
+                    return {focus: (listeners.focus || []).length,
+                            keydown: (listeners.keydown || []).length};
+                })()""",
+            },
+        )["result"]["value"]
         return {
+            "window": focus,
             **self.cdp.send("Memory.getDOMCounters"),
             "heap_bytes": self.cdp.send("Runtime.getHeapUsage")["usedSize"],
         }
@@ -256,7 +269,11 @@ def main():
         browser = pw.chromium.launch(**options)
         try:
             lab = Lab(browser)
-            if worker in ("indexed", "area", "recovery"):
+            if worker == "catalog":
+                from catalog import exercise
+
+                exercise(lab)
+            elif worker in ("indexed", "area", "recovery"):
                 from checks import scenarios
 
                 scenarios(lab, worker)

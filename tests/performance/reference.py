@@ -9,7 +9,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from common import HERE, OUT, ROOT, public_only
+from common import OUT, ROOT, install_harness, public_only
 from report import CARD, REVISION
 
 ARCHIVE_SHA256 = "4e86c790293697dc7674c8aec4b21494d842830d0502db2a4f1adae9794d2b67"
@@ -52,13 +52,7 @@ def main():
         card = reference / "custom_components/ensemble/frontend/ensemble-card.js"
         assert hashlib.sha256(card.read_bytes()).hexdigest() == CARD
         # Keep the old runtime, fixtures and demo together. Only test code is overlaid.
-        for file in ("ha_integration_lab.py", "area_scenes.py"):
-            shutil.copyfile(HERE.parent / file, reference / "tests" / file)
-        bench = reference / "tests/performance"
-        bench.mkdir()
-        for pattern in ("*.py", "*.js"):
-            for source in HERE.glob(pattern):
-                shutil.copyfile(source, bench / source.name)
+        install_harness(reference)
         for script in (
             ["build.py", "--check"],
             ["tests/validate_release.py"],

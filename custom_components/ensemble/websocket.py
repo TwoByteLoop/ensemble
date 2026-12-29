@@ -1,5 +1,6 @@
 """Small household snapshot. Entity states already travel on the HA connection."""
 
+import hashlib
 import logging
 
 import probatio as v
@@ -10,6 +11,7 @@ from homeassistant.core import callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import label_registry as lr
+from homeassistant.helpers.json import json_bytes
 
 from . import entertainment, repairs, setup_tools, soundbar
 from .const import DOMAIN, VERSION
@@ -716,7 +718,24 @@ def finalize_snapshot(configuration: Profile, data: Snapshot) -> None:
     data["watch"] = watch_ids(data)
 
 
-@websocket_api.websocket_command({v.Required("type"): "ensemble/snapshot"})
+def snapshot_reply(data, previous=None):
+    """Compare only after all per-user filters and administrator repairs have run.
+
+    The token describes the complete authorized reply. It grants no access and
+    requires no stored server state. Older clients always get the full mapping.
+    """
+    token = hashlib.sha256(json_bytes(data)).hexdigest()
+    if token == previous:
+        return {"unchanged": True}
+    return {**data, "snapshotTag": token}
+
+
+@websocket_api.websocket_command(
+    {
+        v.Required("type"): "ensemble/snapshot",
+        v.Optional("if_current"): v.Match(r"^[a-f0-9]{64}$"),
+    }
+)
 @websocket_api.async_response
 async def ws_snapshot(hass, connection, msg: dict) -> None:
     """Return one authorized snapshot. Only administrators receive HA repair details."""
@@ -743,7 +762,7 @@ async def ws_snapshot(hass, connection, msg: dict) -> None:
     data = snapshot(runtime, Access(runtime, connection.user))
     if data["admin"]:
         data["issues"] = issues
-    connection.send_result(msg["id"], data)
+    connection.send_result(msg["id"], snapshot_reply(data, msg.get("if_current")))
 
 
 @websocket_api.websocket_command({v.Required("type"): "ensemble/history"})

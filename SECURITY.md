@@ -20,7 +20,7 @@ Only administrators can edit scenes. **Enable live controls** and live mood test
 
 ## Before sharing code
 
-Run `python build.py --check`, `python tests/validate_release.py` and `python tests/privacy.py` from the repository root before pushing. The release checks reject unreviewed pictures, unexpected configuration files, changes to the public demo data and common signs of private credentials. The checks report the type of problem without printing a matching value. A local scan cannot reliably recognize every name, secret or recognizable floor plan. Review the diff and the pictures yourself. If private information has already been published, treat it as exposed even after removing it from the current release.
+Run `python build.py --check`, `python tests/validate_release.py` and `python tests/test_privacy.py` from the repository root before pushing. The release checks reject unreviewed pictures, unexpected configuration files, changes to the public demo data and common signs of private credentials. The checks report the type of problem without printing a matching value. A local scan cannot reliably recognize every name, secret or recognizable floor plan. Review the diff and the pictures yourself. If private information has already been published, treat it as exposed even after removing it from the current release.
 
 ## Profile transfers
 

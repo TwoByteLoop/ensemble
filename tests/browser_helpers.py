@@ -60,3 +60,41 @@ def save(name, report):
     (OUT / name).write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
     )
+
+
+def wait_for_view(page, *, card=None, panel=None, timeout=5000):
+    """Observe two ready frames without replaying a gesture or a service request."""
+    # A scheduled redraw can replace a just-located control. Ignore continuously
+    # looping status indicators, but let finite layout transitions finish.
+    state = page.evaluate_handle("() => ({frames:0})")
+    try:
+        page.wait_for_function(
+            """([host, panel, state]) => {
+              const c = host || (typeof ui === 'undefined' ? null : ui);
+              const app = c?.shadowRoot?.querySelector('#app');
+              const ready = app?.isConnected && c.d && !c.busy && !c.update &&
+                !c.exit && !c.settling && document.fonts.status === 'loaded' &&
+                (panel === null || (c.stack.at(-1)?.[0] || '') === panel) &&
+                !app.getAnimations({subtree:true}).some(a =>
+                  (a.pending || a.playState === 'running') &&
+                  Number.isFinite(a.effect?.getComputedTiming().endTime));
+              state.frames = ready ? state.frames + 1 : 0;
+              return state.frames >= 2;
+            }""",
+            arg=[card.element_handle() if card is not None else None, panel, state],
+            timeout=timeout,
+        )
+    finally:
+        state.dispose()
+
+
+def double_tap(page, button):
+    """Resolve one real touch target before the timed pair of taps."""
+    button.tap(trial=True)
+    box = button.bounding_box()
+    assert box, "Missing double-tap target"
+    x = box["x"] + box["width"] / 2
+    y = box["y"] + box["height"] / 2
+    # Another locator query between taps can consume the 260 ms gesture window.
+    page.touchscreen.tap(x, y)
+    page.touchscreen.tap(x, y)
