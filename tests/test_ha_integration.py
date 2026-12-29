@@ -22,6 +22,7 @@ from homeassistant.setup import async_setup_component
 # Separate benchmark workers use independent loopback ports and temporary HA homes.
 PORT = 18223
 frontend_probe = None
+setup_probe = None
 BROWSER = os.getenv("ENSEMBLE_BROWSER") == "1"
 STARTER = os.getenv("ENSEMBLE_STARTER") == "1"
 ROOT = Path(__file__).resolve().parents[1]
@@ -117,10 +118,40 @@ async def lab(path):
         await hass.async_start()
         print("HA started", "frontend" in hass.config.components, flush=True)
         assert "frontend" in hass.config.components
+        if setup_probe is not None:
+            return await setup_probe(hass, path)
         flow = await hass.config_entries.flow.async_init(
             "ensemble", context={"source": SOURCE_USER}
         )
         assert flow["type"] == FlowResultType.FORM, flow
+        if __name__ == "__main__":
+            returning = (
+                p / "custom_components/ensemble/userdata/config/common.yaml"
+            ).is_file()
+            assert flow["step_id"] == ("returning" if returning else "user")
+            import json as setup_json
+
+            step = setup_json.loads(
+                (p / "custom_components/ensemble/translations/en.json").read_bytes()
+            )["config"]["step"][flow["step_id"]]
+            assert step["title"] == (
+                "Welcome back to Ensemble" if returning else "Welcome to Ensemble"
+            )
+            assert step["submit"] == (
+                "Use existing setup" if returning else "Set up Ensemble"
+            )
+            welcome, info = step["description"].split("\n\n")
+            assert ("baton" if returning else "harmony") in welcome
+            assert ("preserved" if returning else "administrators") in info
+            assert not any(
+                t in str(step)
+                for t in (
+                    "Load userdata/config",
+                    "register the card",
+                    "Setup & Diagnostics",
+                    "Submit",
+                )
+            )
         farm = await hass.config_entries.flow.async_configure(flow["flow_id"], {})
         print("flow", farm["type"], flush=True)
         entry = farm["result"]
@@ -154,6 +185,7 @@ async def lab(path):
             from custom_components.ensemble import profile_api, profile_files
 
             panels = hass.data[frontend.DATA_PANELS]
+            assert panels["ensemble"].sidebar_icon == "mdi:hexagon-multiple"
             assert panels["ensemble"].require_admin
             source = ROOT / "tests/fixtures/indexed"
             if not source.exists():
@@ -966,7 +998,23 @@ async def verify_audio(
         encoding="utf-8",
     )
     await reject(act("reload"))
-    await settings("        soundbar: {player: " + bar + "}")
+    await settings("        audioOutput: {name: Receiver}\n        volumeVia: none")
+    disabled = current()["pages"]["atrium"]["av"]
+    assert "audio" not in disabled and "audioOutput" not in disabled
+    await reject(sound("up"))
+    await settings("        audioOutput: {name: Receiver}\n        volumeVia: apple")
+    selected = current()["pages"]["atrium"]["av"]
+    assert (
+        selected["audio"]["entity"] == selected["apple"]
+        and not selected["audio"]["fallback"]
+    )
+    await settings(
+        "        audioOutput: {player: "
+        + tv
+        + "}\n        soundbar: {player: "
+        + bar
+        + "}"
+    )
     snap = current()
     target = snap["pages"]["atrium"]["av"]["audio"]
     assert target["entity"] == bar and not target["fallback"] and bar in snap["watch"]

@@ -133,7 +133,7 @@ class Entertainment {
   inputs(sceneId, manual = false) {
     const equipment = this.d.pages[sceneId].av,
       playback = this.media(sceneId);
-    const opts = equipment.sources.filter((id) => !manual || !["cast", "airplay"].includes(id));
+    const opts = equipment.sources.filter((id) => !equipment.hidden?.includes(id) && (!manual || !["cast", "airplay"].includes(id)));
     return (
       '<div class="sources">' +
       joinMarkup(opts, (id) => {
@@ -161,7 +161,8 @@ class Entertainment {
    * but disabled when no eligible player can launch it.
    */
   playerAppButtons(dashboard, sceneId, equipment, standard, playback, chosen) {
-    return joinMarkup(Object.entries(dashboard.catalog), ([id, [name]]) => {
+    const entries=equipment.sceneApps?.filter(id=>Object.hasOwn(dashboard.catalog,id)).map(id=>[id,dashboard.catalog[id]])||Object.entries(dashboard.catalog);
+    return joinMarkup(entries, ([id, [name]]) => {
       const choices = this.players(sceneId, id);
       if (!choices.length && !equipment.supported.includes(id)) return "";
       const target = choices.includes(standard)
@@ -214,6 +215,7 @@ class Entertainment {
     // preference.
     const standard =
       chosen ||
+      (equipment.sceneApps && equipment.preferred.find(x=>targets.includes(x))) ||
       (targets.includes(playback.dest)
         ? playback.dest
         : equipment.preferred.find((x) => targets.includes(x)) || targets[0]);

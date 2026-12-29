@@ -121,7 +121,9 @@ def capabilities(equipment, catalog: dict, access, read) -> dict:
     ]
     choices = {}
     advertised = []
-    for item, (_, apple, google) in catalog.items():
+    for item in equipment.get("sceneApps", catalog):
+        _, apple, google = catalog[item]
+        assigned = equipment.get("appPlayer", {}).get(item)
         if not allowed(item):
             continue
         supported = {
@@ -136,7 +138,11 @@ def capabilities(equipment, catalog: dict, access, read) -> dict:
             and apple in (read(equipment.get("apple"), "source_list") or ())
         ) or (google and allowed("google") and item in equipment["googleApps"]):
             advertised.append(item)
-        choices[item] = [source_id for source_id in players if supported[source_id]]
+        choices[item] = [
+            source_id
+            for source_id in players
+            if supported[source_id] and (not assigned or source_id == assigned)
+        ]
     receiver = {"cast": "google", "airplay": "apple"}
     order = [
         source_id
@@ -204,7 +210,11 @@ def route(run, equipment, item, via: str) -> str:
         require(choices, "No awake or wakeable player supports this app")
         current = active(run, equipment)
         destination = (
-            via if via != "auto" else current if current in choices else choices[0]
+            via
+            if via != "auto"
+            else current
+            if "sceneApps" not in equipment and current in choices
+            else choices[0]
         )
         require(destination in choices, "App unavailable on this player")
         return destination

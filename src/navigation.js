@@ -158,6 +158,7 @@ class Navigation {
         "</span>";
       body = this.directory();
     } else {
+      if (firstRun) meta = '<div class="rh-message">Every home has its own rhythm. Bring your lighting, entertainment, and comfort together in a dashboard composed around the way you live.<em>You’re the composer.</em></div>';
       body = firstRun ? this.rehearsalWelcome() : this.utilityPage(pageId, page, dashboard);
     }
     const nav =
@@ -181,7 +182,7 @@ class Navigation {
       '<div class="slide layout-' +
       layout +
       " " +
-      (primary ? "primary" : pageId === "rooms" ? "overview" : "") +
+      (firstRun ? "overture" : primary ? "primary" : pageId === "rooms" ? "overview" : "") +
       '"><div class="photo" style="background-image:var(--' +
       pageId +
       "-photo);--fx:" +
@@ -191,7 +192,7 @@ class Navigation {
       "%;--wide-y:" +
       (page.wide_y ?? page.focus_y ?? 50) +
       '%"></div><div class="wash"></div><div class="wrap"><main><div class="hero"><div class="eyebrow">' +
-      escapeHtml(firstRun ? "First steps" : page.floor || "Whole home") +
+      escapeHtml(firstRun ? "Overture" : page.floor || "Whole home") +
       "</div><h1 " +
       (dashboard.appearance.title_size_px
         ? 'style="font-size:' + dashboard.appearance.title_size_px + 'px"'

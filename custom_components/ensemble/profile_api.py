@@ -202,7 +202,12 @@ class ProfileView(HomeAssistantView):
                     if mode not in ("fresh", "current"):
                         raise web.HTTPBadRequest
                     try:
-                        data = rehearsal.scan(runtime, request[KEY_HASS_USER], mode)
+                        data = rehearsal.scan(
+                            runtime,
+                            request[KEY_HASS_USER],
+                            mode,
+                            details=request.query.get("details") == "1",
+                        )
                         return web.json_response(data, headers=HEADERS)
                     except (
                         ValueError,

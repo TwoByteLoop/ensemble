@@ -13,6 +13,9 @@ from .registry import Access, require
 
 def endpoint(av: dict) -> str | None:
     """Resolve before checking availability. Never switch targets during an outage."""
+    if "volumeVia" in av:
+        via = av["volumeVia"]
+        return av.get(via) if via in ("apple", "google") else None
     if "soundbar" not in av:
         return av.get("tv")
     target = av.get("soundbar", {})

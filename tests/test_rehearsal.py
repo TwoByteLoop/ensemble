@@ -123,6 +123,10 @@ async def exercise(hass, entry, path):
     limited = rehearsal.scan(runtime, restricted, "fresh")
     assert rehearsal._key(group) not in json.dumps(limited)
     assert not any(c.get("group") for r in limited["rooms"] for c in r["controls"])
+    detailed = rehearsal.scan(runtime, restricted, "fresh", details=True)
+    assert member not in json.dumps(detailed)
+    assert rehearsal._key(group) not in json.dumps(detailed)
+    assert detailed["scope"][1] == len(detailed["rooms"])
     entities.async_update_entity(lamp, area_id=room)
     # Make large inventories cheap to generate. HA still resolves the real registry.
     for index in range(10000):

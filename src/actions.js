@@ -206,7 +206,10 @@ class Actions {
       return openComposer(this,targetKey);
     if (kind === "rehearsal") return this.rehearsalAction(targetKey, argument, via);
     // Only the report router may leave the read-only report for Compose.
-    if (this.stack.at(-1)?.[0] === "rehearsal" && !["back", "dismiss"].includes(kind)) return;
+    if (this.stack.at(-1)?.[0] === "rehearsal") {
+      if (!["back", "dismiss"].includes(kind)) return;
+      if (this.stack.at(-1).pilot.note) return this.rehearsalAction("list");
+    }
     if (kind === "keyboard" && !this.canKey(targetKey, argument, "keyboard")) return;
     if (kind === "level") return this.stepBrightness(dashboard, targetKey, argument);
     if (kind === "inspect") return this.inspectReading(+targetKey);

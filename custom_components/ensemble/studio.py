@@ -44,6 +44,9 @@ def inventory(runtime, user):
         for ids in configuration.get("_group_members", {}).values()
         for member in ids
     }
+    # Relate eligible endpoints only within this response. Do not publish
+    # persistent device IDs or infer physical relationships from labels.
+    pair_ids = {}
     for registry_entry in er.async_get(hass).entities.values():
         entity_id = registry_entry.entity_id
         if (
@@ -160,6 +163,10 @@ def inventory(runtime, user):
             )
         if registry_entry.domain in ("media_player", "remote"):
             result[entity_id]["platform"] = registry_entry.platform
+            if registry_entry.device_id:
+                result[entity_id]["equipment"] = pair_ids.setdefault(
+                    registry_entry.device_id, len(pair_ids) + 1
+                )
         if registry_entry.domain == "weather":
             result[entity_id]["weatherArea"] = schema.weather_area(attrs)
     floors = fr.async_get(hass)
@@ -262,6 +269,13 @@ def stage(root, request, scan):
     navigation = common["navigation"]
     starter = navigation["swipe_order"] == ["apps"] and not original["scenes"]
     changed = _stage_scenes(scenes, original, scan, tree, write)
+    if target := request.get("remove"):
+        if set(original["scenes"]) - set(scenes) != {target} or set(scenes) - set(
+            original["scenes"]
+        ):
+            raise ValueError("Delete one existing scene at a time.")
+        del tree[f"config/scenes/{target}.yaml"]
+        changed[-1] = target + " (delete)"
     _add_pictures(tree, request)
     _update_navigation(navigation, request, scenes)
 
@@ -312,7 +326,7 @@ def _update_weather(common, request, scan):
 def _ordered_scenes(request):
     """Require one position for every scene, with no omissions or repeats."""
     scenes = request["scenes"]
-    if not isinstance(scenes, dict) or not scenes:
+    if not isinstance(scenes, dict) or (not scenes and not request.get("remove")):
         raise ValueError("Keep at least one scene.")
     if (
         not isinstance(request["order"], list)
@@ -420,6 +434,18 @@ def _validate_playback_targets(scene, prior, scan):
             raise ValueError(
                 "Check media permissions and availability for " + entity_id
             )
+    output = equipment.get("audioOutput")
+    if (
+        isinstance(output, dict)
+        and output != prior_equipment.get("audioOutput")
+        and "player" in output
+    ):
+        target = output["player"]
+        if (
+            target != equipment.get("tv")
+            and scan["entities"].get(target, {}).get("reason") != ""
+        ):
+            raise ValueError("Check the selected audio output.")
     audio = equipment.get("soundbar") or {}
     previous_audio = prior_equipment.get("soundbar") or {}
     for field in ("player", "remote"):
@@ -468,6 +494,14 @@ def _update_navigation(navigation, request, scenes):
         )
         final[insertion_point:insertion_point] = remaining
     navigation["swipe_order"] = final
+    if (
+        not scenes
+        and request.get("remove")
+        and "apps" in final
+        and request["home"] == "apps"
+    ):
+        navigation["home"] = "apps"
+        return
     if request["home"] not in scenes:
         raise ValueError("Choose an available Home scene.")
     navigation["home"] = request["home"]

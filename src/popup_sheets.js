@@ -663,6 +663,7 @@ class Sheets {
     if (!preview && kind.chart) this.syncInspector(kind);
     const body = this.$(".body");
     if (kind[0] === "calendar" && !this.options?.preview) this.attachCalendar(body);
+    if (kind[0] === "rehearsal" && !preview) this.bindNotes(kind.pilot);
     body.classList.toggle("scrollable", body.scrollHeight > body.clientHeight + 1);
     if (this.$(".companion")) this.$(".companion").scrollTop = sideY;
     body.scrollTop = scrollTop;
@@ -859,6 +860,7 @@ class Sheets {
     this.$("#veil").hidden = true;
     this.$(".companion")?.remove();
     this.graphAnchor = null;
+    this.noteCleanup?.();
     this.$("#sheet").style.removeProperty("height");
     this.$("#sheet").classList.remove("comparison");
     this.$("#sheet").textContent = "";

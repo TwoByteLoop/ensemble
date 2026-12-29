@@ -185,6 +185,7 @@ class Transport extends HTMLElement {
     // Increase the connection number before clearing the old page. A reply sent to login 2 must
     // be ignored if login 3 is now using the card.
     this.epoch++;
+    this.observedApps?.clear();
     this.mediaRecords?.clear();
     this.adjustments?.clear();
     this.activity = null;
@@ -322,6 +323,7 @@ class Transport extends HTMLElement {
     if (invalidate || !snapshot.admin) { this.composeDraft=null; if (!snapshot.admin || !this.composer?.applying) this.composer?.close(); }
     if (invalidate) {
       if (this.stack.some(([kind]) => kind === "rehearsal")) this.hide();
+      this.observedApps?.clear();
       this.mediaRecords?.clear();
       this.cancelInteraction();
       this.adjustments?.clear();
@@ -456,6 +458,7 @@ class Transport extends HTMLElement {
       this.activity = null;
       this.snapshotTag = null;
       this.d = null;
+      this.observedApps?.clear();
       this.mediaRecords?.clear();
       this.releasePhotos();
       return false;

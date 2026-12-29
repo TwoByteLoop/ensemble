@@ -1,5 +1,11 @@
 # Ensemble regression results
 
+## Version 0.14.0b3
+
+The [native setup test](test_setup.py) uses disposable Home Assistant data for both installation paths. The [browser checks](test_rehearsal_ui.py) cover review state, selectors, mood preview, room restoration and entertainment discovery using simulated devices. The [transaction tests](test_studio_transactions.py) exercise scene removal and restoration separately from backup rotation. The [signed-in test](test_compose_ui.py) follows the proposed changes through confirmation.
+
+Run [the complete suite](PERFORMANCE.md) against the commit under review. Physical lighting, TV source reporting and supported app launches require a separate check on the target equipment.
+
 ## Version 0.14.0b2
 
 The [weather regression](test_weather.py) checks native scrolling before one tap opens the humidity details, then verifies closing and editing the source. The [touch walkthrough](test_touch_walkthrough.py) resolves a single target before sending both taps. The [lab](test_ha_integration.py) observes queued registry events and stalled TV requests. The scripted checks keep the original input and benchmark windows. See the [timing guidance](../CONTRIBUTING.md#timing-and-interaction-checks).

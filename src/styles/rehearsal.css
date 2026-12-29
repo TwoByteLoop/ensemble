@@ -1,67 +1,75 @@
-/* Reuse Ensemble's existing typography, sheet and scene palette. */
-#app #scene .rh-welcome {
-  width: min(100%, 490px);
-  margin: 0 auto;
-  display: grid;
-  gap: 12px;
-  background: #211e1df2;
-  border: 1px solid #ffffff26;
-  border-radius: 26px;
-  padding: clamp(16px, 4vw, 26px);
-  text-align: left;
+
+/* Keep the scene heading and let the welcome flow into a lower menu. */
+#app #scene .overture .wrap{overflow:auto;touch-action:pan-y}
+#app #scene .overture main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto auto;align-content:safe center;align-items:start;gap:15px 5vw;min-height:100%;height:auto;padding:25px 2vw 40px}
+#app #scene .overture .hero{display:contents}
+#app #scene .overture :is(.eyebrow,h1,.rh-message){grid-column:1;text-align:left;margin:0;max-width:none;width:auto}
+#app #scene .overture h1{font-size:clamp(37px,4.6vw,84px);line-height:1.04;white-space:normal}
+#app #scene .overture .content{grid-column:2;grid-row:3;align-self:start;width:100%;max-width:none;overflow:visible;height:auto;padding:0}
+#app #scene .rh-welcome,#app #sheet .rh-panel{background:linear-gradient(144deg,#312927f7,#19191cf7);border:1px solid #ffffff32;border-radius:26px;padding:clamp(16px,2vw,30px);text-align:left;color:var(--ink);width:100%;max-width:580px;margin:auto}
+#app #scene .rh-welcome strong,#app #sheet .rh-notes h2{font-size:clamp(1.15rem,1.7vw,1.6rem);color:var(--gold);margin:0}
+#app #scene .rh-welcome .line{width:100%;min-height:66px;--accent:#ffdc9d}
+#app #scene .rh-welcome .line:nth-of-type(2){--accent:#a5e1f5}
+#app #scene .rh-welcome .line:nth-of-type(3){--accent:#a1e8bc}
+#app #scene .rh-welcome .line:nth-of-type(4){--accent:#ffc296}
+#app #scene .rh-welcome .line svg{color:var(--accent)}
+#app #scene .rh-welcome .disc{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+#app #scene .rh-welcome .line :is(b,small){white-space:normal;overflow:visible}
+#app #scene .rh-message,#app #sheet .rh-grid>div:first-child{font-size:clamp(17px,1.45vw,24px);line-height:1.5;max-width:37em;text-shadow:0 1px 8px #000}
+#app #scene .rh-message em,#app #sheet .rh-grid>div>em{display:block;color:var(--gold);margin-block:1em}
+#app #sheet[data-panel=rehearsal]{position:fixed;inset:0;width:100%;height:100%!important;max-height:none;max-width:none;transform:none!important;border-radius:0;background:linear-gradient(110deg,#090709dd,#160e0966),var(--apps-photo) center/cover,#201814;animation:none}
+#app #sheet[data-panel=rehearsal] :is(.grab,.sheetTop){display:none}
+#app #sheet[data-panel=rehearsal] .body{flex:1;overflow:auto;max-height:none;padding:0;touch-action:pan-y}
+#app #sheet .rh-notes{padding:var(--top) clamp(16px,3vw,60px) var(--safe);display:flex;flex-direction:column;min-height:100%;text-align:left;overflow-wrap:anywhere}
+#app #sheet .rh-notes :is(button,summary){min-height:44px;color:var(--gold);font-weight:650;display:flex;align-items:center;justify-content:center;gap:8px;text-align:left;cursor:pointer;white-space:normal}
+#app #sheet .rh-notes :is(.rh-bar,.rh-top,.rh-row,.rh-head){display:flex;justify-content:space-between;gap:10px;align-items:center}
+#app #sheet .rh-top b{letter-spacing:.18em;font-size:13px;display:flex;align-items:center;gap:10px}
+#app #sheet .rh-top svg{color:var(--gold)}
+#app #sheet .rh-grid{margin:auto;display:grid;width:100%;max-width:1600px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6vw;padding:4vh 0 8vh;align-items:start}
+#app #sheet .rh-grid h1{font-size:clamp(40px,4.6vw,84px);line-height:1.05;letter-spacing:-.055em;margin:.22em 0}
+#app #sheet .rh-grid p{margin:1em 0;color:#f3ede7;line-height:1.5}
+#app #sheet :is(.rh-tag,.rh-head){text-transform:uppercase;font-size:13px;font-weight:750;letter-spacing:.11em;color:var(--gold)}
+#app #sheet .rh-panel{margin-top:clamp(25px,10vh,160px);max-width:720px;position:relative}
+#app #sheet .rh-list{max-height:max(285px,48dvh);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;margin-block:12px;scrollbar-width:thin}
+#app #sheet .rh-notes .rh-gold{padding:14px 24px;background:linear-gradient(105deg,#ffe7b7,#ffda95);border-radius:16px;color:#261d14}
+#app #sheet .rh-search{background:#09070850;border:1px solid #ffffff30;color:white;font:inherit;border-radius:14px;width:100%;min-height:46px;padding:10px 14px;margin-top:10px}
+#app #sheet .rh-bar details[open]{position:absolute;right:8px;top:8px;background:#282220;box-shadow:0 6px 40px #0008;padding:14px;border-radius:16px;z-index:2}
+.rh-level-0{--accent:#ffc296}.rh-level-1{--accent:#a5e1f5}.rh-level-2{--accent:#a1e8bc}
+#app #sheet .rh-notes .rh-list :is(button,.rh-head){color:var(--accent);width:100%;padding:10px 3px}
+#app #sheet .rh-row{border-bottom:1px solid #ffffff20;min-height:54px}
+#app #sheet .rh-row :is(span,code){flex:1;min-width:0;color:var(--ink);user-select:text}
+#app #sheet .rh-row small{display:block;font-weight:400;color:#ded7cf;line-height:1.4;margin-top:4px}
+#app #sheet .rh-row em{display:flex;gap:6px;align-items:center;font-size:12px;font-style:normal;color:#d7cec4}
+#app #sheet .rh-bottom{position:sticky;bottom:var(--safe);display:flex;justify-content:center;padding:10px;width:fit-content;margin:0 auto;border-radius:22px;background:#211e1df8}
+@media(max-width:720px){
+ #app #scene .overture main,#app #sheet .rh-grid{display:flex;flex-direction:column;justify-content:safe center;gap:16px}
+ #app #sheet .rh-grid{padding:25px 0}
+ #app #sheet .rh-panel{margin-top:0;padding:14px}
+ #app #sheet .rh-row em{font-size:0}
+ #app #sheet .rh-bar{font-size:14px}
+ #app #scene .overture main{padding-inline:0}
 }
-#app #scene .rh-welcome > strong {
-  font-size: 1.2rem;
+
+
+#app #veil:not([hidden]):has(#sheet[data-panel=rehearsal]){z-index:8;padding:0;inset:0;height:100%;max-height:none}
+#app #veil:not([hidden]):has(#sheet[data-panel=rehearsal])+#dock,
+#app #scene:has(.overture)~#dock{visibility:hidden;pointer-events:none}
+#app #scene .overture .content{display:block;min-height:0;align-content:start;transform:none;margin:0}
+#app #scene .overture .wrap{padding-top:clamp(64px,9dvh,120px);padding-bottom:var(--safe);height:100%;bottom:0}
+#app #scene .overture .rh-welcome{margin-top:0}
+#app #sheet .rh-notes:has(.rh-bottom){padding-bottom:calc(95px + var(--safe))}
+#app #sheet .rh-bottom{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));white-space:nowrap;max-width:98%;width:max-content}
+#app #sheet .rh-notes .rh-row em ha-icon{display:inline-flex}
+@media(min-width:721px){
+ #app #scene .overture .rh-message{grid-row:3}
+ #app #scene .overture .hero h1{grid-row:2}
+ #app #scene .overture .eyebrow{grid-row:1}
+ #app #scene .overture .hero{margin:0;transform:none}
 }
-#app #scene .rh-welcome p {
-  line-height: 1.45;
-  margin: 0;
+@media(max-width:720px){
+ #app #scene .overture .wrap main{justify-content:flex-start}
 }
-#app #scene .rh-welcome > small {
-  color: var(--gold);
-  padding-top: 8px;
-}
-#app #scene .rh-welcome .line {
-  width: 100%;
-  min-height: 58px;
-}
-#app #scene .rh-welcome .wide,
-#app #sheet .rh-form .rh-on {
-  color: #251e18;
-  background: var(--gold);
-}
-#app #sheet .rh-form .rh-on :is(small, strong, svg) {
-  color: inherit;
-}
-#app #sheet .rh-form .rh-tiles {
-  display: grid;
-  gap: 10px;
-  grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
-}
-#app #sheet .rh-form .rh-tile,
-#app #sheet .rh-form .rh-tab {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  text-align: left;
-  padding: 12px;
-  border-radius: 16px;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  background-color: #ffffff18;
-}
-#app #sheet .rh-form .rh-tile {
-  min-height: 74px;
-}
-#app #sheet .rh-form .rh-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-#app #sheet .rh-form .rh-tab {
-  font-size: 0.88em;
-  border-radius: 22px;
-}
-#app #sheet .rh-form .rh-on {
-  background-color: var(--gold);
-}
+#app #scene .slide.overture .hero{display:contents!important}
+#app #scene .slide.overture .content{display:block!important;overflow:visible!important;max-height:none!important}
+#app #scene .slide.overture .wrap{display:block;overflow-y:auto!important}
+#app #scene .slide.overture main{height:auto!important;min-height:100%;max-height:none!important}

@@ -601,7 +601,7 @@ async def async_setup_entry(hass, entry) -> bool:
             "ensemble",
             "ensemble-home",
             sidebar_title="Ensemble",
-            sidebar_icon="mdi:home",
+            sidebar_icon="mdi:hexagon-multiple",
             module_url=JS_URL,
             require_admin=starter,
         )

@@ -21,6 +21,8 @@
   "inventory.js",
   "adaptive.js",
   "rehearsal.js",
+  "composition.js",
+  "streaming.js",
   "composer.js",
   "studio.js",
   "register_card.js"

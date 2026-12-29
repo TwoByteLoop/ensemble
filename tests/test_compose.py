@@ -213,6 +213,14 @@ async def exercise(hass, entry, path):
 
 
 if __name__ == "__main__":
+    if lab.BROWSER:
+        import subprocess
+        import sys
+
+        subprocess.run(
+            [sys.executable, "-Bu", str(Path(__file__).with_name("test_setup.py"))],
+            check=True,
+        )
     lab.PORT = 18227
     lab.checks = exercise
     with tempfile.TemporaryDirectory() as folder:
