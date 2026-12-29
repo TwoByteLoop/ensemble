@@ -3,13 +3,23 @@
   "config": {
     "step": {
       "user": {
-        "title": "Set up Ensemble",
-        "description": "Load userdata/config and register the card. On a new installation, continuing creates an admin-only starter profile with no device targets. Import or configure a profile in Setup & Diagnostics. Review visible area controls before enabling access."
+        "title": "Welcome to Ensemble",
+        "description": "*Bring your home into harmony. Ensemble brings lighting, entertainment, and comfort together in scenes composed around the way you live.*\n\nOnly administrators can open Ensemble during setup. No commands will be sent to your devices. When you’re ready, open Ensemble from the sidebar to get started.",
+        "submit": "Set up Ensemble"
+      },
+      "returning": {
+        "title": "Welcome back to Ensemble",
+        "description": "*The baton is yours once more. Pick up where you left off and return to the familiar rhythm of your home.*\n\nWe found your saved profile. Your scenes, opening page, and access settings have all been preserved.",
+        "submit": "Use existing setup"
       }
     },
     "abort": {
       "single_instance_allowed": "Ensemble is already configured.",
       "already_configured": "Ensemble is already configured."
+    },
+    "create_entry": {
+      "ready": "**Ensemble is ready!**\n\nOpen **Ensemble** in the sidebar. Choose **Rehearsal** for a read-only review or **Compose** to create your first scene.",
+      "resume": "Open **Ensemble** in the sidebar to return to your dashboard."
     }
   },
   "issues": {

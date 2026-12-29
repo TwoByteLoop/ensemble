@@ -77,6 +77,7 @@ with TemporaryDirectory() as td:
     api.finish(root, False)
     assert files.unpack(api.download(root, folder, backup)) == before
     reject(lambda: studio.stage(root, req, scan))
+
     rollback = run(b"", backup)
     run(b"", backup, rollback["token"])
     api.finish(root, False)
@@ -144,3 +145,36 @@ with TemporaryDirectory() as td:
     print(
         "PASS weather shortcut review, source access, isolated apply, override and reset"
     )
+
+    # Use a separate home so backup rotation cannot affect rollback tests.
+    root = Path(td) / "scenes"
+    api.initialize(root)
+    folder = Path(td) / "scene_backups"
+    scan["revision"] = "1"
+    scan["entities"]["light.hall"]["reason"] = ""
+
+    def publish(keys, first, remove=None):
+        changeset = dict(
+            req,
+            scenes={k: scenes[k] for k in keys},
+            order=keys,
+            home=first,
+            remove=remove,
+            digest=studio.load(root)["digest"],
+        )
+        data, _ = studio.stage(root, changeset, scan)
+        token = run(data)["token"]
+        run(data, token=token)
+        api.finish(root, False)
+        result = studio.load(root)
+        assert result["common"]["navigation"]["home"] == first
+        assert list(result["scenes"]) == keys
+        if remove:
+            assert f"config/scenes/{remove}.yaml" not in files.unpack(data)
+
+    publish(["office", "hall"], "hall")
+    publish(["office"], "office", "hall")
+    publish([], "apps", "office")
+    publish(["office"], "office")
+    publish(["hall", "office"], "hall")
+    assert studio.load(root)["scenes"] == scenes

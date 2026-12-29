@@ -157,6 +157,16 @@ av = {
     O("appleRemote"): entity("remote"),
     O("googleRemote"): entity("remote"),
     O("googleApps", default=[]): [slug],
+    O("sceneApps"): [slug],
+    O("labels"): {slug: text},
+    O("hidden"): [slug],
+    O("appPlayer"): {slug: v.In(["apple", "google"])},
+    # Output describes the physical listening setup. Only the separate volume
+    # mapping may authorize a command. Preserve the default for older profiles.
+    O("audioOutput"): v.Any(
+        "none", {R("player"): entity("media_player")}, {R("name"): text}
+    ),
+    O("volumeVia"): v.In(["none", "apple", "google"]),
     O("wakePlayers"): bool,
     O("ports", default={}): {slug: text},
     O("preferred"): [v.In(["apple", "google"])],
@@ -503,7 +513,18 @@ def validate_av(a, catalog: dict) -> None:
     order = a.setdefault("preferred", players)
     if sorted(order) != sorted(players):
         raise ValueError("List each configured player once in preferred")
+    selected = a.get("sceneApps", [])
+    if len(selected) != len(set(selected)) or set(selected) - catalog.keys():
+        raise ValueError("Choose each streaming app once from the catalog.")
+    if set(a.get("appPlayer", {})) - set(selected) or set(
+        a.get("appPlayer", {}).values()
+    ) - set(players):
+        raise ValueError("Choose a connected player for each app.")
     ports = a["ports"]
+    if (set(a.get("hidden", [])) | set(a.get("labels", {}))) - (
+        ports.keys() | set(players)
+    ):
+        raise ValueError("Choose a connected device for each shortcut.")
     if a["adapter"] == "lg":
         if (
             not ports
@@ -527,6 +548,10 @@ def validate_av(a, catalog: dict) -> None:
         for k in ("tv", "apple", "google", "cast", "appleRemote", "googleRemote")
         if k in a
     ]
+    if "volumeVia" in a and (
+        "soundbar" in a or a["volumeVia"] not in ["none", *players]
+    ):
+        raise ValueError("Choose one connected device for volume control.")
     bar = a.get("soundbar", {})
     if (
         len(set(endpoints)) != len(endpoints)

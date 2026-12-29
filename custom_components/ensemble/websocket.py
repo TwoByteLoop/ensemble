@@ -200,7 +200,15 @@ def attach_av(runtime, access, key: str, equipment, visible_page, data):
     visible_page["av"] = {
         option_id: option_value
         for option_id, option_value in equipment.items()
-        if option_id not in ("airplaySignal", "castSignal", "receiverApps", "soundbar")
+        if option_id
+        not in (
+            "airplaySignal",
+            "castSignal",
+            "receiverApps",
+            "soundbar",
+            "audioOutput",
+            "volumeVia",
+        )
     }
     allowed_av = visible_page["av"]
     allowed_av["equipment"] = [
@@ -227,7 +235,7 @@ def attach_av(runtime, access, key: str, equipment, visible_page, data):
         mapping = equipment.get("soundbar", {})
         allowed_av["audio"] = {
             "entity": target,
-            "fallback": "soundbar" not in equipment,
+            "fallback": "soundbar" not in equipment and "volumeVia" not in equipment,
             "ir": "remote" in mapping,
             "mute": bool(mapping.get("mute")),
         }
@@ -277,6 +285,16 @@ def attach_av(runtime, access, key: str, equipment, visible_page, data):
         for option_id in equipment["googleApps"]
         if access.allowed("activities", option_id)
     ]
+    for field in ("sceneApps", "hidden"):
+        if field in allowed_av:
+            allowed_av[field] = [
+                k for k in equipment[field] if access.allowed("activities", k)
+            ]
+    if "labels" in equipment:
+        allowed_av["labels"] = {
+            k: v for k, v in equipment["labels"].items() if k in allowed_av["sources"]
+        }
+    allowed_av.pop("appPlayer", None)
     allowed_av.pop("wakeProxy", None)
     data["catalog"] = {
         option_id: option_value

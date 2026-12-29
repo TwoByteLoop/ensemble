@@ -120,7 +120,7 @@ class State {
 
   /** Use the configured label for an input or destination. */
   source(sceneId, id) {
-    return this.d.pages[sceneId]?.av?.inputs?.[id]?.name || sources[id];
+    return this.d.pages[sceneId]?.av?.labels?.[id] || this.d.pages[sceneId]?.av?.inputs?.[id]?.name || sources[id];
   }
 
   // Only inert images are allowed. No profile-supplied markup enters the shadow tree.

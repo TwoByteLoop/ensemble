@@ -1,20 +1,21 @@
-# Configure Ensemble 0.14.0b2
+# Configure Ensemble 0.14.0b3
 
 Administrators can [check the home](#rehearsal), [create a scene](#compose) or [restore a profile](#storage-and-rollback). Existing installations keep their profile and opening page during the upgrade.
 
 ## Install or update
 
 1. Confirm Home Assistant Core 2026.12.3 or later. Back up Home Assistant. For an existing installation, use **Apps → Backstage → Profile Management → Export ZIP** and keep a separate copy of `userdata/`. Store both backups outside the repository.
-2. For a first installation, [add the custom repository](README.md#install). Once published, select **v0.14.0b2** with pre-releases enabled in HACS or Marketplace. On an upgrade, keep the existing integration entry and profile files in place.
-3. Restart Home Assistant. Only new installations need to add the Ensemble integration. Refresh the frontend and verify **0.14.0b2** in **Backstage → About**.
+2. For a first installation, [add the custom repository](README.md#install). Once published, select **v0.14.0b3** with pre-releases enabled in HACS or Marketplace. On an upgrade, keep the existing integration entry and profile files in place.
+3. Restart Home Assistant. Only new installations need to add the Ensemble integration. Refresh the frontend and verify **0.14.0b3** in **Backstage → About**.
 4. On a new installation, open **Ensemble** in the administrator sidebar. Choose **Rehearsal** for recommendations, **Compose** to start a scene, **Encore** to import an existing profile or **Backstage** for diagnostics. On an existing dashboard, open **Apps → Backstage**.
 
 ## Rehearsal
 
-Choose **Rehearsal** from Welcome or Backstage to check Home Assistant locally. **Conductor’s Notes** groups the results under **Needs a check**, **Monitor** and **Optional improvements**. The check sends no device commands and makes no configuration changes.
+Choose **Rehearsal** from Welcome or Backstage to check Home Assistant locally. **Conductor’s Notes** groups the results under **Needs Attention**, **Monitor** and **Optional improvements**. The check sends no device commands and makes no configuration changes.
 
-- Choose **Return to Home Assistant** to make any corrections yourself. Come back to the same panel and select **Rerun Rehearsal** to see what has changed since the previous check.
-- **Download notes** offers a private report with names or a summary of counts without names. [Keep both files private](SECURITY.md#rehearsal). Closing the panel clears the comparison and leaves downloaded files on your device.
+- Expand a category and select a note. Use **Home Assistant** to check a device or make a correction. **Back to Rehearsal** returns to your place. **Viewed** records only that you opened the note.
+- **Rehearse Again** refreshes the findings and clears all Viewed markers.
+- **Download** offers a private report with names or a summary of counts without names. [Keep both files private](SECURITY.md#rehearsal). Closing the panel clears the comparison and leaves downloaded files on your device.
 - Select **Continue to Compose** whenever you are ready. Recommendations can wait.
 
 ## Compose
@@ -24,9 +25,9 @@ A scene is one dashboard page for one or more rooms. Open **Compose** from Welco
 1. **Choose rooms.** Pick the primary room first. It supplies suggested controls and readings. Add rooms from any floor, adjust their order and choose **Compose Your Scene**.
 2. **Name the page.** Tap **Name Your Scene** or the pencil. Check the floor and rooms. Select a background and confirm temperature and humidity sources if you want readings.
 3. **Assign devices.** Open **Lights**, **Fans** or **Switches & Outlets** when available. Switches and outlets require the configured label on each entity, usually **Ensemble**. Use the two columns below, then choose **Done**.
-4. **Set lighting moods.** In **Lights → Mood Lighting**, choose a suggestion or add a mood. Name it, set each light and select **Set Mood**. Choose **Unchanged** for lights that should keep their current state. You can save up to five custom moods. **Max** covers all included lights, even with an empty Lights button group.
-5. **Set up entertainment.** Choose the display first. Assign sources to known inputs. The TV may be off if inputs are missing. Turn it on and select **Refresh inputs**, enter a known input yourself or return later. The saved scene offers apps, remote, volume and power controls where supported.
-6. **Review and save.** Select **Review Scene** and check the device counts, opening scene and profile changes. **Save Scene** updates the installed dashboard and creates a private backup. The first save enables the dashboard and room directory for household users, subject to their Home Assistant permissions. Choose **Add Scene** or **Finish**. Edit saved scenes in **Scene Management**.
+4. **Set lighting moods.** In **Lights → Mood Lighting**, try Calm, Movie or Focus, or add a mood. Tap a light to switch it, drag to dim or reset to leave it unchanged. **Set Mood** keeps your choices in the draft. Save up to five custom moods. **Max** covers every included light, even with an empty Lights button group.
+5. **Set up entertainment.** Choose a display, select a connected device and match its input. Use **Help me identify the input** to check what the TV reports. If it may be off, try later or enter the exact label. A manual shortcut can switch inputs on a supported display even without a remote for that device.
+6. **Review and save.** Select **Save Scene** to check the opening scene and profile changes. Confirm with **Save Scene** to update the dashboard and create a private backup. The first save enables the dashboard and room directory for household users, subject to their Home Assistant permissions. Choose **Add Scene** or **Finish**.
 
 | Selection | Effect on the saved scene |
 | --- | --- |
@@ -35,7 +36,21 @@ A scene is one dashboard page for one or more rooms. Open **Compose** from Welco
 
 For example, include seven lights and assign three to **Lights**. Swipe up to find all seven. Tap **Lights** to switch the three together. Choose **Max** to raise all seven to their allowed maximum.
 
-**Live testing is optional.** Enabling live controls lets you operate eligible lights, fans and switches before saving. A live mood test also changes real lights. Discarding a draft or restoring a profile cannot undo device commands.
+**Live testing is optional.** Enabling live controls lets you operate eligible devices before saving. In the mood editor, **Live Preview** starts off. Turn it on to adjust eligible individual lights in the room. Cancelling the mood or switching preview off requests restoration of just the lights you changed. Turning preview off keeps the draft open. **Set Mood** keeps the previewed settings. Check the actual lights if a device stops responding. Discarding a scene cannot reverse commands already sent.
+
+Under **Audio & Volume**, record the physical output, including a named external system if needed. Choose **Volume controls** separately to route commands to the display, a player or a receiver. Choose **No volume control** to omit the slider. Change the physical audio route on the TV or receiver.
+
+### Streaming apps
+
+Ensemble pairs a remote when Home Assistant provides an unambiguous device match. Under **Streaming Apps**, choose the preferred player for shared apps. Turn it on and connect it to Home Assistant before choosing **Choose Your Apps**. Apple TV may report its sources. Google TV may report only the current app. A catalog suggestion alone cannot establish that an app is installed. Discovery depends on what the integration exposes.
+
+Use **Refresh apps** to recheck. For a missing app, open it on the chosen player and follow the identification prompts or enter its exact source or package. **Test Launch** can interrupt playback. It neither installs an app nor saves your changes.
+
+### Scene Management
+
+Open **Apps → Backstage → Scene Management**. Drag a handle, or activate it for move buttons. Dropping saves the swipe order independently of the opening scene. Use the house button to change which scene opens first. Use the trash icon beside the pencil to delete a scene. Choose a replacement before deleting the opening scene if others remain. **Undo** briefly restores the previous order or the deleted scene. Deleting the final scene returns you to **Create a Scene**.
+
+In an editor, select the room names to change the room order or membership. Review affected settings before removal and choose **Apply Rooms**. Add a removed room back before saving to recover its settings. Review any conflicts with newer choices. **Discard Draft** leaves the saved scene intact.
 
 ### Check a saved scene
 
@@ -253,7 +268,7 @@ Existing `marks.yaml` wordmarks and player paths still work. Without an app logo
 
 ## Profile management and updates
 
-**Export ZIP** saves the local profile including settings and images. Treat the unencrypted ZIP as private. **Import ZIP** lets an administrator review a replacement before applying it. Review the household access change and device assignments. Cancel leaves the active setup untouched. **Automatic backups** offers review, restore and original downloads.
+**Export ZIP** saves the local profile including settings and images. The filename uses the lowercase home name without spaces and the local start time in Home Assistant’s configured time zone, for example `ensemble_profile_myhome_20261229_090603.zip`. Treat the unencrypted ZIP as private. **Import ZIP** lets an administrator review a replacement before applying it. Review the household access change and device assignments. Cancel leaves the active setup untouched. **Automatic backups** offers review, restore and original downloads.
 
 New profiles use schema 3. Existing indexed profiles retain schema 2, their explicit labels, access rules and identifiers. A schema 1 profile first upgrades to schema 2 with a verified backup. Installing the new code does not silently opt an existing household into discovery. To adopt schema 3, prepare a separate complete profile using the example, check its entity IDs and permissions, then import it. Simply deleting the old index breaks the old format. Never merge the two layouts in one folder.
 

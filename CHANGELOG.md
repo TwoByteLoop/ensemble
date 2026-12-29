@@ -2,6 +2,16 @@
 
 [GitHub Releases](https://github.com/TwoByteLoop/ensemble/releases) · [Install or update](CONFIGURATION.md#install-or-update) · [Roll back](CONFIGURATION.md#storage-and-rollback)
 
+## 0.14.0b3
+
+**Beta · Onboarding and scene management**
+
+- Welcome new and returning administrators with separate setup messages and a hexagon sidebar icon.
+- Explore Overture and a full-page Rehearsal with searchable notes, local review markers and a direct return to the list.
+- Edit rooms and preview lighting moods, including Focus. Identify TV inputs, match remotes and arrange streaming apps.
+- Change swipe order and the opening scene independently. Restore a deleted scene with Undo.
+- Identify profile exports by home and local time. See [setup and live preview](CONFIGURATION.md#compose) before testing on real devices.
+
 ## 0.14.0b2
 
 **Beta · Performance, Stability & CI Optimization**

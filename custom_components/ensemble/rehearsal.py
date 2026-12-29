@@ -140,7 +140,7 @@ def _saved(config, access, by_id):
     return result
 
 
-def scan(runtime, user, mode):
+def scan(runtime, user, mode, *, details=False):
     """Run on the HA loop under the profile lock. Return no raw HA attributes."""
     if (
         mode not in ("fresh", "current")
@@ -190,6 +190,22 @@ def scan(runtime, user, mode):
     valid_readings = set()
     unassigned = {}
     offline = []
+
+    # Only the interactive admin view requests copyable IDs. Keep the
+    # ordinary report anonymous, and never unmask a denied group member.
+    def links(ids):
+        if not details:
+            return {}
+        return {
+            "refs": [
+                eid
+                for eid in ids
+                if access.read(eid)
+                and (eid.startswith("sensor.") or access.control(eid))
+            ]
+        }
+
+    area_links = defaultdict(list)
     first_control = first_offline = ""
     by_id = {}
     withheld = defaultdict(int)
@@ -214,7 +230,7 @@ def scan(runtime, user, mode):
                 r"(?i)\b(?:dew point|setpoint|target|cpu|processor|battery|chip|internal|outdoor)\b",
                 (eid + " " + name).replace("_", " "),
             ):
-                sensors[area, item["kind"]].append(name)
+                sensors[area, item["kind"]].append((eid, name))
                 valid_readings.add(eid)
         if kind not in _KINDS:
             continue
@@ -241,6 +257,7 @@ def scan(runtime, user, mode):
                     if kind != "switch" and not first_control:
                         first_control = name
                     unassigned.setdefault(entry.device_id or eid, name)
+                    area_links[entry.device_id or eid].append(eid)
             continue
         if area not in rooms:
             continue
@@ -265,13 +282,22 @@ def scan(runtime, user, mode):
         if reason:
             if kind != "switch" and not first_offline:
                 first_offline = name
-            if kind != "tv":
-                offline.append({"name": name, "area": area})
+            if kind != "tv" or details:
+                offline.append(
+                    {
+                        "name": name,
+                        "area": area,
+                        **({"kind": kind} if details else {}),
+                        **links([eid]),
+                    }
+                )
             continue
         if eid in groups and any(entities.async_get(m).hidden_by for m in groups[eid]):
             # Membership stays server-side. A changed group must be reconsidered
             # after recheck, even if the visible name has stayed the same.
             row["group"] = _key((area, groups[eid]))
+        if details and (eid in groups or len(names[area, kind, name.casefold()])):
+            row.update(links([eid, *groups.get(eid, ())]))
         rooms[area]["controls"].append(row)
         # Prefer distinct display names. Flag only unresolved sibling labels.
         names[area, kind, name.casefold()].append(row)
@@ -279,6 +305,7 @@ def scan(runtime, user, mode):
         if len(matches) > 1:
             for row in matches:
                 row["duplicate"] = True
+                row.update(links([row["key"]]))
     for area, room in rooms.items():
         for metric in ("temperature", "humidity"):
             selected = readings[area]["_resolved_readings"].get(metric)
@@ -295,9 +322,15 @@ def scan(runtime, user, mode):
             elif len(options) == 1 and not getattr(
                 areas.async_get_area(area), metric + "_entity_id", None
             ):
-                room["readings"].append({"metric": metric, "name": options[0]})
+                room["readings"].append({"metric": metric, "name": options[0][1]})
             elif len(options) > 1:
-                room["choices"].append({"metric": metric, "count": len(options)})
+                room["choices"].append(
+                    {
+                        "metric": metric,
+                        "count": len(options),
+                        **links(e for e, _ in options),
+                    }
+                )
         ready = [row["kind"] for row in room["controls"] if not row.get("group")]
         score, why = rank(
             room["name"], ready.count("light"), ready.count("fan"), ready.count("tv")
@@ -313,6 +346,30 @@ def scan(runtime, user, mode):
         "hasFloors": bool(list(floors.async_list_floors())),
         "offline": offline,
         "unassigned": list(unassigned.values()),
+        **(
+            {
+                "scope": [
+                    len(
+                        {
+                            a.floor_id
+                            for a in areas.async_list_areas()
+                            if a.id in rooms and a.floor_id
+                        }
+                    ),
+                    len(rooms),
+                    sum(
+                        1
+                        for entry in entities.entities.values()
+                        if not entry.disabled and access.read(entry.entity_id)
+                    ),
+                ],
+                "unassignedRefs": [
+                    links(area_links[k]).get("refs", []) for k in unassigned
+                ],
+            }
+            if details
+            else {}
+        ),
         "firstControl": first_control,
         "firstOffline": first_offline,
         "withheld": dict(withheld),

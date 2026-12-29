@@ -55,7 +55,8 @@ with sync_playwright() as p:
         card.locator("#composer .cs-grid input").first.click()
         card.locator("#composer .cs-grid input").nth(1).click()
         click("Done")
-        click("Review Scene")
+        click("Save Scene")
+        card.locator("#composer").get_by_text("Profile changes", exact=True).wait_for()
         click("Save Scene")
         card.locator("#composer").get_by_text("Your Scenes", exact=True).first.wait_for(
             timeout=9000
@@ -70,11 +71,12 @@ with sync_playwright() as p:
         )
         js("ui.hide()")
         js("ui.act('compose:manage')")
-        click("Evening")
+        card.locator('#composer [aria-label="Edit Evening"]').click()
         card.locator('#composer [aria-label="Edit Lights"]').click()
         card.locator("#composer .cs-grid.labels button").last.click()
         click("Done")
-        click("Review Scene")
+        click("Save Scene")
+        card.locator("#composer").get_by_text("Profile changes", exact=True).wait_for()
         click("Save Scene")
         click("Finish")
         card.locator("h1").filter(has_text="Evening").first.wait_for()
@@ -86,5 +88,8 @@ with sync_playwright() as p:
         print(
             "PASS actual signed-in fresh setup, report, scene activation, controls, edit and Max without a main light button"
         )
+    except Exception:
+        print("Compose state", js("ui.composer?.el?.innerText"), errors)
+        raise
     finally:
         browser.close()

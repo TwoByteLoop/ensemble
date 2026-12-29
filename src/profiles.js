@@ -5,6 +5,17 @@
  */
 /** Private profile transfers use the current HA session. Nothing goes into localStorage. */
 class Profiles {
+  exportName(now = new Date()) {
+    const config = this.h.config || {};
+    const home = (config.location_name || "home").toLowerCase().replace(/[^\p{L}\p{N}_-]/gu, "") || "home";
+    const clock = new Intl.DateTimeFormat("en-CA", {
+      timeZone: config.time_zone, hourCycle:"h23", year:"numeric", month:"2-digit",
+      day:"2-digit", hour:"2-digit", minute:"2-digit", second:"2-digit",
+    });
+    const part = Object.fromEntries(clock.formatToParts(now).map(x=>[x.type,x.value]));
+    return `ensemble_profile_${home}_${part.year}${part.month}${part.day}_${part.hour}${part.minute}${part.second}.zip`;
+  }
+
   /** List administrator actions and independent original-backup downloads. */
   profilePanel() {
     const title = "Profile Management";
@@ -174,13 +185,14 @@ class Profiles {
         }
       } else if (action === "download" || action === "original") {
         const backup = action === "original" ? id || this.profileDraft?.backup : "";
+        const exportName = this.exportName();
         const blob = await this.profileRequest("export", backup);
         if (!current()) return;
         const link = document.createElement("a");
         // A blob holds the ZIP bytes in memory. Give the download a temporary address, then let
         // the browser release it.
         link.href = URL.createObjectURL(blob);
-        link.download = "ensemble-" + (backup || "profile") + "-private.zip";
+        link.download = backup ? "ensemble-" + backup + "-private.zip" : exportName;
         link.click();
         setTimeout(() => URL.revokeObjectURL(link.href), 30000);
       } else if (action === "upload" || action === "restore") {

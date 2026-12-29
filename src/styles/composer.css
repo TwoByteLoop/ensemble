@@ -95,3 +95,34 @@
   #composer .cs-body{overflow:visible}
   #composer .labels{position:static}
 }
+/* Shared inline controls in the editor and in Scene Management. */
+#composer :is(.cs-tools,.cs-tools label,.cs-managed,.cs-managed>div,.cs-undo){display:flex;align-items:center;gap:6px;min-width:0}
+#composer .cs-tools{padding-block:6px}
+#composer .cs-tools label{flex:1;gap:12px;min-height:48px}
+#composer .cs-tools button:first-child{flex:1;justify-content:flex-start;text-align:left}
+#composer .cs-lamp button:not(.link) svg{color:var(--muted)}
+#composer .cs-preview i{width:48px;height:27px;border-radius:20px;background:#ffffff30;display:block;position:relative}
+#composer .cs-preview i:after{content:"";position:absolute;inset:4px auto 4px 4px;border-radius:50%;width:19px;background:#eee}
+#composer .cs-preview.chosen i{background:var(--gold)}
+#composer .cs-preview.chosen i:after{left:25px;background:#241e1b}
+#composer .cs-rooms{padding:0;font-weight:400;text-align:left;font-size:1.12em}
+#composer .cs-rooms svg{flex-shrink:0}
+#composer .cs-managed{border-bottom:1px solid var(--line);transition:transform .16s ease;position:relative}
+#composer .cs-body:has(.cs-managed){position:relative}
+#composer .cs-managed .grip{cursor:grab;touch-action:none;font-size:23px}
+#composer .cs-managed .view{flex:1;text-align:left;justify-content:flex-start;padding:10px 2px;min-height:76px}
+#composer .cs-managed .thumb{flex-shrink:0;width:54px;height:54px;background-size:cover}
+#composer .cs-managed.lift{background:#43372c;box-shadow:0 12px 32px #0007;border:1px solid var(--gold);border-radius:16px;z-index:2;transition:none}
+#composer .cs-managed .chosen{opacity:1;padding:0}
+#composer .cs-managed .muted svg{color:var(--muted)}
+#composer .cs-managed .delete ha-icon{color:#ffc296}
+#composer .cs-undo{justify-content:space-between;background:#ffdc9d14;border-radius:15px;padding:4px 16px}
+#composer .cs-row:has(+h3):first-of-type{background:#ffdc9d0e;border:1px solid #ffdc9d47;border-radius:18px}
+#composer .cs-row em{max-width:37%;white-space:normal;overflow-wrap:anywhere}
+#composer .cs-row:has([data-reading]) em{white-space:nowrap}
+@media(max-width:1150px){
+  #composer .cs-managed{display:grid;grid-template-columns:42px minmax(0,1fr);gap:0 6px}
+  #composer .cs-managed>div{grid-column:2;justify-content:flex-end}
+  #composer .cs-managed .view{gap:14px}
+}
+@media(prefers-reduced-motion:reduce){#composer .cs-managed{transition:none}}
