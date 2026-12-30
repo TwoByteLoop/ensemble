@@ -347,9 +347,10 @@ class LightGestures {
   // hardware rounding.
   levelMatches(cmd) {
     if (cmd.device) return Math.abs(this.level(cmd.device) - cmd.level) <= 2;
-    const lights = this.d.pages[cmd.room]?.lighting || {};
-    const active = (!cmd.zone && this.d.pages[cmd.room]?.composition?.lights || Object.keys(lights)).filter(
-      (id) => lights[id].dim && (!cmd.zone || lights[id].zone === cmd.zone),
+    const page = this.d.pages[cmd.room];
+    if (!page?.lighting) return false;
+    const active = sceneLights.members(page, cmd.zone, true).filter(
+      (id) => page.lighting[id]?.dim,
     );
     return Math.abs(Math.max(0, ...active.map((id) => this.level(id))) - cmd.level) <= 2;
   }

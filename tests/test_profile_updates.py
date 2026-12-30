@@ -374,6 +374,7 @@ class TransactionTests(unittest.IsolatedAsyncioTestCase):
             revision="old",
             prepare_activation=self.stage,
             cancel_track=None,
+            previews={},
             timers={},
             contacts={},
             favorites={},

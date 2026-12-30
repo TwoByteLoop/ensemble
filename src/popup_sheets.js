@@ -12,6 +12,7 @@ class Sheets {
     const cut = this.stack.findIndex((panel) => !this.panelAvailable(panel));
     if (cut < 0) return;
     const removed = this.stack.splice(cut);
+    if (removed.some(([kind]) => kind === "weather" || kind === "weatherPlace")) this.stopWeatherUpdates();
     this.plot = null;
     this.plotRequest++;
     this.review = this.approval = null;
@@ -47,8 +48,13 @@ class Sheets {
         return !!apps?.climate?.length;
       case "air":
         return !!apps?.air && Object.keys(apps.air).length > 0;
+      case "weatherPlace":
       case "weather":
         return !!dashboard.weather;
+      case "roomOffline":
+        return this.areas().includes(decodeURIComponent(key));
+      case "readingInfo":
+        return this.activityReadings().rows.has(decodeURIComponent(key));
       case "active":
         return dashboard.showActive;
       case "review":
@@ -82,8 +88,8 @@ class Sheets {
       case "lightZone":
         return (
           !!page?.lighting &&
-          this.visibleLights(page).some(
-            (id) => page.lighting[id].zone === decodeURIComponent(argument),
+          sceneLights.members(page, decodeURIComponent(argument)).some(
+            (id) => dashboard.devices[id]?.kind === "light" && !dashboard.devices[id].hidden,
           )
         );
       case "destination":
@@ -130,10 +136,12 @@ class Sheets {
     }
     if (["pick", "via", "sources", "remote", "keyboard", "confirm", "recovery"].includes(kind))
       return this.entertainmentPanelView(panel) ?? this.unavailable();
+    if (["readingInfo", "roomOffline"].includes(kind)) return this.readingPanel(panel);
     if (["review", "active", "recent", "security"].includes(kind))
       return this.householdPanelView(panel) ?? this.unavailable();
     if (["calendar", "atmosphere", "climateRoom", "floorPlot", "airRoom"].includes(kind))
       return this.housePanel(panel);
+    if (kind === "weatherPlace") return this.weatherPicker(panel);
     if (["climate", "trend", "air", "weather"].includes(kind))
       return this.environmentPanelView(panel) ?? this.unavailable();
     if (["stations", "station"].includes(kind))
@@ -206,12 +214,23 @@ class Sheets {
       }
       case "destination":
         return [page.title, this.destination(targetKey)];
-      case "lamp":
-        return this.lightDetails(targetKey);
+      case "lamp": {
+        const details = this.lightDetails(targetKey);
+        // Only a scene drawer supplies a local name. All Rooms retains the HA label.
+        const from = this.stack.filter(parts => parts[0] !== "lamp").at(-1);
+        if (from && ["lights", "lightZone", "destination"].includes(from[0])) {
+          const spec = dashboard.pages[from[1]]?.composition;
+          const zone = spec?.lightZones?.find(z => z.ids.length === 1 && z.ids[0] === targetKey);
+          details[0] = zone?.name || spec?.controlNames?.[targetKey] || details[0];
+        }
+        return details;
+      }
       case "lightZone": {
-        const zone = decodeURIComponent(argument);
-        const ids = this.visibleLights(page).filter((id) => page.lighting[id].zone === zone);
-        return [zone, this.devices(ids, page.lighting)];
+        const key = decodeURIComponent(argument);
+        const zone = sceneLights.zone(page, key);
+        const members = new Set(sceneLights.members(page, key));
+        const ids = this.visibleLights(page).filter(id => members.has(id));
+        return [zone?.name || key, this.devices(ids, sceneLights.names(page))];
       }
       case "lights":
         return ["Lights", this.lights(targetKey)];
@@ -662,12 +681,14 @@ class Sheets {
     this.arrangePanel(dialog, kind, preserve, preview, known, opened);
     if (!preview && kind.chart) this.syncInspector(kind);
     const body = this.$(".body");
+    if (kind[0] === "weatherPlace" && !preview) this.bindWeatherPicker(body, kind);
     if (kind[0] === "calendar" && !this.options?.preview) this.attachCalendar(body);
     if (kind[0] === "rehearsal" && !preview) this.bindNotes(kind.pilot);
     body.classList.toggle("scrollable", body.scrollHeight > body.clientHeight + 1);
     if (this.$(".companion")) this.$(".companion").scrollTop = sideY;
     body.scrollTop = scrollTop;
     this.restorePanelScroll(body, anchor, roomAnchor, offset, scrollX);
+    if (kind[0] === "lights" || kind[0] === "destination") sceneLights.sticky(body);
     if (preview) return;
     if (focus) this.recallControl(dialog, focus);
     else if (!preserve) dialog.focus({ preventScroll: true });
@@ -769,6 +790,7 @@ class Sheets {
         this.digits = "";
       }
     }
+    if (parts[0] === "weather" || prior?.[0] === "weather") this.stopWeatherUpdates();
     if (parts[0] === "weather") this.forecast = null;
     if (parts[0] === "trend") {
       this.plot = null;
@@ -812,6 +834,7 @@ class Sheets {
     }
     if (parts[0] === "weather") {
       const eid = this.d.weather;
+      this.startWeatherUpdates(parts);
       const fetchRows = async (type, n) => {
         if (!eid) return [];
         try {
@@ -847,6 +870,8 @@ class Sheets {
 
   /** Cancel dismissal animation and clear ephemeral confirmation state. */
   hide(restoreFocus = false) {
+    this.stopWeatherUpdates();
+    this.pendingWeatherLabel = null;
     this.clearLightTap();
     const origin = restoreFocus && this.stack[0]?.origin;
     this.studio = null;

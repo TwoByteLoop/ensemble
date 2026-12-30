@@ -110,7 +110,7 @@ def inspect(browser, path):
     check(
         "A4 forecast location comes from label or geography",
         """!!ui.$('.wx-location [data-glyph=wxPin]') &&
-        ui.$('.wx-location').textContent === (ui.d.weatherLocation || ui.d.weatherArea || 'Home forecast')""",
+        ui.$('.wx-location').textContent === (ui.d.weatherLocation || ui.d.weatherArea || 'Home')""",
     )
     check(
         "A4 single current observation",

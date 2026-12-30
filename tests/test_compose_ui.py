@@ -2,8 +2,11 @@
 
 import json
 import sys
+from io import BytesIO
 
-from browser_helpers import launch, sync_playwright
+import numpy as np
+from browser_helpers import OUT, launch, sync_playwright
+from PIL import Image
 
 user = json.load(sys.stdin)
 with sync_playwright() as p:
@@ -35,6 +38,47 @@ with sync_playwright() as p:
     def click(name):
         card.locator("#composer button").filter(has_text=name).first.click()
 
+    def captures(root, label):
+        """Measure the same scene in three actual viewports, excluding the preview toolbar."""
+        shots = {}
+        for width, height in [(1440, 900), (1180, 820), (390, 844)]:
+            tab.set_viewport_size({"width": width, "height": height})
+            root.locator("#scene h1").filter(has_text="Evening").first.wait_for()
+            root.locator("#scene .near").first.wait_for()
+            root.locator("#scene").evaluate(
+                "e => e.ownerDocument.fonts.ready.then(()=>true)"
+            )
+            tab.wait_for_timeout(800)
+            assert (
+                not root.locator("#toast")
+                .filter(has_text="Image unavailable")
+                .is_visible()
+            )
+            bounds = root.locator("#app").first.bounding_box()
+            assert bounds and bounds["height"] > height / 2
+            raw = tab.screenshot(
+                clip=bounds,
+                animations="disabled",
+                style=".pv-bar {visibility:hidden!important}",
+            )
+            (OUT / f"compose-{label}-{width}.png").write_bytes(raw)
+            shots[width] = (
+                bounds,
+                np.array(Image.open(BytesIO(raw)).convert("RGB"), dtype=np.int16),
+            )
+        return shots
+
+    def compare(preview, saved):
+        for width in saved:
+            rect, a = preview[width]
+            target, b = saved[width]
+            assert rect == target, (width, rect, target)
+            diff = np.abs(a - b)
+            fraction = (diff.max(axis=2) > 15).mean()
+            print(f"Compose {width}px · {fraction:.3%} changed pixels")
+            # Allow subpixel font rendering and a changing minute on the clock.
+            assert fraction < 0.01, (width, fraction)
+
     try:
         first.click()
         card.locator('[data-a="rehearsal:compose"]').click()
@@ -55,6 +99,25 @@ with sync_playwright() as p:
         card.locator("#composer .cs-grid input").first.click()
         card.locator("#composer .cs-grid input").nth(1).click()
         click("Done")
+        # Same dashboard, same state, with no write until explicit activation.
+        card.locator('[aria-label="Edit Nearby Areas"]').click()
+        click("Select All")
+        click("Apply Nearby")
+        card.locator('[aria-label="Preview scene"]').click()
+        frame = card.frame_locator(".pv-window iframe")
+        frame.locator("h1").filter(has_text="Evening").first.wait_for()
+        assert js("ui.d.starter && ui.composer.d.title==='Evening'")
+        assert card.locator(".pv-live").get_attribute("aria-pressed") == "false"
+        assert frame.locator("#scene .neighbors .near").count() >= 2
+        draft_shots = captures(frame, "preview")
+        card.locator(".pv-live").click()
+        card.locator(".pv-confirm button").first.click()
+        assert card.locator(".pv-live").get_attribute("aria-pressed") == "false"
+        card.locator(".pv-live").click()
+        card.locator(".pv-gold").click()
+        card.locator('.pv-live[aria-pressed="true"]').wait_for()
+        card.locator(".pv-edit").click()
+        assert js("ui.composer.d.title==='Evening'")
         click("Save Scene")
         card.locator("#composer").get_by_text("Profile changes", exact=True).wait_for()
         click("Save Scene")
@@ -64,6 +127,7 @@ with sync_playwright() as p:
         click("Finish")
         card.locator("h1").filter(has_text="Evening").first.wait_for()
         assert js("ui.d.pages[ui.page].title==='Evening'")
+        compare(draft_shots, captures(card, "saved"))
         js("ui.act('destination:'+ui.page)")
         card.locator("#sheet .moods").first.wait_for()
         assert js(

@@ -99,7 +99,7 @@ class RoomChanges {
     for(const item of record.moods){
       for(const id of Object.keys(item.levels))delete item.m.levels[id];
       item.key=item.m.draftKey??=++this.nextMood;
-      if(!Object.keys(item.m.levels).length)this.setAside.set(item.key,{name:item.m.name,index:item.index});
+      if(!Object.keys(item.m.levels).length)this.setAside.set(item.key,{name:item.m.name,icon:item.m.icon,index:item.index});
     }
     c.trimMoods(d.spec.moods,Object.keys(d.lights));
   }
@@ -159,6 +159,7 @@ class RoomChanges {
       const saved=this.setAside.get(key);
       if(!active&&saved&&d.spec.moods.length<5&&!d.spec.moods.some(x=>x.name.toLowerCase()===saved.name.toLowerCase())){
         active={name:saved.name,levels:{},draftKey:key};
+        if(saved.icon)active.icon=saved.icon;
         d.spec.moods.splice(saved.index,0,active);
         this.setAside.delete(key);
       }

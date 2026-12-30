@@ -1,12 +1,12 @@
-# Configure Ensemble 0.14.0b3
+# Configure Ensemble 0.14.0b4
 
 Administrators can [check the home](#rehearsal), [create a scene](#compose) or [restore a profile](#storage-and-rollback). Existing installations keep their profile and opening page during the upgrade.
 
 ## Install or update
 
 1. Confirm Home Assistant Core 2026.12.3 or later. Back up Home Assistant. For an existing installation, use **Apps → Backstage → Profile Management → Export ZIP** and keep a separate copy of `userdata/`. Store both backups outside the repository.
-2. For a first installation, [add the custom repository](README.md#install). Once published, select **v0.14.0b3** with pre-releases enabled in HACS or Marketplace. On an upgrade, keep the existing integration entry and profile files in place.
-3. Restart Home Assistant. Only new installations need to add the Ensemble integration. Refresh the frontend and verify **0.14.0b3** in **Backstage → About**.
+2. For a first installation, [add the custom repository](README.md#install). Once published, select **v0.14.0b4** with pre-releases enabled in HACS or Marketplace. On an upgrade, keep the existing integration entry and profile files in place.
+3. Restart Home Assistant. Only new installations need to add the Ensemble integration. Refresh the frontend and verify **0.14.0b4** in **Backstage → About**.
 4. On a new installation, open **Ensemble** in the administrator sidebar. Choose **Rehearsal** for recommendations, **Compose** to start a scene, **Encore** to import an existing profile or **Backstage** for diagnostics. On an existing dashboard, open **Apps → Backstage**.
 
 ## Rehearsal
@@ -51,6 +51,24 @@ Use **Refresh apps** to recheck. For a missing app, open it on the chosen player
 Open **Apps → Backstage → Scene Management**. Drag a handle, or activate it for move buttons. Dropping saves the swipe order independently of the opening scene. Use the house button to change which scene opens first. Use the trash icon beside the pencil to delete a scene. Choose a replacement before deleting the opening scene if others remain. **Undo** briefly restores the previous order or the deleted scene. Deleting the final scene returns you to **Create a Scene**.
 
 In an editor, select the room names to change the room order or membership. Review affected settings before removal and choose **Apply Rooms**. Add a removed room back before saving to recover its settings. Review any conflicts with newer choices. **Discard Draft** leaves the saved scene intact.
+
+Choose **Add Scene → Duplicate a Scene** to copy settings into a separate draft. You can also hold a scene thumbnail. The copy gets its own name and keeps references to shared systems. Saving appends it to the list and preserves the existing opening scene.
+
+**Nearby** opens a separate area picker. Select spaces across floors, then use the handles to arrange the shortcuts horizontally. The dashboard shows up to four at a time. Swipe the row to reach the rest. Changes to Nearby leave the scene’s control assignments alone.
+
+Under **Lights**, use the room options to organize lights into zones or simplify names just for this scene. Controls sort by displayed name within each group. You can change the suggested icon for each named mood. The first room still leads the scene.
+
+Use **Missing a device?** in scene options or the help link in a picker to check a device’s room, label and availability. After changing settings in Home Assistant, choose **Recheck Devices**. The editor keeps your draft and lets you select newly available devices.
+
+### Preview a scene
+
+Choose **Preview** in the scene editor to open the dashboard with your unsaved choices. On a desktop, use **Current Device** to switch between phone, tablet and desktop layouts. Return with **Edit Scene**. The draft stays private to this administrator.
+
+**Live Controls** starts off on every visit. Confirming **Enable Live Controls** lets controls operate real equipment. These changes remain in effect even after you leave Preview or discard the scene. The mood editor has its own restoration behavior. Choose **Save Scene** to publish your settings.
+
+### Audio Systems
+
+Under **Apps → Backstage → Audio Systems**, define a system once and choose it in Entertainment. Select the physical **Audio Output** separately from **Volume Controls**. Map supported actions to existing Home Assistant entities such as scripts and buttons. Map a volume step for each direction if your device has no absolute volume feedback. **Test** sends a real command. **Save Audio System** updates every scene using that system, even if you later discard a scene draft.
 
 ### Check a saved scene
 
@@ -146,9 +164,13 @@ Use temperature and humidity sensor entities for thermostat readings. Scene over
 
 Tap Weather to see current conditions, hourly readings and up to seven daily forecasts. Tap the current conditions for more information. Swipe the hourly strip or use the arrows. Each provider determines which observations and forecasts are available.
 
-In an area profile, an administrator can hold the location under **Weather** or focus it and press Shift+F10. Select a forecast source, enter a shared display label or choose **Use automatic location**. Review and save to apply the change for everyone. These options also appear in Home Studio. A label change keeps the same forecast. Choosing a new source clears the previous label.
+Tap the pin or location, hold it or focus it and press Shift+F10. **Home** uses the Home Assistant forecast without requesting device location. **Choose Location** sends your search and the selected place to [Open-Meteo](https://open-meteo.com/). **Current Location** needs browser permission and shares approximate coordinates with Open-Meteo while Weather is visible. Location and network restrictions can prevent a forecast. When this happens, check the message and the Home label before trying again.
 
-The optional `weather_location` field belongs beside `weather` under `ensemble` in `config/common.yaml`. It accepts a single line of up to 80 characters. An empty or omitted label uses the provider’s city or locality with its region when available. Without geographic information the heading reads **Home forecast**. Ensemble does not use the Home Assistant instance name or look up coordinates.
+Each browser remembers its own choice for the signed-in user. A display name only changes the label. The shared profile contains the Home source and Home label. Device choices and live coordinates stay out of exports.
+
+In an area profile, administrators can open **Home forecast settings**. Select a forecast source, enter a shared display label or choose **Use automatic location**. Review and save to apply the change for everyone. These options also appear in Home Studio. A label change keeps the same forecast. Choosing a new source clears the previous label.
+
+The optional `weather_location` field belongs beside `weather` under `ensemble` in `config/common.yaml`. It accepts a single line of up to 80 characters. An empty or omitted label uses the provider’s city or locality with its region when available. Without geographic information the heading reads **Home**. Ensemble never sends Home Assistant’s configured coordinates to a service to look up a name.
 
 ## Optional navigation and chart settings
 
@@ -272,7 +294,13 @@ Existing `marks.yaml` wordmarks and player paths still work. Without an app logo
 
 New profiles use schema 3. Existing indexed profiles retain schema 2, their explicit labels, access rules and identifiers. A schema 1 profile first upgrades to schema 2 with a verified backup. Installing the new code does not silently opt an existing household into discovery. To adopt schema 3, prepare a separate complete profile using the example, check its entity IDs and permissions, then import it. Simply deleting the old index breaks the old format. Never merge the two layouts in one folder.
 
+## What’s On
+
+Open **Apps → What’s On** for active controls and current alerts. Safety and Security lists show active and unavailable devices directly. Select the unavailable count to inspect the affected devices and recheck their status. Times indicate when a reading changed or was first observed, where known.
+
 ## Storage and rollback
+
+Before reverting to b3, restore a profile exported before you used b4-only settings. Older versions may reject new scene and audio fields. Keep both versions of your private export.
 
 **Returning to v0.13.0 after saving a composed scene requires a compatible profile.** The older integration cannot read the new scene settings.
 

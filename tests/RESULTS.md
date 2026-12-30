@@ -1,5 +1,9 @@
 # Ensemble regression results
 
+## Version 0.14.0b4
+
+The [Compose lab](test_compose.py) checks draft access, live control gating, projection equality, command scope and rollback. The [editor tests](test_rehearsal_ui.py) cover names, zones, icons and audio on phone and desktop. The [activity checks](test_activity_details.py) cover unavailable readings and safety visibility. The [weather checks](test_weather.py) use test data. Verify physical equipment, location permissions and the Companion app on your own devices after backing up.
+
 ## Version 0.14.0b3
 
 The [native setup test](test_setup.py) uses disposable Home Assistant data for both installation paths. The [browser checks](test_rehearsal_ui.py) cover review state, selectors, mood preview, room restoration and entertainment discovery using simulated devices. The [transaction tests](test_studio_transactions.py) exercise scene removal and restoration separately from backup rotation. The [signed-in test](test_compose_ui.py) follows the proposed changes through confirmation.

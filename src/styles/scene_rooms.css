@@ -1,0 +1,445 @@
+/* A scene keeps its native tile treatment. Only the number of tracks and
+   scrolling change when a user chooses a different set of shortcuts. */
+#app #scene .nearby .neighbors,
+#composer .rNearPreview {
+  --rN: 4;
+  --rGap: 8px;
+  --rStart: #000;
+  --rEnd: #000;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: none !important;
+  grid-auto-columns: calc((100% + var(--rGap)) / var(--rN) - var(--rGap));
+  gap: var(--rGap);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  mask-image: linear-gradient(90deg, var(--rStart), #000 14px, #000 calc(100% - 14px), var(--rEnd));
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    var(--rStart),
+    #000 14px,
+    #000 calc(100% - 14px),
+    var(--rEnd)
+  );
+}
+#app #scene .nearby .neighbors .near {
+  touch-action: pan-y pinch-zoom;
+  min-width: 0;
+  min-height: 44px;
+}
+#app #scene .nearby .neighbors:has(> :only-child),
+#composer .rNearPreview:has(> :only-child) {
+  --rN: 1;
+}
+#app #scene .nearby .neighbors:has(> :nth-child(2):last-child),
+#composer .rNearPreview:has(> :nth-child(2):last-child) {
+  --rN: 2;
+}
+#app #scene .nearby .neighbors:has(> :nth-child(3):last-child),
+#composer .rNearPreview:has(> :nth-child(3):last-child) {
+  --rN: 3;
+}
+#app #scene .nearby .neighbors.rLeft,
+#composer .rNearPreview.rLeft {
+  --rStart: #0002;
+}
+#app #scene .nearby .neighbors.rRight,
+#composer .rNearPreview.rRight {
+  --rEnd: #0002;
+}
+#composer .rNearPreview > span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+}
+#composer .rNearPreview small {
+  max-width: 100%;
+  font-size: 0.875em;
+  line-height: 1.22;
+  white-space: normal;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+#composer .rNearEditor {
+  margin: 6px 0 10px;
+}
+#composer .rNearEdit {
+  padding-left: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.82em;
+}
+#composer .rOptions {
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 10px;
+}
+#composer .rHead,
+#composer .rBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#composer .rBar {
+  margin-block: 5px 2px;
+}
+#composer .rBar h3 {
+  margin: 0;
+}
+#composer .rPicker [data-section] > h3 {
+  margin: 13px 0 0;
+  font-size: 0.78em;
+  color: var(--muted);
+  letter-spacing: 0.11em;
+}
+#composer .rPicker .cs-row.chosen i {
+  background: #ffcf7621;
+}
+#composer .rPicker .cs-row b,
+#composer .rPicker .cs-chosen b,
+#composer .rPicker .cs-row small {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+#composer .rPicker .cs-row i,
+#composer .rPicker .cs-row > svg {
+  flex-shrink: 0;
+}
+#composer .rPicker .cs-row {
+  min-height: 53px;
+}
+#composer .rChosen,
+#composer .rTile {
+  position: relative;
+  transition: transform 0.15s ease;
+}
+#composer .rChosen {
+  padding: 4px 2px;
+  gap: 5px;
+  min-height: 52px;
+}
+#composer .rChosen em {
+  font-size: 0.85em;
+  font-weight: 600;
+  color: var(--gold);
+  border-radius: 18px;
+  padding: 4px 8px;
+  background: #ffdc9d14;
+}
+#composer .rChosen b {
+  font-weight: 650;
+}
+#composer .rGrip {
+  touch-action: none;
+  cursor: grab;
+  font-size: 23px;
+  user-select: none;
+  -webkit-touch-callout: none;
+  line-height: 1;
+}
+#composer .rGrip:disabled {
+  opacity: 0.55;
+}
+#composer .rGrip,
+#composer .rDrop {
+  padding: 0;
+  min-width: 42px;
+  flex: none;
+}
+#composer .rLift {
+  z-index: 4;
+  position: relative;
+  transition: none;
+  cursor: grabbing;
+  background: #46392d !important;
+  box-shadow:
+    0 10px 20px #0004,
+    inset 0 0 0 1px var(--gold);
+  border-radius: 15px;
+}
+#composer .rTiles {
+  display: flex;
+  gap: 9px;
+  padding: 4px 1px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+#composer .rTiles .rTile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+  flex: 0 0 clamp(110px, 26%, 142px);
+  gap: 7px;
+  background: #ffffff0d;
+  border: 1px solid #ffffff20;
+  border-radius: 17px;
+  padding: 39px 6px 11px;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#composer .rTiles .rTile b {
+  width: 100%;
+  white-space: normal;
+  font-size: 0.92em;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+#composer .rTiles button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  min-height: 40px;
+}
+#composer .rTiles .rGrip {
+  touch-action: pan-y;
+  font-size: 21px;
+}
+#composer .rTiles .rDrop {
+  left: auto;
+  right: 0;
+}
+#composer .rPicker .rBar .link {
+  font-size: 0.94em;
+}
+#composer:has(.rPicker) {
+  overflow: hidden;
+}
+#composer:has(.rPicker) main {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+  align-content: center;
+}
+#composer:has(.rPicker) .cs-panel {
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+}
+#composer:has(.rPicker) .cs-body {
+  overflow: auto;
+  overscroll-behavior-y: contain;
+}
+#composer:has(.rPicker) footer {
+  padding-bottom: max(1px, env(safe-area-inset-bottom));
+}
+#composer .rSheet {
+  position: fixed;
+  inset: auto 0 max(16px, env(safe-area-inset-bottom));
+  border: 1px solid #fff3;
+  border-radius: 28px;
+  overflow: hidden;
+  background: linear-gradient(150deg, #332e2dfc, #1e1c1eff);
+  color: var(--ink);
+  width: min(560px, calc(100vw - 18px));
+  max-width: none;
+  max-height: calc(100dvh - 40px - env(safe-area-inset-bottom));
+  margin: 0 auto;
+  padding: clamp(16px, 3vw, 25px);
+  font: inherit;
+  line-height: 1.35;
+  box-shadow: 0 26px 75px #0008;
+  text-align: left;
+}
+#composer .rSheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+#composer .rSheet::backdrop {
+  background: #0c08098a;
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+}
+#composer .rSheet .rHead {
+  flex: none;
+  margin-bottom: 6px;
+}
+#composer .rSheet h2 {
+  font: 700 clamp(1.55rem, 4vw, 2rem) / 1.13 var(--font);
+  margin: 0;
+  letter-spacing: -0.047em;
+  text-align: left;
+  overflow-wrap: break-word;
+}
+#composer .rSheet .rClose {
+  border-radius: 50%;
+  background: #fff1;
+  width: 44px;
+}
+#composer .rSheet .rContent {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  scrollbar-width: thin;
+}
+#composer .rSheet .cs-row {
+  padding: 12px 7px;
+}
+#composer .rSheet .rChoice {
+  background: #fff1;
+  border: 1px solid #fff1;
+  border-radius: 17px;
+  padding: 15px 10px;
+  margin-top: 9px;
+}
+#composer .rSheet .rChoice i,
+#composer .rSheet .cs-row > svg,
+#composer .rSheet .cs-row .thumb {
+  flex-shrink: 0;
+}
+#composer .rSheet .rChoice i {
+  background: #ffc47720;
+}
+#composer .rSheet .rBlue i {
+  background: #95d3ff21;
+}
+#composer .rSheet .rBlue i svg {
+  color: #b2d6fc;
+}
+#composer .rSheet footer button {
+  flex: 1;
+  min-height: 46px;
+}
+#composer .rSheet .rContent > .primary {
+  width: 100%;
+}
+#composer .rSheet code {
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+#composer .rSheet .rSuccess {
+  color: var(--gold);
+}
+#composer .rFilter {
+  display: inline-flex;
+  flex-flow: row wrap;
+  justify-content: flex-start;
+  gap: 4px;
+  padding: 0;
+  text-align: left;
+}
+#composer .rFilter svg {
+  flex: none;
+}
+#composer .rHelp {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 10px;
+}
+#composer .cs-body:has(.no-results:not([hidden])) > .rHelp {
+  display: none;
+}
+@media (max-width: 849px) {
+  #composer:has(.rPicker) main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: stretch;
+    gap: 14px;
+  }
+  #composer:has(.rPicker) h1 {
+    font-size: clamp(2rem, 9vw, 3rem);
+    margin-block: 0.2em;
+  }
+  #composer:has(.rPicker) .cs-intro p {
+    max-width: 48ch;
+    line-height: 1.35;
+  }
+  #composer:has(.rPicker) .cs-panel {
+    padding: 13px;
+  }
+  #composer:has(.rPicker) footer {
+    padding-top: 10px;
+  }
+  #composer .rSheet footer button {
+    font-size: 0.94em;
+    white-space: normal;
+    line-height: 1.28;
+    padding: 7px;
+  }
+}
+@media (max-width: 450px) {
+  #composer header:has(.rOptions) {
+    gap: 6px;
+  }
+  #composer header:has(.rOptions) > small:nth-child(2) {
+    display: none;
+  }
+  #composer .rNearPreview {
+    --rGap: 5px;
+  }
+  #composer .rNearPreview small {
+    font-size: 0.83em;
+  }
+  #composer .rChosen {
+    gap: 2px;
+  }
+  #composer .rChosen em {
+    font-size: 0.79em;
+    padding-inline: 5px;
+  }
+  #composer .rChosen b {
+    font-size: 1em;
+  }
+  #composer .rGrip,
+  #composer .rDrop {
+    min-width: 38px;
+    width: 38px;
+  }
+}
+@media (max-height: 580px) {
+  #composer:has(.rPicker) {
+    gap: 6px;
+    padding-block: 5px max(6px, env(safe-area-inset-bottom));
+  }
+  #composer:has(.rPicker) main {
+    gap: 6px;
+    padding-bottom: 0;
+  }
+  #composer:has(.rPicker) .cs-intro {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #composer:has(.rPicker) .cs-intro .cs-tag,
+  #composer:has(.rPicker) .cs-intro p {
+    display: none;
+  }
+  #composer:has(.rPicker) .cs-intro h1 {
+    font-size: 1.4rem;
+    margin: 0;
+  }
+  #composer:has(.rPicker) .cs-panel {
+    padding-block: 6px;
+  }
+  #composer:has(.rPicker) footer {
+    padding: 4px 0;
+  }
+  #composer:has(.rPicker) footer button {
+    min-height: 42px;
+    padding: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #composer .rChosen,
+  #composer .rTile {
+    transition: none;
+  }
+}

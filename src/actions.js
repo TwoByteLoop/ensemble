@@ -201,6 +201,7 @@ class Actions {
       dashboard = this.d;
     if (kind === "retry") return this.sync();
     if (!dashboard) return;
+    if (this.options?.draftPreview && (this.requiresAdmin(kind) || ["compose","openHA","rehearsal","report","weatherHint"].includes(kind))) return;
     if (!dashboard.admin && this.requiresAdmin(kind)) return;
     if(kind==="compose" && this.d.admin && !this.options?.preview && this.stack.at(-1)?.[0]!=="rehearsal")
       return openComposer(this,targetKey);
@@ -215,6 +216,20 @@ class Actions {
     if (kind === "inspect") return this.inspectReading(+targetKey);
     if (["watchOptions", "appOptions", "appTarget"].includes(kind)) {
       return this.adjustAppPicker(dashboard, kind, targetKey, argument);
+    }
+    if (kind === "roomOffline" || kind === "readingInfo") return this.open([kind, targetKey]);
+    if (kind === "recheckReading") return this.recheckReading();
+    if (kind === "unavailableItems") {
+      const panel = this.stack.at(-1);
+      if (panel?.[0] !== "active") return;
+      panel.unavailableOpen = !panel.unavailableOpen;
+      this.draw(true);
+      if (panel.unavailableOpen) {
+        const body = this.$("#sheet .body"), button = this.$('[data-a="unavailableItems"]');
+        if (button && button.getBoundingClientRect().bottom + 90 > body.getBoundingClientRect().bottom)
+          body.scrollTop += button.getBoundingClientRect().top - body.getBoundingClientRect().top;
+      }
+      return;
     }
     if (kind === "activeRoom") return this.toggleActiveRoom(instruction, targetKey);
     if (kind === "openHA" && dashboard.admin) {
@@ -247,8 +262,9 @@ class Actions {
       this.draw(true);
       return this.revealChildren(instruction, false);
     }
-    if (kind === "weatherHint" && dashboard.admin && dashboard.discovery)
-      return this.say("Hold the location to edit weather settings");
+    if (kind === "weatherHint") return this.placeAction();
+    if (kind === "place" || (kind === "back" && this.stack.at(-1)?.[0] === "weatherPlace"))
+      return this.placeAction(kind === "back" ? "back" : targetKey, argument);
     if (kind === "studio")
       return this.studioAction(targetKey, argument).catch((error) => this.say(error.message));
     if (["dates", "chartReset", "band", "highlight", "outside", "period", "trace"].includes(kind))
@@ -315,6 +331,7 @@ class Actions {
       case "dismiss":
         return this.hide(true);
       case "back":
+        if (this.stack.at(-1)?.[0] === "weather") this.stopWeatherUpdates();
         if (this.stack.at(-1)?.editDate) return this.changeDates("cancel");
         if (this.stack.at(-1)?.[0] === "studio") {
           if (this.studio?.weatherOnly) this.studio = this.studio.previous;

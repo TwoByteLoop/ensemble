@@ -2,6 +2,7 @@
 
 import asyncio
 import hashlib
+import json
 import logging
 import shutil
 import tempfile
@@ -13,7 +14,7 @@ from homeassistant.components.http import KEY_HASS_USER, HomeAssistantView
 from homeassistant.core import Context
 from homeassistant.exceptions import HomeAssistantError
 
-from . import migrations, rehearsal, schema, studio
+from . import audio_systems, migrations, rehearsal, scene_preview, schema, studio
 from . import profile_files as files
 from .const import DATA, DOMAIN, SCHEMA_VERSION
 from .execution_history import Run
@@ -258,7 +259,14 @@ class ProfileView(HomeAssistantView):
     async def post(self, request: web.Request, action: str) -> web.Response:
         """Check the caller before accessing private profile contents."""
         runtime = admin_runtime(self.hass, request)
-        if action not in ("review", "apply", "studio-review", "studio-apply"):
+        if action not in (
+            "studio-preview",
+            "studio-audio-test",
+            "review",
+            "apply",
+            "studio-review",
+            "studio-apply",
+        ):
             raise web.HTTPNotFound
         data = bytearray()
         async for chunk in request.content.iter_chunked(65536):
@@ -275,6 +283,20 @@ class ProfileView(HomeAssistantView):
         )
         user = request[KEY_HASS_USER]
         try:
+            if action == "studio-preview":
+                return web.json_response(
+                    await scene_preview.handle(runtime, user, data), headers=HEADERS
+                )
+            if action == "studio-audio-test":
+                if len(data) > 4096 or admin_runtime(self.hass, request) is not runtime:
+                    raise web.HTTPBadRequest
+                try:
+                    await audio_systems.test_action(runtime, user, json.loads(data))
+                except (TypeError, RecursionError, TimeoutError, ValueError):
+                    raise ValueError(
+                        "Check the selected audio command and source."
+                    ) from None
+                return web.json_response({"ok": True}, headers=HEADERS)
             # A disconnected browser must not interrupt the swap between renames.
             task = self.hass.async_create_task(
                 self.change(
@@ -376,4 +398,6 @@ class ProfileView(HomeAssistantView):
 
                 # The previous tree is retired. No await until the new revision is live.
                 publish()
+                if is_studio:
+                    return {"backup": saved, "revision": runtime.revision}
                 return {"backup": saved}

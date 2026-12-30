@@ -8,6 +8,8 @@
 // Each key names a picture. Within an SVG path, M moves the pen and L draws a line. Coordinates
 // use a 24 by 24 grid.
 const glyphs = {
+  fanBlades: '<path fill="currentColor" stroke="none" d="M12 10a2 2 0 1 0 0 4 2 2 0 1 0 0-4M10 10C6 6 8 2 13 2c5 0 5 4 1 7l-1 1zM14 12c5-2 9 2 6 7-2 4-6 2-7-4l-1-1zM11 14c0 6-6 7-9 2-2-4 2-6 7-5l1 1z"/>',
+  controlSwitch: '<rect x="2" y="6" width="20" height="12" rx="6"/><circle cx="16" cy="12" r="3" fill="currentColor" stroke="none"/>',
   wxPin:
     '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/>',
   wxClock: '<circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l3.8 2.4"/>',

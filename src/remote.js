@@ -267,6 +267,7 @@ class Entertainment {
           apps +
           "</div>"
         : "") +
+      sharedAudioExtras(this, sceneId) +
       this.footer(sceneId, true)
     );
   }

@@ -7,6 +7,7 @@ from time import monotonic
 
 from homeassistant.exceptions import HomeAssistantError
 
+from . import scene_options
 from .execution_history import Run
 from .registry import dimmable, require
 
@@ -417,7 +418,25 @@ def checked_group(run, data: dict, operation: str) -> dict:
     group = scene["lighting"]
     if "zone" in data:
         require(operation in {"off", "default", "dim"}, "Unsupported zone action")
-        group = {k: v for k, v in group.items() if v["zone"] == data["zone"]}
+        # Keep physical-room and legacy zone commands intact. An optional
+        # composition zone is a strict subset with its own area boundary.
+        zone = scene_options.find_zone(scene.get("_composition", {}), data["zone"])
+        if zone:
+            require(
+                all(
+                    group.get(eid, {}).get("area") == zone["area"]
+                    for eid in zone["ids"]
+                ),
+                "Check the assigned room for this lighting zone",
+            )
+            # A zone toggle starts every member, including a light that the
+            # primary button normally leaves off. Keep the profile immutable.
+            group = {
+                eid: {**group[eid], "starter": group[eid]["starter"] or "native"}
+                for eid in zone["ids"]
+            }
+        else:
+            group = {k: v for k, v in group.items() if v["zone"] == data["zone"]}
         require(group, "Unknown lighting zone")
     elif operation in ("toggle", "dim") and (spec := scene.get("_composition")):
         group = {eid: group[eid] for eid in spec["lights"]}

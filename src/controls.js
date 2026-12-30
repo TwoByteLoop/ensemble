@@ -24,7 +24,10 @@ class Controls {
           joinMarkup(scene.presets, (id) =>
             renderButton(
               "light:" + sceneId + ":" + id,
-              renderIcon({ calm: "moon", movie: "clapper", focus: "focus", max: "sun" }[id] || "moon", 19) +
+              renderIcon(id === "max" ? "sun" : sceneLights.glyph({
+                name: scene.moodNames?.[id] || displayTitle(id),
+                icon: scene.moodIcons?.[id],
+              }), 19) +
                 escapeHtml(scene.moodNames?.[id] || displayTitle(id)),
               dashboard.moods[sceneId] === id ? "selected" : "",
               ready ? "" : displayTitle(id) + " · " + reason,
@@ -42,11 +45,12 @@ class Controls {
                 : "View only",
             );
     if (scene.composition) {
+      const labels = sceneLights.names(scene);
       return moods + (ids.length ? renderButton("light:"+sceneId+":off",
         "All Off · "+ids.length+(ids.length===1?" light":" lights"),"wide","",!ready) : "") +
         joinMarkup(this.sceneAreas(scene), area => {
           const selected=ids.filter(id=>dashboard.devices[id].area===area);
-          return selected.length ? section(this.label(area)) + this.devices(selected,names) : "";
+          return sceneLights.roomLights(this, sceneId, area, selected, labels);
         });
     }
     if (!ids.length && rooms) return this.sceneRooms(sceneId, rooms);
@@ -93,20 +97,26 @@ class Controls {
       (zoneName ? ":" + encodeURIComponent(zoneName) : "");
     const label = group.reason || (group.on ? "Turn off" : "Turn on");
     const lit = group.ready && group.on;
+    const zone = sceneLights.zone(this.d.pages[sceneId], zoneName);
+    const count = zone && group.ready
+      ? zone.ids.filter(id => this.level(id)).length + " of " + zone.ids.length + " on"
+      : "";
+    const symbol = zone ? this.summaryIcon(zone.ids, "light") : localIcon("bulb");
     // A room and the full scene can expose the same set of lights in one sheet.
     const focusKey = (inRoom ? "room:" : "scene:") + group.key;
     return (
       this.fillFace("section" + (lit ? " group-on" : ""), "ribbon", group.ready ? group.level : 0) +
       renderButton(
         act,
-        disc(localIcon("bulb"), lit ? "gold" : "", 24) +
+        disc(symbol, lit ? "gold" : "", 24) +
           '<span class="group-label">' +
           escapeHtml(title) +
           '</span><span class="text-action">' +
-          label +
+          (count || label) +
           "</span>",
         "group-toggle",
-        (zoneName && title !== zoneName ? zoneName + " · " : "") + title + " " + label,
+        (zoneName && !zone && title !== zoneName ? zoneName + " · " : "") +
+          title + " " + label + (count ? " · " + count : ""),
         !group.ready,
       ).replace(
         "<button",
@@ -272,9 +282,10 @@ class Controls {
       );
     }
     if(scene.composition) {
+      const labels = sceneLights.names(scene);
       return html + joinMarkup(areas,area=>{
         const ids=[...scene.composition.fans,...scene.composition.switches].filter(id=>devices[id]?.area===area);
-        return ids.length ? section(this.label(area)) + this.devices(ids) : "";
+        return ids.length ? sceneLights.sectionTitle(this.label(area)) + this.devices(ids,labels) : "";
       });
     }
     if (grouped) return html;

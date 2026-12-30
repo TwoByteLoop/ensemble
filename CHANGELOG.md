@@ -2,6 +2,18 @@
 
 [GitHub Releases](https://github.com/TwoByteLoop/ensemble/releases) · [Install or update](CONFIGURATION.md#install-or-update) · [Roll back](CONFIGURATION.md#storage-and-rollback)
 
+## 0.14.0b4
+
+**Beta · Scene controls and household status**
+
+- Browse controls alphabetically within each room. Longer labels fit smaller phones. Drag rooms into priority order and arrange as many Nearby shortcuts as you need.
+- Group lights into optional zones, simplify names per scene and choose mood icons. A single heading follows your room and zone when scrolling.
+- Duplicate an existing scene, preview a draft on different screen sizes and recheck missing devices in place. Live Controls starts off and requires confirmation.
+- Configure reusable Audio Systems in Backstage. Link compatible Home Assistant commands to the scene’s selected output and volume controls.
+- See device-specific summary icons and unavailable readings in What’s On. Active or unavailable Safety and Security readings stay visible with timing when known.
+- Keep the home forecast or choose a city or Current Location on this device. Optional local forecasts use [Open-Meteo](https://open-meteo.com/). See [weather privacy](CONFIGURATION.md#weather).
+- Export a private profile before upgrading. See [setup and rollback](CONFIGURATION.md#storage-and-rollback) before saving new settings or operating live controls.
+
 ## 0.14.0b3
 
 **Beta · Onboarding and scene management**

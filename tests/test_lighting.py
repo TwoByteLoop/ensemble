@@ -81,8 +81,10 @@ def controls(browser, path):
     double(tile, "lights")
     assert ev("!calls.length&&ui.stack.at(-1)?.[0]==='lights'")
     tab.locator("#sheet .disclose").first.tap()
-    tab.locator("#sheet .device.fill-row .devbtn").first.wait_for()
-    lamp = tab.locator("#sheet .device.fill-row .devbtn").first
+    # Display order is alphabetical. Target the dimmer set to 35% by the fixture.
+    fixture = ev("fixtureId")
+    lamp = tab.locator(f'#sheet .device.fill-row .devbtn[data-a="dev:{fixture}"]')
+    lamp.wait_for()
     lamp.scroll_into_view_if_needed()
     double(lamp, "lamp")
     assert ev("!calls.length&&ui.stack.at(-1)?.[0]==='lamp'")

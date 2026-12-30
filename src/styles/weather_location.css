@@ -1,0 +1,33 @@
+#app #sheet[data-panel="weatherPlace"] .body > :is(.lines, .wide, .place-field, .help) {
+  margin-block: 8px;
+}
+#app #sheet[data-panel="weatherPlace"] .body .line {
+  text-align: start;
+  min-height: 58px;
+  height: auto;
+}
+#app #sheet[data-panel="weatherPlace"] .body .line .label :is(small,strong) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+#app #sheet[data-panel="weatherPlace"] .body .place-field {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 14px;
+  color: inherit;
+  font: inherit;
+  background: #ffffff09;
+  border: 1px solid #ffffff30;
+  border-radius: 16px;
+}
+#app #sheet[data-panel="weatherPlace"] .body .place-field:focus {
+  outline: 1px solid var(--gold);
+}
+#app #sheet[data-panel="weatherPlace"] .body .wide { color: var(--gold) }
+#app #sheet .wx-credit {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--secondary);
+}
+#app #sheet .wx-credit a { color: var(--gold) }

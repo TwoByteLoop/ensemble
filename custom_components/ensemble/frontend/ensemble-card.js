@@ -13013,6 +13013,1031 @@ button.mini {
   #composer .cs-managed .view{gap:14px}
 }
 @media(prefers-reduced-motion:reduce){#composer .cs-managed{transition:none}}
+/* A scene keeps its native tile treatment. Only the number of tracks and
+   scrolling change when a user chooses a different set of shortcuts. */
+#app #scene .nearby .neighbors,
+#composer .rNearPreview {
+  --rN: 4;
+  --rGap: 8px;
+  --rStart: #000;
+  --rEnd: #000;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: none !important;
+  grid-auto-columns: calc((100% + var(--rGap)) / var(--rN) - var(--rGap));
+  gap: var(--rGap);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  mask-image: linear-gradient(90deg, var(--rStart), #000 14px, #000 calc(100% - 14px), var(--rEnd));
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    var(--rStart),
+    #000 14px,
+    #000 calc(100% - 14px),
+    var(--rEnd)
+  );
+}
+#app #scene .nearby .neighbors .near {
+  touch-action: pan-y pinch-zoom;
+  min-width: 0;
+  min-height: 44px;
+}
+#app #scene .nearby .neighbors:has(> :only-child),
+#composer .rNearPreview:has(> :only-child) {
+  --rN: 1;
+}
+#app #scene .nearby .neighbors:has(> :nth-child(2):last-child),
+#composer .rNearPreview:has(> :nth-child(2):last-child) {
+  --rN: 2;
+}
+#app #scene .nearby .neighbors:has(> :nth-child(3):last-child),
+#composer .rNearPreview:has(> :nth-child(3):last-child) {
+  --rN: 3;
+}
+#app #scene .nearby .neighbors.rLeft,
+#composer .rNearPreview.rLeft {
+  --rStart: #0002;
+}
+#app #scene .nearby .neighbors.rRight,
+#composer .rNearPreview.rRight {
+  --rEnd: #0002;
+}
+#composer .rNearPreview > span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+}
+#composer .rNearPreview small {
+  max-width: 100%;
+  font-size: 0.875em;
+  line-height: 1.22;
+  white-space: normal;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+#composer .rNearEditor {
+  margin: 6px 0 10px;
+}
+#composer .rNearEdit {
+  padding-left: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.82em;
+}
+#composer .rOptions {
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 10px;
+}
+#composer .rHead,
+#composer .rBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#composer .rBar {
+  margin-block: 5px 2px;
+}
+#composer .rBar h3 {
+  margin: 0;
+}
+#composer .rPicker [data-section] > h3 {
+  margin: 13px 0 0;
+  font-size: 0.78em;
+  color: var(--muted);
+  letter-spacing: 0.11em;
+}
+#composer .rPicker .cs-row.chosen i {
+  background: #ffcf7621;
+}
+#composer .rPicker .cs-row b,
+#composer .rPicker .cs-chosen b,
+#composer .rPicker .cs-row small {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+#composer .rPicker .cs-row i,
+#composer .rPicker .cs-row > svg {
+  flex-shrink: 0;
+}
+#composer .rPicker .cs-row {
+  min-height: 53px;
+}
+#composer .rChosen,
+#composer .rTile {
+  position: relative;
+  transition: transform 0.15s ease;
+}
+#composer .rChosen {
+  padding: 4px 2px;
+  gap: 5px;
+  min-height: 52px;
+}
+#composer .rChosen em {
+  font-size: 0.85em;
+  font-weight: 600;
+  color: var(--gold);
+  border-radius: 18px;
+  padding: 4px 8px;
+  background: #ffdc9d14;
+}
+#composer .rChosen b {
+  font-weight: 650;
+}
+#composer .rGrip {
+  touch-action: none;
+  cursor: grab;
+  font-size: 23px;
+  user-select: none;
+  -webkit-touch-callout: none;
+  line-height: 1;
+}
+#composer .rGrip:disabled {
+  opacity: 0.55;
+}
+#composer .rGrip,
+#composer .rDrop {
+  padding: 0;
+  min-width: 42px;
+  flex: none;
+}
+#composer .rLift {
+  z-index: 4;
+  position: relative;
+  transition: none;
+  cursor: grabbing;
+  background: #46392d !important;
+  box-shadow:
+    0 10px 20px #0004,
+    inset 0 0 0 1px var(--gold);
+  border-radius: 15px;
+}
+#composer .rTiles {
+  display: flex;
+  gap: 9px;
+  padding: 4px 1px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+#composer .rTiles .rTile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+  flex: 0 0 clamp(110px, 26%, 142px);
+  gap: 7px;
+  background: #ffffff0d;
+  border: 1px solid #ffffff20;
+  border-radius: 17px;
+  padding: 39px 6px 11px;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#composer .rTiles .rTile b {
+  width: 100%;
+  white-space: normal;
+  font-size: 0.92em;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+#composer .rTiles button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  min-height: 40px;
+}
+#composer .rTiles .rGrip {
+  touch-action: pan-y;
+  font-size: 21px;
+}
+#composer .rTiles .rDrop {
+  left: auto;
+  right: 0;
+}
+#composer .rPicker .rBar .link {
+  font-size: 0.94em;
+}
+#composer:has(.rPicker) {
+  overflow: hidden;
+}
+#composer:has(.rPicker) main {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+  align-content: center;
+}
+#composer:has(.rPicker) .cs-panel {
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+}
+#composer:has(.rPicker) .cs-body {
+  overflow: auto;
+  overscroll-behavior-y: contain;
+}
+#composer:has(.rPicker) footer {
+  padding-bottom: max(1px, env(safe-area-inset-bottom));
+}
+#composer .rSheet {
+  position: fixed;
+  inset: auto 0 max(16px, env(safe-area-inset-bottom));
+  border: 1px solid #fff3;
+  border-radius: 28px;
+  overflow: hidden;
+  background: linear-gradient(150deg, #332e2dfc, #1e1c1eff);
+  color: var(--ink);
+  width: min(560px, calc(100vw - 18px));
+  max-width: none;
+  max-height: calc(100dvh - 40px - env(safe-area-inset-bottom));
+  margin: 0 auto;
+  padding: clamp(16px, 3vw, 25px);
+  font: inherit;
+  line-height: 1.35;
+  box-shadow: 0 26px 75px #0008;
+  text-align: left;
+}
+#composer .rSheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+#composer .rSheet::backdrop {
+  background: #0c08098a;
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+}
+#composer .rSheet .rHead {
+  flex: none;
+  margin-bottom: 6px;
+}
+#composer .rSheet h2 {
+  font: 700 clamp(1.55rem, 4vw, 2rem) / 1.13 var(--font);
+  margin: 0;
+  letter-spacing: -0.047em;
+  text-align: left;
+  overflow-wrap: break-word;
+}
+#composer .rSheet .rClose {
+  border-radius: 50%;
+  background: #fff1;
+  width: 44px;
+}
+#composer .rSheet .rContent {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  scrollbar-width: thin;
+}
+#composer .rSheet .cs-row {
+  padding: 12px 7px;
+}
+#composer .rSheet .rChoice {
+  background: #fff1;
+  border: 1px solid #fff1;
+  border-radius: 17px;
+  padding: 15px 10px;
+  margin-top: 9px;
+}
+#composer .rSheet .rChoice i,
+#composer .rSheet .cs-row > svg,
+#composer .rSheet .cs-row .thumb {
+  flex-shrink: 0;
+}
+#composer .rSheet .rChoice i {
+  background: #ffc47720;
+}
+#composer .rSheet .rBlue i {
+  background: #95d3ff21;
+}
+#composer .rSheet .rBlue i svg {
+  color: #b2d6fc;
+}
+#composer .rSheet footer button {
+  flex: 1;
+  min-height: 46px;
+}
+#composer .rSheet .rContent > .primary {
+  width: 100%;
+}
+#composer .rSheet code {
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+#composer .rSheet .rSuccess {
+  color: var(--gold);
+}
+#composer .rFilter {
+  display: inline-flex;
+  flex-flow: row wrap;
+  justify-content: flex-start;
+  gap: 4px;
+  padding: 0;
+  text-align: left;
+}
+#composer .rFilter svg {
+  flex: none;
+}
+#composer .rHelp {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 10px;
+}
+#composer .cs-body:has(.no-results:not([hidden])) > .rHelp {
+  display: none;
+}
+@media (max-width: 849px) {
+  #composer:has(.rPicker) main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: stretch;
+    gap: 14px;
+  }
+  #composer:has(.rPicker) h1 {
+    font-size: clamp(2rem, 9vw, 3rem);
+    margin-block: 0.2em;
+  }
+  #composer:has(.rPicker) .cs-intro p {
+    max-width: 48ch;
+    line-height: 1.35;
+  }
+  #composer:has(.rPicker) .cs-panel {
+    padding: 13px;
+  }
+  #composer:has(.rPicker) footer {
+    padding-top: 10px;
+  }
+  #composer .rSheet footer button {
+    font-size: 0.94em;
+    white-space: normal;
+    line-height: 1.28;
+    padding: 7px;
+  }
+}
+@media (max-width: 450px) {
+  #composer header:has(.rOptions) {
+    gap: 6px;
+  }
+  #composer header:has(.rOptions) > small:nth-child(2) {
+    display: none;
+  }
+  #composer .rNearPreview {
+    --rGap: 5px;
+  }
+  #composer .rNearPreview small {
+    font-size: 0.83em;
+  }
+  #composer .rChosen {
+    gap: 2px;
+  }
+  #composer .rChosen em {
+    font-size: 0.79em;
+    padding-inline: 5px;
+  }
+  #composer .rChosen b {
+    font-size: 1em;
+  }
+  #composer .rGrip,
+  #composer .rDrop {
+    min-width: 38px;
+    width: 38px;
+  }
+}
+@media (max-height: 580px) {
+  #composer:has(.rPicker) {
+    gap: 6px;
+    padding-block: 5px max(6px, env(safe-area-inset-bottom));
+  }
+  #composer:has(.rPicker) main {
+    gap: 6px;
+    padding-bottom: 0;
+  }
+  #composer:has(.rPicker) .cs-intro {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #composer:has(.rPicker) .cs-intro .cs-tag,
+  #composer:has(.rPicker) .cs-intro p {
+    display: none;
+  }
+  #composer:has(.rPicker) .cs-intro h1 {
+    font-size: 1.4rem;
+    margin: 0;
+  }
+  #composer:has(.rPicker) .cs-panel {
+    padding-block: 6px;
+  }
+  #composer:has(.rPicker) footer {
+    padding: 4px 0;
+  }
+  #composer:has(.rPicker) footer button {
+    min-height: 42px;
+    padding: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #composer .rChosen,
+  #composer .rTile {
+    transition: none;
+  }
+}
+#composer .cs-options-dialog {
+  box-sizing: border-box;
+  margin: auto;
+  padding: clamp(16px, 3.2vw, 28px);
+  width: min(460px, 94vw);
+  max-height: 88dvh;
+  border-radius: 26px;
+  border: 1px solid #ffffff38;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  background: linear-gradient(140deg, #312c2b, #211e20);
+  box-shadow: 0 16px 60px #0006;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#composer .cs-options-dialog::backdrop {
+  background: #0b080896;
+  backdrop-filter: blur(5px);
+}
+#composer :is(.cs-dialog-title, .cs-zone-row, .cs-zone-choice, .cs-mood-name) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#composer .cs-dialog-title {
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+#composer .cs-options-dialog h2 {
+  font: 700 clamp(22px, 3.6vw, 30px) / 1.15 var(--font);
+  letter-spacing: -0.04em;
+  margin: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#composer .cs-dialog-title .soft {
+  width: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  padding: 0;
+}
+#composer .cs-dialog-problem:not(:empty) {
+  color: var(--gold);
+  margin-top: 10px;
+}
+#composer .cs-zone-choice {
+  flex: 1;
+  min-height: 52px;
+  padding-block: 5px;
+  cursor: pointer;
+}
+#composer .cs-zone-choice input {
+  flex-shrink: 0;
+}
+#composer .cs-zone-row {
+  padding-block: 2px;
+  border-bottom: 1px solid var(--line);
+}
+#composer .cs-zone-row + .soft {
+  margin-top: 14px;
+}
+#composer .cs-name-row {
+  justify-content: space-between;
+}
+#composer .cs-zone-row .cs-name-row {
+  border-bottom: 0;
+}
+#composer .cs-name-row svg {
+  flex-shrink: 0;
+}
+#composer h3:has(.cs-room-options) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block: 6px 2px;
+  min-height: 44px;
+}
+#composer .cs-room-options {
+  flex-shrink: 0;
+  width: 44px;
+}
+#composer .cs-zone-title {
+  padding: 10px 0 4px;
+  color: var(--gold);
+  font-weight: 700;
+}
+#composer .cs-mood-name .cs-input {
+  flex: 1;
+  min-width: 0;
+}
+#composer .cs-mood-name .cs-mood-icon {
+  flex-shrink: 0;
+  position: relative;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  margin-top: 13px;
+  border-radius: 50%;
+}
+#composer .cs-mood-icon i {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  background: #4b4035;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+}
+#composer .cs-icon-grid {
+  display: grid;
+  gap: 9px;
+  grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+}
+#composer .cs-icon-grid button {
+  padding: 6px;
+  min-height: 50px;
+}
+#composer .cs-icon-grid [hidden],
+#composer .cs-icon-section[hidden] {
+  display: none;
+}
+#composer .cs-icon-grid .soft svg {
+  color: var(--ink);
+}
+#composer .cs-icon-grid .chosen {
+  background: #ffdc9d33;
+  border-color: var(--gold);
+}
+#composer .cs-options-dialog p svg,
+#composer p b svg {
+  vertical-align: middle;
+}
+:is(#composer, #sheet) .room-context {
+  position: sticky;
+  z-index: 2;
+  height: 0;
+  top: 0;
+  margin: 0;
+  padding: 0;
+}
+:is(#composer, #sheet) .room-context > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 31px;
+  padding: 4px 0;
+  color: #ebe7e6;
+  font: 700 0.86em/1.25 var(--font);
+  letter-spacing: 0.09em;
+  pointer-events: auto;
+  text-transform: uppercase;
+  background: #282426e8;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  animation: room-context-fade 0.14s ease-out;
+}
+:is(#composer, #sheet) .room-context :is(b, span) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:is(#composer, #sheet) .room-context svg {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+:is(#composer, #sheet) .room-context b {
+  color: var(--gold);
+}
+#sheet .zone-row[data-zone-heading] .text-action {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#sheet .zone-row[data-zone-heading] .group-label {
+  min-width: 0;
+}
+@keyframes room-context-fade {
+  from {
+    opacity: 0.65;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(#composer, #sheet) .room-context > div {
+    animation: none;
+  }
+}
+#composer .audioMap{display:flex;align-items:center;gap:6px;min-width:0;border-bottom:1px solid var(--line)}
+#composer .audioMap .cs-row{min-width:0;flex:1;border:0}
+#composer .audioMap .cs-row small{font-size:.85em;line-height:1.4;overflow-wrap:break-word}
+#composer .audioMap .cs-row i,#composer .audioMap .cs-row svg,#composer .audioMap .link{flex-shrink:0}
+#composer .audioMap .link{font-size:.95em}
+#composer .audioConfig{margin:20px 0 12px}
+#composer .audioConfig .link{font-size:.93em}
+#composer .audioSave{border-top:1px solid var(--line);padding-top:13px;font-size:.9em}
+#composer .audioSave b{display:block;margin-bottom:6px;color:var(--gold)}
+#app #sheet details.audioMore{margin:7px 0 12px;border-top:1px solid var(--line);padding-top:6px}
+#app #sheet details.audioMore summary{display:flex;align-items:center;gap:10px;color:var(--gold);padding:10px 3px;cursor:pointer}
+#app #sheet details.audioMore summary:after{content:'+';margin-left:auto}
+#app #sheet details.audioMore[open] summary:after{content:'−'}
+#app #sheet details.audioMore div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#app #sheet details.audioMore button{background:var(--faint);min-height:45px;padding:6px 9px;font-size:.92em;border-radius:13px;white-space:normal}
+/* Use the standard sheet rows and accent colors. Only the status needs a second column. */
+#app #sheet .body .reading-total {
+  color:var(--secondary); font-size:14px; text-transform:none; letter-spacing:normal; font-weight:400;
+}
+#app #sheet .body .lines .line.reading-row {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:9px;
+  min-height:58px; height:auto; text-align:left; padding:10px;
+}
+#app #sheet .body .lines .line.reading-row .label { min-width:0; overflow:visible }
+#app #sheet .body .lines .line.reading-row .label :is(strong,small) {
+  display:block; overflow:visible; text-overflow:clip; white-space:normal; text-wrap:pretty;
+  overflow-wrap:anywhere; line-height:1.18;
+}
+#app #sheet .body .reading-row .label small { margin-top:3px }
+#app #sheet .body .reading-alert { --reading-color:#ff998e }
+#app #sheet .body .reading-open { --reading-color:#9cddff }
+#app #sheet .body .reading-gap { --reading-color:#e6bd9f }
+#app #sheet .body .lines .line.reading-row .disc {
+  width:30px; height:30px; margin:0; color:var(--reading-color);
+  background:color-mix(in srgb,var(--reading-color) 12%,transparent);
+}
+#app #sheet .body .reading-status { font-size:15px; line-height:1.25; text-align:right; color:var(--reading-color) }
+#app #sheet .body .reading-status small {
+  display:block; white-space:nowrap; margin-top:3px; font-size:12px; line-height:1.2; letter-spacing:-.016em;
+  color:var(--secondary);
+}
+#app #sheet .body .unavailable-items {
+  display:flex; justify-content:space-between; align-items:center; width:100%; padding:0 3px; margin-top:8px;
+  box-shadow:inset 0 1px #fffaf320; border-radius:0; min-height:52px; color:#e6bd9f; font-weight:600;
+}
+#app #sheet .body .reading-tech { margin:12px 0; color:var(--secondary); overflow-wrap:anywhere }
+#app #sheet .body .reading-tech summary { cursor:pointer; line-height:44px; color:var(--gold) }
+#app #sheet .body .activity-quiet { display:block; margin:16px 0 8px }
+#app #scene .directory .room-grid .offline-room { position:relative; display:grid; min-width:0 }
+#app #scene .directory .room-grid .offline-room:has(.oversize) { grid-column:1/-1 }
+#app #scene .directory .room-grid .offline-room .room-card { width:100%; height:100%; padding-bottom:44px }
+#app #scene .directory .room-grid .room-offline-count {
+  position:absolute; bottom:0; left:0; width:100%; min-height:44px; display:flex;
+  align-items:center; justify-content:center; color:#e6bd9f; gap:4px; font-size:14px;
+}
+#app #sheet[data-panel="readingInfo"] .body>.wide { color:var(--gold); margin-top:12px }
+@media (max-width:390px) {
+  #app #sheet .body .lines .line.reading-row { grid-template-columns:auto minmax(0,1fr); gap:6px 9px }
+  #app #sheet .body .lines .line.reading-row .reading-status {
+    grid-column:2; display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:3px 8px;
+  }
+}
+#composer .previewButton {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gold);
+}
+#composer header:has(.previewButton) {
+  gap: 10px;
+}
+#composer header:has(.previewButton) > small + small {
+  margin-left: 5px;
+}
+.pv-bar {
+  z-index: 2147483600;
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  top: max(5px, env(safe-area-inset-top));
+  background: #231f1eee;
+  color: #fff6e9;
+  border-radius: 26px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 2px;
+  font: 600 13px/1.2 var(--font);
+  border: 1px solid #fff3;
+  box-shadow: 0 1px 14px #0003;
+  backdrop-filter: blur(15px);
+  white-space: nowrap;
+}
+.pv-bar button,
+.pv-confirm button {
+  border: 0;
+  background: #ffffff11;
+  color: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 37px;
+  border-radius: 22px;
+  padding: 0 12px;
+  font: inherit;
+  cursor: pointer;
+}
+.pv-bar b {
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: var(--gold);
+}
+.pv-bar button[aria-pressed="true"],
+.pv-confirm .pv-gold {
+  background: var(--gold);
+  color: #261e13;
+}
+.pv-confirm {
+  font: 16px/1.44 var(--font);
+  width: min(400px, 93vw);
+  padding: 22px;
+  border: 1px solid #fff2;
+  border-radius: 26px;
+  background: #242021;
+  color: #fff9ee;
+}
+.pv-confirm::backdrop {
+  background: #0009;
+  backdrop-filter: blur(7px);
+}
+.pv-confirm .pv-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pv-confirm h2 {
+  font-size: 26px;
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+@media (max-width: 650px) {
+  .pv-bar {
+    top: max(44px, calc(env(safe-area-inset-top) + 40px));
+    font-size: 12px;
+    gap: 5px;
+  }
+  .pv-window.pv-inset .pv-bar,
+  .pv-window.pv-panel .pv-bar {
+    top: 5px;
+  }
+  .pv-bar button {
+    min-height: 32px;
+    padding: 0 9px;
+  }
+  #composer header:has(.previewButton) > small + small {
+    display: none;
+  }
+}
+.pv-window[open] {
+  margin: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  background: #100f0e;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  overflow: hidden;
+  position: fixed;
+  inset: 0;
+  color: #fff;
+  animation: pv-in 0.16s ease;
+}
+.pv-window iframe {
+  border: 0;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: center;
+}
+.pv-bar .pv-choices:not([hidden]) {
+  display: grid;
+  position: absolute;
+  top: calc(100% + 5px);
+  right: 0;
+  padding: 9px;
+  gap: 5px;
+  border-radius: 22px;
+  background: #282322;
+}
+@keyframes pv-in {
+  from {
+    opacity: 0.1;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (max-width: 960px) {
+  .pv-bar .pv-size {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pv-window[open] {
+    animation: none;
+  }
+}
+#app #sheet[data-panel="weatherPlace"] .body > :is(.lines, .wide, .place-field, .help) {
+  margin-block: 8px;
+}
+#app #sheet[data-panel="weatherPlace"] .body .line {
+  text-align: start;
+  min-height: 58px;
+  height: auto;
+}
+#app #sheet[data-panel="weatherPlace"] .body .line .label :is(small,strong) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+#app #sheet[data-panel="weatherPlace"] .body .place-field {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 14px;
+  color: inherit;
+  font: inherit;
+  background: #ffffff09;
+  border: 1px solid #ffffff30;
+  border-radius: 16px;
+}
+#app #sheet[data-panel="weatherPlace"] .body .place-field:focus {
+  outline: 1px solid var(--gold);
+}
+#app #sheet[data-panel="weatherPlace"] .body .wide { color: var(--gold) }
+#app #sheet .wx-credit {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--secondary);
+}
+#app #sheet .wx-credit a { color: var(--gold) }
+#composer :is(.cs-grid span, .cs-control span, .cs-row span, .cs-row em, .cs-chosen b, .cs-title),
+#sheet .device .label,
+#sheet .device .label b,
+#sheet .section h3 {
+  overflow-wrap: break-word;
+  word-break: normal;
+  text-wrap: pretty;
+}
+#sheet .device.row .devbtn > .state-label {
+  flex: none;
+  white-space: nowrap;
+  text-align: right;
+  min-width: 2.1em;
+}
+#sheet .device.row .devbtn .label {
+  min-width: 0;
+  flex: 1;
+  white-space: normal;
+  overflow: visible;
+  line-height: 1.23;
+}
+#sheet .device.row .devbtn .label b {
+  display: block;
+  white-space: normal;
+  overflow: visible;
+  line-height: 1.23;
+}
+#composer .cs-body {
+  scroll-padding-block-end: 18px;
+}
+#composer .cs-panel footer button {
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: normal;
+  text-wrap: balance;
+}
+@media (max-width: 430px) {
+  #sheet .device.row .devbtn {
+    gap: 7px;
+    height: auto;
+    min-height: 49px;
+    padding-block: 6px;
+  }
+  #sheet .device.row {
+    height: auto;
+    min-height: 49px;
+  }
+  #composer .cs-row > i {
+    flex-shrink: 0;
+  }
+  #composer .cs-panel footer {
+    gap: 7px;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  #composer .cs-panel footer button {
+    padding-inline: 9px;
+    min-height: 44px;
+    flex: 1 1 auto;
+  }
+  #composer .cs-grid {
+    gap: 6px;
+  }
+  #composer :is(.cs-grid span, .cs-control span, .cs-row span) {
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+}
+@media (max-width: 360px) {
+  #composer .cs-panel footer {
+    flex-wrap: wrap;
+  }
+  #composer .cs-panel footer button {
+    min-width: fit-content;
+  }
+  #sheet .device-pair {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 800px) and (min-height: 570px) {
+  #composer:not(:has(.rPicker)) main {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-rows: auto minmax(148px, max-content);
+    align-content: safe center;
+  }
+  #composer:not(:has(.rPicker)) .cs-panel {
+    min-height: 0;
+    max-height: 100%;
+    align-self: center;
+  }
+  #composer .cs-panel .cs-body {
+    overflow-y: auto;
+  }
+  #composer header:has(.previewButton) small:first-child {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+}
+/* Keep the b3 editor layout. Scroll the long list above its own actions
+   rather than letting a landscape phone push the footer below the glass. */
+@media (max-height: 580px) and (orientation: landscape) {
+  #composer[open]:not(:has(.rPicker)) {
+    gap: 6px;
+    padding-block: 5px max(6px, env(safe-area-inset-bottom));
+    padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+  }
+  #composer:not(:has(.rPicker)) main {
+    grid-template-columns: minmax(0, 1fr) minmax(310px, 1.25fr);
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+    flex: 1 1 0;
+    gap: 15px;
+    align-items: center;
+    padding-bottom: 0;
+  }
+  #composer:not(:has(.rPicker)) .cs-intro {
+    max-height: 100%;
+    overflow-y: auto;
+  }
+  #composer:not(:has(.rPicker)) .cs-panel {
+    min-height: 0;
+    max-height: 100%;
+    padding: 10px 12px;
+  }
+  #composer:not(:has(.rPicker)) .cs-body {
+    overflow-y: auto;
+    min-height: 0;
+  }
+  #composer:not(:has(.rPicker)) footer {
+    padding-block: 5px 0;
+  }
+  #composer:not(:has(.rPicker)) footer button {
+    padding: 7px 9px;
+    min-height: 42px;
+  }
+  #composer:not(:has(.rPicker)) :is(h1, h1 .cs-title) {
+    font-size: clamp(1.8rem, 4.3vw, 2.5rem);
+  }
+  #composer:not(:has(.rPicker)) .cs-intro p {
+    font-size: 1rem;
+  }
+}
 `;
 const words = {
   "en": {
@@ -13090,6 +14115,8 @@ const words = {
 // Each key names a picture. Within an SVG path, M moves the pen and L draws a line. Coordinates
 // use a 24 by 24 grid.
 const glyphs = {
+  fanBlades: '<path fill="currentColor" stroke="none" d="M12 10a2 2 0 1 0 0 4 2 2 0 1 0 0-4M10 10C6 6 8 2 13 2c5 0 5 4 1 7l-1 1zM14 12c5-2 9 2 6 7-2 4-6 2-7-4l-1-1zM11 14c0 6-6 7-9 2-2-4 2-6 7-5l1 1z"/>',
+  controlSwitch: '<rect x="2" y="6" width="20" height="12" rx="6"/><circle cx="16" cy="12" r="3" fill="currentColor" stroke="none"/>',
   wxPin:
     '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/>',
   wxClock: '<circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l3.8 2.4"/>',
@@ -13574,13 +14601,18 @@ class Transport extends HTMLElement {
     }
     // HA replaces a changed entity with a new object. Comparing these references
     // lets us skip a repaint when an unrelated device reports a change.
+    this.composer?.previewHass?.(homeAssistant);
+    let changed = previous.connected !== homeAssistant.connected;
+    if (this.d) for (const id of this.watch) {
+      const before = previous.states[id], after = homeAssistant.states[id];
+      if (before === after) continue;
+      if (before?.state !== after?.state || before?.attributes?.restored !== after?.attributes?.restored)
+        this.trackReading(id, before, after);
+      changed ||= !this.canSkipPlaybackRedraw(id, before, after, previous);
+    }
     if (
       this.d &&
-      (this.watch.some((id) => {
-        const before = previous.states[id];
-        const after = homeAssistant.states[id];
-        return before !== after && !this.canSkipPlaybackRedraw(id, before, after, previous);
-      }) ||
+      (changed ||
         previous.services?.apple_tv?.set_keyboard_text !==
           homeAssistant.services?.apple_tv?.set_keyboard_text ||
         previous.services?.remote?.send_command !== homeAssistant.services?.remote?.send_command)
@@ -13660,7 +14692,10 @@ class Transport extends HTMLElement {
     window.addEventListener("resize", this.size);
     window.addEventListener("orientationchange", this.size);
     this.ro = new ResizeObserver(() => this.size());
-    this.ro.observe(this.parentElement || this);
+    // The HA sidebar can finish collapsing after the window resize event.
+    // Measure the card's own width even when its wrapper doesn't resize.
+    this.ro.observe(this);
+    if (this.parentElement) this.ro.observe(this.parentElement);
     if (this.h) this.connect();
   }
 
@@ -13688,6 +14723,8 @@ class Transport extends HTMLElement {
     // Increase the connection number before clearing the old page. A reply sent to login 2 must
     // be ignored if login 3 is now using the card.
     this.epoch++;
+    this.readingGaps?.clear();
+    this.checkedReadings?.clear();
     this.observedApps?.clear();
     this.mediaRecords?.clear();
     this.adjustments?.clear();
@@ -13823,8 +14860,10 @@ class Transport extends HTMLElement {
         Object.entries(this.d.devices).some(
           ([id, old]) => !snapshot.devices[id] || (old.control && !snapshot.devices[id].control),
         ));
-    if (invalidate || !snapshot.admin) { this.composeDraft=null; if (!snapshot.admin || !this.composer?.applying) this.composer?.close(); }
+    if (fresh || rightsChanged || !snapshot.admin) { this.composeDraft=null; if (!snapshot.admin || !this.composer?.applying) this.composer?.close(); }
     if (invalidate) {
+      this.readingGaps?.clear();
+      this.checkedReadings?.clear();
       if (this.stack.some(([kind]) => kind === "rehearsal")) this.hide();
       this.observedApps?.clear();
       this.mediaRecords?.clear();
@@ -13958,6 +14997,8 @@ class Transport extends HTMLElement {
       this.plot = null;
       this.plotRequest++;
       this.watch = [];
+      this.readingGaps?.clear();
+      this.checkedReadings?.clear();
       this.activity = null;
       this.snapshotTag = null;
       this.d = null;
@@ -14498,6 +15539,7 @@ class State {
   volume(sceneId) {
     const endpoint = this.d.pages[sceneId]?.av?.audio;
     if (!endpoint || !this.d.controls) return "";
+    if (endpoint.routes) return sharedVolume(this, sceneId, endpoint);
     const id = endpoint.entity,
       attributes = this.attr(id),
       label = endpoint.fallback ? "TV volume" : "Volume",
@@ -14708,9 +15750,9 @@ class Scenes {
 
   // Both faces use identical geometry. The fill boundary clips the dark
   // lettering as it rises so labels stay readable at any brightness.
-  dimTile(level, count) {
+  dimTile(level, count, symbol) {
     const copy =
-      disc(localIcon("bulb"), "", 24) +
+      disc(symbol || localIcon("bulb"), "", 24) +
       '<span class="dim-caption">Lights<span class="dim-count">' +
       escapeHtml(count) +
       '</span></span><span class="dim-percent">' +
@@ -14788,6 +15830,8 @@ class Scenes {
       const short = raw.slice(area.length).replace(/^[\s·–-]+/, "");
       return raw.toLowerCase().startsWith(area.toLowerCase() + " ") && short ? short : raw;
     };
+    // Order the rendered labels without changing the profile or the IDs used by gestures.
+    ids = ids.slice().sort((left, right) => sceneLights.cmp(name(left), name(right)));
     const render = (id) => this.device(id, "", name(id), offOnly);
     let rows = "";
     for (let index = 0; index < ids.length; index++) {
@@ -14824,9 +15868,9 @@ class Scenes {
   /** Keep a native range for keyboard access. Pointer gestures use the whole face. */
   groupFill(sceneId, zone = null, shortcut = false) {
     const scene = this.d.pages[sceneId];
-    const ids = (shortcut && scene.composition ? scene.composition.lights : Object.keys(scene.lighting)).filter(
-      (id) => !zone || scene.lighting[id].zone === zone,
-    );
+    const ids = sceneLights.members(scene, zone, shortcut);
+    const custom = sceneLights.zone(scene, zone);
+    const groupName = custom?.name || zone || "Group";
     const visible = ids.filter(
       (id) => this.d.devices[id]?.kind === "light" && !this.d.devices[id].hidden,
     );
@@ -14841,7 +15885,7 @@ class Scenes {
       !on &&
       dimmers.some((id) => {
         const starter = scene.lighting[id].starter;
-        return starter === "native" || starter > 0;
+        return !!custom || starter === "native" || starter > 0;
       });
     const key = "mix:" + sceneId + (zone ? ":" + encodeURIComponent(zone) : "");
     // A group slider represents its brightest active dimmer. An empty list has a peak of zero.
@@ -14862,7 +15906,7 @@ class Scenes {
       level,
       slider:
         ready && (active.length || fromOff)
-          ? range(key, level, (zone || "Group") + " brightness", this.d.discovery ? 0 : 1)
+          ? range(key, level, groupName + " brightness", this.d.discovery ? 0 : 1)
           : "",
     };
   }
@@ -14946,7 +15990,7 @@ class Scenes {
       renderButton(
         group.ready ? "light:" + sceneId + ":toggle" : "lights:" + sceneId,
         top(
-          "bulb",
+          this.summaryIcon(ids, "light"),
           !ids.length
             ? "Set up"
             : ids.some((entityId) => offline(this.state(entityId)))
@@ -14969,7 +16013,7 @@ class Scenes {
         ? renderButton("lights:" + sceneId, "", "lighting-access", "Lighting controls")
         : "") +
       (group.slider
-        ? this.dimTile(group.level, count) +
+        ? this.dimTile(group.level, count, this.summaryIcon(ids, "light")) +
           group.slider.replace("<input", '<input aria-orientation="vertical"')
         : "") +
       "</div>"
@@ -15000,7 +16044,7 @@ class Scenes {
         const fan=control==="fan";
         tiles[control]='<div class="quick glass fan'+(count?' lit':'')+'">'+
           renderButton("light:"+sceneId+":"+(fan?"fans":"switches"),
-            top(fan?"fan":"plug", !ready?"Unavailable":count?count+" on":"Off",
+            top(this.summaryIcon(members,control), !ready?"Unavailable":count?count+" on":"Off",
                 fan?"Fans":"Switches & Outlets", !!count),"big","",!ready)+"</div>";
         continue;
       }
@@ -15020,8 +16064,9 @@ class Scenes {
           tools || !fan ? "room:" + scene.area : "dev:" + fan,
           top(
             tools
-              ? "plug"
-              : (fan && (dashboard.devices[fan]?.nativeIcon || this.attr(fan).icon)) || "fan",
+              ? this.summaryIcon(this.visibleDevices(scene.area).filter(
+                  (id) => dashboard.devices[id].kind !== "light" && this.level(id)), "switch")
+              : this.summaryIcon(fan ? [fan] : [], "fan"),
             active
               ? tools
                 ? active + " on"
@@ -15108,12 +16153,14 @@ class Scenes {
   /** Group visible controls by room for the directory. */
   roomList() {
     const query = this.query.toLowerCase(),
-      inventory = this.inventory();
+      inventory = this.inventory(),
+      gaps = this.activityReadings().missing,
+      areas = this.areas().sort((a,b) => activityCompare(this.label(a), this.label(b)));
     return (
       joinMarkup(
         this.floors().filter((floorName) => !this.floor || this.floor === floorName),
         (floorName) => {
-          const items = this.areas().filter(
+          const items = areas.filter(
             (areaId) =>
               (this.d.directory?.[areaId]?.floor === floorName &&
                 (this.label(areaId) + " " + floorName).toLowerCase().includes(query)) ||
@@ -15132,7 +16179,7 @@ class Scenes {
             ? section(floorName, "<span>" + items.length + "</span>") +
                 '<div class="room-grid">' +
                 joinMarkup(items, (areaId) => {
-                  return this.roomCard(areaId, inventory);
+                  return this.roomCard(areaId, inventory, gaps.get(areaId)?.length || 0);
                 }) +
                 "</div>"
             : "";
@@ -15527,7 +16574,7 @@ class Navigation {
     this.finishSettle();
     // Replacing HTML also replaces the scrolling elements. Remember both directions so a state
     // refresh won't jump back to the start.
-    const records = [".wrap", "main", ".hero", ".content", ".results", ".chips"].map((c) => [
+    const records = [".neighbors", ".wrap", "main", ".hero", ".content", ".results", ".chips"].map((c) => [
       c,
       this.$(c)?.scrollTop || 0,
       this.$(c)?.scrollLeft || 0,
@@ -15971,6 +17018,7 @@ class Entertainment {
           apps +
           "</div>"
         : "") +
+      sharedAudioExtras(this, sceneId) +
       this.footer(sceneId, true)
     );
   }
@@ -16135,20 +17183,11 @@ class Entertainment {
 class Weather {
   /** An installation name and a provider's friendly name needn't identify a place. */
   weatherLocationView() {
-    const dashboard = this.d;
-    const location =
-      dashboard.weatherLocation?.trim() || dashboard.weatherArea?.trim() || "Home forecast";
-    const pin = renderIcon("wxPin", 16) + "<span>" + escapeHtml(location) + "</span>";
-    return dashboard.admin && dashboard.discovery
-      ? renderButton(
-          "weatherHint",
-          pin,
-          "wx-location",
-          location + " · Hold or press Shift + F10 to edit weather settings",
-          false,
-          "studio:weather",
-        )
-      : '<div class="wx-location">' + pin + "</div>";
+    const selected = this.weatherSelection(this.stack.at(-1));
+    const location = selected.alias || selected.name;
+    const pin = renderIcon("wxPin", 16) + "<span>" + escapeHtml(location) + "</span>" + renderIcon("next",14);
+    return renderButton("weatherHint", pin, "wx-location",
+      location + " · Weather Location", false, "weatherHint");
   }
 
   /**
@@ -16223,11 +17262,11 @@ class Weather {
     const name = this.displayName(attributes.friendly_name, "");
     const source = name && name !== this.h.config?.location_name ? name : "Home forecast";
     const observation = Date.parse(attributes.observation_time || attributes.observed_at);
-    const updated = Date.parse(this.h.states[this.d.weather]?.last_updated);
+    const updated = attributes === this.attr(this.d.weather) ? Date.parse(this.h.states[this.d.weather]?.last_updated) : NaN;
     const stamp = (time) =>
       new Date(time).toLocaleString(undefined, {
         timeZone: zone,
-        dateStyle: this.dateKey(time) === localDay ? undefined : "medium",
+        dateStyle: this.dateKey(time, zone) === localDay ? undefined : "medium",
         timeStyle: "short",
       });
     const time =
@@ -16356,7 +17395,7 @@ class Weather {
       section(days.length + "-day forecast") +
       '<div class="list">' +
       joinMarkup(days, (row) => {
-        const today = this.dateKey(Date.parse(row.datetime)) === localDay;
+        const today = this.dateKey(Date.parse(row.datetime), zone) === localDay;
         const name = today
           ? "Today"
           : new Date(row.datetime).toLocaleDateString([], { weekday: "short", timeZone: zone });
@@ -16393,24 +17432,27 @@ class Weather {
   }
   /** Keep the current conditions usable while optional forecasts load. */
   forecastView() {
-    const weather = this.weather(),
-      attributes = this.attr(this.d.weather);
-    // Use the home's calendar day even if the viewer's phone is in a different time zone.
-    const zone = this.h.config?.time_zone || "UTC";
+    const sheet = this.stack.at(-1);
+    const regional = sheet?.regional;
+    const weather = regional?.weather || this.weather(),
+      attributes = regional?.attributes || this.attr(this.d.weather),
+      forecast = regional?.forecast || this.forecast;
+    // Calendar days follow the selected place.
+    const zone = regional?.zone || this.h.config?.time_zone || "UTC";
     const now = Date.now(),
-      localDay = this.dateKey(now);
+      localDay = this.dateKey(now, zone);
     const valid = (row) => Number.isFinite(Date.parse(row?.datetime));
     const dateOrdered = (earlier, later) =>
       Date.parse(earlier.datetime) - Date.parse(later.datetime);
     // Discard unreadable dates before sorting. For hourly entries we also skip observations that
     // have already passed.
-    const days = (this.forecast?.daily || []).filter(valid).sort(dateOrdered).slice(0, 7);
-    const hours = (this.forecast?.hourly || [])
+    const days = (forecast?.daily || []).filter(valid).sort(dateOrdered).slice(0, 7);
+    const hours = (forecast?.hourly || [])
       .filter((row) => Date.parse(row?.datetime) > now)
       .sort(dateOrdered);
     // The first row might be tomorrow. Only today’s row may supply the high and low
     // beside the current temperature.
-    const first = days.find((row) => this.dateKey(Date.parse(row.datetime)) === localDay);
+    const first = days.find((row) => this.dateKey(Date.parse(row.datetime), zone) === localDay);
     const formatters = this.forecastFormatters();
     let result = this.currentConditions(
       { weather, attributes, zone, now, localDay, first },
@@ -16418,10 +17460,12 @@ class Weather {
     );
     // A null forecast means the requests are still running. Empty arrays mean they finished
     // without usable rows.
-    if (this.forecast === null) return result + helpText("Loading forecast…");
+    if (sheet?.placeNotice) result = helpText(sheet.placeNotice) + result;
+    if (forecast === null) return result + helpText("Loading forecast…");
     if (hours.length) result += this.hourlyForecast(hours, zone, formatters);
     if (days.length) result += this.dailyForecast(days, weather, zone, localDay, formatters);
     if (!days.length && !hours.length) result += helpText("Forecast unavailable.");
+    if (regional) result += weatherAttribution;
     return result;
   }
 
@@ -16489,6 +17533,16 @@ class Sensors {
     return total ? total + " min" : "Just now";
   }
 
+  // Security and What’s On share the same rule for recorded transitions.
+  sensorSince(id) {
+    const sec = this.d.pages.security, state = this.state(id);
+    if (sec?.uncertain?.[id] || !["on", "off"].includes(state)) return;
+    const live = this.d.events?.[id];
+    const event = live?.time ? live : this.activity?.latest?.[id];
+    if (!live?.uncertain && event?.state === state && !event.uncertain)
+      return validReadingTime(event.time);
+  }
+
   /**
    * Prepare the row and table builders for one type of sensor. Match live readings to recorded
    * changes before using a timestamp. A missing timestamp leaves the age unknown.
@@ -16500,9 +17554,7 @@ class Sensors {
       if (event?.state === state && !event.uncertain && Date.parse(event.time) <= Date.now())
         return event.time;
     };
-    const sinceFor = (id) =>
-      !sec.uncertain?.[id] &&
-      verified(this.state(id), this.d.events?.[id], this.activity?.latest?.[id]);
+    const sinceFor = (id) => this.sensorSince(id);
     const record = (name, icon, state, time, anchor) => {
       const valid = state === "on" || state === "off";
       const duration = valid && this.elapsed(time);
@@ -16989,8 +18041,8 @@ class Sensors {
   }
 
   /** Sort visible, controllable targets for an exact comparison on confirmation. */
-  listedLights() {
-    return [...this.inventory(true).values()]
+  listedLights(inventory = this.inventory(true)) {
+    return [...inventory.values()]
       .flatMap((room) => [...(room.get("light") || [])])
       .sort();
   }
@@ -18454,7 +19506,10 @@ class Controls {
           joinMarkup(scene.presets, (id) =>
             renderButton(
               "light:" + sceneId + ":" + id,
-              renderIcon({ calm: "moon", movie: "clapper", focus: "focus", max: "sun" }[id] || "moon", 19) +
+              renderIcon(id === "max" ? "sun" : sceneLights.glyph({
+                name: scene.moodNames?.[id] || displayTitle(id),
+                icon: scene.moodIcons?.[id],
+              }), 19) +
                 escapeHtml(scene.moodNames?.[id] || displayTitle(id)),
               dashboard.moods[sceneId] === id ? "selected" : "",
               ready ? "" : displayTitle(id) + " · " + reason,
@@ -18472,11 +19527,12 @@ class Controls {
                 : "View only",
             );
     if (scene.composition) {
+      const labels = sceneLights.names(scene);
       return moods + (ids.length ? renderButton("light:"+sceneId+":off",
         "All Off · "+ids.length+(ids.length===1?" light":" lights"),"wide","",!ready) : "") +
         joinMarkup(this.sceneAreas(scene), area => {
           const selected=ids.filter(id=>dashboard.devices[id].area===area);
-          return selected.length ? section(this.label(area)) + this.devices(selected,names) : "";
+          return sceneLights.roomLights(this, sceneId, area, selected, labels);
         });
     }
     if (!ids.length && rooms) return this.sceneRooms(sceneId, rooms);
@@ -18523,20 +19579,26 @@ class Controls {
       (zoneName ? ":" + encodeURIComponent(zoneName) : "");
     const label = group.reason || (group.on ? "Turn off" : "Turn on");
     const lit = group.ready && group.on;
+    const zone = sceneLights.zone(this.d.pages[sceneId], zoneName);
+    const count = zone && group.ready
+      ? zone.ids.filter(id => this.level(id)).length + " of " + zone.ids.length + " on"
+      : "";
+    const symbol = zone ? this.summaryIcon(zone.ids, "light") : localIcon("bulb");
     // A room and the full scene can expose the same set of lights in one sheet.
     const focusKey = (inRoom ? "room:" : "scene:") + group.key;
     return (
       this.fillFace("section" + (lit ? " group-on" : ""), "ribbon", group.ready ? group.level : 0) +
       renderButton(
         act,
-        disc(localIcon("bulb"), lit ? "gold" : "", 24) +
+        disc(symbol, lit ? "gold" : "", 24) +
           '<span class="group-label">' +
           escapeHtml(title) +
           '</span><span class="text-action">' +
-          label +
+          (count || label) +
           "</span>",
         "group-toggle",
-        (zoneName && title !== zoneName ? zoneName + " · " : "") + title + " " + label,
+        (zoneName && !zone && title !== zoneName ? zoneName + " · " : "") +
+          title + " " + label + (count ? " · " + count : ""),
         !group.ready,
       ).replace(
         "<button",
@@ -18702,9 +19764,10 @@ class Controls {
       );
     }
     if(scene.composition) {
+      const labels = sceneLights.names(scene);
       return html + joinMarkup(areas,area=>{
         const ids=[...scene.composition.fans,...scene.composition.switches].filter(id=>devices[id]?.area===area);
-        return ids.length ? section(this.label(area)) + this.devices(ids) : "";
+        return ids.length ? sceneLights.sectionTitle(this.label(area)) + this.devices(ids,labels) : "";
       });
     }
     if (grouped) return html;
@@ -18817,6 +19880,7 @@ class Sheets {
     const cut = this.stack.findIndex((panel) => !this.panelAvailable(panel));
     if (cut < 0) return;
     const removed = this.stack.splice(cut);
+    if (removed.some(([kind]) => kind === "weather" || kind === "weatherPlace")) this.stopWeatherUpdates();
     this.plot = null;
     this.plotRequest++;
     this.review = this.approval = null;
@@ -18852,8 +19916,13 @@ class Sheets {
         return !!apps?.climate?.length;
       case "air":
         return !!apps?.air && Object.keys(apps.air).length > 0;
+      case "weatherPlace":
       case "weather":
         return !!dashboard.weather;
+      case "roomOffline":
+        return this.areas().includes(decodeURIComponent(key));
+      case "readingInfo":
+        return this.activityReadings().rows.has(decodeURIComponent(key));
       case "active":
         return dashboard.showActive;
       case "review":
@@ -18887,8 +19956,8 @@ class Sheets {
       case "lightZone":
         return (
           !!page?.lighting &&
-          this.visibleLights(page).some(
-            (id) => page.lighting[id].zone === decodeURIComponent(argument),
+          sceneLights.members(page, decodeURIComponent(argument)).some(
+            (id) => dashboard.devices[id]?.kind === "light" && !dashboard.devices[id].hidden,
           )
         );
       case "destination":
@@ -18935,10 +20004,12 @@ class Sheets {
     }
     if (["pick", "via", "sources", "remote", "keyboard", "confirm", "recovery"].includes(kind))
       return this.entertainmentPanelView(panel) ?? this.unavailable();
+    if (["readingInfo", "roomOffline"].includes(kind)) return this.readingPanel(panel);
     if (["review", "active", "recent", "security"].includes(kind))
       return this.householdPanelView(panel) ?? this.unavailable();
     if (["calendar", "atmosphere", "climateRoom", "floorPlot", "airRoom"].includes(kind))
       return this.housePanel(panel);
+    if (kind === "weatherPlace") return this.weatherPicker(panel);
     if (["climate", "trend", "air", "weather"].includes(kind))
       return this.environmentPanelView(panel) ?? this.unavailable();
     if (["stations", "station"].includes(kind))
@@ -19011,12 +20082,23 @@ class Sheets {
       }
       case "destination":
         return [page.title, this.destination(targetKey)];
-      case "lamp":
-        return this.lightDetails(targetKey);
+      case "lamp": {
+        const details = this.lightDetails(targetKey);
+        // Only a scene drawer supplies a local name. All Rooms retains the HA label.
+        const from = this.stack.filter(parts => parts[0] !== "lamp").at(-1);
+        if (from && ["lights", "lightZone", "destination"].includes(from[0])) {
+          const spec = dashboard.pages[from[1]]?.composition;
+          const zone = spec?.lightZones?.find(z => z.ids.length === 1 && z.ids[0] === targetKey);
+          details[0] = zone?.name || spec?.controlNames?.[targetKey] || details[0];
+        }
+        return details;
+      }
       case "lightZone": {
-        const zone = decodeURIComponent(argument);
-        const ids = this.visibleLights(page).filter((id) => page.lighting[id].zone === zone);
-        return [zone, this.devices(ids, page.lighting)];
+        const key = decodeURIComponent(argument);
+        const zone = sceneLights.zone(page, key);
+        const members = new Set(sceneLights.members(page, key));
+        const ids = this.visibleLights(page).filter(id => members.has(id));
+        return [zone?.name || key, this.devices(ids, sceneLights.names(page))];
       }
       case "lights":
         return ["Lights", this.lights(targetKey)];
@@ -19467,12 +20549,14 @@ class Sheets {
     this.arrangePanel(dialog, kind, preserve, preview, known, opened);
     if (!preview && kind.chart) this.syncInspector(kind);
     const body = this.$(".body");
+    if (kind[0] === "weatherPlace" && !preview) this.bindWeatherPicker(body, kind);
     if (kind[0] === "calendar" && !this.options?.preview) this.attachCalendar(body);
     if (kind[0] === "rehearsal" && !preview) this.bindNotes(kind.pilot);
     body.classList.toggle("scrollable", body.scrollHeight > body.clientHeight + 1);
     if (this.$(".companion")) this.$(".companion").scrollTop = sideY;
     body.scrollTop = scrollTop;
     this.restorePanelScroll(body, anchor, roomAnchor, offset, scrollX);
+    if (kind[0] === "lights" || kind[0] === "destination") sceneLights.sticky(body);
     if (preview) return;
     if (focus) this.recallControl(dialog, focus);
     else if (!preserve) dialog.focus({ preventScroll: true });
@@ -19574,6 +20658,7 @@ class Sheets {
         this.digits = "";
       }
     }
+    if (parts[0] === "weather" || prior?.[0] === "weather") this.stopWeatherUpdates();
     if (parts[0] === "weather") this.forecast = null;
     if (parts[0] === "trend") {
       this.plot = null;
@@ -19617,6 +20702,7 @@ class Sheets {
     }
     if (parts[0] === "weather") {
       const eid = this.d.weather;
+      this.startWeatherUpdates(parts);
       const fetchRows = async (type, n) => {
         if (!eid) return [];
         try {
@@ -19652,6 +20738,8 @@ class Sheets {
 
   /** Cancel dismissal animation and clear ephemeral confirmation state. */
   hide(restoreFocus = false) {
+    this.stopWeatherUpdates();
+    this.pendingWeatherLabel = null;
     this.clearLightTap();
     const origin = restoreFocus && this.stack[0]?.origin;
     this.studio = null;
@@ -19892,6 +20980,7 @@ class Actions {
       dashboard = this.d;
     if (kind === "retry") return this.sync();
     if (!dashboard) return;
+    if (this.options?.draftPreview && (this.requiresAdmin(kind) || ["compose","openHA","rehearsal","report","weatherHint"].includes(kind))) return;
     if (!dashboard.admin && this.requiresAdmin(kind)) return;
     if(kind==="compose" && this.d.admin && !this.options?.preview && this.stack.at(-1)?.[0]!=="rehearsal")
       return openComposer(this,targetKey);
@@ -19906,6 +20995,20 @@ class Actions {
     if (kind === "inspect") return this.inspectReading(+targetKey);
     if (["watchOptions", "appOptions", "appTarget"].includes(kind)) {
       return this.adjustAppPicker(dashboard, kind, targetKey, argument);
+    }
+    if (kind === "roomOffline" || kind === "readingInfo") return this.open([kind, targetKey]);
+    if (kind === "recheckReading") return this.recheckReading();
+    if (kind === "unavailableItems") {
+      const panel = this.stack.at(-1);
+      if (panel?.[0] !== "active") return;
+      panel.unavailableOpen = !panel.unavailableOpen;
+      this.draw(true);
+      if (panel.unavailableOpen) {
+        const body = this.$("#sheet .body"), button = this.$('[data-a="unavailableItems"]');
+        if (button && button.getBoundingClientRect().bottom + 90 > body.getBoundingClientRect().bottom)
+          body.scrollTop += button.getBoundingClientRect().top - body.getBoundingClientRect().top;
+      }
+      return;
     }
     if (kind === "activeRoom") return this.toggleActiveRoom(instruction, targetKey);
     if (kind === "openHA" && dashboard.admin) {
@@ -19938,8 +21041,9 @@ class Actions {
       this.draw(true);
       return this.revealChildren(instruction, false);
     }
-    if (kind === "weatherHint" && dashboard.admin && dashboard.discovery)
-      return this.say("Hold the location to edit weather settings");
+    if (kind === "weatherHint") return this.placeAction();
+    if (kind === "place" || (kind === "back" && this.stack.at(-1)?.[0] === "weatherPlace"))
+      return this.placeAction(kind === "back" ? "back" : targetKey, argument);
     if (kind === "studio")
       return this.studioAction(targetKey, argument).catch((error) => this.say(error.message));
     if (["dates", "chartReset", "band", "highlight", "outside", "period", "trace"].includes(kind))
@@ -20006,6 +21110,7 @@ class Actions {
       case "dismiss":
         return this.hide(true);
       case "back":
+        if (this.stack.at(-1)?.[0] === "weather") this.stopWeatherUpdates();
         if (this.stack.at(-1)?.editDate) return this.changeDates("cancel");
         if (this.stack.at(-1)?.[0] === "studio") {
           if (this.studio?.weatherOnly) this.studio = this.studio.previous;
@@ -20492,14 +21597,14 @@ class Actions {
  * truth for device state. A page can be hidden while its JavaScript still runs, so leaving and
  * returning need explicit handling.
  */
-/** Store only page IDs and a departure timestamp.
+/** Store navigation and per-browser weather choices. Live coordinates are never persisted.
  * Scope to HA user, dashboard and browser. A blocked storage API is harmless.
  */
 class Preferences {
   // Read a saved choice when value is omitted, erase it for null, or save a new choice as JSON
   // text.
   preference(name, value) {
-    if (!this.scope) return;
+    if (!this.scope || this.options?.draftPreview) return;
     const key = this.scope + name;
     try {
       if (value === undefined) {
@@ -20582,7 +21687,7 @@ class Preferences {
     // A displayed duration can change without any device event. Repaint the detail sheet
     // periodically using the data already here.
     this.relativeTimer = setInterval(() => {
-      if (this.stack.at(-1)?.[0] === "security") this.queue();
+      if (["security", "active", "roomOffline", "readingInfo"].includes(this.stack.at(-1)?.[0])) this.queue();
     }, 30000);
   }
 
@@ -20966,9 +22071,10 @@ class LightGestures {
   // hardware rounding.
   levelMatches(cmd) {
     if (cmd.device) return Math.abs(this.level(cmd.device) - cmd.level) <= 2;
-    const lights = this.d.pages[cmd.room]?.lighting || {};
-    const active = (!cmd.zone && this.d.pages[cmd.room]?.composition?.lights || Object.keys(lights)).filter(
-      (id) => lights[id].dim && (!cmd.zone || lights[id].zone === cmd.zone),
+    const page = this.d.pages[cmd.room];
+    if (!page?.lighting) return false;
+    const active = sceneLights.members(page, cmd.zone, true).filter(
+      (id) => page.lighting[id]?.dim,
     );
     return Math.abs(Math.max(0, ...active.map((id) => this.level(id))) - cmd.level) <= 2;
   }
@@ -20996,9 +22102,9 @@ class Inspector {
   }
 
   // Convert a moment into a sortable YYYY-MM-DD string in the home's time zone.
-  dateKey(timestamp) {
+  dateKey(timestamp, zone = this.h.config?.time_zone || "UTC") {
     const items = new Intl.DateTimeFormat("en-CA", {
-      timeZone: this.h.config?.time_zone || "UTC",
+      timeZone: zone,
       year: "numeric",
       month: "2-digit",
       day: "2-digit",
@@ -21910,6 +23016,9 @@ class Gestures {
   // Follow the pointer visually. The change event owns the single audio request.
   paintRange(input) {
     if (input.dataset.range?.startsWith("volumeSteps:")) {
+      const direction = input.dataset.direction;
+      if ((direction === "up" && input.value < 0) || (direction === "down" && input.value > 0))
+        input.value = "0";
       const steps = Number(input.value);
       const text = volumeStepText(steps);
       input.style.setProperty("--pct", 50 + (50 * steps) / Number(input.max) + "%");
@@ -22522,7 +23631,7 @@ class Gestures {
         const gesture = this.touch;
         this.touch = null;
         if (this.needsPaint) this.queue();
-        if (!gesture || !event.changedTouches.length) return;
+        if (!gesture || !event.changedTouches.length || event.target.closest(".neighbors")?.scrollingNearby) return;
         const distanceX = event.changedTouches[0].clientX - gesture.x,
           distanceY = event.changedTouches[0].clientY - gesture.y;
         if (Math.abs(distanceY) < 48 || Math.abs(distanceX) >= Math.abs(distanceY) * 0.8) return;
@@ -22549,6 +23658,7 @@ class Inventory {
   // After rendering, set accessible button states and decide how many groups fit in the visible
   // space.
   annotate(root, panel = this.stack.at(-1)) {
+    root.querySelectorAll(".nearby .neighbors").forEach(attachTrack);
     if (root.dataset?.panel === "active") {
       const body = root.querySelector(".body");
       if (panel) {
@@ -22627,7 +23737,7 @@ class Inventory {
     // For each active item, find its room, then its category, then add its ID to the set for
     // that category.
     const put = (area, kind, id) => {
-      if (!area || !this.activeSource(id)) return;
+      if (!area || this.d.directory?.[area]?.hidden || !this.activeSource(id)) return;
       if (!groupsByRoom.has(area)) groupsByRoom.set(area, new Map());
       const room = groupsByRoom.get(area);
       if (!room.has(kind)) room.set(kind, new Set());
@@ -22652,12 +23762,34 @@ class Inventory {
     }
     return groupsByRoom;
   }
+  // Resolve the exact members shown in the summary. Individual controls keep their own icons.
+  summaryIcon(ids, kind) {
+    let common, count = 0, outlets = 0;
+    for (const id of ids) {
+      const device = this.d.devices[id];
+      if (!device || device.hidden || this.d.directory?.[device.area]?.hidden) continue;
+      const attr = this.attr(id);
+      const symbol = device.nativeIcon || attr.icon || "";
+      if (attr.device_class === "outlet" || device.kind === "outlet") outlets++;
+      if (!count) common = symbol;
+      else if (symbol !== common) common = "";
+      count++;
+    }
+    if (common && (Object.hasOwn(deviceFaces, common) || Object.hasOwn(glyphs, common) ||
+        (isNativeIcon(common) && (common.startsWith("mdi:") || window.customIcons?.[common.split(":")[0]]))))
+      return localIcon(common);
+    if (kind === "light") return localIcon("bulb");
+    if (kind === "fan") return "fanBlades";
+    if (outlets && outlets !== count) return "power";
+    return outlets || kind === "outlet" ? localIcon("plug") : "controlSwitch";
+  }
+
   // Turn per-category counts into the small summary symbols next to a room.
   badges(room, controls = false) {
     const kinds = {
       light: ["bulb", "lights"],
       fan: ["fan", "fans"],
-      switch: ["plug", "outlets"],
+      switch: ["plug", "switches and outlets"],
       running: ["laundry", "appliances"],
       door: ["door", "doors"],
       garage: ["garage", "garage doors"],
@@ -22683,7 +23815,8 @@ class Inventory {
               kinds[category][1] +
               '">' +
               count +
-              renderIcon(localIcon(kinds[category][0]), 18) +
+              renderIcon(["light","fan","switch"].includes(category)
+                ? this.summaryIcon(room.get(category), category) : localIcon(kinds[category][0]), 18) +
               "</span>"
             );
           }) +
@@ -22691,17 +23824,15 @@ class Inventory {
       : "";
   }
   // Build a directory entry with the room name, picture and activity summary.
-  roomCard(areaId, inventory) {
-    const room = inventory.get(areaId),
-      missing = this.visibleDevices(areaId).filter((x) => offline(this.state(x))).length;
-    return renderButton(
+  roomCard(areaId, inventory, missing = 0) {
+    const room = inventory.get(areaId);
+    const card = renderButton(
       "room:" + areaId,
       renderIcon(localIcon(this.areaIcon(areaId)), 24) +
         '<span class="room-label"><strong>' +
         escapeHtml(this.label(areaId)) +
         "</strong>" +
         this.badges(room) +
-        (missing ? "<small>" + missing + " offline</small>" : "") +
         "</span>",
       "room-card glass" +
         (room?.size > 4 ? " dense" : "") +
@@ -22709,6 +23840,11 @@ class Inventory {
         (room?.size >= 3 && [...room.values()].some((x) => x.size > 9) ? " oversize" : "") +
         (room ? " busy" : " quiet"),
     );
+    if (!missing) return card;
+    // Two independent targets, so tapping the count can never open the room behind it.
+    return '<div class="offline-room">' + card +
+      renderButton("roomOffline:" + encodeURIComponent(areaId), missing + " offline" + renderIcon("next",14),
+        "room-offline-count", this.label(areaId) + " · " + missing + " offline") + "</div>";
   }
   // Only an existing authorized scene or zone with the identical membership can
   // execute a physical room command. A partial match must stay disclosure-only.
@@ -22795,7 +23931,7 @@ class Inventory {
           ? group + this.disclose(key, "Lighting", expanded)
           : renderButton(
               "fold:" + encodeURIComponent(key),
-              disc(localIcon("bulb"), lights.some((x) => this.level(x)) ? "gold" : "", 24) +
+              disc(this.summaryIcon(lights, "light"), lights.some((x) => this.level(x)) ? "gold" : "", 24) +
                 '<span class="group-label">Lighting</span><span class="sensor-count">' +
                 lights.length +
                 "</span>" +
@@ -22816,7 +23952,8 @@ class Inventory {
     const sec = this.d.pages.security;
     let signals = "";
     for (const [groupName, items] of Object.entries(sec?.groups || {})) {
-      const contacts = items.filter((id) => sec.locations[id] === area);
+      const contacts = items.filter((id) => sec.locations[id] === area)
+        .sort((a,b) => activityCompare(this.sensorName(sec,a,true), this.sensorName(sec,b,true)));
       if (contacts.length)
         signals += list(
           joinMarkup(contacts, (id) =>
@@ -22872,7 +24009,7 @@ class Inventory {
       counts.set(symbol, entry);
     }
     const key = "activity-" + kind;
-    const expanded = top.categories?.get(key) ?? kind === "safety";
+    const expanded = top.categories?.get(key) ?? false;
     priorities.push([key, expanded, items.map(({ symbol, label }) => [symbol, label])]);
     return (
       '<details class="activity-category ' +
@@ -22910,55 +24047,26 @@ class Inventory {
     );
   }
 
-  /**
-   * Build the safety, security and appliance summaries first. Each uses the same category
-   * renderer so the following rooms know how much space is already taken.
-   */
-  activityPriorities(top, priorities, sec, dashboard) {
+  // Keep alerts and missing contacts in view. Only routine activity is collapsible.
+  activityPriorities(top, priorities, readings, dashboard) {
     let markup = "";
-    const summary = (title, kind, icon, items, badge) =>
-      this.activityCategory(top, priorities, title, kind, icon, items, badge);
-    // Pair each known class of alarm with an icon and a short name for the summary.
-    const symbols = {
-      smoke: ["flame", "smoke"],
-      carbon_monoxide: ["carbonMonoxide", "carbon monoxide"],
-      water: ["drop", "water"],
-      garage: ["garage", "garage doors"],
-      door: ["door", "doors"],
-      window: ["window", "windows"],
-    };
-    for (const [title, types] of [
-      ["Safety", ["smoke", "water"]],
-      ["Security", ["garage", "door", "window"]],
-    ]) {
-      const items = [];
-      for (const type of types)
-        for (const g of Object.keys(sec?.groups || {}).filter((g) => sec.types[g] === type)) {
-          for (const id of sec.groups[g].filter((id) => this.activeSource(id))) {
-            const isCarbonMonoxide =
-              (sec.classes?.[id] || this.attr(id).device_class) === "carbon_monoxide";
-            const [symbol, label] = symbols[isCarbonMonoxide ? "carbon_monoxide" : type];
-            items.push({
-              symbol,
-              label,
-              row: line(
-                this.sensorIcon(sec, g, id) || symbol,
-                this.sensorName(sec, id),
-                this.statusLabel(type, this.state(id)),
-                "",
-                title === "Safety" ? "peach" : "blue",
-              ),
-            });
-          }
-        }
-      markup +=
-        title === "Safety"
-          ? summary(title, "safety", "flame", items, items.length === 1 ? "alert" : "alerts")
-          : summary(title, "security", "security", items, "open");
+    for (const name of ["Safety", "Security"]) {
+      const items = [...readings.rows.values()].filter((row) => row.category === name)
+        .sort((a,b) => Number(a.gap) - Number(b.gap) || compareReadings(a,b));
+      if (!items.length) continue;
+      const gaps = items.filter((row) => row.gap).length, active = items.length - gaps;
+      const count = [
+        active && active + (name === "Security" ? " open" : active === 1 ? " alert" : " alerts"),
+        gaps && gaps + " unavailable",
+      ].filter(Boolean).join(" · ");
+      priorities.push([name, active, gaps]);
+      markup += section(name, '<span class="reading-total">' + count + "</span>") +
+        list(joinMarkup(items, (row) => this.readingRow(row)));
     }
     // Only list an appliance when the current reading indicates that it is running.
     const running = Object.keys(dashboard.running || {})
-      .filter((id) => this.activeSource(id))
+      .filter((id) => this.activeSource(id) && !dashboard.directory?.[dashboard.runningAreas?.[id]]?.hidden)
+      .sort((a,b) => activityCompare(dashboard.running[a], dashboard.running[b]))
       .map((id) => {
         const symbol = dashboard.runningIcons?.[id] || this.attr(id).icon || "laundry";
         const label = this.displayName(dashboard.running[id], "Appliance");
@@ -22974,23 +24082,24 @@ class Inventory {
           ),
         };
       });
-    markup += summary("Appliances", "running", running[0]?.symbol, running, "running");
+    markup += this.activityCategory(top, priorities, "Appliances", "running", running[0]?.symbol, running, "running");
     return markup;
   }
   // Build What's On from current reports. Remember the sections the user expanded as the list
   // changes.
   active(top = this.stack.at(-1) || {}) {
     const dashboard = this.d,
-      sec = dashboard.pages.security,
+      readings = this.activityReadings(),
       inventory = this.inventory(true);
     const priorities = [];
-    let markup = this.activityPriorities(top, priorities, sec, dashboard);
+    let markup = this.activityPriorities(top, priorities, readings, dashboard);
     const rooms = [];
     for (const [area, room] of inventory) {
       const ids = ["light", "fan", "switch"].flatMap((category) => [...(room.get(category) || [])]);
       if (ids.length) rooms.push({ area, ids, room });
     }
-    const listed = this.listedLights();
+    rooms.sort((a,b) => activityCompare(this.label(a.area), this.label(b.area)));
+    const listed = this.listedLights(inventory);
     if (listed.length)
       markup +=
         '<div class="activity-tools">' +
@@ -23037,14 +24146,19 @@ class Inventory {
         ).replace("<button", '<button aria-expanded="' + open + '"') +
         (open ? this.devices(ids, null, false, true) : "");
     }
-    const missing = [
-      ...Object.keys(dashboard.devices).filter((id) => !dashboard.devices[id].hidden),
-      ...Object.keys(dashboard.running || {}),
-      ...Object.values(sec?.groups || {}).flat(),
-    ].filter((id) => offline(this.state(id)));
-    if (missing.length)
-      markup += helpText(missing.length + " controls or sensors have no current reading.");
-    return markup || helpText("No activity reported.");
+    if (readings.total) {
+      markup += renderButton("unavailableItems", "Unavailable · " + readings.total +
+        renderIcon(top.unavailableOpen ? "down" : "next",18), "unavailable-items")
+        .replace("<button", '<button aria-expanded="' + !!top.unavailableOpen + '"');
+      if (top.unavailableOpen) markup += this.missingReadings(readings.missing);
+    } else top.unavailableOpen = false;
+    if (markup) return markup;
+    if (readings.readOnlyLights) return helpText("Some lights are on and can only be viewed.");
+    if (!readings.monitored || readings.incomplete || this.h.connected === false ||
+        this.h.connection?.connected === false || this.h.loading || this.d.error)
+      return helpText("Waiting for current readings.");
+    return '<strong class="activity-quiet">All is quiet.</strong>' +
+      helpText("Everything is off, secure and reporting normally.");
   }
   // Use a short fallback if a readable label is missing or looks like a raw entity ID.
   displayName(name, fallback) {
@@ -23286,6 +24400,7 @@ class Inventory {
       list(
         this.rehearsalLink() +
           (this.options?.preview ? "" : line("edit", "Scene Management", "Create and edit scenes in Compose", "compose:manage")) +
+          (this.options?.preview ? "" : line("volume", "Audio Systems", "Set up soundbars, receivers and speakers", "compose:audio")) +
           line("house", "Home Studio", "Scenes, Home Check and settings", "studio:open") +
           line("layers", "Profile Management", "Import, export and restore", "profile:open") +
           line("layers", "Reload configuration", "Validate household files", "reload"),
@@ -24247,7 +25362,7 @@ class RoomChanges {
     for(const item of record.moods){
       for(const id of Object.keys(item.levels))delete item.m.levels[id];
       item.key=item.m.draftKey??=++this.nextMood;
-      if(!Object.keys(item.m.levels).length)this.setAside.set(item.key,{name:item.m.name,index:item.index});
+      if(!Object.keys(item.m.levels).length)this.setAside.set(item.key,{name:item.m.name,icon:item.m.icon,index:item.index});
     }
     c.trimMoods(d.spec.moods,Object.keys(d.lights));
   }
@@ -24307,6 +25422,7 @@ class RoomChanges {
       const saved=this.setAside.get(key);
       if(!active&&saved&&d.spec.moods.length<5&&!d.spec.moods.some(x=>x.name.toLowerCase()===saved.name.toLowerCase())){
         active={name:saved.name,levels:{},draftKey:key};
+        if(saved.icon)active.icon=saved.icon;
         d.spec.moods.splice(saved.index,0,active);
         this.setAside.delete(key);
       }
@@ -24448,15 +25564,1125 @@ function streamingInventory(c){
 }
 
 
+// src/audio_systems.js
+/*
+ * The household projection contains only action keys and authorized entity IDs.
+ * Only the administrator's private Studio session can read or edit command values.
+ */
+const AUDIO_COMMANDS = {
+  up: "Volume Up", down: "Volume Down", mute: "Mute",
+  power_on: "Power On", power_off: "Power Off",
+  tv_input: "Television Input", music_input: "Music Input",
+  normal: "Normal", night: "Night", bass: "Bass+",
+};
+const AUDIO_TYPES = {ha: "Home Assistant", ir: "Infrared", external: "External Audio"};
+const AUDIO_SOURCES = {
+  media_player: "Media player", remote: "Configured remote",
+  script: "Home Assistant script", button: "Button",
+};
+
+function audioReady(card, id, command) {
+  if (!id) return false;
+  const state = card.state(id);
+  if (!state || state === "unavailable" || (state === "unknown" && !id.startsWith("button.")))
+    return false;
+  if (!id.startsWith("media_player.")) return true;
+  const a = card.attr(id), flags = a.supported_features;
+  if (command === "power_on") return !!(flags & 128);
+  if (command === "power_off") return !!(flags & 256);
+  if (!awake(state)) return false;
+  if (command === "mute") return !!(flags & VOLUME_MUTE) && typeof a.is_volume_muted === "boolean";
+  if (command === "up" || command === "down")
+    return !!(flags & VOLUME_STEP) || !!(flags & VOLUME_SET) && hasAudioLevel(a);
+  return command.endsWith("_input") ? !!(flags & 2048) : !!(flags & 65536);
+}
+
+function hasAudioLevel(attrs) {
+  return Number.isFinite(attrs.volume_level) && attrs.volume_level >= 0 && attrs.volume_level <= 1;
+}
+
+/** Use the existing spring-centered slider and release handler for relative commands. */
+function sharedVolume(card, sceneId, endpoint) {
+  const routes = endpoint.routes;
+  const paused = card.media(sceneId).pending;
+  const usable = key => !paused && audioReady(card, routes[key], key);
+  const up = usable("up"), down = usable("down"), mute = usable("mute");
+  const feedback = up && down && routes.up === routes.down && routes.up.startsWith("media_player.")
+    ? card.attr(routes.up) : null;
+  const level = feedback && hasAudioLevel(feedback) ? Math.round(feedback.volume_level * 100) : null;
+  const muted = mute && routes.mute.startsWith("media_player.") && card.attr(routes.mute).is_volume_muted;
+  const idle = muted ? "Muted" : level === null ? volumeStepText(0) : level + "%";
+  const toggle = mute ? renderButton(
+    "audio:" + sceneId + ":mute",
+    renderIcon(muted ? "mute" : "volume", 22) + (up || down ? "" : muted ? "Unmute" : "Mute"),
+    muted ? "muted" : "", muted ? "Unmute" : "Toggle mute",
+  ) : "";
+  let adjust = "";
+  if (level !== null && feedback.supported_features & VOLUME_SET)
+    adjust = range("volume:" + sceneId, level, "Volume") + '<output aria-hidden="true">' + idle + "</output>";
+  else if (up || down)
+    adjust = volumeStepRange(sceneId, "Volume", idle).replace("<input ",
+      '<input data-direction="' + (up && down ? "both" : up ? "up" : "down") + '" ');
+  if (!toggle && !adjust)
+    return '<div class="audio-status" role="status">' + renderIcon("volume", 20) +
+      "<span>" + (paused ? "Volume paused while switching" : "Volume controls unavailable") + "</span></div>";
+  return '<div class="volume' + (muted ? " is-muted" : "") + '">' + toggle + adjust + "</div>";
+}
+
+function sharedAudioExtras(card, sceneId) {
+  const audio = card.d.pages[sceneId]?.av?.audio;
+  if (!audio?.routes || !card.d.controls) return "";
+  const actions = Object.keys(AUDIO_COMMANDS).slice(3).filter(key => audio.routes[key]);
+  if (!actions.length) return "";
+  const pending = card.media(sceneId).pending;
+  return '<details class="audioMore"><summary>' + renderIcon("volume", 18) +
+    escapeHtml(audio.name) + "</summary><div>" + actions.map(key => renderButton(
+      "audio:" + sceneId + ":" + key, AUDIO_COMMANDS[key], "", AUDIO_COMMANDS[key],
+      !!pending || !audioReady(card, audio.routes[key], key),
+    )).join("") + "</div></details>";
+}
+
+/** Shared by Backstage and Compose. The scene itself remains a private draft during saves. */
+class AudioSystemsEditor {
+  get audioSystems() {
+    return this.s.common.audio_systems || {};
+  }
+
+  audioHome() {
+    this.page("Backstage", "Audio Systems", "Set up a system once and use it across your scenes.",
+      () => this.close(), "Backstage");
+    const items = Object.entries(this.audioSystems).sort((a,b) => a[1].name.localeCompare(b[1].name));
+    const back = () => this.audioHome();
+    this.mount(items.map(([id,s]) => this.row(s.name,
+      [this.s.areas[s.room], AUDIO_TYPES[s.type]].filter(Boolean).join(" · "),
+      () => this.editAudio(id, structuredClone(s), back), "volume", "Edit",
+    )).join("") || "<p>Choose a media player, configure infrared controls or name an external output.</p>",
+    this.primary("+ Add Audio System", () => this.addAudio(back)));
+  }
+
+  audioSources(domain) {
+    return Object.entries(this.e)
+      .filter(([id,e]) => id.startsWith(domain + ".") && (!e.reason || e.reason === "Offline"))
+      .map(([id,e]) => ({
+        id, title: e.name, icon: domain === "remote" ? "remote" : "volume",
+        hint: [this.s.areas[e.area], e.sender || e.platform, e.reason].filter(Boolean).join(" · "),
+      }))
+      .sort((a,b) => a.title.localeCompare(b.title, undefined, { numeric: true }));
+  }
+
+  addAudio(done) {
+    this.page("Audio Systems", "Add Audio System", "How does your sound system connect?", () => done());
+    const descriptions = {
+      ha: "Choose a media player and its supported controls.",
+      ir: "Use scripts, buttons or a configured remote.",
+      external: "Name an output without setting up controls.",
+    };
+    this.mount(Object.entries(AUDIO_TYPES).map(([type, title]) =>
+      this.row(title, descriptions[type], () => {
+        const id = "audio_" + crypto.getRandomValues(new Uint32Array(2)).join("_");
+        const room = this.d?.areas[0];
+        const system = {type, name: "", maps: {}};
+        if (room) system.room = room;
+        if (type === "ir") system.sender = "Managed by Home Assistant";
+        this.editAudio(id, system, done);
+      }, type === "ir" ? "remote" : "volume"),
+    ).join(""), this.btn("Cancel", () => done(), "soft"));
+  }
+
+  audioDescription(route) {
+    if (!route) return "Not mapped";
+    const id = route.target;
+    return [
+      AUDIO_SOURCES[id.split(".")[0]], this.e[id]?.name || id,
+      route.device, route.value, this.e[id]?.reason,
+    ].filter(Boolean).join(" · ");
+  }
+
+  suggestAudio(system, id) {
+    const attrs = this.card.attr(id), features = attrs.supported_features || 0;
+    if (!system.name) system.name = this.e[id].name;
+    if (this.e[id].area) system.room = this.e[id].area;
+    const supported = {
+      up: features & (VOLUME_SET | VOLUME_STEP), down: features & (VOLUME_SET | VOLUME_STEP),
+      mute: features & VOLUME_MUTE,
+    };
+    for (const [key, available] of Object.entries(supported)) {
+      const existing = system.maps[key]?.target;
+      if (existing && !existing.startsWith("media_player.")) continue;
+      if (available) system.maps[key] = {target: id};
+      else delete system.maps[key];
+    }
+  }
+
+  editAudio(id, system, done, view = {}) {
+    const back = () => done();
+    const refresh = () => this.editAudio(id, system, done, view);
+    const affected = Object.values(this.s.original).filter(scene =>
+      scene.av?.systemOut === id || scene.av?.systemVol === id,
+    ).map(scene => scene.title);
+    this.page("Audio Systems · " + AUDIO_TYPES[system.type], system.name || "Add Audio System",
+      "Connect your sound system and fine-tune the controls you’ll use every day.", back, "Cancel");
+    this.top = "<span></span><small>ENSEMBLE</small><span></span>";
+    let html = this.input("System name", system.name, value => system.name = value, 64);
+    const rooms = Object.entries(this.s.areas).map(([id,title]) => ({id,title}))
+      .sort((a,b) => a.title.localeCompare(b.title));
+    html += this.row("Room", this.s.areas[system.room] || "Any room", () =>
+      this.picker("Choose a room", [{id:"", title:"Any room"}, ...rooms], system.room || "",
+        selected => { if (selected) system.room = selected; else delete system.room; }, refresh), "rooms");
+    if (system.type === "ha") {
+      const player = Object.values(system.maps).find(route => route.target.startsWith("media_player."))?.target;
+      html += this.row("Media player", this.e[player]?.name || "Select a player", () =>
+        this.picker("Choose a player", this.audioSources("media_player"), player,
+          selection => this.suggestAudio(system, selection), refresh), "volume") +
+        "<p>Choosing a player suggests its supported volume controls. Change any source below.</p>";
+    }
+    if (system.type === "ir") {
+      const senders = [...new Set(Object.values(this.e).map(e => e.sender).filter(Boolean))]
+        .sort((a,b) => a.localeCompare(b));
+      senders.unshift("Managed by Home Assistant");
+      html += this.row("Transmitter", system.sender || senders[0], () =>
+        this.picker("Transmitter", senders.map(id => ({id,title:id,icon:"remote"})),
+          system.sender, sender => system.sender = sender, refresh), "remote") +
+        "<p>Choose the ESPHome device or remote you use for infrared. Each button or remote command must be configured in Home Assistant. Scripts select their own transmitter.</p>";
+    }
+    if (system.type !== "external") {
+      const row = key => {
+        const route = system.maps[key];
+        const available = route && this.e[route.target] && !this.e[route.target].reason &&
+          audioReady(this.card, route.target, key);
+        return '<div class="audioMap">' + this.row(AUDIO_COMMANDS[key], this.audioDescription(route),
+          () => this.mapAudio(system, key, refresh), "volume") + (route ?
+          this.btn("Test", () => this.testAudio(key, route, refresh), "link", !available, "Test " + AUDIO_COMMANDS[key]) : "") +
+          "</div>";
+      };
+      html += this.heading("Volume Controls") + ["up", "down", "mute"].map(row).join("") +
+        '<details class="audioExpand" ' + (view.expanded ? "open" : "") +
+        "><summary>Additional Controls</summary>" + ["power_on", "power_off", "tv_input", "music_input"].map(row).join("") +
+        this.heading("Sound Modes") + ["normal", "night", "bass"].map(row).join("") +
+        "<p>Leave automatic switching to Home Assistant.</p></details>";
+    }
+    html += '<p class="audioSave">' + (affected.length ? "<b>Changes apply to " + escapeHtml(affected.join(" · ")) + ".</b>" : "") +
+      "Saving updates this shared system immediately, even if you discard a scene draft. Only Save Scene changes the system a scene uses.</p>";
+    this.mount(html, this.btn("Cancel", back, "soft") +
+      this.primary("Save Audio System", () => this.saveAudio(id, system, done)));
+    const body = this.el.querySelector(".cs-body"), extra = body.querySelector(".audioExpand");
+    body.scrollTop = view.scroll || 0;
+    body.onscroll = () => view.scroll = body.scrollTop;
+    if (extra) extra.ontoggle = () => view.expanded = extra.open;
+  }
+
+  mapAudio(system, key, done, draft) {
+    const current = system.maps[key];
+    const route = draft || structuredClone(current || {target: ""});
+    const paired = id => system.sender && this.e[id]?.sender === system.sender;
+    const preferred = ["remote", "button"].find(domain =>
+      this.audioSources(domain).some(choice => paired(choice.id)));
+    const source = route.target.split(".")[0] || (system.type === "ir" ? preferred || "script" : "media_player");
+    const refresh = () => this.mapAudio(system, key, done, route);
+    this.page("Audio Systems", AUDIO_COMMANDS[key], "Choose the Home Assistant action for this control.", done);
+    const types = Object.entries(AUDIO_SOURCES).map(([id,title]) => ({id,title}));
+    let html = this.row("Command source", AUDIO_SOURCES[source], () =>
+      this.picker("Command source", types, source, domain => {
+        if (domain !== source) {
+          route.target = domain + ".";
+          delete route.device;
+          delete route.value;
+        }
+      }, refresh), "layers");
+    const choices = this.audioSources(source);
+    if (system.sender) choices.sort((a,b) => Number(paired(b.id)) - Number(paired(a.id)));
+    html += this.row(AUDIO_SOURCES[source], this.e[route.target]?.name || "Choose a source", () =>
+      this.picker(AUDIO_SOURCES[source], choices, route.target, target => {
+        if (target !== route.target) {
+          route.target = target;
+          delete route.value;
+          delete route.device;
+        }
+      }, refresh), "volume");
+    if (!choices.length) html += "<p>No compatible sources found. Configure the command in Home Assistant first.</p>";
+    if (source === "remote")
+      html += this.input("Device name (optional)", route.device, value => route.device = value, 100) +
+        this.input("Saved remote command", route.value, value => route.value = value, 100);
+    if (source === "script")
+      html += this.input("Command value (optional)", route.value, value => route.value = value, 100) +
+        "<p>A shared script can accept a different value for each action in its command variable.</p>";
+    if (source === "media_player" && !["up", "down", "mute", "power_on", "power_off"].includes(key)) {
+      const input = key.endsWith("_input"), title = input ? "Input" : "Sound mode";
+      const list = this.card.attr(route.target)[input ? "source_list" : "sound_mode_list"];
+      if (Array.isArray(list) && list.length) {
+        html += this.row(title, route.value || "Select", () =>
+          this.picker(title, list.map(id => ({id,title:id})), route.value, id => route.value = id, refresh), "layers");
+      } else html += this.input(title + " name", route.value, value => route.value = value, 100);
+    }
+    html += "<p>Only this action runs. Infrared codes stay in Home Assistant.</p>";
+    if (current) html += this.btn("Remove mapping", () => {delete system.maps[key]; done();}, "link");
+    this.mount(html, this.btn("Cancel", done, "soft") + this.primary("Apply", () => {
+      if (!choices.some(choice => choice.id === route.target)) throw Error("Select a source.");
+      for (const field of ["value", "device"]) {
+        if (!route[field]?.trim()) delete route[field];
+        else route[field] = route[field].trim();
+      }
+      if (!route.value && (source === "remote" || source === "media_player" &&
+          ["tv_input","music_input","normal","night","bass"].includes(key)))
+        throw Error("Choose a command, input or sound mode.");
+      system.maps[key] = route;
+      done();
+    }));
+  }
+
+  testAudio(key, route, done) {
+    const title = AUDIO_COMMANDS[key];
+    const detail = "<p>" + escapeHtml(this.audioDescription(route)) + "</p>";
+    this.page("Audio Systems", "Test " + title + "?", "This sends one command to your equipment now.", done);
+    this.mount(detail, this.btn("Cancel", done, "soft") + this.primary("Test", async () => {
+      await this.card.studioRequest("-audio-test", {revision: this.s.revision, command: key, route});
+      if (!this.current()) return;
+      this.page("Audio Systems", "Did the system respond?", "Check the selected device before continuing.", done);
+      this.mount(detail, this.btn("Review mapping", done, "soft") + this.primary("Yes", done));
+    }));
+  }
+
+  async saveAudio(id, system, done) {
+    system.name = system.name.trim();
+    if (!system.name) throw Error("Enter an audio system name.");
+    const {digest, revision} = this.s;
+    const payload = {audio_only: id, system, digest, revision};
+    const review = await this.card.studioRequest("-review", payload);
+    if (!this.current() || !review.token || this.card.d.revision !== revision)
+      throw Error("The profile changed. Reopen Audio Systems.");
+    // Keep the draft across our own profile activation, never across another editor's change.
+    this.applying = true;
+    try {
+      const saved = await this.card.studioRequest("-apply", payload, review.token);
+      if (!this.current()) return;
+      await this.card.sync();
+      const raw = await this.card.studioRequest("");
+      if (!this.current()) return;
+      if (raw.revision !== saved.revision || raw.revision !== this.card.d.revision)
+        throw Error("The profile changed after saving. Reopen Compose.");
+      Object.assign(this.s, {common: raw.common, revision: raw.revision, digest: raw.digest});
+      done(id);
+    } finally {
+      this.applying = false;
+    }
+  }
+
+  audioSettings(options, back) {
+    const av = this.av, systems = this.audioSystems;
+    const near = system => this.d.areas.includes(system.room);
+    const available = Object.entries(systems).sort(([,a],[,b]) =>
+      Number(near(b)) - Number(near(a)) || a.name.localeCompare(b.name));
+    const output = av.systemOut || (av.audioOutput === "none" ? "" :
+      av.audioOutput?.name ? "named" : av.audioOutput?.player || av.soundbar?.player || av.tv || "");
+    const volume = av.systemVol || (av.volumeVia === "none" ? "" :
+      av.soundbar?.remote ? "remote" : av.soundbar?.player || av[av.volumeVia || "tv"] || "");
+    const assign = (id, physical) => {
+      if (physical) {
+        if (id === output) return;
+        delete av.systemOut;
+        delete av.audioOutput;
+        if (this.audioSystems[id]) av.systemOut = id;
+        else av.audioOutput = id ? {player: id} : "none";
+        return;
+      }
+      if (id === volume) return;
+      if (!av.audioOutput && !av.systemOut && output) av.audioOutput = {player: output};
+      delete av.systemVol;
+      delete av.soundbar;
+      delete av.volumeVia;
+      if (this.audioSystems[id]) av.systemVol = id;
+      else if (!id) av.volumeVia = "none";
+      else if (id === av.apple || id === av.google) av.volumeVia = id === av.apple ? "apple" : "google";
+      else if (id !== av.tv) av.soundbar = {player: id};
+    };
+    const resume = () => {
+      back();
+      this.el.querySelector(".audioConfig")?.scrollIntoView({block:"nearest"});
+    };
+    const add = physical => this.addAudio(id => {
+      if (id && physical !== false) assign(id, true);
+      if (id && physical !== true && this.audioSystems[id].type !== "external") assign(id, false);
+      resume();
+    });
+    const choose = physical => {
+      const choices = available.filter(([,sys]) => physical || sys.type !== "external")
+        .map(([id,sys]) => ({id, title:sys.name, icon:"volume",
+          hint:[this.s.areas[sys.room], AUDIO_TYPES[sys.type], near(sys) ? "In this scene" : ""].filter(Boolean).join(" · ")}));
+      choices.push(...options);
+      if (physical && output === "named") choices.push({id:"named", title:av.audioOutput.name});
+      if (!physical && volume === "remote") choices.push({id:"remote", title:"Existing IR remote"});
+      choices.push({id:"", title:physical ? "None" : "No volume control"},
+        {id:"@add", title:"Add Audio System", icon:"plus"});
+      let adding = false;
+      this.picker(physical ? "Audio Output" : "Volume Controls", choices, physical ? output : volume,
+        id => {if (id === "@add") adding = true; else assign(id, physical);},
+        () => adding ? add(physical) : resume());
+    };
+    const name = id => systems[id]?.name || this.e[id]?.name;
+    const active = [...new Set([av.systemOut,av.systemVol].filter(id => systems[id]))];
+    return '<div class="audioConfig">' + this.heading("Audio & Volume") +
+      this.row("Audio Output", name(output) || av.audioOutput?.name || "None", () => choose(true), "volume") +
+      this.row("Volume Controls", name(volume) || (volume === "remote" ? "Existing IR remote" : "No volume control"),
+        () => choose(false), "volume") +
+      "<p>Choose where sound plays and which device adjusts the volume.</p>" +
+      active.map(id => this.btn(renderIcon("edit",16) + "Edit " + escapeHtml(systems[id].name),
+        () => this.editAudio(id, structuredClone(systems[id]), resume), "link")).join("") +
+      this.btn("+ Add Audio System", () => add(), "link") + "</div>";
+  }
+}
+
+
+// src/lighting_zones.js
+/**
+ * Scene-specific organization and display preferences. The profile owns these
+ * settings. Home Assistant names and assignments remain the source of truth.
+ */
+function createSceneLights() {
+  const E = escapeHtml;
+  const alpha = new Intl.Collator(undefined, { sensitivity: "base", numeric: true });
+  const cmp = (a, b) => alpha.compare(a, b);
+  const norm = (n) =>
+    String(n || "")
+      .trim()
+      .toLocaleLowerCase()
+      .replace(/\s+/g, " ");
+  const label = (c, id, aliases) => aliases?.[id] || c.e[id]?.name || id;
+  const sort = (c, ids, aliases) =>
+    ids.slice().sort((a, b) => cmp(label(c, a, aliases), label(c, b, aliases)));
+  const roomIds = (c, area) => [...c.work.all].filter((id) => c.e[id]?.area === area);
+  const zones = (w, a) => (w.lightZones || []).filter((z) => z.area === a);
+  function pruneZones(zs, set) {
+    return (zs || [])
+      .map((z) => ({ ...z, ids: z.ids.filter((id) => set.has(id)) }))
+      .filter((z) => z.ids.length);
+  }
+  function pruneNames(ns, set) {
+    return Object.fromEntries(Object.entries(ns || {}).filter(([k]) => set.has(k)));
+  }
+  function order(c, ids, spec) {
+    const names = spec.controlNames,
+      ordered = sort(c, ids, names);
+    return [...new Set([...c.d.areas, ...ids.map((id) => c.e[id]?.area)])].flatMap((a) => {
+      const inRoom = ordered.filter((id) => c.e[id]?.area === a);
+      const grouped = zones(spec, a).flatMap((z) => inRoom.filter((id) => z.ids.includes(id)));
+      return [...grouped, ...inRoom.filter((id) => !grouped.includes(id))];
+    });
+  }
+  // Sheet-local dialogs use Compose's own action dispatch. No new global routes.
+  function mini(c, name, markup) {
+    c.el.querySelector("dialog.cs-options-dialog")?.remove();
+    const box = document.createElement("dialog");
+    box.className = "cs-options-dialog";
+    box.setAttribute("aria-label", name);
+    const close = () => {
+      box.close();
+      box.remove();
+    };
+    box.innerHTML =
+      '<div class="cs-dialog-title"><h2>' +
+      E(name) +
+      "</h2>" +
+      c.btn(renderIcon("close", 19), close, "soft", false, "Close " + name) +
+      "</div>" +
+      markup(close) +
+      '<div class="cs-dialog-problem" aria-live="polite"></div>';
+    box.oncancel = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      close();
+    };
+    c.el.append(box);
+    box.showModal();
+  }
+  function fail(c, msg) {
+    const n = c.el.querySelector(".cs-dialog-problem") || c.el.querySelector("[role=alert]");
+    if (n) n.textContent = msg;
+  }
+  const groupMenus = (c, a) => {
+    const w = c.work;
+    mini(c, c.s.areas[a] || "Controls", (close) =>
+      roomIds(c, a).length
+        ? (w.k === "light"
+            ? c.row(
+                "Organize into Zones",
+                "Group lights you use together.",
+                () => {
+                  close();
+                  editZones(c, a);
+                },
+                "layers",
+              )
+            : "") +
+          c.row(
+            "Rename Controls",
+            "Change a display name for this scene.",
+            () => {
+              close();
+              editNames(c, a);
+            },
+            "edit",
+          )
+        : "<p>Include a control in the scene to customize it.</p>",
+    );
+  };
+  const fallbackIcons = {
+    heart: "M12 21C7 16 2 13 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 5-5 8-10 13Z",
+    sparkles: "M11 3c1 6 2 8 8 9-6 1-7 3-8 9-1-6-2-8-8-9 6-1 7-3 8-9ZM19 2v5m-2.5-2.5h5M4 18v4m-2-2h4",
+    party: "M3 21 8 7l9 9zM7 12l5 6m-7-1 2 2M13 3q2 3-1 5m4 2 5-5m-3 8q3-2 4 0M4 4v.3M21 19v.3M17 2v.3",
+    sunrise: "M2 17h20m-17 4h14M6 17a6 6 0 0 1 12 0M12 7V2m-3 3 3-3 3 3M3 10l2 2m14 0 2-2",
+    sunset: "M2 17h20m-17 4h14M6 17a6 6 0 0 1 12 0M12 7V2m-3 2 3 3 3-3M3 10l2 2m14 0 2-2",
+    night: "M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11ZM17 2v7m-3.5-3.5h7M21 9v3m-1.5-1.5h3",
+    fire: "M8 5q-1 6 2 6 5 0 2-9c9 6 11 19 0 19C5 21 1 14 8 5Zm4 8q-6 7 0 8 6-1 0-8Z",
+    lotus: "M12 3Q4 12 12 20 20 12 12 3ZM8 9 3 6q0 11 9 14 9-3 9-14l-5 3M4 13H1q4 8 11 7 7 1 11-7h-3",
+    popcorn: "M5 9h14l-2 12H7zM9 10l1 11m5-11-1 11M5 9a3 3 0 0 1 1-6q2-2 4 0 3-3 6 0 6 0 3 6",
+    book: "M12 6C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 2v15",
+  };
+  for (const [k, path] of Object.entries(fallbackIcons))
+    if (!glyphs[k]) glyphs[k] = '<path d="' + path + '"/>';
+  const iconGroups = [
+      [
+        "Lighting & Atmosphere",
+        [
+          ["moon", "Crescent moon", "calm|relax|unwind"],
+          ["bulb", "Lightbulb", "cleaning|bright"],
+          ["fire", "Fire", "fireplace|cozy"],
+          ["lotus", "Lotus", "meditation|yoga"],
+        ],
+      ],
+      [
+        "Entertainment",
+        [
+          ["clapper", "Clapperboard", "movie|cinema|theater"],
+          ["popcorn", "Popcorn", "popcorn"],
+          ["music", "Musical notes", "music|listening"],
+          ["game", "Game controller", "gaming|play"],
+        ],
+      ],
+      [
+        "Activities",
+        [
+          ["focus", "Focus", "focus|study|work"],
+          ["book", "Open book", "reading|book"],
+          ["dining", "Silverware", "dinner|dining"],
+        ],
+      ],
+      [
+        "Favorites & Occasions",
+        [
+          ["heart", "Heart", "romantic|date night"],
+          ["party", "Party popper", "party|celebration"],
+          ["tree", "Christmas tree", "christmas|holiday"],
+          ["sparkles", "Sparkles", "sparkles"],
+        ],
+      ],
+      [
+        "Time of Day",
+        [
+          ["sunrise", "Sunrise", "morning|wake up"],
+          ["sunset", "Sunset", "evening|sunset"],
+          ["night", "Moon and stars", "sleep|bedtime|night"],
+        ],
+      ],
+    ],
+    iconChoices = iconGroups.flatMap((x) => x[1]);
+  function suggestIcon(name) {
+    const text =
+      " " +
+      String(name)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ") +
+      " ";
+    return (
+      iconChoices.find(([, lab, match]) =>
+        match.split("|").some((tok) => text.includes(" " + tok + " ")),
+      )?.[0] || "sparkles"
+    );
+  }
+  function glyph(m) {
+    return iconChoices.some((x) => x[0] === m.icon) ? m.icon : suggestIcon(m.name);
+  }
+  function iconPicker(c, render) {
+    const mood = c.mood,
+      key = glyph(mood),
+      suggest = suggestIcon(mood.name);
+    mini(c, "Choose an Icon", (close) => {
+      const use = (k) => {
+        if (k) mood.icon = k;
+        else delete mood.icon;
+        close();
+        render();
+      };
+      const groups = iconGroups.slice();
+      groups.splice(3, 0, groups.pop());
+      return (
+        "<p>" +
+        renderIcon(suggest, 23) +
+        " Suggested for " +
+        E(mood.name || "your mood") +
+        "</p>" +
+        c.btn("Use Suggested Icon", () => use(""), "link") +
+        '<input type="search" placeholder="Find an icon" aria-label="Find an icon" data-input="' +
+        c.on((t) => {
+          const query = norm(t.value);
+          c.el.querySelectorAll(".cs-icon-section").forEach((g) => {
+            for (const b of g.querySelectorAll("button"))
+              b.hidden = !norm(b.dataset.keywords).includes(query);
+            g.hidden = !g.querySelector("button:not([hidden])");
+          });
+        }) +
+        '">' +
+        groups
+          .map(
+            ([name, arr]) =>
+              '<div class="cs-icon-section">' +
+              c.heading(name) +
+              '<div class="cs-icon-grid">' +
+              arr
+                .map(([id, title, words]) =>
+                  c
+                    .btn(renderIcon(id, 23), () => use(id), id === key ? "chosen" : "soft", false, title)
+                    .replace(
+                      "<button",
+                      '<button aria-pressed="' +
+                        String(id === key) +
+                        '" title="' +
+                        E(title) +
+                        '" data-keywords="' +
+                        E(title + " " + words + " " + name) +
+                        '"',
+                    ),
+                )
+                .join("") +
+              "</div></div>",
+          )
+          .join("") +
+        c.btn("Cancel", close, "link")
+      );
+    });
+  }
+
+  function moodTitle(c) {
+    const mood = c.mood;
+    const render = () => {
+      const key = glyph(mood);
+      const button = c.el.querySelector(".cs-mood-icon");
+      const title = iconChoices.find((choice) => choice[0] === key)[1];
+      button.innerHTML = renderIcon(key, 28) + "<i>" + renderIcon("edit", 12) + "</i>";
+      button.setAttribute(
+        "aria-label",
+        "Choose an Icon · " + title + (mood.icon ? " · Custom" : " · Suggested"),
+      );
+    };
+    return (
+      '<div class="cs-mood-name">' +
+      c.btn(
+        renderIcon(glyph(mood), 28) + "<i>" + renderIcon("edit", 12) + "</i>",
+        () => iconPicker(c, render),
+        "cs-mood-icon soft",
+        false,
+        "Choose an Icon",
+      ) +
+      c.input(
+        "Mood name",
+        mood.name,
+        (next) => {
+          mood.name = next;
+          render();
+        },
+        32,
+      ) +
+      "</div>"
+    );
+  }
+
+  /** Apply only committed selections, retaining set-aside rooms until Save Scene. */
+  function commit(c, w) {
+    const spec = c.d.spec;
+    const selected = new Set(w.choices);
+    const keep = (id) => !selected.has(id) || w.all.has(id);
+    spec.controlNames = Object.fromEntries(Object.entries(w.controlNames).filter(([id]) => keep(id)));
+    if (w.k === "light") {
+      spec.lightZones = w.lightZones
+        .map((z) => ({ ...z, ids: z.ids.filter(keep) }))
+        .filter((z) => z.ids.length);
+    }
+  }
+  function serialize(c, spec) {
+    const lights = c.ids("light");
+    spec.controlNames = pruneNames(spec.controlNames, new Set([...lights, ...spec.fans, ...spec.switches]));
+    spec.lightZones = pruneZones(spec.lightZones, new Set(lights));
+    if (!spec.lightZones.length) delete spec.lightZones;
+    if (!Object.keys(spec.controlNames).length) delete spec.controlNames;
+  }
+  function roomTitle(c, area, options = false) {
+    const room = c.s.areas[area] || "Review assignment";
+    const primary = options && area === c.d.areas[0] ? " · Primary" : "";
+    const more =
+      options && c.s.areas[area]
+        ? c.btn(
+            renderIcon("more", 22),
+            () => groupMenus(c, area),
+            "cs-room-options",
+            false,
+            "Options for " + room,
+          )
+        : "";
+    return '<h3 data-room-heading="' + E(room) + '">' + E(room + primary) + more + "</h3>";
+  }
+  function groupTitle(z) {
+    return '<div class="cs-zone-title" data-zone-heading="' + E(z.name) + '">' + E(z.name) + "</div>";
+  }
+  function member(z) {
+    return z ? ' data-zone-member="' + E(z.name) + '"' : "";
+  }
+  function rename(c, id, ns, group, refresh) {
+    const src = label(c, id),
+      name = label(c, id, ns);
+    let next = name;
+    mini(c, "Display Name", (close) => {
+      function apply() {
+        const clean = next.trim();
+        if (!clean) return fail(c, "Enter a display name.");
+        if (group.some((v) => id !== v && norm(label(c, v, ns)) === norm(clean)))
+          return fail(c, "Choose a distinct name in this group.");
+        if (clean === src) delete ns[id];
+        else ns[id] = clean;
+        close();
+        refresh();
+      }
+      return (
+        "<p>Home Assistant · <b>" +
+        E(src) +
+        "</b></p>" +
+        c.input("Display name", name, (v) => (next = v), 64) +
+        "<p>This name appears only in this scene.</p>" +
+        c.btn(
+          "Use Original Name",
+          () => {
+            next = src;
+            c.el.querySelector(".cs-options-dialog input").value = src;
+          },
+          "link",
+        ) +
+        "<footer>" +
+        c.btn("Cancel", close, "soft") +
+        c.btn("Apply", apply, "primary") +
+        "</footer>"
+      );
+    });
+  }
+  function simplify(c, ids, ns, title, refresh) {
+    const part = title.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+      rx = new RegExp("^" + part + "[\\s·—:–-]+", "i");
+    const orig = ids.map((id) => label(c, id, ns)),
+      next = orig.map((name) => name.replace(rx, "").trim());
+    const pairs = [];
+    if (part)
+      ids.forEach((id, i) => {
+        const candidate = norm(next[i]);
+        if (
+          ns[id] ||
+          !candidate ||
+          next[i] === orig[i] ||
+          orig.some((n) => norm(n) === candidate) ||
+          next.filter((n) => norm(n) === candidate).length > 1
+        )
+          return;
+        pairs.push([id, orig[i], next[i]]);
+      });
+    mini(c, "Simplify Names", (close) => {
+      if (!pairs.length)
+        return (
+          "<p>No repeated zone names can be shortened without losing clarity.</p>" +
+          c.btn("Done", close, "soft")
+        );
+      return (
+        pairs.map(([id, was, to]) => "<p>" + E(was) + " → <b>" + E(to) + "</b></p>").join("") +
+        "<footer>" +
+        c.btn("Cancel", close, "soft") +
+        c.btn(
+          "Apply",
+          () => {
+            pairs.forEach(([id, was, to]) => (ns[id] = to));
+            close();
+            refresh();
+          },
+          "primary",
+        ) +
+        "</footer>"
+      );
+    });
+  }
+  function editNames(c, a, keep = false) {
+    const w = c.work,
+      names = w.controlNames,
+      list = roomIds(c, a),
+      zs = zones(w, a);
+    const plain = list.filter((id) => !zs.some((z) => z.ids.includes(id)));
+    c.page(
+      "Compose · " + c.s.areas[a],
+      "Rename Controls",
+      "Give your controls a name that feels natural in this space.",
+      () => c.matrix(),
+      "Controls",
+      keep,
+    );
+    const group = (title, ids) =>
+      !ids.length
+        ? ""
+        : (title ? c.heading(title) : "") +
+          sort(c, ids, names)
+            .map((id) => {
+              const n = label(c, id, names);
+              return c.btn(
+                "<b>" + E(n) + "</b>" + renderIcon("edit", 18),
+                () => rename(c, id, names, ids, () => editNames(c, a, true)),
+                "cs-row cs-name-row",
+                false,
+                "Rename " + n,
+              );
+            })
+            .join("");
+    c.mount(
+      zs
+        .map((z) =>
+          group(
+            z.name,
+            z.ids.filter((id) => list.includes(id)),
+          ),
+        )
+        .join("") + group(zs.length ? "Individual lights" : "", plain),
+      c.primary("Done", () => c.matrix()),
+    );
+  }
+  function editZones(c, a, keep = false) {
+    const w = c.work,
+      zs = zones(w, a),
+      ids = roomIds(c, a),
+      loose = ids.filter((id) => !zs.some((z) => z.ids.includes(id)));
+    c.page(
+      "Compose · Lighting",
+      "Lighting Zones",
+      "Give each part of your room its own place in the performance. Group lights you frequently control together.",
+      () => c.matrix(),
+      "Lights",
+      keep,
+    );
+    let html = c.heading(c.s.areas[a]);
+    for (const z of zs) {
+      const n = z.ids.filter((id) => ids.includes(id)).length;
+      html +=
+        '<div class="cs-zone-row">' +
+        c.btn("⠿", () => {}, "cs-mini rGrip", zs.length < 2, "Move " + z.name) +
+        c.btn(
+          "<span><b>" +
+            E(z.name) +
+            "</b><small>" +
+            n +
+            (n === 1 ? " light" : " lights") +
+            "</small></span>" +
+            renderIcon("edit", 18),
+          () => editZone(c, a, z),
+          "cs-row cs-name-row",
+          false,
+          "Edit " + z.name,
+        ) +
+        "</div>";
+    }
+    if (zs.length) {
+      if (loose.length)
+        html +=
+          c.btn("+ Add Zone", () => editZone(c, a), "soft") +
+          c.heading("Individual lights") +
+          sort(c, loose, w.controlNames)
+            .map((id) => "<p>" + E(label(c, id, w.controlNames)) + "</p>")
+            .join("");
+    } else if (loose.length) {
+      const chosen = new Set();
+      html += sort(c, loose, w.controlNames)
+        .map(
+          (id) =>
+            '<label class="cs-zone-choice"><input type="checkbox" data-change="' +
+            c.on((t) => {
+              if (t.checked) chosen.add(id);
+              else chosen.delete(id);
+              c.el.querySelector(".cs-zone-create").disabled = !chosen.size;
+            }) +
+            '">' +
+            E(label(c, id, w.controlNames)) +
+            "</label>",
+        )
+        .join("");
+      html += c.btn("Create Zone", () => editZone(c, a, null, [...chosen]), "soft cs-zone-create", true);
+    }
+    c.mount(
+      html,
+      c.primary("Done", () => c.matrix()),
+    );
+    if (zs.length > 1)
+      c.rDrag(
+        c.el.querySelector(".cs-body"),
+        ".cs-zone-row",
+        ".rGrip",
+        "y",
+        (i, j) => {
+          const sorted = zs.slice();
+          sorted.splice(j, 0, ...sorted.splice(i, 1));
+          w.lightZones = w.lightZones.map((z) => (z.area === a ? sorted.shift() : z));
+          editZones(c, a, true);
+        },
+        (i) => zs[i].name,
+      );
+  }
+  function editZone(c, a, zone, initial = []) {
+    const w = c.work,
+      available = roomIds(c, a).filter((id) => !zones(w, a).some((z) => z !== zone && z.ids.includes(id)));
+    const ns = { ...w.controlNames },
+      members = new Set((zone?.ids || initial).filter((id) => available.includes(id)));
+    let title = zone?.name || "";
+    const leave = () => editZones(c, a);
+    function save() {
+      const ids = [...members],
+        name = title.trim();
+      if (!name) return fail(c, "Name this zone.");
+      if (!ids.length) return fail(c, "Include at least one light.");
+      if (zones(w, a).some((z) => z !== zone && norm(z.name) === norm(name)))
+        return fail(c, "Choose a distinct zone name in this room.");
+      if (new Set(ids.map((id) => norm(label(c, id, ns)))).size !== ids.length)
+        return fail(c, "Use a distinct display name for each light in this zone.");
+      if (zone) Object.assign(zone, { name, ids });
+      else w.lightZones.push({ area: a, name, ids });
+      w.controlNames = ns;
+      leave();
+    }
+    function remove() {
+      mini(
+        c,
+        "Remove " + zone.name + "?",
+        (close) =>
+          "<p>The lights stay in the scene. Your button and mood settings stay the same.</p><footer>" +
+          c.btn("Cancel", close, "soft") +
+          c.btn(
+            "Remove Zone",
+            () => {
+              w.lightZones = w.lightZones.filter((z) => z !== zone);
+              close();
+              leave();
+            },
+            "soft",
+          ) +
+          "</footer>",
+      );
+    }
+    function render(keep = false) {
+      c.page(
+        "Compose · Lighting",
+        zone ? "Edit Zone" : "Create Zone",
+        "Give your lights a name that feels natural in this space.",
+        leave,
+        "Zones",
+        keep,
+      );
+      const again = () => render(true);
+      function list(ids, inc) {
+        return sort(c, ids, ns)
+          .map((id) => {
+            const name = label(c, id, ns);
+            return (
+              '<div class="cs-zone-row"><label class="cs-zone-choice"><input type="checkbox" ' +
+              (inc ? "checked " : "") +
+              'data-change="' +
+              c.on((t) => {
+                if (t.checked) members.add(id);
+                else members.delete(id);
+                again();
+              }) +
+              '">' +
+              E(name) +
+              "</label>" +
+              (inc
+                ? c.btn(
+                    renderIcon("edit", 17),
+                    () => rename(c, id, ns, [...members], again),
+                    "cs-mini",
+                    false,
+                    "Rename " + name,
+                  )
+                : "") +
+              "</div>"
+            );
+          })
+          .join("");
+      }
+      const loose = available.filter((id) => !members.has(id));
+      c.mount(
+        c.input("Zone name", title, (v) => (title = v), 48) +
+          c.heading("Included Lights") +
+          list([...members], true) +
+          (members.size
+            ? c.btn("Simplify Names", () => simplify(c, [...members], ns, title, again), "link")
+            : "") +
+          (loose.length ? c.heading("Add Lights") + list(loose, false) : "") +
+          (zone ? c.btn("Remove Zone", remove, "link") : ""),
+        c.btn("Cancel", leave, "soft") + c.primary("Save Zone", save),
+      );
+    }
+    render();
+  }
+
+  // Keep a single informational strip for both the room and its active zone.
+  // A zero-height anchor preserves the existing document flow.
+  function sticky(body) {
+    if (!body || body.querySelector(".room-context")) return;
+    const heads = [...body.querySelectorAll("[data-room-heading]")];
+    if (!heads.length) return;
+    const labels = body.querySelector(".cs-grid.labels");
+    const items = [...body.querySelectorAll("[data-room-heading],[data-zone-heading],[data-zone-member]")];
+    const host = document.createElement("div");
+    host.className = "room-context";
+    host.setAttribute("aria-hidden", "true");
+    const gap = parseFloat(getComputedStyle(body).rowGap) || 0;
+    if (gap) host.style.setProperty("margin-bottom", -gap + "px", "important");
+    heads[0].before(host);
+    host.addEventListener("click", (e) => e.stopPropagation());
+    let last = "";
+    function update() {
+      const external = getComputedStyle(body).overflowY === "visible";
+      const top = external
+        ? Math.max(0, body.closest("#composer")?.getBoundingClientRect().top || 0)
+        : body.getBoundingClientRect().top;
+      const h = labels && !external ? labels.getBoundingClientRect().height : 0;
+      if (host.style.top !== h + "px") host.style.top = h + "px";
+      const edge = top + h;
+      let room = "",
+        zone = "",
+        prevZone = "";
+      if (external || body.scrollHeight > body.clientHeight + 1) {
+        for (const item of items) {
+          if (item.hidden) continue;
+          const rect = item.getBoundingClientRect(),
+            data = item.dataset;
+          if (data.roomHeading) {
+            if (rect.bottom <= edge + 0.5) {
+              room = data.roomHeading;
+              prevZone = "";
+              zone = "";
+            } else {
+              if (rect.top < edge + 29) room = "";
+              break;
+            }
+          } else if (data.zoneHeading) {
+            if (rect.bottom > edge + 0.5) break;
+            prevZone = data.zoneHeading;
+          } else if (data.zoneMember && rect.bottom > edge + 29) {
+            if (data.zoneMember === prevZone && rect.top <= edge + 44) zone = data.zoneMember;
+            break;
+          }
+        }
+      }
+      const html = room
+        ? "<div><span>" +
+          E(room) +
+          "</span>" +
+          (zone ? renderIcon("next", 14) + "<b>" + E(zone) + "</b>" : "") +
+          "</div>"
+        : "";
+      if (last !== html) {
+        host.innerHTML = html;
+        last = html;
+      }
+    }
+    body.addEventListener("scroll", update, { passive: true });
+    const composer = body.closest("#composer");
+    if (composer) {
+      composer.addEventListener("scroll", update, { passive: true });
+    }
+    if (window.ResizeObserver) {
+      const observer = new ResizeObserver(() => {
+        if (host.isConnected) return update();
+        observer.disconnect();
+        composer?.removeEventListener("scroll", update);
+      });
+      observer.observe(body);
+      if (labels) observer.observe(labels);
+    }
+    update();
+  }
+  /** Keep user-created zones distinct from the physical groups used in All Rooms. */
+  function zone(scene, key) {
+    return key ? scene?.composition?.lightZones?.find((z) => z.key === key) : undefined;
+  }
+  function members(scene, key, shortcut = false) {
+    const selected = zone(scene, key);
+    if (selected) return selected.ids;
+    if (!key && shortcut && scene.composition) return scene.composition.lights;
+    return Object.keys(scene.lighting).filter((id) => !key || scene.lighting[id].zone === key);
+  }
+  function names(scene) {
+    const entries = { ...scene.lighting };
+    for (const [id, name] of Object.entries(scene.composition?.controlNames || {})) entries[id] = { name };
+    return entries;
+  }
+  function sectionTitle(room) {
+    return '<div class="section" data-room-heading="' + E(room) + '"><h3>' + E(room) + "</h3></div>";
+  }
+  function roomLights(card, sceneId, area, selected, labels) {
+    if (!selected.length) return "";
+    const scene = card.d.pages[sceneId],
+      rest = new Set(selected);
+    let html = sectionTitle(card.label(area));
+    for (const z of zones(scene.composition, area)) {
+      if (!z.key || !z.ids.length || !z.ids.every((id) => rest.has(id))) continue;
+      for (const id of z.ids) rest.delete(id);
+      if (z.ids.length === 1) {
+        html += '<div class="list">' + card.device(z.ids[0], "", z.name) + "</div>";
+        continue;
+      }
+      const key = "zone-" + sceneId + "-" + encodeURIComponent(z.key);
+      const expanded = card.expanded?.has(key);
+      html +=
+        '<div class="zone-row" data-zone-heading="' +
+        E(z.name) +
+        '">' +
+        card.lightingToggle(sceneId, z.name, z.key) +
+        card.disclose(key, z.name, expanded) +
+        "</div>";
+      if (expanded) html += '<div class="list"' + member(z) + ">" + card.deviceRows(z.ids, labels) + "</div>";
+    }
+    return html + (rest.size ? card.devices([...rest], labels) : "");
+  }
+  return {
+    cmp,
+    label,
+    order,
+    glyph,
+    moodTitle,
+    commit,
+    serialize,
+    roomTitle,
+    groupTitle,
+    member,
+    sticky,
+    zone,
+    members,
+    names,
+    sectionTitle,
+    roomLights,
+  };
+}
+const sceneLights = createSceneLights();
+
+
 // src/composer.js
 /** Explicitly opened, admin-only editor. Only a reviewed proposal may be committed. */
 function openComposer(card,entry) {
   if (!card.d?.admin || card.options?.preview || card.composer) return;
-  const editor=card.composer=new SceneComposer(card,entry);
+  const editor=card.composer=new SceneRoomEditor(card,entry);
   return editor.start();
 }
-class SceneComposer {
+class SceneComposer extends AudioSystemsEditor {
   constructor(card,entry){
+    super();
     this.card=card;
     this.entry=entry;
     this.epoch=card.epoch;
@@ -24486,6 +26712,7 @@ class SceneComposer {
   }
   current(){return this.card.composer===this && this.epoch===this.card.epoch && this.card.d?.admin && this.el.open}
   close(){
+    this.endPreview?.();
     this.el.close();this.el.remove();this.handlers=[];
     clearTimeout(this.tapTimer);clearTimeout(this.undoTimer);this.cancelMove?.();
     if(this.card.composer===this)this.card.composer=null;
@@ -24509,6 +26736,7 @@ class SceneComposer {
       this.mount("");
       await this.load();
       if(!this.current())return;
+      if(this.entry==="audio")return this.audioHome();
       if(this.s.order.length)this.library();else this.create();
     });
   }
@@ -24734,51 +26962,9 @@ class SceneComposer {
   ids(k){return k==="light"?Object.keys(this.d.lights):this.d.spec[k==="fan"?"fans":"switches"]}
   mainKey(k){return k==="light"?"lights":k+"_button"}
   candidates(kind,areas=this.d.areas){
-    return areas.flatMap(area=>this.options.filter(id=>id.startsWith(kind+".") && this.e[id].area===area));
-  }
-  rooms(returning=false,keep=false){
-    const d=this.d,s=this.s;
-    if(!keep)this.pending=[...d.areas];
-    const a=this.pending,redraw=()=>this.rooms(returning,true);
-    this.resume=redraw;
-    const back=returning?()=>this.editor():()=>{this.card.composeDraft={revision:s.revision,digest:s.digest,areas:[...a]};s.order.length?this.library():this.close()};
-    const label=returning?"Cancel":s.order.length?"Your Scenes":this.entry==="report"?"Rehearsal":this.entry==="manage"?"Backstage":"Welcome";
-    this.page("Compose",returning?"Edit Rooms":"Create a Scene","You’re the composer. Bring the controls for one or more rooms together on a single dashboard page.",back,label,keep);
-    const names=s.areas;
-    const remove=id=>{
-      const apply=()=>{a.splice(a.indexOf(id),1);redraw()};
-      const effect=this.roomChanges.impact(id,a.find(x=>x!==id));
-      if(!effect)return apply();
-      this.page("Edit Rooms","Remove "+names[id]+"?",effect,redraw,"Keep room");
-      this.top="<small>ENSEMBLE</small>";
-      this.mount("",this.btn("Keep room",redraw,"soft")+this.primary("Remove room",apply));
-    };
-    const selections=a.map((id,i)=>'<div class="cs-chosen"><b>'+ (i+1)+" · "+escapeHtml(names[id]||id)+'</b>'+(i===0?"<em>Primary</em>":"")+
-      (a.length>1?[-1,1].map(delta=>this.btn(delta<0?"↑":"↓",()=>{a.splice(i+delta,0,...a.splice(i,1));redraw()},"cs-mini",!a[i+delta],delta<0?"Move earlier":"Move later")).join(""):"")+
-      this.btn("×",()=>remove(id),"cs-mini",false,"Remove "+names[id])+"</div>").join("");
-    const floors=new Map((s.floors||[]).map(f=>[f,[]]));
-    let total=0;
-    for(const area of Object.keys(names).sort((a,b)=>names[a].localeCompare(names[b]))){
-      const rows=["light","fan","switch","media_player"].map((k,i)=>{
-        const ids=this.candidates(k,[area]);
-        return ids.length?ids.length+" "+["light","fan","switch","player"][i]+(ids.length===1?"":i===2?"es":"s"):"";
-      }).filter(Boolean);
-      if(!rows.length)continue;
-      total++;
-      const {floor,icon}=this.meta[area]||{},key=floor||"Other rooms";
-      if(!floors.has(key))floors.set(key,[]);
-      const search=names[area]+" "+this.options.filter(id=>this.e[id].area===area).map(id=>this.e[id].name).join(" ");
-      floors.get(key).push('<div data-find="'+escapeHtml(search)+'">'+this.row(names[area],rows.join(" · "),()=>{
-        if(a.includes(area))return remove(area);a.push(area);
-        redraw()
-      },isNativeIcon(icon)?icon:"house","",a.includes(area))+"</div>");
-    }
-    const hint=!a.length?"Choose your primary room first.":a.length===1?"Add rooms to complement "+names[a[0]]+", or continue with just this room.":"Use the arrows to set room order. The first room sets the suggested controls.";
-    const list=[...floors].map(([f,rows])=>rows.length?'<div data-section>'+this.heading(f)+rows.join("")+'</div>':"").join("");
-    const info="<p>For switches and outlets, add the "+escapeHtml(s.common.label)+" label to each eligible entity in Home Assistant, then reopen Compose.</p>";
-    this.mount(this.heading("Choose rooms · "+total)+selections+"<p>"+escapeHtml(hint)+"</p>"+(total?this.search("Find a room or control")+list:"<p>Assign a light, fan or supported player to a room in Home Assistant to get started.</p>")+info,
-      this.primary(returning?"Apply Rooms":"Compose Your Scene",()=>this.acceptRooms(),!a.length));
-    if(!returning&&!s.order.length)this.offerUndo();
+    return areas.flatMap(area=>this.options
+      .filter(id=>id.startsWith(kind+".") && this.e[id].area===area)
+      .sort((a,b)=>sceneLights.cmp(this.e[a].name,this.e[b].name)));
   }
   acceptRooms(){
     this.roomChanges.apply(this.pending);
@@ -24845,7 +27031,7 @@ class SceneComposer {
       const state=main.filter(id=>this.card.h.states[id]?.state==="on").length;
       const note=!ready?"Set up":main.length?this.live?state+" on":main.length+" on button":selected.length?"Individual only":"Disabled";
       const configure=()=>this.configure(k);
-      content+='<div class="cs-control '+(ready?"":"empty")+'">'+this.btn(renderIcon(icon,25)+"<span><b>"+name+"</b><small>"+note+"</small></span>",!ready?configure:()=>this.use(k),"tile "+k,ready&&!main.length)+
+      content+='<div class="cs-control '+(ready?"":"empty")+'">'+this.btn(renderIcon(ready && main.length ? this.card.summaryIcon(main,k) : icon,25)+"<span><b>"+name+"</b><small>"+note+"</small></span>",!ready?configure:()=>this.use(k),"tile "+k,ready&&!main.length)+
         this.btn(ready?renderIcon("edit",18):"+",configure,"cs-mini",false,"Edit "+name)+"</div>";
     }
     if(d.av || this.candidates("media_player").length)
@@ -24893,11 +27079,16 @@ class SceneComposer {
     const choices=[...new Set([...this.candidates(k),...ids])];
     const all=d.ready.has(k)?ids:choices.filter(id=>k!=="switch" && !this.e[id]?.group);
     const main=d.ready.has(k)?d.spec[this.mainKey(k)]:all.filter(id=>this.e[id]?.area===d.areas[0]);
-    this.work={k,choices,all:new Set(all),main:new Set(main),moods:structuredClone(d.spec.moods)};
+    this.work={
+      k, choices, all:new Set(all), main:new Set(main), moods:structuredClone(d.spec.moods),
+      controlNames:{...d.spec.controlNames},lightZones:structuredClone(d.spec.lightZones||[])
+    };
     this.matrix();
   }
   matrix(keep=false){
-    const {k,choices,all,main}=this.work;
+    this.work.choices=sceneLights.order(this,this.work.choices,this.work);
+    const {k,choices,all,main,controlNames,lightZones}=this.work;
+    const display=id=>sceneLights.label(this,id,controlNames);
     const name=k==="light"?"Lights":k==="fan"?"Fans":"Switches";
     const noun=k==="switch"?"switches and outlets":name.toLowerCase();
     this.page("Compose · "+name,k==="light"?"Light the Stage":k==="fan"?"Set Up Fans":"Switches & Outlets",
@@ -24909,17 +27100,24 @@ class SceneComposer {
     };
     const col=(title,set)=>'<div><b>'+title+"</b><em>"+set.size+" selected</em><div>"+this.btn("All",()=>bulk(set,true),"cs-mini",false,title+" · All")+this.btn("Clear",()=>bulk(set,false),"cs-mini",false,title+" · Clear")+"</div></div>";
     let html='<div class="cs-grid labels"><b>'+name+'</b>'+col("Include in Scene",all)+col("Control with "+name+" Button",main)+'</div>';
-    const check=(id,set,disabled=false)=>`<label><input type="checkbox" aria-label="${escapeHtml(this.e[id]?.name||id)} · ${set===all?"Include in scene":"Control with "+name+" button"}" ${disabled?"disabled":""} ${set.has(id)?"checked":""} data-change="${this.on(t=>{
+    const check=(id,set,disabled=false)=>`<label><input type="checkbox" aria-label="${escapeHtml(display(id))} · ${set===all?"Include in scene":"Control with "+name+" button"}" ${disabled?"disabled":""} ${set.has(id)?"checked":""} data-change="${this.on(t=>{
       if(t.checked)set.add(id);else {set.delete(id);if(set===all)main.delete(id)}
       this.matrix(true)
     })}"></label>`;
-    let group;
+    let group,previous;
     for(const id of choices){
       const item=this.e[id]||{},room=item.area||"missing";
-      if(room!==group){group=room;html+=this.heading((this.s.areas[room]||"Review assignment")+(room===this.d.areas[0]?" · Primary":""))}
-      html+='<div class="cs-grid"><span>'+escapeHtml(item.name||id)+'<small>'+escapeHtml(item.reason||(item.group?"Light group":item.dim?"Dimmable":"On and off"))+'</small></span>'+check(id,all)+check(id,main,!all.has(id))+"</div>";
+      if(room!==group){group=room;html+=sceneLights.roomTitle(this,room,true)}
+      const zone=lightZones.find(z=>z.ids.includes(id));
+      if(zone&&zone!==previous)html+=sceneLights.groupTitle(zone);
+      previous=zone;
+      const details=item.reason||(item.group?"Light group":item.dim?"Dimmable":"On and off");
+      html+='<div class="cs-grid" data-id="'+escapeHtml(id)+'"'+sceneLights.member(zone)+'><span>'+
+        escapeHtml(display(id))+'<small>'+escapeHtml(details)+'</small></span>'+
+        check(id,all)+check(id,main,!all.has(id))+"</div>";
     }
     this.mount((k==="light"?this.lightTabs(false):"")+html,this.primary("Done",()=>this.done()));
+    sceneLights.sticky(this.el.querySelector(".cs-body"));
   }
   lightTabs(mood){
     return '<div class="cs-tabs">'+this.btn("Lighting Controls",()=>this.matrix(),mood?"":"chosen")+
@@ -24927,6 +27125,7 @@ class SceneComposer {
   }
   done(){
     const w=this.work,d=this.d,ids=w.choices.filter(id=>w.all.has(id));
+    sceneLights.commit(this,w);
     d.spec[this.mainKey(w.k)]=ids.filter(id=>w.main.has(id));
     if(w.k==="light"){
       d.lights=Object.fromEntries(ids.map(id=>{
@@ -24948,16 +27147,16 @@ class SceneComposer {
     w.moods.forEach((m,i)=>{
       const levels=Object.values(m.levels);
       const shift=n=>{w.moods.splice(i+n,0,...w.moods.splice(i,1));this.moods()};
-      html+='<div class="cs-chosen">'+this.btn(escapeHtml(m.name)+renderIcon("edit",16),()=>this.tune(i),"link")+
+      html+='<div class="cs-chosen">'+this.btn(renderIcon(sceneLights.glyph(m),20)+escapeHtml(m.name)+renderIcon("edit",16),()=>this.tune(i),"link")+
         this.btn("↑",()=>shift(-1),"cs-mini",!i,"Earlier")+this.btn("↓",()=>shift(1),"cs-mini",i===w.moods.length-1,"Later")+
         this.btn("×",()=>{w.moods.splice(i,1);this.moods()},"cs-mini",false,"Remove "+m.name)+"</div><small>"+
         levels.filter(v=>v>0).length+" on · "+levels.filter(v=>v===0).length+" off · "+(w.all.size-levels.length)+" unchanged</small>";
     });
-    html+='<p><b>Max</b> · Every light in this scene at its highest allowed brightness.</p>';
+    html+='<p><b>'+renderIcon('sun',19)+' Max</b> · Every light in this scene at its highest allowed brightness.</p>';
     if(w.moods.length<5){
       html+=this.heading("Suggestions");
       for(const [name,desc] of [["Calm","Soft light for unwinding"],["Movie","Low light for watching a movie"],["Focus","Bright in your primary room, soft in the background"]]){
-        if(!w.moods.some(m=>m.name===name))html+=this.row(name,desc,()=>this.tune(-1,name),name==="Calm"?"moon":name==="Focus"?"bulb":"clapper");
+        if(!w.moods.some(m=>m.name===name))html+=this.row(name,desc,()=>this.tune(-1,name),sceneLights.glyph({name}));
       }
       html+=this.btn("+ Add a mood",()=>this.tune(-1),"soft");
     }
@@ -24978,14 +27177,14 @@ class SceneComposer {
   tuning(i,preserve=false){
     const w=this.work,m=this.mood,levels=m.levels,again=()=>this.tuning(i,true),preview=this.preview;
     const cancel=async()=>{await preview.end();this.moods()};
-    this.page("Compose · Mood Lighting","Tune the Lights","Every light plays a part. Adjust the brightness, soften the background, and bring the right elements forward. When everything feels in harmony, set the mood.",cancel,"Moods",preserve);
+    this.page("Compose · Mood Lighting","Tune the Lights","Set the tone for the moments that matter.",cancel,"Moods",preserve);
     this.top=this.btn("‹ Moods",cancel,"soft")+"<small>ENSEMBLE</small>";
-    let html=this.input("Mood name",m.name,t=>m.name=t,32)+
+    let html=sceneLights.moodTitle(this)+
       this.btn('<span>Live Preview<small>See your lighting change as you compose.</small></span><i></i>',async()=>{
         if(preview.enabled)await preview.end();else preview.enabled=true;
         again();
       },"cs-row cs-preview"+(preview.enabled?" chosen":""));
-    let area;
+    let area,previous;
     for(const id of w.choices){
       if(!w.all.has(id))continue;
       const x=this.e[id]||{},v=levels[id];
@@ -24994,11 +27193,15 @@ class SceneComposer {
         preview.adjust(id,n);
         if(update)again();
       };
-      if(area!==x.area){area=x.area;html+=this.heading(this.s.areas[area]||"Other lights")}
-      html+='<div class="cs-lamp"><div class="cs-tools">'+
-        this.btn(renderIcon("bulb",20)+escapeHtml(x.name||id),()=>set(v>0?0:100),v>0?"link":"")+
+      if(area!==x.area){area=x.area;html+=sceneLights.roomTitle(this,area)}
+      const zone=w.lightZones.find(z=>z.ids.includes(id));
+      if(zone&&zone!==previous)html+=sceneLights.groupTitle(zone);
+      previous=zone;
+      const name=sceneLights.label(this,id,w.controlNames);
+      html+='<div class="cs-lamp"'+sceneLights.member(zone)+'><div class="cs-tools">'+
+        this.btn(renderIcon("bulb",20)+escapeHtml(name),()=>set(v>0?0:100),v>0?"link":"")+
         "<small>"+(v==null?"Unchanged":v===0?"Off":"On")+"</small>"+
-        this.btn("↺",()=>set(null),"cs-mini",v==null,"Leave "+(x.name||id)+" unchanged")+"</div>"+
+        this.btn("↺",()=>set(null),"cs-mini",v==null,"Leave "+name+" unchanged")+"</div>"+
         (x.dim?this.range(id,v||0,n=>set(n,false),n=>set(n)):"")+"</div>";
     }
     this.mount(html,this.btn("Cancel",cancel,"soft")+this.primary("Set Mood",async()=>{
@@ -25009,6 +27212,7 @@ class SceneComposer {
       if(i>=0)w.moods[i]=m;else w.moods.push(m);
       this.moods();
     }));
+    sceneLights.sticky(this.el.querySelector(".cs-body"));
     const button=this.el.querySelector(".cs-preview");
     button.setAttribute("role","switch");button.setAttribute("aria-checked",String(preview.enabled));
   }
@@ -25069,18 +27273,23 @@ class SceneComposer {
     let html="";
     if((!kind||kind==="light")&&this.ids("light").length){
       const all=n=>Object.fromEntries(this.ids("light").map(id=>[id,n]));
-      html='<div class="cs-tabs">'+d.spec.moods.map(m=>this.btn(escapeHtml(m.name),()=>this.send(m.levels,again),"soft",!this.live)).join("")+this.btn("Max",()=>this.send(all(100),again),"soft",!this.live)+this.btn("All Off",()=>this.send(all(0),again),"soft",!this.live)+"</div>";
+      html='<div class="cs-tabs">'+d.spec.moods.map(m=>this.btn(renderIcon(sceneLights.glyph(m),18)+escapeHtml(m.name),()=>this.send(m.levels,again),"soft",!this.live)).join("")+this.btn(renderIcon("sun",18)+"Max",()=>this.send(all(100),again),"soft",!this.live)+this.btn("All Off",()=>this.send(all(0),again),"soft",!this.live)+"</div>";
     }
     for(const a of d.areas){
       const ids=(kind?[kind]:["light","fan","switch"]).flatMap(k=>this.ids(k)).filter(id=>this.e[id]?.area===a);
-      if(ids.length)html+=this.heading(this.s.areas[a]);
-      for(const id of ids){
+      if(ids.length)html+=sceneLights.roomTitle(this,a);
+      let previous;
+      for(const id of sceneLights.order(this,ids,d.spec)){
+        const zone=d.spec.lightZones?.find(z=>z.ids.includes(id));
+        if(zone&&zone!==previous)html+=sceneLights.groupTitle(zone);
+        previous=zone;
         const x=this.e[id],state=this.card.h.states[id],on=state?.state==="on";
-        html+='<div class="cs-chosen"><b>'+escapeHtml(x.name)+"</b>"+this.btn(on?"On":"Off",()=>this.send({[id]:on?0:100},again),on?"chosen":"soft",!this.live||x.group)+"</div>";
+        html+='<div class="cs-chosen"'+sceneLights.member(zone)+'><b>'+escapeHtml(sceneLights.label(this,id,d.spec.controlNames))+"</b>"+this.btn(on?"On":"Off",()=>this.send({[id]:on?0:100},again),on?"chosen":"soft",!this.live||x.group)+"</div>";
         if(this.live && x.dim && !x.group)html+=this.range(id,on?Math.round((state.attributes.brightness||255)/2.55):0,()=>{},n=>this.send({[id]:n},again));
       }
     }
     this.mount(html,this.live?this.primary("Done",back):this.primary("Enable live controls",()=>this.enable(again)));
+    sceneLights.sticky(this.el.querySelector(".cs-body"));
   }
 
   entertainment(){
@@ -25106,42 +27315,6 @@ class SceneComposer {
   sources(){
     const attrs=this.card.h.states[this.av.tv]?.attributes,raw=attrs?.source_list;
     return Array.isArray(raw)?[...new Set(raw.filter(x=>typeof x==="string"&&x.trim()&&x.length<=160))]:[];
-  }
-  // Remember the listening setup independently of the one endpoint
-  // that receives volume commands. A named, external output has no service.
-  audioSettings(options,back){
-    const v=this.av,other=v.audioOutput?.name;
-    const output=other?"other":v.audioOutput==="none"?"":v.audioOutput?.player||v.soundbar?.player||v.tv||"";
-    const volume=v.volumeVia==="none"?"":v.soundbar?.remote?"ir":v.soundbar?.player||v[v.volumeVia||"tv"]||"";
-    const external=()=>{
-      let label=other||"";
-      this.page("Compose · Entertainment","Other audio output","Name the sound system connected to your display.",back);
-      this.mount(this.input("Output name",label,x=>label=x,64),this.btn("Cancel",back,"soft")+this.primary("Done",()=>{
-        if(!label.trim())throw Error("Enter a name for this output.");
-        v.audioOutput={name:label.trim()};back();
-      }));
-    };
-    const outputChoices=[{id:"",title:"None"},...options,{id:"other",title:"Other audio output",hint:other}];
-    const volumeChoices=[{id:"",title:"No volume control"},...options];
-    if(v.soundbar?.remote)volumeChoices.push({id:"ir",title:"Existing IR remote"});
-    return this.heading("Audio & Volume")+"<p>Where should the sound come from? Record your setup here. Select the physical output on your TV or receiver.</p>"+
-      this.row("Audio output",other||(output?this.avName(output):"None"),()=>{
-        let openName=false;
-        this.picker("Audio output",outputChoices,output,id=>{
-          if(id==="other")openName=true;
-          else v.audioOutput=id?{player:id}:"none";
-        },()=>openName?external():back());
-      },"activity")+
-      this.row("Volume controls",volume==="ir"?"Existing IR remote":volume?this.avName(volume):"No volume control",()=>{
-        this.picker("Volume controls",volumeChoices,volume,id=>{
-          if(id==="ir"||id===volume)return;
-          if(!v.audioOutput&&output)v.audioOutput={player:output};
-          delete v.soundbar;delete v.volumeVia;
-          if(!id)v.volumeVia="none";
-          else if(id===v.apple||id===v.google)v.volumeVia=id===v.apple?"apple":"google";
-          else if(id!==v.tv)v.soundbar={player:id};
-        },back);
-      },"activity");
   }
   avScreen(){
     const v=this.av,back=()=>this.editor(),refresh=()=>this.avScreen();
@@ -25353,7 +27526,8 @@ class SceneComposer {
     const d=this.d,scene=structuredClone(d.base);
     if(!d.title.trim())throw Error("Name your scene.");
     if(this.s.order.some(id=>id!==this.key&&this.s.scenes[id].title.trim().toLowerCase()===d.title.trim().toLowerCase()))throw Error("Choose a different scene title.");
-    Object.assign(scene,{title:d.title.trim(),areas:[...d.areas],background:d.background,icon:d.icon,sensors:d.sensors,composition:{...d.spec,moods:d.spec.moods.map(({name,levels})=>({name,levels}))}});
+    Object.assign(scene,{title:d.title.trim(),areas:[...d.areas],background:d.background,icon:d.icon,sensors:d.sensors,composition:{...d.spec,moods:d.spec.moods.map(({name,levels,icon})=>icon?{name,levels,icon}:{name,levels})}});
+    sceneLights.serialize(this,scene.composition);
     delete scene.fan;delete scene.controls;delete scene.lights;delete scene.zones;
     if(d.av)scene.av=d.av;else delete scene.av;
     const ids=this.ids("light");
@@ -25490,7 +27664,7 @@ class Studio {
     // The authorized card snapshot describes audio as an endpoint, not
     // a writable hardware command. Mirror it only in the practice draft.
     const equipment = scene.av ? structuredClone(scene.av) : undefined;
-    if (equipment?.audio?.entity && !equipment.audio.fallback && !equipment.soundbar)
+    if (equipment?.audio?.entity && !equipment.audio.routes && !equipment.audio.fallback && !equipment.soundbar)
       equipment.soundbar = equipment.audio.ir
         ? { remote: equipment.audio.entity }
         : { player: equipment.audio.entity };
@@ -26492,7 +28666,7 @@ class Studio {
           false,
         ) +
         tick("Allow waking players", equipment.wakePlayers, (on) => (equipment.wakePlayers = on));
-      if (!equipment.soundbar?.remote) {
+      if (!equipment.systemVol && !equipment.soundbar?.remote) {
         const audio = choices("media_player");
         for (const id of [equipment.tv, equipment.apple, equipment.google, equipment.cast])
           delete audio[id];
@@ -26764,7 +28938,7 @@ class Studio {
           equipment.ports = Object.fromEntries(
             Object.entries(equipment.ports).filter(([, v]) => v),
           );
-          if (!equipment.soundbar?.remote) {
+          if (!equipment.systemVol && !equipment.soundbar?.remote) {
             if (draft.audio) equipment.soundbar = { player: draft.audio };
             else delete equipment.soundbar;
           }
@@ -27086,6 +29260,2149 @@ class Studio {
 }
 
 
+// src/scene_rooms.js
+// Scene-specific room order, Nearby navigation, copies and read-only discovery.
+const esc = escapeHtml,
+  I = renderIcon,
+  cmp = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" }).compare;
+const slot = (arr, from, to) => arr.splice(to, 0, ...arr.splice(from, 1));
+const roomSymbol = (c, id) => c.meta[id]?.icon || c.card.areaIcon(id) || "house";
+const searchText = (s) =>
+  String(s || "")
+    .toLocaleLowerCase()
+    .trim();
+const match = (text, q) =>
+  searchText(q)
+    .split(/\s+/)
+    .every((t) => searchText(text).includes(t));
+const names = {
+  all: ["device", "Scene", "layers"],
+  light: ["light", "Lighting", "bulb"],
+  fan: ["fan", "Fans", "fan"],
+  switch: ["switch or outlet", "Switches & Outlets", "plug"],
+  media_player: ["display", "Entertainment", "tv"],
+  sensor: ["sensor", "Readings", "temp"],
+};
+function sheet(c, title, body, footer = "", back) {
+  const box = document.createElement("dialog");
+  box.className = "rSheet";
+  box.setAttribute("aria-label", title);
+  box.innerHTML =
+    '<div class="rHead"><h2>' +
+    esc(title) +
+    '</h2><button class="cs-mini rClose" aria-label="Close">' +
+    I("close", 20) +
+    '</button></div><div class="rContent">' +
+    body +
+    "</div>" +
+    (footer ? "<footer>" + footer + "</footer>" : "");
+  const focus = c.card.shadowRoot.activeElement;
+  const close = () => {
+    box.close();
+    box.remove();
+    if (focus?.isConnected) focus.focus({ preventScroll: true });
+  };
+  const cancel = () => {
+    close();
+    back?.();
+  };
+  box.oncancel = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    cancel();
+  };
+  box.querySelector(".rClose").onclick = cancel;
+  box.addEventListener("click", (e) => {
+    const n = e.target.closest("[data-r]");
+    if (!n) return;
+    const fn = c._rActions[n.dataset.r];
+    if (c.current() && !c.busy && fn) {
+      close();
+      c.run(fn);
+    }
+  });
+  c.el.append(box);
+  box.showModal();
+  return { box, close };
+}
+function actions(c) {
+  c._rActions = [];
+  return (title, fn, cls = "soft", attr = "") =>
+    '<button type="button" data-r="' +
+    (c._rActions.push(fn) - 1) +
+    '" class="' +
+    cls +
+    '" ' +
+    attr +
+    ">" +
+    title +
+    "</button>";
+}
+function attachTrack(track) {
+  if (track.rBound) return;
+  track.rBound = true;
+  const edges = () => {
+    track.classList.toggle("rLeft", track.scrollLeft > 1);
+    track.classList.toggle("rRight", track.scrollWidth - track.clientWidth - track.scrollLeft > 1);
+  };
+  track.addEventListener("scroll", edges, { passive: true });
+  track.rEdges = edges;
+  edges();
+  if (!track.isConnected) requestAnimationFrame(edges);
+  let coast = 0,
+    stopClick = false;
+  track.addEventListener(
+    "click",
+    (e) => {
+      if (stopClick && e.detail) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    },
+    true,
+  );
+  track.addEventListener("pointerdown", (ev) => {
+    if (ev.button !== 0 || !ev.isPrimary) return;
+    ev.stopPropagation();
+    cancelAnimationFrame(coast);
+    track.scrollingNearby = stopClick = false;
+    let x = ev.clientX,
+      y = ev.clientY,
+      t = performance.now(),
+      v = 0,
+      drag = false,
+      lastX = x;
+    (ev.target.closest(".near") || track).setPointerCapture?.(ev.pointerId);
+    const start = track.scrollLeft;
+    const move = (e) => {
+      if (e.pointerId !== ev.pointerId) return;
+      const dx = e.clientX - x;
+      if (!drag) {
+        if (Math.abs(dx) < 5 || Math.abs(e.clientY - y) > Math.abs(dx)) return;
+        track.scrollingNearby = drag = true;
+        stopClick = true;
+        track.setPointerCapture?.(ev.pointerId);
+      }
+      const now = performance.now();
+      v = (lastX - e.clientX) / Math.max(8, now - t);
+      lastX = e.clientX;
+      t = now;
+      track.scrollLeft = start - dx;
+    };
+    const done = (e) => {
+      if (e.pointerId !== ev.pointerId) return;
+      track.onpointermove =
+        track.onpointerup =
+        track.onpointercancel =
+        track.onlostpointercapture =
+          null;
+      if (!drag) return;
+      setTimeout(() => (stopClick = false), 350);
+      if (
+        e.type !== "pointerup" ||
+        performance.now() - t > 70 ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches
+      )
+        return;
+      v = Math.min(2.6, Math.max(-2.6, v));
+      const fling = () => {
+        const a = track.scrollLeft;
+        track.scrollLeft += v * 15;
+        v *= 0.91;
+        if (track.isConnected && Math.abs(v) > 0.04 && track.scrollLeft !== a)
+          coast = requestAnimationFrame(fling);
+      };
+      fling();
+    };
+    track.onpointermove = move;
+    track.onpointerup = track.onpointercancel = done;
+    track.onlostpointercapture = (e) => {
+      if (e.target === track) done(e);
+    };
+  });
+  // Vertical touches belong to the dashboard fallback after pointercancel.
+  // Horizontal movement locks the shortcut strip until the next contact.
+  if (track.matches(".rNearPreview"))
+    track.addEventListener("touchstart", (e) => e.stopPropagation(), { passive: true });
+  track.addEventListener("keydown", (e) => {
+    if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const next =
+      e.key === "ArrowLeft" ? e.target.previousElementSibling : e.target.nextElementSibling;
+    if (next) next.focus();
+  });
+}
+const eligible = (id, e) =>
+  e &&
+  (!id.startsWith("sensor.") || ["temperature", "humidity", "illuminance"].includes(e.kind)) &&
+  !e.restricted &&
+  !e.private &&
+  e.allowed !== false &&
+  e.access !== false &&
+  !/permission|restricted|unauthorized/i.test(e.reason || "") &&
+  Object.hasOwn(names, id.split(".")[0]);
+const label = (c, id) =>
+  (c.work?.controlNames || c.d.spec.controlNames)?.[id] || c.e[id]?.name || "Device";
+const finding = (c, id) => {
+  const e = c.e[id],
+    area = c.s.areas[e.area] || "No area",
+    kind = id.split(".")[0];
+  const desc = String(e.reason || ""),
+    loc = c.d.areas.includes(e.area);
+  const type = names[kind],
+    alias = label(c, id),
+    zone = (c.work?.lightZones || c.d.spec.lightZones || []).find((z) => z.ids.includes(id));
+  const info = (reason, action, route = "") => ({
+    id,
+    area,
+    kind,
+    type,
+    loc,
+    alias,
+    zone,
+    reason,
+    action,
+    route,
+  });
+  if (/parent.*disabled|device disabled/i.test(desc))
+    return info(
+      "Device disabled",
+      "Check the device in Home Assistant and enable it if intended. Then recheck its entities.",
+    );
+  if (/disabled/i.test(desc))
+    return info(
+      "Entity disabled",
+      "Check whether the entity is enabled in Home Assistant, then recheck.",
+    );
+  if (/hidden/i.test(desc))
+    return info(
+      "Hidden in Home Assistant",
+      "Review the entity’s visibility in Home Assistant. Make it visible if intended and recheck.",
+    );
+  if (/exclud/i.test(desc))
+    return info(
+      "Excluded from Ensemble",
+      "Check for the Ensemble Exclude label or a profile exclusion. Remove it only if you want this device to appear.",
+    );
+  if (!e.area || !c.s.areas[e.area])
+    return info(
+      "No area assigned",
+      "Assign the device or its entity to an area in Home Assistant, then recheck.",
+    );
+  if (!loc && kind !== "sensor" && !c.el.querySelector(".rPicker"))
+    return info(
+      "In another room",
+      "This device belongs to " + area + ". Review the rooms included in this scene.",
+      "rooms",
+    );
+  if (kind === "switch" && /label|opt.in|include|tag/i.test(desc))
+    return info(
+      "Label required",
+      "Add the “" +
+        (c.s.common.label || "Ensemble") +
+        "” label to this individual switch or outlet entity in Home Assistant. Then recheck.",
+    );
+  if (/offline|unavailable|unknown|restored/i.test(desc)) {
+    return kind === "media_player" && e.kind === "tv"
+      ? info(
+          "The display may be off",
+          "Turn the display on when convenient and recheck, or finish setup later.",
+        )
+      : info(
+          "No current reading",
+          "Check whether this device is reporting in Home Assistant, then recheck.",
+        );
+  }
+  if (/group|member/i.test(desc))
+    return info(
+      "Group needs review",
+      "Check the light group and its membership in Home Assistant. Verify that each member is still available.",
+    );
+  if (/duplicate|already represented/i.test(desc) || e.platform === "cast") {
+    const same = Object.entries(c.e).find(
+      ([s, x]) =>
+        id !== s &&
+        s.startsWith("media_player.") &&
+        eligible(s, x) &&
+        e.equipment >= 0 &&
+        x.equipment === e.equipment &&
+        x.platform !== "cast",
+    );
+    return info(
+      "Supporting media connection",
+      same
+        ? "Look for " +
+            same[1].name +
+            " in Entertainment. This connection does not need another input."
+        : "Look for its associated streaming device in Entertainment. It may already provide this connection.",
+    );
+  }
+  if (kind === "sensor" && !["temperature", "humidity"].includes(e.kind))
+    return info(
+      "Not a room reading",
+      "Room readings support temperature and humidity. This sensor provides a different measurement.",
+    );
+  if (desc || !c.options.includes(id))
+    return info(
+      /unsupported|capabil/i.test(desc) ? "Unsupported capability" : "Not currently available",
+      /unsupported|capabil/i.test(desc)
+        ? "Review its device type and supported controls. Only compatible controls appear in this picker."
+        : "Check its name, visibility, assigned area and current reading in Home Assistant. Then recheck.",
+    );
+  if (c.el.querySelector(".rPicker"))
+    return info("Available in " + area, "Return to Rooms to include this room in your scene.");
+  if (kind === "media_player" && e.kind !== "tv")
+    return info(
+      e.kind === "speaker" ? "Audio device" : "Streaming device",
+      "Use Entertainment to configure this device under the selected display.",
+      "show",
+    );
+  const query = c.el.querySelector(".cs-body input[type=search]")?.value;
+  if (query && !match([area, e.name, alias].join(" "), query))
+    return info(
+      "Hidden by the filter",
+      "Clear the search to reveal this item in the picker.",
+      "filter",
+    );
+  if (alias !== e.name)
+    return info(
+      "Listed as " + alias,
+      "Find " + alias + (zone ? " in " + zone.name : "") + ". The Home Assistant name is unchanged.",
+      "show",
+    );
+  if (e.group)
+    return info(
+      "Optional light group",
+      "Choose the group or its individual lights. Avoid adding the same light twice.",
+      "show",
+    );
+  if (
+    (["light", "fan", "switch"].includes(kind) &&
+      ((c.work?.k === kind && c.work.all.has(id)) || c.ids(kind).includes(id))) ||
+    c.d.sensors[e.kind] === id ||
+    c.d.av?.tv === id
+  )
+    return info(
+      "Already included",
+      "Look for this device in " + (zone?.name || area) + " to review its selection.",
+      "show",
+    );
+  return info(
+    "Available to select",
+    "Review the matching row and decide whether to include this device.",
+    "show",
+  );
+};
+function filterControls(c, q) {
+  const body = c.el.querySelector(".cs-body"),
+    w = c.work;
+  let n = 0;
+  for (const [i, row] of [...body.querySelectorAll(".cs-grid:not(.labels)")].entries()) {
+    const id = row.dataset.id || w.choices[i],
+      e = c.e[id] || {};
+    row.hidden = !match([e.name, c.s.areas[e.area], label(c, id)].join(" "), q);
+    if (!row.hidden) n++;
+  }
+  for (const head of body.querySelectorAll("[data-room-heading],[data-zone-heading]")) {
+    let row = head.nextElementSibling,
+      visible = false;
+    while (
+      row &&
+      !row.matches("[data-room-heading]") &&
+      !(head.hasAttribute("data-zone-heading") && row.matches("[data-zone-heading]"))
+    ) {
+      if (row.matches(".cs-grid:not(.labels)") && !row.hidden) {
+        visible = true;
+        break;
+      }
+      row = row.nextElementSibling;
+    }
+    head.hidden = !visible;
+  }
+  const empty = body.querySelector(".rNotFound");
+  if (empty) empty.hidden = n !== 0;
+  body.querySelectorAll(".rHelp").forEach((x) => (x.hidden = !n));
+}
+
+class SceneRoomEditor extends SceneComposer {
+  rDrag(container, rowSelector, handleSelector, axis, moveFn, labelFn) {
+    const x = axis === "x",
+      rows = [...container.querySelectorAll(rowSelector)],
+      n = rows.length;
+    const coord = x ? "clientX" : "clientY",
+      startEdge = x ? "left" : "top",
+      endEdge = x ? "right" : "bottom",
+      scroll = x ? "scrollLeft" : "scrollTop",
+      size = x ? "width" : "height",
+      transform = x ? "translateX" : "translateY";
+    const move = (i, j) => {
+      if (j === i || j < 0 || j >= n) return;
+      moveFn(i, j);
+      const next = this.el.querySelectorAll(rowSelector)[j]?.querySelector(handleSelector);
+      next?.focus({ preventScroll: true });
+      next?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    };
+    rows.forEach((row, i) => {
+      const h = row.querySelector(handleSelector);
+      if (!h || n < 2) return;
+      const menu = () => {
+        const b = actions(this);
+        const choices = [
+          [i - 1, x ? "Move left" : "Move up"],
+          [i + 1, x ? "Move right" : "Move down"],
+          [0, "Move to first"],
+          [n - 1, "Move to last"],
+        ];
+        const seen = new Set([i]);
+        const html = choices
+          .map(([j, name]) => {
+            if (j < 0 || j >= n || seen.has(j)) return "";
+            seen.add(j);
+            return b(name, () => move(i, j), "cs-row");
+          })
+          .join("");
+        sheet(
+          this,
+          "Move " + labelFn(i),
+          html,
+          b("Cancel", () => {}),
+        );
+      };
+      let blocked = false;
+      h.onclick = (e) => {
+        e.stopPropagation();
+        if (!blocked) menu();
+      };
+      h.onkeydown = (e) => {
+        const d =
+          e.key === (x ? "ArrowLeft" : "ArrowUp")
+            ? -1
+            : e.key === (x ? "ArrowRight" : "ArrowDown")
+              ? 1
+              : 0;
+        if (d) {
+          e.preventDefault();
+          e.stopPropagation();
+          move(i, i + d);
+        }
+      };
+      const target = x ? row : h;
+      target.oncontextmenu = (e) => e.preventDefault();
+      target.onpointerdown = (e) => {
+        if (this.busy || e.button !== 0 || !e.isPrimary || e.target.closest(".rDrop")) return;
+        const press = e[coord],
+          origin = container[scroll],
+          touch = x && e.pointerType === "touch";
+        const rects = rows.map((r) => r.getBoundingClientRect());
+        const gap = rects[1]?.[startEdge] - rects[0][endEdge] || 0,
+          step = rects[i][size] + gap;
+        let pos = press,
+          drop = i,
+          moving = false,
+          scrolling = false,
+          frame,
+          delay;
+        blocked = false;
+        const tick = () => {
+          if (!container.isConnected) return end(false);
+          const box = container.getBoundingClientRect();
+          if (pos < box[startEdge] + 26) container[scroll] -= 6;
+          else if (pos > box[endEdge] - 26) container[scroll] += 6;
+          const offset = container[scroll] - origin;
+          row.style.transform = transform + "(" + (pos - press + offset) + "px)";
+          drop = rects.reduce(
+            (m, r, j) => m + Number(j !== i && pos + offset > (r[startEdge] + r[endEdge]) / 2),
+            0,
+          );
+          rows.forEach((r, j) => {
+            if (i !== j)
+              r.style.transform =
+                transform +
+                "(" +
+                (j > i && j <= drop ? -step : j < i && j >= drop ? step : 0) +
+                "px)";
+          });
+          frame = requestAnimationFrame(tick);
+        };
+        const lift = () => {
+          if (scrolling || moving) return;
+          moving = true;
+          blocked = true;
+          row.classList.add("rLift");
+          tick();
+        };
+        const end = (commit) => {
+          clearTimeout(delay);
+          cancelAnimationFrame(frame);
+          target.onpointermove =
+            target.onpointerup =
+            target.onpointercancel =
+            target.onlostpointercapture =
+              null;
+          this.cancelMove = null;
+          row.classList.remove("rLift");
+          rows.forEach((r) => (r.style.transform = ""));
+          if (blocked) setTimeout(() => (blocked = false), 380);
+          if (commit && moving && i !== drop) move(i, drop);
+        };
+        const capture = e.target.closest(handleSelector) || target;
+        capture.setPointerCapture?.(e.pointerId);
+        if (touch) delay = setTimeout(lift, 380);
+        target.onpointermove = (ev) => {
+          if (ev.pointerId !== e.pointerId) return;
+          pos = ev[coord];
+          if (!moving && Math.abs(pos - press) > 5) {
+            if (touch) {
+              clearTimeout(delay);
+              scrolling = true;
+              blocked = true;
+              container[scroll] = origin + press - pos;
+            } else lift();
+          }
+        };
+        target.onpointerup = () => end(true);
+        this.cancelMove = target.onpointercancel = target.onlostpointercapture = () => end(false);
+      };
+    });
+  }
+  rooms(returning = false, keep = false) {
+    if (!keep) {
+      this.pending = [...this.d.areas];
+      this._rQuery = "";
+      this._rSearching = false;
+    }
+    this.rChoose(false, returning, keep);
+  }
+  rNearby() {
+    this.rPending = [...new Set(this.d.nearby || [])];
+    this._rSearching = false;
+    this._rQuery = "";
+    this.rChoose(true, true, false);
+  }
+  rChoose(near, edit, keep) {
+    const arr = near ? this.rPending : this.pending,
+      s = this.s,
+      rooms = s.areas,
+      total = arr.length;
+    const old = keep ? this.el.querySelector(".rTiles")?.scrollLeft || 0 : 0;
+    const redraw = () => this.rChoose(near, edit, true);
+    const back = edit
+      ? () => (this.rRoomReturn && !near ? this.rRoomReturn(false) : this.editor())
+      : () => {
+          this.card.composeDraft = { revision: s.revision, digest: s.digest, areas: [...arr] };
+          s.order.length ? this.library() : this.close();
+        };
+    let label = edit
+      ? "Cancel"
+      : s.order.length
+        ? "Your Scenes"
+        : this.entry === "report"
+          ? "Rehearsal"
+          : this.entry === "manage"
+            ? "Backstage"
+            : "Welcome";
+    const text = near
+      ? "Keep the spaces you visit most just a touch away. Choose nearby areas and arrange them in the order you prefer."
+      : edit
+        ? "Drag to arrange your rooms. Your primary room leads the scene."
+        : "You’re the composer. Bring the controls for one or more rooms together on a single dashboard page.";
+    this.page(
+      near ? "Compose · Navigation" : "Compose",
+      near ? "Within Reach" : edit ? "Edit Rooms" : "Create a Scene",
+      text,
+      back,
+      label,
+      keep,
+    );
+    this.resume = redraw;
+    if (edit) this.top = this.btn(I("back", 17) + "Cancel", back, "soft") + "<small>ENSEMBLE</small>";
+    const remove = (id) => {
+      const apply = () => {
+        if (arr.includes(id)) arr.splice(arr.indexOf(id), 1);
+        redraw();
+      };
+      const impact =
+        !near &&
+        this.roomChanges.impact(
+          id,
+          arr.find((x) => x !== id),
+        );
+      if (!impact) return apply();
+      const b = actions(this);
+      sheet(
+        this,
+        "Remove " + rooms[id] + "?",
+        "<p>" + esc(impact) + "</p>",
+        b("Keep room", () => {}) + b("Remove room", apply, "primary"),
+      );
+    };
+    const rows = arr
+      .map((id, i) => {
+        const grip = this.btn("⠿", () => {}, "cs-mini rGrip", total === 1, "Move " + rooms[id]);
+        const del = this.btn(
+          I("close", 16),
+          () => remove(id),
+          "cs-mini rDrop",
+          false,
+          "Remove " + rooms[id],
+        );
+        return near
+          ? '<div class="rTile">' +
+              grip +
+              del +
+              I(roomSymbol(this, id), 22) +
+              "<b>" +
+              esc(rooms[id] || id) +
+              "</b></div>"
+          : '<div class="cs-chosen rChosen">' +
+              grip +
+              "<b>" +
+              esc(rooms[id] || id) +
+              "</b>" +
+              (i ? "" : "<em>Primary</em>") +
+              del +
+              "</div>";
+      })
+      .join("");
+    const floors = new Map((s.floors || []).map((f) => [f, []])),
+      available = [];
+    for (const a of Object.keys(rooms).sort((a, b) => cmp(rooms[a], rooms[b]))) {
+      if (this.meta[a]?.hidden || this.card.d.directory?.[a]?.hidden) continue;
+      const hints = near
+        ? []
+        : ["light", "fan", "switch", "media_player"]
+            .map((k, i) => {
+              const n = this.candidates(k, [a]).length;
+              return n
+                ? n +
+                    " " +
+                    ["light", "fan", "switch", "player"][i] +
+                    (n === 1 ? "" : i === 2 ? "es" : "s")
+                : "";
+            })
+            .filter(Boolean);
+      if (!near && !hints.length) continue;
+      const floor = this.meta[a]?.floor || "Other rooms";
+      if (!floors.has(floor)) floors.set(floor, []);
+      const terms =
+        rooms[a] +
+        " " +
+        floor +
+        " " +
+        (near
+          ? ""
+          : this.options
+              .filter((id) => this.e[id].area === a)
+              .map((id) => this.e[id].name)
+              .join(" "));
+      if (!near && arr.includes(a)) continue;
+      const row = this.row(
+        rooms[a],
+        hints.join(" · "),
+        () => {
+          if (arr.includes(a)) return remove(a);
+          arr.push(a);
+          redraw();
+          const tiles = this.el.querySelector(".rTiles");
+          if (tiles) tiles.scrollLeft = tiles.scrollWidth;
+        },
+        roomSymbol(this, a),
+        "",
+        arr.includes(a),
+      );
+      floors.get(floor).push('<div data-find="' + esc(terms) + '">' + row + "</div>");
+    }
+    let html = near
+      ? this.heading("Nearby Areas · " + total + " selected")
+      : this.heading("Selected Rooms · " + total);
+    if (rows) html += near ? '<div class="rTiles">' + rows + "</div>" : rows;
+    if (!near && !edit && total < 2)
+      html +=
+        "<p>" +
+        esc(
+          total
+            ? "Add rooms to complement " + rooms[arr[0]] + ", or continue with just this room."
+            : "Choose your primary room first.",
+        ) +
+        "</p>";
+    if (near) {
+      for (const [f] of floors)
+        for (const a of Object.keys(rooms)
+          .filter(
+            (a) =>
+              (this.meta[a]?.floor || "Other rooms") === f &&
+              !this.meta[a]?.hidden &&
+              !this.card.d.directory?.[a]?.hidden,
+          )
+          .sort((a, b) => cmp(rooms[a], rooms[b])))
+          available.push(a);
+      html +=
+        '<div class="rBar">' +
+        this.btn(
+          "Select All",
+          () => {
+            arr.push(...available.filter((a) => !arr.includes(a)));
+            redraw();
+          },
+          "link",
+          total === available.length,
+        ) +
+        this.btn(
+          "Clear All",
+          () => {
+            arr.splice(0);
+            redraw();
+          },
+          "link",
+          !total,
+        ) +
+        "</div>";
+    }
+    html +=
+      '<div class="rBar">' +
+      this.heading(near ? "Available Areas" : "Available Rooms") +
+      this.btn(
+        I(this._rSearching ? "close" : "search", 18),
+        () => {
+          this._rSearching = !this._rSearching;
+          this._rQuery = "";
+          redraw();
+          this.el.querySelector("input[type=search]")?.focus();
+        },
+        "cs-mini",
+        false,
+        this._rSearching ? "Close search" : near ? "Search areas" : "Search rooms",
+      ) +
+      "</div>";
+    const list = [...floors]
+      .map(([f, rows]) =>
+        rows.length ? "<div data-section>" + this.heading(f) + rows.join("") + "</div>" : "",
+      )
+      .join("");
+    if (this._rSearching) html += this.search(near ? "Find an area" : "Find a room or control");
+    html +=
+      list ||
+      "<p>" +
+        (total
+          ? "Every available room is selected."
+          : "Assign a light, fan or display to a room in Home Assistant to get started.") +
+        "</p>";
+    if (!near)
+      html += this.btn("Missing a device?", () => this.rFind("all", "Rooms"), "link rRoomHelp");
+    this.mount(
+      '<div class="rPicker">' + html + "</div>",
+      this.primary(
+        near ? "Apply Nearby" : edit ? "Apply Rooms" : "Compose Your Scene",
+        () => {
+          if (near) {
+            this.d.nearby = [...arr];
+            this.editor();
+          } else if (this.rRoomReturn) {
+            this.roomChanges.apply(arr);
+            this.rRoomReturn(true);
+          } else this.acceptRooms();
+        },
+        !near && !total,
+      ),
+    );
+    const body = this.el.querySelector(".cs-body"),
+      tiles = this.el.querySelector(".rTiles");
+    const search = body.querySelector("input[type=search]");
+    if (search) {
+      search.oninput = () => (this._rQuery = search.value);
+      if (this._rQuery) {
+        search.value = this._rQuery;
+        this.handlers[search.dataset.input](search);
+      }
+    }
+    if (tiles) tiles.scrollLeft = old;
+    this.rDrag(
+      tiles || body,
+      near ? ".rTile" : ".rChosen",
+      ".rGrip",
+      near ? "x" : "y",
+      (i, j) => {
+        slot(arr, i, j);
+        redraw();
+      },
+      (i) => rooms[arr[i]],
+    );
+    if (!edit && !s.order.length) this.offerUndo();
+  }
+  create(...args) {
+    this.rRoomReturn = null;
+    this.work = null;
+    this.av = null;
+    return super.create(...args);
+  }
+  editor() {
+    this.rRoomReturn = null;
+    this.work = null;
+
+    if (this.rCopy) {
+      this.d.title = this.rCopy;
+      this.rCopy = null;
+      this.d.base = structuredClone(this.d.base);
+      this.key = this.d.key = "";
+    }
+    super.editor();
+    const header = this.el.querySelector("header");
+    if (!header || !this.el.querySelector(".cs-title")) return;
+    header.insertAdjacentHTML(
+      "beforeend",
+      this.btn(
+        I("more", 21),
+        () => {
+          const b = actions(this);
+          sheet(
+            this,
+            "Scene options",
+            b(I("search", 20) + "Missing a device?", () => this.rFind("all", "Scene"), "cs-row"),
+            b("Cancel", () => {}),
+          );
+        },
+        "soft rOptions",
+        false,
+        "Scene options",
+      ),
+    );
+    addScenePreview(this, header);
+    const ids = this.d.nearby || [];
+    const tiles = ids
+      .map(
+        (id) =>
+          "<span>" +
+          I(roomSymbol(this, id), 22) +
+          "<small>" +
+          esc(this.s.areas[id] || id) +
+          "</small></span>",
+      )
+      .join("");
+    const panel = this.el.querySelector(".cs-body"),
+      anchor = panel.querySelector(".link,.soft,p:last-child");
+    const block =
+      '<div class="rNearEditor">' +
+      this.btn(
+        "Nearby " + I("edit", 16),
+        () => this.rNearby(),
+        "rNearEdit link",
+        false,
+        "Edit Nearby Areas",
+      ) +
+      (ids.length ? '<div class="rNearPreview">' + tiles + "</div>" : "") +
+      "</div>";
+    if (anchor) anchor.insertAdjacentHTML("beforebegin", block);
+    else panel.insertAdjacentHTML("beforeend", block);
+    const track = panel.querySelector(".rNearPreview");
+    if (track) attachTrack(track);
+  }
+  buildScene() {
+    const scene = super.buildScene();
+    scene.nearby = [...new Set(this.d.nearby || [])];
+    return scene;
+  }
+  rCopyScene(key) {
+    const exists = (name) => this.s.order.some((k) => cmp(this.s.scenes[k].title.trim(), name) === 0);
+    const title = this.s.scenes[key].title.trim();
+    let n = 1,
+      result;
+    do {
+      const postfix = n === 1 ? " Copy" : " Copy " + n;
+      result = title.slice(0, 48 - postfix.length).trimEnd() + postfix;
+      n++;
+    } while (exists(result));
+    this.rCopy = result;
+    this.create(key);
+  }
+  rAdd() {
+    if (!this.s.order.length) return this.create();
+    const b = actions(this);
+    const option = (title, hint, icon, fn, cls = "") =>
+      b(
+        "<i>" +
+          I(icon, 21) +
+          "</i><span><b>" +
+          esc(title) +
+          "</b><small>" +
+          esc(hint) +
+          "</small></span>" +
+          I("next", 18),
+        fn,
+        "cs-row rChoice " + cls,
+      );
+    sheet(
+      this,
+      "Add a Scene",
+      "<p>Begin with a blank canvas or draw inspiration from a scene you’ve already composed.</p>" +
+        option("Create a Scene", "Start fresh with your choice of rooms and controls.", "plus", () =>
+          this.create(),
+        ) +
+        option(
+          "Duplicate a Scene",
+          "Build on an existing scene and make it your own.",
+          "layers",
+          () => this.rSources(),
+          "rBlue",
+        ),
+      b("Cancel", () => {}),
+    );
+  }
+  rSources() {
+    const b = actions(this);
+    const rows = this.s.order
+      .map((id) => {
+        const scene = this.s.scenes[id],
+          img = this.card.studioBackground(this.s, scene);
+        return b(
+          '<span class="thumb"' +
+            img.background +
+            ">" +
+            img.photo +
+            "</span><span><b>" +
+            esc(scene.title) +
+            "</b><small>" +
+            esc(scene.areas.map((a) => this.s.areas[a] || a).join(" · ")) +
+            "</small></span>" +
+            I("next", 18),
+          () => this.rCopyScene(id),
+          "cs-row",
+        );
+      })
+      .join("");
+    sheet(
+      this,
+      "Duplicate a Scene",
+      "<p>Choose a scene as your starting point. Your original will remain unchanged.</p>" + rows,
+      b("Back", () => this.rAdd(), "link") + b("Cancel", () => {}),
+    );
+  }
+  library() {
+    super.library();
+    const add = this.el.querySelector("footer .soft");
+    if (add) this.handlers[add.dataset.c] = () => this.rAdd();
+    this.el.querySelectorAll(".cs-managed .thumb").forEach((thumb, i) => {
+      let timer,
+        skip = false;
+      const stop = () => clearTimeout(timer),
+        key = this.s.order[i],
+        view = thumb.closest(".view");
+      thumb.oncontextmenu = (e) => e.preventDefault();
+      thumb.ondragstart = (e) => e.preventDefault();
+      view.addEventListener(
+        "click",
+        (e) => {
+          if (skip) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+          }
+        },
+        true,
+      );
+      thumb.onpointerdown = (e) => {
+        if (e.button !== 0 || !e.isPrimary) return;
+        stop();
+        skip = false;
+        thumb.setPointerCapture?.(e.pointerId);
+        const x = e.clientX,
+          y = e.clientY;
+        thumb.onpointermove = (a) => {
+          if (Math.hypot(a.clientX - x, a.clientY - y) > 6) stop();
+        };
+        thumb.onpointerup = thumb.onpointercancel = thumb.onlostpointercapture = stop;
+        timer = setTimeout(() => {
+          if (!thumb.isConnected || this.cancelMove || !this.current()) return;
+          skip = true;
+          setTimeout(() => (skip = false), 650);
+          const b = actions(this);
+          sheet(
+            this,
+            this.s.scenes[key].title,
+            b(I("layers", 19) + "Duplicate Scene", () => this.rCopyScene(key), "cs-row"),
+            b("Cancel", () => {}),
+          );
+        }, 520);
+      };
+    });
+  }
+  // Device help stays in its own dialog to preserve the live editor's DOM and pending choices.
+  mount(...args) {
+    super.mount(...args);
+    if (!this.current() || !this.d) return;
+    const body = this.el.querySelector(".cs-body"),
+      title = this.el.querySelector("h1")?.textContent.trim();
+    const matrix = body?.querySelector(".cs-grid.labels");
+    const kind = matrix
+      ? this.work.k
+      : title === "Room Readings"
+        ? "sensor"
+        : ["Set Up Entertainment", "Choose a display"].includes(title)
+          ? "media_player"
+          : "";
+    if (!kind) return;
+    const help = this.btn(
+      "Missing a " + names[kind][0] + "?",
+      () => this.rFind(kind, names[kind][1]),
+      "link rHelp",
+    );
+    body.insertAdjacentHTML("beforeend", help);
+    if (matrix) {
+      const w = this.work;
+      const open = () => {
+        w.rSearch = !w.rSearch;
+        w.rQuery = "";
+        this.matrix(true);
+        if (w.rSearch) this.el.querySelector(".rSearch")?.focus();
+      };
+      const b = matrix.querySelector("b");
+      if (b)
+        b.innerHTML = this.btn(
+          b.innerHTML + I(w.rSearch ? "close" : "search", 15),
+          open,
+          "link rFilter",
+          false,
+          "Search " + names[kind][1],
+        );
+      if (w.rSearch)
+        matrix.insertAdjacentHTML(
+          "afterend",
+          '<input type="search" class="rSearch" aria-label="Filter controls" placeholder="Find a ' +
+            names[kind][0] +
+            '" value="' +
+            esc(w.rQuery || "") +
+            '" data-input="' +
+            this.on((t) => {
+              w.rQuery = t.value;
+              filterControls(this, w.rQuery);
+            }) +
+            '"><div class="rNotFound" hidden>No matching controls. ' +
+            help.replace(" rHelp", "") +
+            "</div>",
+        );
+      if (w.rQuery)
+        queueMicrotask(() => {
+          if (matrix.isConnected) filterControls(this, w.rQuery);
+        });
+    } else {
+      const empty = body.querySelector(".no-results");
+      if (empty) empty.insertAdjacentHTML("beforeend", help.replace(" rHelp", ""));
+    }
+  }
+  rFind(k = "all", back = "Scene") {
+    const c = this,
+      f = { q: c.el.querySelector(".cs-body input[type=search]")?.value || "", offset: 0, limit: 24 };
+    const available = () =>
+      Object.entries(c.e).filter(
+        ([id, e]) => eligible(id, e) && (k === "all" || id.startsWith(k + ".")),
+      );
+    const fields = names[k],
+      title = "Find a " + fields[0].replace(/(^|\s)(?!or\b)\w/g, (s) => s.toUpperCase());
+    const entry = (id) => finding(c, id);
+    function show(id) {
+      const d = entry(id),
+        prev = c.el.querySelector(".cs-body input[type=search]");
+      if (prev) {
+        prev.value = "";
+        c.handlers[prev.dataset.input]?.(prev);
+      }
+      if (d.kind === "sensor") c.readings(c.e[id].kind);
+      else if (d.kind === "media_player") {
+        if (
+          !c.av ||
+          !["Set Up Entertainment", "Choose a display"].includes(
+            c.el.querySelector("h1")?.textContent.trim(),
+          )
+        )
+          c.entertainment();
+        else c.avScreen();
+        if (c.e[id].kind === "tv") {
+          const display = c.el.querySelector(".cs-body .cs-row");
+          if (display) c.handlers[display.dataset.c]?.();
+        }
+      } else if (c.work?.k === d.kind && c.el.querySelector(".cs-grid.labels")) {
+        if (!c.work.choices.includes(id)) c.work.choices.push(id);
+        c.work.rQuery = "";
+        c.matrix(true);
+      } else c.configure(d.kind);
+      queueMicrotask(() => {
+        let target = [...c.el.querySelectorAll(".cs-grid")].find((row) => row.dataset.id === id);
+        target ??= [...c.el.querySelectorAll("[data-find]")].find((el) =>
+          el.dataset.find.includes(id),
+        );
+        if (!target)
+          target = [...c.el.querySelectorAll(".cs-row")].find((el) =>
+            el.textContent.includes(c.e[id].name),
+          );
+        if (target) {
+          if (target.closest("details")) target.closest("details").open = true;
+          target.scrollIntoView({ block: "center" });
+          target.querySelector("input,button")?.focus({ preventScroll: true });
+          target.animate?.([{ background: "#ffda9438" }, { background: "transparent" }], {
+            duration: 1550,
+          });
+        }
+      });
+    }
+    function browse(msg = "") {
+      const b = actions(c);
+      const { box } = sheet(
+        c,
+        title,
+        "<p>Let’s find the " +
+          fields[0] +
+          ' you expected to see.</p><input type="search" placeholder="Search by room or device" aria-label="Search by room or device" value="' +
+          esc(f.q) +
+          '">' +
+          (msg ? '<p role="status">' + esc(msg) + "</p>" : "") +
+          '<div class="rMatches"></div>',
+        b(I("back", 15) + "Back to " + esc(back), () => {}, "link") +
+          b("Recheck Devices", () => check(), "soft"),
+      );
+      const input = box.querySelector("input"),
+        matches = box.querySelector(".rMatches"),
+        baseCount = c._rActions.length;
+      function fill() {
+        c._rActions.length = baseCount;
+        const result = available()
+          .map(([id]) => entry(id))
+          .filter((x) => match([x.alias, c.e[x.id].name, x.area, x.zone?.name].join(" "), f.q))
+          .sort(
+            (a, b) => Number(b.loc) - Number(a.loc) || cmp(a.alias, b.alias) || cmp(a.area, b.area),
+          );
+        let prev = "";
+        matches.innerHTML =
+          result
+            .slice(0, f.limit)
+            .map((x) => {
+              const h = x.loc ? "In your rooms" : "Other devices",
+                head = h !== prev ? c.heading(h) : "";
+              prev = h;
+              return (
+                head +
+                b(
+                  "<i>" +
+                    I(x.type[2], 19) +
+                    "</i><span><b>" +
+                    esc(c.e[x.id].name) +
+                    "</b><small>" +
+                    esc(x.area + " · " + x.reason) +
+                    "</small></span>" +
+                    I("next", 17),
+                  () => {
+                    f.offset = box.querySelector(".rContent").scrollTop;
+                    detail(x.id);
+                  },
+                  "cs-row",
+                )
+              );
+            })
+            .join("") +
+            (result.length > f.limit
+              ? b(
+                  "Show more",
+                  () => {
+                    f.offset = box.querySelector(".rContent").scrollTop;
+                    f.limit += 24;
+                    browse();
+                  },
+                  "link",
+                )
+              : "") ||
+          "<p>I couldn’t confirm a match. Check the device’s name, area and availability in Home Assistant, then recheck.</p>";
+      }
+      input.oninput = () => {
+        f.q = input.value;
+        f.limit = 24;
+        fill();
+      };
+      fill();
+      box.querySelector(".rContent").scrollTop = f.offset;
+    }
+    function detail(id, msg = "") {
+      const d = entry(id),
+        b = actions(c),
+        e = c.e[id];
+      const route =
+        d.route === "rooms"
+          ? "Review Rooms"
+          : d.route === "filter"
+            ? "Clear Filter"
+            : d.route === "show"
+              ? "Show in " + d.type[1]
+              : "";
+      const jump = () => {
+        if (d.route !== "rooms") return show(id);
+        const origin = c.el.querySelector(".cs-body");
+        const y = origin.scrollTop,
+          wasMatrix = !!origin.querySelector(".cs-grid.labels");
+        const inEntertainment = k === "media_player";
+        if (wasMatrix || inEntertainment) {
+          c.rRoomReturn = (applied) => {
+            c.rRoomReturn = null;
+            if (wasMatrix) {
+              const w = c.work;
+              if (applied) {
+                const ids = [...new Set([...c.candidates(w.k), ...c.ids(w.k)])];
+                w.choices = ids;
+                for (const group of [w.all, w.main])
+                  for (const id of group) if (!ids.includes(id)) group.delete(id);
+              }
+              c.matrix();
+            } else c.avScreen();
+            c.el.querySelector(".cs-body").scrollTop = y;
+          };
+        }
+        c.rooms(true);
+      };
+
+      sheet(
+        c,
+        e.name,
+        "<p>" +
+          esc(d.area + " · " + (e.kind || d.type[0])) +
+          "</p>" +
+          (msg ? '<p class="rSuccess" role="status">' + esc(msg) + "</p>" : "") +
+          c.heading("Why isn’t it available?") +
+          "<p>" +
+          esc(d.reason) +
+          "</p>" +
+          c.heading("What can I do?") +
+          "<p>" +
+          esc(d.action) +
+          "</p>" +
+          (route ? b(esc(route), jump, "primary") : "") +
+          (c.card.d.admin
+            ? "<details><summary>Device Details</summary><code>" + esc(id) + "</code></details>"
+            : "") +
+          b("Results", () => browse(), "link"),
+        b(I("back", 15) + "Back to " + esc(back), () => {}, "link") +
+          b("Recheck Devices", () => check(id), "soft"),
+      );
+    }
+    async function check(id) {
+      const before = new Set(c.options);
+      const back = () => (id && c.e[id] ? detail(id) : browse());
+      try {
+        const raw = await c.card.studioRequest("");
+        if (!c.current()) return;
+        if (raw.revision !== c.s.revision || raw.digest !== c.s.digest)
+          throw Error("Your profile changed. Reopen Compose before saving.");
+        const updated = c.card.studioDraft(raw);
+        // Refresh discovery only. Keep the existing form, draft, uploads, catalog and unsaved choices.
+        for (const key of ["areas", "areaInfo", "floors", "entities"])
+          if (updated[key]) c.s[key] = updated[key];
+        c.e = raw.entities;
+        c.meta = raw.areaInfo || {};
+        c.options = Object.keys(c.e).filter((key) => {
+          const row = c.e[key];
+          return (
+            !row.reason ||
+            (row.reason === "Offline" && key.startsWith("media_player.") && row.kind === "tv")
+          );
+        });
+        const added = c.options.filter((key) => !before.has(key));
+        for (const key of added) (c.rRecovered ??= new Set()).add(key);
+        const body = c.el.querySelector(".cs-body"),
+          y = body.scrollTop;
+        if (body.querySelector(".cs-grid.labels")) {
+          const w = c.work;
+          w.choices = [
+            ...new Set([...c.candidates(w.k), ...w.choices.filter((i) => eligible(i, c.e[i]))]),
+          ];
+          c.matrix(true);
+        } else if (body.querySelector(".rPicker")) c.resume?.();
+        c.el.querySelector(".cs-body").scrollTop = y;
+        if (id && eligible(id, c.e[id]))
+          detail(id, added.includes(id) ? c.e[id].name + " is now available." : "Devices rechecked.");
+        else browse(added.length ? "New devices are available." : "Devices rechecked.");
+      } catch (error) {
+        if (!c.current()) return;
+        const b = actions(c);
+        sheet(
+          c,
+          "Couldn’t recheck devices",
+          "<p>Your draft and selections are still here.</p><p>" + esc(error.message) + "</p>",
+          b("Back", back) + b("Retry", () => check(id), "primary"),
+        );
+      }
+    }
+    browse();
+  }
+  matrix(...args) {
+    const w = this.work;
+    if (w && !w.rSeen) {
+      w.rSeen = true;
+      for (const id of this.rRecovered || [])
+        if (!this.ids(w.k).includes(id)) {
+          w.all.delete(id);
+          w.main.delete(id);
+        }
+    }
+    return super.matrix(...args);
+  }
+}
+
+
+// src/scene_preview.js
+/** Show the actual installed card in a separate viewport. The editor stays
+ * mounted behind it so an exit also preserves scroll, choices and uploads. */
+function addScenePreview(editor, header) {
+  const eye =
+    '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.5"/></svg>';
+  header.insertAdjacentHTML(
+    "beforeend",
+    editor.btn(
+      eye + "Preview",
+      () => openScenePreview(editor),
+      "soft previewButton",
+      false,
+      "Preview scene",
+    ),
+  );
+}
+
+async function openScenePreview(editor) {
+  const { card, s, d } = editor;
+  const original = d.title;
+  let scene;
+  try {
+    if (!original.trim()) d.title = s.areas[d.areas[0]] || "New Scene";
+    scene = editor.buildScene();
+  } finally {
+    d.title = original;
+  }
+  const page = editor.key || "preview_" + crypto.getRandomValues(new Uint32Array(2)).join("_");
+  const order = s.order.includes(page) ? s.order : [...s.order, page];
+  const draft = await card.studioRequest("-preview", {
+    action: "open",
+    page,
+    revision: s.revision,
+    digest: s.digest,
+    order,
+    home: s.home && order.includes(s.home) ? s.home : page,
+    scenes: { ...s.scenes, [page]: scene },
+    catalog: editor.catalog,
+    resume: s.resume,
+    pictures: s.pictures[scene.background]
+      ? { [scene.background]: s.pictures[scene.background] }
+      : {},
+  });
+  const request = (action, details = {}) =>
+    card.studioRequest("-preview", { token: draft.token, action, ...details });
+  if (!editor.current()) {
+    await request("close");
+    return;
+  }
+  const box = document.createElement("dialog");
+  box.className = "pv-window";
+  box.setAttribute("aria-label", "Scene preview");
+  box.innerHTML =
+    '<iframe title="Scene preview"></iframe><nav class="pv-bar"><button class="pv-edit">‹ Edit Scene</button><b>Preview</b><button class="pv-size" aria-expanded="false">Current Device</button><button class="pv-live" aria-pressed="false">Live Controls</button><div class="pv-choices" hidden></div></nav>';
+  card.shadowRoot.append(box);
+  box.showModal();
+  const frame = box.querySelector("iframe"),
+    edit = box.querySelector(".pv-edit"),
+    live = box.querySelector(".pv-live");
+  let panelObserver, view,
+    enabled = false,
+    closed = false,
+    confirm,
+    initial = draft.snapshot;
+  const mark = () => {
+    try {
+      history.pushState({ ...history.state, ensemblePreview: page }, "");
+    } catch {}
+  };
+  // Keep the same CSS viewport and the space Home Assistant actually gives
+  // the installed card. Its header and collapsible sidebar vary by device.
+  const resize = () => {
+    const [w, h] = sizes[size] || [box.clientWidth, box.clientHeight];
+    frame.style.width = w + "px";
+    frame.style.height = h + "px";
+    frame.style.transform =
+      "translate(-50%,-50%) scale(" + Math.min(1, box.clientWidth / w, box.clientHeight / h) + ")";
+    if (!view || closed) return;
+    const host = sizes[size] ? null : card.getBoundingClientRect();
+    const top = Math.max(0, host?.top || 0);
+    box.classList.toggle("pv-inset", top > 44);
+    Object.assign(view.style, {
+      position: "absolute",
+      left: (host?.left || 0) + "px",
+      top: top + "px",
+      width: (host?.width || w) + "px",
+    });
+    if (view.isConnected) view.measureViewport();
+  };
+  const hostObserver = new ResizeObserver(resize);
+  const finish = (pop = false) => {
+    if (closed) return;
+    closed = true;
+    enabled = false;
+    delete editor.previewHass;
+    delete editor.endPreview;
+    window.removeEventListener("popstate", back);
+    window.removeEventListener("resize", resize);
+    document.removeEventListener("visibilitychange", pause);
+    if (!pop && history.state?.ensemblePreview === page) history.back();
+    confirm?.close();
+    hostObserver.disconnect();
+    panelObserver?.disconnect();
+    view?.remove();
+    box.close();
+    box.remove();
+    request("close").catch(() => {});
+  };
+  const choices = box.querySelector(".pv-choices"),
+    sizeButton = box.querySelector(".pv-size");
+  const back = (ev) => {
+    const pop = ev?.type === "popstate";
+    if (confirm?.open) confirm.close();
+    else if (!choices.hidden) {
+      choices.hidden = true;
+      sizeButton.setAttribute("aria-expanded", "false");
+    } else if (view?.stack.length) view.act("back");
+    else return finish(pop);
+    if (pop) mark();
+  };
+  editor.endPreview = finish;
+  edit.onclick = () => finish();
+  box.oncancel = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    back();
+  };
+  const sizes = {
+    "Current Device": null,
+    Phone: [390, 844],
+    Tablet: [1180, 820],
+    Desktop: [1440, 900],
+  };
+  let size = "Current Device";
+  for (const label of Object.keys(sizes)) {
+    const b = document.createElement("button");
+    b.textContent = label;
+    b.onclick = () => {
+      size = label;
+      sizeButton.textContent = size;
+      choices.hidden = true;
+      sizeButton.setAttribute("aria-expanded", "false");
+      resize();
+    };
+    choices.append(b);
+  }
+  sizeButton.onclick = () => {
+    choices.hidden = !choices.hidden;
+    sizeButton.setAttribute("aria-expanded", String(!choices.hidden));
+  };
+  resize();
+  window.addEventListener("resize", resize);
+  mark();
+  window.addEventListener("popstate", back);
+  const setLive = async (value) => {
+    live.disabled = true;
+    if (!value) {
+      enabled = false;
+      live.setAttribute("aria-pressed", "false");
+      view?.cancelInteraction();
+    }
+    try {
+      await request("live", { enabled: value });
+      enabled = value && !closed && !document.hidden;
+      live.setAttribute("aria-pressed", String(enabled));
+    } catch {
+      view?.say("Live Controls unavailable. Reopen Preview.");
+    } finally {
+      live.disabled = false;
+    }
+  };
+  function pause() {
+    if (document.hidden && enabled) setLive(false);
+  }
+  document.addEventListener("visibilitychange", pause);
+  live.onclick = () => {
+    if (enabled) return setLive(false);
+    confirm = document.createElement("dialog");
+    confirm.className = "pv-confirm";
+    confirm.innerHTML =
+      '<h2>Bring your scene to life</h2><p>Experience your scene as it will work in your home. Changes to your devices will take effect immediately.</p><div class="pv-btns"><button>Cancel</button><button class="pv-gold">Enable Live Controls</button></div>';
+    confirm.onclick = (e) => {
+      const b = e.target.closest("button");
+      if (b) {
+        confirm.close();
+        if (b.classList.contains("pv-gold")) setLive(true);
+      }
+    };
+    confirm.onclose = () => confirm.remove();
+    box.append(confirm);
+    confirm.showModal();
+  };
+  // Only the six device services are permitted by the server. Never queue
+  // a blocked request or allow a management action through this transport.
+  const command = async (domain, service, data) => {
+    if (!enabled || closed || !editor.current() || document.hidden || domain !== "ensemble")
+      throw Error("Live Controls are off.");
+    return request("command", { service, data });
+  };
+  const connect = (h) => ({
+    ...h,
+    callService: command,
+    callWS: async (msg) => {
+      if (closed) throw Error("Preview closed");
+      if (msg.type === "ensemble/snapshot") {
+        if (initial) {
+          const snapshot = initial;
+          initial = null;
+          return snapshot;
+        }
+        return (await request("refresh")).snapshot;
+      }
+      if (msg.type === "call_service" && msg.domain === "ensemble")
+        return command(msg.domain, msg.service, msg.service_data);
+      if (
+        (msg.type === "call_service" &&
+          msg.domain === "weather" &&
+          msg.service === "get_forecasts") ||
+        [
+          "recorder/statistics_during_period",
+          "history/history_during_period",
+          "ensemble/activity",
+          "ensemble/history",
+        ].includes(msg.type)
+      )
+        return h.callWS(msg);
+      throw Error("Unavailable in Preview");
+    },
+    fetchWithAuth: async (url, options) => {
+      if (
+        closed ||
+        (options?.method && options.method !== "GET") ||
+        !url.startsWith("/api/ensemble/background/")
+      )
+        throw Error("Unavailable in Preview");
+      if (url.endsWith("/" + page)) {
+        const type = scene.background.endsWith(".png")
+          ? "image/png"
+          : scene.background.endsWith(".webp")
+            ? "image/webp"
+            : "image/jpeg";
+        return new Response(
+          Uint8Array.from(atob(draft.image), (c) => c.charCodeAt(0)),
+          { headers: { "Content-Type": type } },
+        );
+      }
+      // Before the first save the directory and Security don't have their
+      // own routes. Starter setup gives both pages the existing Apps photo.
+      if (card.d.starter && ["/api/ensemble/background/rooms", "/api/ensemble/background/security"].includes(url))
+        return h.fetchWithAuth("/api/ensemble/background/apps", options);
+      return h.fetchWithAuth(url, options);
+    },
+  });
+  try {
+    // A real viewport makes media queries, gestures, and background cropping
+    // respond exactly as they do in an installed dashboard.
+    const doc = frame.contentDocument;
+    doc.open();
+    doc.write(
+      '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body style="margin:0;background:#151211"></body></html>',
+    );
+    doc.close();
+    // HA's root font size and the inherited card font can both differ from
+    // the browser defaults. Match both rem and em sizing in the new document.
+    doc.documentElement.style.fontSize = getComputedStyle(document.documentElement).fontSize;
+    doc.body.style.fontSize = getComputedStyle(card).fontSize;
+    doc.body.style.lineHeight = getComputedStyle(card).lineHeight;
+    doc.documentElement.dir = getComputedStyle(card).direction;
+    const script = doc.createElement("script");
+    script.src = "/ensemble-assets/ensemble-card.js?v=" + encodeURIComponent(card.d.version);
+    await new Promise((resolve, reject) => {
+      script.onload = resolve;
+      script.onerror = () => reject(Error("Could not load the dashboard. Refresh and try again."));
+      doc.head.append(script);
+    });
+    if (closed) return;
+    view = doc.createElement("ensemble-card");
+    view.setConfig({ type: "custom:ensemble-card", start: page, draftPreview: true });
+    resize();
+    doc.body.append(view);
+    hostObserver.observe(card);
+    const sheet=view.$("#sheet");
+    panelObserver=new MutationObserver(()=>box.classList.toggle("pv-panel",!!view.stack.length));
+    panelObserver.observe(sheet,{attributes:true});
+    editor.previewHass = (h) => {
+      if (!closed) view.hass = connect(h);
+    };
+    editor.previewHass(card.h);
+    doc.addEventListener(
+      "keydown",
+      (e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          back();
+        }
+      },
+      true,
+    );
+  } catch (error) {
+    finish();
+    throw error;
+  }
+}
+
+
+// src/weather_location.js
+/*
+ * The ordinary HA source is always Home. A browser can opt into a separate forecast without
+ * changing the shared profile. Only a manually selected city ID and name are remembered.
+ * Coordinates from geolocation never enter storage or an HA request.
+ */
+const weatherProviders = {
+  search: "https://geocoding-api.open-meteo.com/v1/search",
+  city: "https://geocoding-api.open-meteo.com/v1/get",
+  forecast: "https://api.open-meteo.com/v1/forecast",
+};
+const weatherAttribution = '<p class="wx-credit">Weather by <a href="https://open-meteo.com/" ' +
+  'target="_blank" rel="noopener noreferrer">Open-Meteo</a> · CC BY 4.0 · Location data by GeoNames</p>';
+
+function forecastPlaceName(city, region, country) {
+  const clean = (s) => typeof s === "string" ? s.trim() : "";
+  const place = clean(city);
+  if (!place || /^(home|unknown|unavailable|home forecast)$/i.test(place)) return "";
+  let part = clean(region);
+  const code = clean(country).toUpperCase();
+  if (code === "GB" || code === "UNITED KINGDOM") part = "UK";
+  if (code === "US" || code === "USA" || code === "CA" || code === "CANADA" || !code) {
+    const states = "Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming|District of Columbia|Alberta|British Columbia|Manitoba|New Brunswick|Newfoundland and Labrador|Northwest Territories|Nova Scotia|Nunavut|Ontario|Prince Edward Island|Quebec|Saskatchewan|Yukon".toLowerCase().split("|");
+    const codes = "AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC AB BC MB NB NL NT NS NU ON PE QC SK YT".split(" ");
+    part = codes[states.indexOf(part.toLowerCase())] || part;
+  }
+  const context = part && part !== place ? part : code;
+  return context && !place.includes(",") ? place + ", " + context : place;
+}
+
+// WMO weather codes, converted to the condition names used by the existing forecast renderer.
+function forecastCondition(code, day = 1) {
+  if (!Number.isFinite(code)) return "unknown";
+  if (code === 0) return day ? "sunny" : "clear-night";
+  if (code <= 2) return "partlycloudy";
+  if (code === 3) return "cloudy";
+  if (code <= 48) return "fog";
+  if ([56,57,66,67].includes(code)) return "snowy-rainy";
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "snowy";
+  if (code >= 95) return "lightning-rainy";
+  return [65,82].includes(code) ? "pouring" : "rainy";
+}
+
+function deviceForecast(input) {
+  const {current, hourly, daily, timezone: zone} = input;
+  if (!zone || !Number.isFinite(current?.temperature_2m) || !Number.isFinite(current.weather_code))
+    throw Error("No current conditions");
+  new Intl.DateTimeFormat(undefined,{timeZone:zone}); // Reject an invalid provider time zone.
+  const rows = (data, days) => data.time.map((time, i) => ({
+    // Provider days are local midnight. Noon keeps a daily row on the right date across DST.
+    datetime: new Date((time + (days ? 43200 : 0)) * 1000).toISOString(),
+    condition: forecastCondition(data.weather_code[i],data.is_day?.[i]),
+    temperature: (days ? data.temperature_2m_max : data.temperature_2m)[i],
+    templow: days ? data.temperature_2m_min[i] : undefined,
+    precipitation_probability: (days ? data.precipitation_probability_max : data.precipitation_probability)?.[i],
+  })).filter(row => Number.isFinite(row.temperature) && (!days || Number.isFinite(row.templow)));
+  const forecast = {daily:rows(daily,true).slice(0,6), hourly:rows(hourly,false)
+    .filter(row=>Date.parse(row.datetime)>Date.now()).slice(0,24)};
+  if (!forecast.hourly.length || forecast.daily.length < 6) throw Error("Incomplete forecast");
+  const attributes = {
+    friendly_name:"Open-Meteo", temperature:current.temperature_2m,
+    apparent_temperature:current.apparent_temperature, humidity:current.relative_humidity_2m,
+    wind_speed:current.wind_speed_10m, wind_speed_unit:input.current_units?.wind_speed_10m,
+    observation_time:new Date(current.time*1000).toISOString(),
+  };
+  return {zone, forecast, attributes, weather:{
+    value:attributes.temperature, temp:Math.round(attributes.temperature)+"°",
+    s:forecastCondition(current.weather_code,current.is_day),
+  }};
+}
+
+class WeatherLocation {
+  weatherPreference() {
+    const prefs=this.preference("weather-location") || {};
+    return {mode:["current","city"].includes(prefs.mode)?prefs.mode:"home",
+      city: Number.isSafeInteger(prefs.city?.id) && typeof prefs.city.name==="string" ? prefs.city : null,
+      homeLabel: prefs.homeLabel?.source===this.d.weather ? prefs.homeLabel : null};
+  }
+
+  homePlace() {
+    const attrs=this.attr(this.d.weather);
+    const city=forecastPlaceName(attrs.city || attrs.locality,attrs.state_code || attrs.region || attrs.state,
+      attrs.country_code || attrs.country);
+    const label=this.d.weatherLocation?.trim() || city || this.d.weatherArea?.trim();
+    return !label || /^home forecast$/i.test(label) ? "Home" : label;
+  }
+
+  weatherSelection(weatherPanel) {
+    const p=this.weatherPreference(), local=weatherPanel?.regional;
+    const mode=local?.mode || "home";
+    if (mode==="city") return {mode, name:local.name, alias:p.city?.id===local.id?p.city.alias:""};
+    if (mode==="current") return {mode,name:"Current Location",alias:local.alias};
+    return {mode,name:this.homePlace(),alias:p.homeLabel?.name};
+  }
+
+  weatherPicker(panel) {
+    const p=this.weatherPreference(), parent=this.stack.at(-2);
+    const selected=this.weatherSelection(parent);
+    const option=(mode,title,text,icon)=>line(icon,title,(p.mode===mode?"Selected · ":"")+text,"place:"+mode,
+      p.mode===mode?"gold":"");
+    const notice=panel.notice ? '<p class="help" role="status">'+escapeHtml(panel.notice)+'</p>' : "";
+    const input=(label)=>'<input class="place-field" maxlength="80" type="text" autocomplete="off" '+
+      'aria-label="'+escapeHtml(label)+'" placeholder="'+escapeHtml(label)+'" value="'+escapeHtml(panel.text||"")+'">';
+    if(panel.step==="current") return ["Current Location",helpText(
+      "While Weather is open, this device will send your approximate location to Open-Meteo to update your forecast. Location updates stop when Weather closes. This choice is remembered on this device.")+
+      renderButton("place:allow","Use Current Location","wide glass")+weatherAttribution];
+    if(panel.step==="city") return ["Choose Location",helpText(
+      "Search sends the city name to Open-Meteo. Selecting a city shares its location with Open-Meteo for forecasts on this device. No device location is needed.")+
+      input("City or region")+renderButton("place:search",panel.busy?"Searching…":"Search","wide glass","",!!panel.busy)+
+      notice+list(joinMarkup(panel.results||[],(city,i)=>line("wxPin",city.name,city.context,"place:choose:"+i)))+weatherAttribution];
+    if(panel.step==="label") return ["Display Name",helpText("Only the label changes. The forecast stays with "+selected.name+"."+
+      (selected.mode==="current"?" This label lasts until you move or close Weather.":""))+
+      input("Preferred name")+renderButton("place:save","Save","wide glass")+
+      renderButton("place:auto","Use automatic name","wide glass")];
+    const provider=parent?.regional?"Open-Meteo":this.displayName(this.attr(this.d.weather).friendly_name,"Home Assistant");
+    const device=this.clientWidth<600?"this phone or browser":"this browser";
+    return ["Weather Location",helpText("Forecast for "+selected.name+" · "+provider)+
+      list(option("home","Home",this.homePlace(),"house")+
+        option("current","Current Location","Follow this device while Weather is open.","wxPin")+
+        option("city","Choose Location",p.city?.name||"Find a city or region.","search")+
+        line("edit","Display Name",selected.alias||"Automatic · "+selected.name,"place:label"))+
+      helpText("Changes apply to "+device+" only. Home Assistant supplies Home. Other locations use Open-Meteo.")+
+      notice+(this.d.admin&&this.d.discovery?renderButton("place:source","Home forecast settings","wide glass"):"")];
+  }
+
+  bindWeatherPicker(body,panel) {
+    const field=body.querySelector(".place-field");
+    if(!field)return;
+    field.oninput=()=>panel.text=field.value;
+    field.onkeydown=event=>{
+      if(event.key==="Enter"&&!event.isComposing){
+        event.preventDefault();
+        this.act(panel.step==="city"?"place:search":"place:save");
+      }
+    };
+  }
+
+  // No HA tokens, cookies, referring URL, or fallback to another host. Requests are only
+  // initiated after an explicit search or a previously selected location mode.
+  async requestWeather(kind,params,panel) {
+    if(this.options?.preview || this.options?.draftPreview || this.stack.at(-1)!==panel || document.hidden || !this.isConnected)
+      throw Error("Forecast closed");
+    this.weatherRequest?.abort();
+    const controller=this.weatherRequest=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),12000);
+    try {
+      const response=await fetch(weatherProviders[kind]+"?"+new URLSearchParams(params),{
+        credentials:"omit",redirect:"error",cache:"no-store",referrerPolicy:"no-referrer",signal:controller.signal,
+      });
+      if(!response.ok)throw Error("Forecast unavailable");
+      const data=await response.json();
+      if(this.weatherRequest!==controller || this.stack.at(-1)!==panel || document.hidden || !this.isConnected)
+        throw Error("Forecast closed");
+      return data;
+    } finally {
+      clearTimeout(timeout);
+      if(this.weatherRequest===controller)this.weatherRequest=null;
+    }
+  }
+
+  stopWeatherUpdates() {
+    this.weatherRequest?.abort();
+    this.weatherRequest=null;
+    if(this.locationWatcher!=null)navigator.geolocation?.clearWatch(this.locationWatcher);
+    this.locationWatcher=null;
+    this.locationSession=null;
+    if(this.weatherPermission)this.weatherPermission.onchange=null;
+    this.weatherPermission=null;
+  }
+
+  async placeAction(action,arg) {
+    const panel=this.stack.at(-1);
+    if(!action&&panel?.[0]==="weather"){
+      this.stopWeatherUpdates();
+      return this.open(["weatherPlace"]);
+    }
+    if(panel?.[0]!=="weatherPlace" || !this.d?.weather)return;
+    const p=this.weatherPreference(), parent=this.stack.at(-2);
+    if(parent?.[0]!=="weather")return;
+    const selected=this.weatherSelection(parent);
+    const finish=(askForLocation=false)=>{
+      this.stopWeatherUpdates();
+      this.preference("weather-location",p);
+      this.stack.pop();
+      const target=["weather"];
+      target.askForLocation=askForLocation;
+      return this.open(target);
+    };
+    const form=(step,text="")=>{
+      this.stopWeatherUpdates();
+      Object.assign(panel,{step,text,notice:"",results:[],busy:false});
+      this.draw();
+      this.$(".place-field")?.focus({preventScroll:true});
+    };
+    if(action==="back"){
+      if(panel.step)return form("");
+      this.stack.pop();
+      return this.open(["weather"]);
+    }
+    if(action==="source"&&this.d.admin&&this.d.discovery){
+      this.stack.pop();
+      return this.act("studio:weather");
+    }
+    if(action==="home"){p.mode="home";return finish()}
+    if(action==="label")return form("label",selected.alias||"");
+    if(["save","auto"].includes(action)&&panel.step==="label"){
+      const name=action==="auto"?"":(panel.text||"").trim().slice(0,80);
+      if(selected.mode==="city"&&p.city)p.city.alias=name;
+      else if(selected.mode==="current")this.pendingWeatherLabel={name,point:parent.regional.point};
+      else p.homeLabel=name?{source:this.d.weather,name}:null;
+      return finish();
+    }
+    if(this.options?.preview){
+      panel.notice="Other locations are available in Home Assistant. This preview stays offline.";
+      return this.draw(true);
+    }
+    if(action==="current"||action==="city")return form(action);
+    if(action==="allow"&&panel.step==="current"){p.mode="current";return finish(true)}
+    if(action==="search"&&panel.step==="city"&&!panel.busy){
+      const name=(panel.text||"").trim();
+      if(name.length<2){panel.notice="Enter at least two letters.";return this.draw(true)}
+      panel.busy=true;panel.results=[];panel.notice="";this.draw(true);
+      try{
+        const data=await this.requestWeather("search",{name,count:10,language:"en"},panel);
+        panel.results=(data.results||[]).filter(place=>Number.isSafeInteger(place.id)&&place.name)
+          .map(place=>({id:place.id,name:forecastPlaceName(place.name,place.admin1,place.country_code),
+            context:[place.admin2,place.admin1,place.country].filter(Boolean).join(" · ")}));
+        if(!panel.results.length)panel.notice="No matching cities. Try another spelling.";
+      }catch{panel.notice="City search is unavailable. Try again."}
+      if(this.stack.at(-1)===panel&&panel.step==="city"){panel.busy=false;this.draw(true)}
+      return;
+    }
+    if(action==="choose"&&panel.step==="city"&&panel.results?.[arg]){
+      const {id,name}=panel.results[arg];
+      p.city={id,name,alias:p.city?.id===id?p.city.alias:""};
+      p.mode="city";return finish();
+    }
+  }
+
+  async startWeatherUpdates(panel) {
+    const p=this.weatherPreference();
+    if(p.mode==="home"||this.options?.preview||this.options?.draftPreview||document.hidden)return;
+    const session=this.locationSession={};
+    const active=()=>this.locationSession===session&&this.stack.at(-1)===panel&&
+      !!this.d?.weather&&this.isConnected&&!document.hidden;
+    const fail=message=>{
+      if(!active())return;
+      this.stopWeatherUpdates();
+      panel.regional=null;
+      panel.placeNotice=message+" Showing Home.";
+      this.draw(true);
+    };
+    const near=(a,b)=>Math.hypot((a[0]-b[0])*111,(a[1]-b[1])*111*Math.cos(a[0]*Math.PI/180))<3;
+    let prior, sequence=0;
+    const update=async (lat,lon)=>{
+      if(!active()||![lat,lon].every(Number.isFinite))return;
+      const point=[+lat.toFixed(2),+lon.toFixed(2)];
+      if(prior&&near(prior,point))return;
+      prior=point;
+      const current=++sequence;
+      panel.regional=null;
+      panel.placeNotice="Updating location…";
+      this.draw(true);
+      const fahrenheit=this.weather().unit==="°F";
+      try {
+        const data=await this.requestWeather("forecast",{
+          latitude:point[0],longitude:point[1],timezone:"auto",timeformat:"unixtime",forecast_days:7,
+          temperature_unit:fahrenheit?"fahrenheit":"celsius",wind_speed_unit:fahrenheit?"mph":"kmh",
+          current:"temperature_2m,weather_code,relative_humidity_2m,wind_speed_10m,apparent_temperature,is_day",
+          hourly:"temperature_2m,weather_code,precipitation_probability,is_day",
+          daily:"temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max",
+        },panel);
+        if(!active()||current!==sequence)return;
+        const regional=deviceForecast(data);
+        const label=this.pendingWeatherLabel;
+        this.pendingWeatherLabel=null;
+        panel.regional={...regional, mode:p.mode, point, name:p.city?.name, id:p.city?.id,
+          alias:label&&near(label.point,point)?label.name:""};
+        panel.placeNotice="";
+        this.draw(true);
+      } catch {if(current===sequence)fail("The selected forecast is unavailable.")}
+    };
+    if(p.mode==="city"){
+      try{
+        const city=await this.requestWeather("city",{id:p.city.id},panel);
+        if(city.id!==p.city.id||![city.latitude,city.longitude].every(Number.isFinite))throw Error();
+        return update(city.latitude,city.longitude);
+      }catch{return fail("The selected city is unavailable.")}
+    }
+    try{
+      if(!navigator.geolocation)return fail("Location is unavailable.");
+      const permission=await navigator.permissions?.query({name:"geolocation"}).catch(()=>null);
+      if(!active())return;
+      if(permission){
+        if(permission.state==="denied")return fail("Location access is off.");
+        if(permission.state==="prompt" && !panel.askForLocation)
+          return fail("Select Current Location to allow access again.");
+        this.weatherPermission=permission;
+        permission.onchange=()=>{if(permission.state!=="granted")fail("Location access is off.")};
+      }
+      this.locationWatcher=navigator.geolocation.watchPosition(
+        pos=>update(pos.coords.latitude,pos.coords.longitude),
+        err=>fail(err.code===1?"Location access is off.":"Location is unavailable."),
+        {enableHighAccuracy:false,timeout:12000,maximumAge:60000},
+      );
+    }catch{fail("Location is unavailable.")}
+  }
+}
+
+
+// src/activity_details.js
+/*
+ * Shared by What's On and All Rooms. Only traverse the current user's Ensemble projection.
+ * HA's state dictionary supplies readings for those IDs, never discovery or access decisions.
+ */
+const activityCompare = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" }).compare;
+const compareReadings = (a, b) => activityCompare(a.name, b.name) || activityCompare(a.room, b.room);
+const validReadingTime = (time) => (Date.parse(time) <= Date.now() ? time : null);
+
+// Compare local calendar dates so the change to daylight saving time does not move yesterday.
+function readingSince(time, now = new Date()) {
+  if (!time) return "";
+  const start = new Date(time);
+  if (!(start <= now)) return "";
+  const clock = start.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  if (start.toDateString() === now.toDateString()) return "Since " + clock;
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  return start.toDateString() === yesterday.toDateString()
+    ? "Since yesterday, " + clock
+    : "Since " + start.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
+class ActivityDetails {
+  // Store a prior reading only in this card session, and only while its gap is current.
+  // last_changed belongs to the new condition. last_updated can change with any attribute.
+  trackReading(id, before, after) {
+    this.checkedReadings?.delete(id);
+    if (after && !offline(after.state) && !after.attributes?.restored) {
+      this.readingGaps?.delete(id);
+      return;
+    }
+    const fresh = before && !offline(before.state) && !before.attributes?.restored;
+    const previous = fresh ? null : this.readingGaps?.get(id);
+    const start = (entity) => !entity?.attributes?.restored && validReadingTime(entity?.last_changed);
+    this.readingGaps ??= new Map();
+    this.readingGaps.set(id, {
+      time: previous?.time || (!fresh && start(before)) || start(after) || null,
+      history: fresh ? { state: before.state, time: validReadingTime(before.last_changed) } : previous?.history,
+    });
+  }
+
+  // One pass over the authorized sources. A sensor may be both an alert and an unavailable
+  // reading. It is counted once, and both views display the same status and start time.
+  activityReadings() {
+    const d = this.d, sec = d.pages.security;
+    const rows = new Map(), seen = new Set(), missing = new Map();
+    let incomplete = false, readOnlyLights = false;
+    const observe = (id, area, type, category, name, icon, removed = false) => {
+      if (!id || seen.has(id) || d.devices[id]?.hidden || d.directory?.[area]?.hidden) return;
+      seen.add(id);
+      const liveEntry = this.h.states[id];
+      const sample = this.checkedReadings?.get(id);
+      // A single-item GET can arrive before the websocket update. Use it for this report
+      // only, never for sending commands, and discard it on the next pushed reading.
+      const checked = sample && sample.previous === liveEntry && sample.until > Date.now();
+      const entry = checked ? sample.value : liveEntry;
+      const state = checked ? entry.state : this.state(id);
+      const gap = removed || offline(state);
+      if (type === "light" && state === "on" && (!d.controls || !d.devices[id]?.control))
+        readOnlyLights = true;
+      if (checked && state === "on" && type === "light") incomplete = true;
+      if (!gap && (!category || state !== "on")) {
+        if (category && state !== "off") incomplete = true;
+        return;
+      }
+      const prior = gap && this.readingGaps?.get(id);
+      const active = !gap && !sec?.uncertain?.[id] && !d.events?.[id]?.uncertain;
+      const live = !removed && !entry?.attributes?.restored && entry?.state === state &&
+        validReadingTime(entry?.last_changed);
+      const time = gap ? prior?.time || live : active && (live || (!checked && this.sensorSince(id)));
+      const status = removed ? "No longer found"
+        : state === "unknown" ? "Awaiting reading"
+        : gap ? (type === "tv" ? "May be powered off" : "Unavailable")
+        : category === "Security" ? "Open"
+        : type === "water" ? "Leak detected"
+        : type === "carbon_monoxide" ? "CO detected" : "Smoke detected";
+      const row = {
+        id, area, type, gap, category, status, removed, state, time, history: prior?.history,
+        name: name(), room: area ? this.label(area) : "Other", icon: icon(),
+      };
+      rows.set(id, row);
+      if (gap) {
+        if (!missing.has(area)) missing.set(area, []);
+        missing.get(area).push(row);
+      }
+    };
+
+    for (const [key, ids] of Object.entries(sec?.groups || {})) {
+      const type = sec.types[key];
+      const category = ["water", "smoke", "carbon_monoxide"].includes(type)
+        ? "Safety"
+        : ["door", "window", "garage"].includes(type) ? "Security" : "";
+      for (const id of ids) {
+        const carbon = (sec.classes?.[id] || this.attr(id).device_class) === "carbon_monoxide";
+        observe(id, sec.locations[id], carbon ? "carbon_monoxide" : type, category,
+          () => this.sensorName(sec, id, true), () => this.sensorIcon(sec, key, id) || "security");
+      }
+    }
+    for (const [id, name] of Object.entries(d.running || {}))
+      observe(id, d.runningAreas?.[id], "running", "", () => this.displayName(name, "Appliance"),
+        () => d.runningIcons?.[id] || this.attr(id).icon || "laundry");
+    for (const [id, device] of Object.entries(d.devices))
+      observe(id, device.area, device.kind, "", () => this.displayName(device.name, displayTitle(device.kind)),
+        () => this.summaryIcon([id], device.kind));
+    for (const scene of Object.values(d.pages)) {
+      if (!scene.area) continue;
+      const tv = scene.av?.tv;
+      if (tv) observe(tv, scene.area, "tv", "", () => this.displayName(this.attr(tv).friendly_name, "TV"),
+        () => this.attr(tv).icon || "tv");
+      for (const [kind, id] of Object.entries(scene.readings || {}))
+        observe(id, scene.area, kind, "", () => this.displayName(this.attr(id).friendly_name, displayTitle(kind)),
+          () => this.attr(id).icon || (kind === "humidity" ? "drop" : "temp"));
+    }
+    // A missing state alone is not proof of removal. Only an explicit registry finding made
+    // after the administrator's permission check can identify a missing assignment.
+    if (d.admin) for (const [key, assignments] of Object.entries(d.review || {})) {
+      if (!d.pages[key]) continue;
+      for (const item of assignments) {
+        if (item.status !== "Missing entity" || this.h.states[item.id]) continue;
+        const type = item.id.startsWith("fan.") ? "fan" : "light";
+        observe(item.id, item.area, type, "", () => this.displayName(item.name, displayTitle(type)),
+          () => this.summaryIcon([], type), true);
+      }
+    }
+    const total = [...missing.values()].reduce((n, items) => n + items.length, 0);
+    return { rows, missing, total, monitored: seen.size, incomplete, readOnlyLights };
+  }
+
+  readingRow(row, detail = false) {
+    const color = row.gap ? "gap" : row.category === "Safety" ? "alert" : "open";
+    const stamp = readingSince(row.time);
+    const contents = disc(localIcon(row.icon)) + renderLabel(row.name, row.room) +
+      '<span class="reading-status">' + escapeHtml(row.status) +
+      (stamp ? "<small>" + escapeHtml(stamp) + "</small>" : "") + "</span>";
+    const classes = "line reading-row reading-" + color;
+    return detail ? '<div class="' + classes + '">' + contents + "</div>"
+      : renderButton("readingInfo:" + encodeURIComponent(row.id), contents, classes);
+  }
+
+  missingReadings(missing, room = null) {
+    const rooms = room === null ? [...missing.keys()] : [room];
+    rooms.sort((a, b) => activityCompare(missing.get(a)[0].room, missing.get(b)[0].room));
+    return joinMarkup(rooms, (area) => {
+      const rows = missing.get(area);
+      if (!rows?.length) return "";
+      return (room === null ? section(rows[0].room) : "") +
+        list(joinMarkup(rows.sort(compareReadings), (row) => this.readingRow(row)));
+    });
+  }
+
+  readingPanel(panel) {
+    const [kind, encoded] = panel;
+    const key = decodeURIComponent(encoded);
+    const readings = this.activityReadings();
+    if (kind === "roomOffline") {
+      const count = readings.missing.get(key)?.length;
+      return ["Unavailable" + (count ? " · " + count : ""),
+        this.missingReadings(readings.missing, key) || helpText("Current readings are available again."),
+        this.label(key)];
+    }
+    const row = readings.rows.get(key);
+    if (!row) return ["Reading", helpText("The previous condition has cleared.")];
+    let html = list(this.readingRow(row, true));
+    const exact = (time) => new Date(time).toLocaleString(undefined, {dateStyle:"medium", timeStyle:"short"});
+    if (row.time) html += helpText((row.gap ? "Reporting stopped" : "Condition began") +
+      " · " + exact(row.time) + " · " + this.elapsed(row.time));
+    if (row.history) {
+      const past = row.history;
+      const label = row.category ? this.statusLabel(row.type, past.state) : displayTitle(past.state);
+      html += helpText("Historical reading · " + label + (past.time ? " · " + exact(past.time) : ""));
+    }
+    if (row.gap) {
+      const guidance = row.removed
+        ? "Check whether this device was renamed or removed in Home Assistant. Review its assignment in Compose."
+        : row.status === "May be powered off"
+          ? "Some TVs stop reporting when switched off. Turn the display on when convenient and recheck."
+          : row.status === "Awaiting reading"
+            ? "Allow the sensor time to report, then recheck."
+            : "Check the device’s power and connection in Home Assistant, then recheck.";
+      html += helpText(guidance);
+    }
+    if (this.d.admin) html += '<details class="reading-tech" data-run="reading-tech"><summary>Technical details</summary>' +
+      helpText(row.id) + helpText("State · " + (row.state || "No state")) + "</details>";
+    if (panel.notice) html += '<p class="help" role="status">' + escapeHtml(panel.notice) + "</p>";
+    html += renderButton("recheckReading", panel.busy ? "Checking…" : panel.failed ? "Retry" : "Recheck",
+      "wide glass", "", !!panel.busy);
+    return ["Reading", html];
+  }
+
+  // Recheck the chosen state via the signed-in HA client. The state subscription remains
+  // authoritative. Never write to hass.states or trigger an integration update service.
+  async recheckReading() {
+    const panel = this.stack.at(-1);
+    if (panel?.[0] !== "readingInfo" || panel.busy) return;
+    const id = decodeURIComponent(panel[1]);
+    const row = this.activityReadings().rows.get(id);
+    if (!row) return;
+    const epoch = this.epoch;
+    panel.busy = true;
+    panel.notice = "";
+    this.draw(true);
+    try {
+      if (!row.removed && !id.startsWith("@") && this.h.callApi) {
+        const previous = this.h.states[id];
+        const result = await this.h.callApi("GET", "states/" + encodeURIComponent(id));
+        if (!result || result.entity_id !== id || !result.state) throw Error();
+        if (this.epoch !== epoch || this.stack.at(-1) !== panel || !this.d) return;
+        if (this.h.states[id] === previous && this.activityReadings().rows.has(id) &&
+            !result.attributes?.restored && result.state !== this.state(id) &&
+            !(Date.parse(result.last_changed) < Date.parse(previous?.last_changed))) {
+          this.checkedReadings ??= new Map();
+          this.checkedReadings.set(id, {
+            previous, value: {state:result.state, last_changed:result.last_changed},
+            until:Date.now()+30000,
+          });
+        }
+      } else {
+        // Derived occupancy and removed assignments only exist in the authorized projection.
+        const result = await this.h.callWS({ type: "ensemble/snapshot" });
+        if (this.epoch !== epoch || this.stack.at(-1) !== panel) return;
+        if (!result?.pages) throw Error();
+        if (row.removed || id.startsWith("@")) await this.sync();
+      }
+      panel.failed = false;
+      panel.notice = "Reading unchanged.";
+    } catch {
+      panel.failed = true;
+      panel.notice = "Couldn’t refresh this reading. Try again.";
+    } finally {
+      panel.busy = false;
+      if (this.epoch === epoch && this.stack.at(-1) === panel && this.d) {
+        const next = this.activityReadings().rows.get(id);
+        if (!next || next.status !== row.status) {
+          await this.act("back");
+          this.say(next?.status || "Reading restored.");
+        } else this.draw(true);
+      }
+    }
+  }
+}
+
+
 // src/register_card.js
 /*
  * The browser needs one custom HTML element named ensemble-card. The build puts all the feature
@@ -27102,11 +31419,13 @@ for (const feature of [
   Navigation,
   Entertainment,
   Weather,
+  WeatherLocation,
   Sensors,
   Charts,
   Household,
   Diagnostics,
   Inventory,
+  ActivityDetails,
   Adaptive,
   Rehearsal,
   Studio,

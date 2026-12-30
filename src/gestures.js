@@ -134,6 +134,9 @@ class Gestures {
   // Follow the pointer visually. The change event owns the single audio request.
   paintRange(input) {
     if (input.dataset.range?.startsWith("volumeSteps:")) {
+      const direction = input.dataset.direction;
+      if ((direction === "up" && input.value < 0) || (direction === "down" && input.value > 0))
+        input.value = "0";
       const steps = Number(input.value);
       const text = volumeStepText(steps);
       input.style.setProperty("--pct", 50 + (50 * steps) / Number(input.max) + "%");
@@ -746,7 +749,7 @@ class Gestures {
         const gesture = this.touch;
         this.touch = null;
         if (this.needsPaint) this.queue();
-        if (!gesture || !event.changedTouches.length) return;
+        if (!gesture || !event.changedTouches.length || event.target.closest(".neighbors")?.scrollingNearby) return;
         const distanceX = event.changedTouches[0].clientX - gesture.x,
           distanceY = event.changedTouches[0].clientY - gesture.y;
         if (Math.abs(distanceY) < 48 || Math.abs(distanceX) >= Math.abs(distanceY) * 0.8) return;

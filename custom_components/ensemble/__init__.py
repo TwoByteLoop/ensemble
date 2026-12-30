@@ -104,6 +104,7 @@ class Runtime:
         self.closed = False
         self.error = ""
         self.pending = {}
+        self.previews = {}
         self.audio_busy: set[str] = set()
         self.launch_ids = {}
         self.requests = {}
@@ -449,6 +450,8 @@ class Runtime:
         @callback
         def publish() -> None:
             """Swap prepared references together in one event-loop turn."""
+            for preview in list(self.previews.values()):
+                preview.close(self.previews)
             old_cancel = self.cancel_track
             old_presence = getattr(self, "occupancy", None)
             presence.values.update(buffered)
@@ -529,6 +532,8 @@ class Runtime:
         # A shielded HTTP transaction may outlive the client. Join its commit
         # before closing subscriptions or persisting the final generation.
         async with self.file_lock, self.profile_lock:
+            for preview in list(self.previews.values()):
+                preview.close(self.previews)
             self.closed = True
         self.dim_sessions.clear()
         for run in self.running:

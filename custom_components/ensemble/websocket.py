@@ -13,7 +13,14 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import label_registry as lr
 from homeassistant.helpers.json import json_bytes
 
-from . import entertainment, repairs, setup_tools, soundbar
+from . import (
+    audio_systems,
+    entertainment,
+    repairs,
+    scene_options,
+    setup_tools,
+    soundbar,
+)
 from .const import DOMAIN, VERSION
 from .contracts import Profile, Snapshot
 from .registry import Access, running
@@ -45,6 +52,7 @@ def watch_ids(data) -> list[str]:
         )
         if "audio" in av:
             ids.add(av["audio"]["entity"])
+            ids.update(av["audio"].get("routes", {}).values())
         for entries in page.get("groups", {}).values():
             ids.update(entries)
         for group in page.get("climate", []):
@@ -135,6 +143,7 @@ def scene_page(runtime, access, key: str, data, missing) -> dict:
             for i, m in enumerate(spec["moods"], 1)
             if f"mood_{i}" in visible_page["presets"]
         }
+        scene_options.project(spec, visible_page, devices)
         visible_page["controls"] = (["lights"] if layout["lights"] else []) + [
             k for k in ("fan", "switch") if layout[k + "_button"]
         ]
@@ -207,6 +216,8 @@ def attach_av(runtime, access, key: str, equipment, visible_page, data):
             "receiverApps",
             "soundbar",
             "audioOutput",
+            "systemVol",
+            "systemOut",
             "volumeVia",
         )
     }
@@ -231,7 +242,10 @@ def attach_av(runtime, access, key: str, equipment, visible_page, data):
     else:
         allowed_av["channels"] = []
     target = soundbar.endpoint(equipment)
-    if target and access.allowed("activities", "audio") and access.control(target):
+    if "systemVol" in equipment:
+        if route := audio_systems.projection(access, equipment):
+            allowed_av["audio"] = route
+    elif target and access.allowed("activities", "audio") and access.control(target):
         mapping = equipment.get("soundbar", {})
         allowed_av["audio"] = {
             "entity": target,

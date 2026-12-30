@@ -1,0 +1,15 @@
+#composer .audioMap{display:flex;align-items:center;gap:6px;min-width:0;border-bottom:1px solid var(--line)}
+#composer .audioMap .cs-row{min-width:0;flex:1;border:0}
+#composer .audioMap .cs-row small{font-size:.85em;line-height:1.4;overflow-wrap:break-word}
+#composer .audioMap .cs-row i,#composer .audioMap .cs-row svg,#composer .audioMap .link{flex-shrink:0}
+#composer .audioMap .link{font-size:.95em}
+#composer .audioConfig{margin:20px 0 12px}
+#composer .audioConfig .link{font-size:.93em}
+#composer .audioSave{border-top:1px solid var(--line);padding-top:13px;font-size:.9em}
+#composer .audioSave b{display:block;margin-bottom:6px;color:var(--gold)}
+#app #sheet details.audioMore{margin:7px 0 12px;border-top:1px solid var(--line);padding-top:6px}
+#app #sheet details.audioMore summary{display:flex;align-items:center;gap:10px;color:var(--gold);padding:10px 3px;cursor:pointer}
+#app #sheet details.audioMore summary:after{content:'+';margin-left:auto}
+#app #sheet details.audioMore[open] summary:after{content:'−'}
+#app #sheet details.audioMore div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#app #sheet details.audioMore button{background:var(--faint);min-height:45px;padding:6px 9px;font-size:.92em;border-radius:13px;white-space:normal}

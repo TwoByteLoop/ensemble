@@ -1,11 +1,12 @@
 /** Explicitly opened, admin-only editor. Only a reviewed proposal may be committed. */
 function openComposer(card,entry) {
   if (!card.d?.admin || card.options?.preview || card.composer) return;
-  const editor=card.composer=new SceneComposer(card,entry);
+  const editor=card.composer=new SceneRoomEditor(card,entry);
   return editor.start();
 }
-class SceneComposer {
+class SceneComposer extends AudioSystemsEditor {
   constructor(card,entry){
+    super();
     this.card=card;
     this.entry=entry;
     this.epoch=card.epoch;
@@ -35,6 +36,7 @@ class SceneComposer {
   }
   current(){return this.card.composer===this && this.epoch===this.card.epoch && this.card.d?.admin && this.el.open}
   close(){
+    this.endPreview?.();
     this.el.close();this.el.remove();this.handlers=[];
     clearTimeout(this.tapTimer);clearTimeout(this.undoTimer);this.cancelMove?.();
     if(this.card.composer===this)this.card.composer=null;
@@ -58,6 +60,7 @@ class SceneComposer {
       this.mount("");
       await this.load();
       if(!this.current())return;
+      if(this.entry==="audio")return this.audioHome();
       if(this.s.order.length)this.library();else this.create();
     });
   }
@@ -283,51 +286,9 @@ class SceneComposer {
   ids(k){return k==="light"?Object.keys(this.d.lights):this.d.spec[k==="fan"?"fans":"switches"]}
   mainKey(k){return k==="light"?"lights":k+"_button"}
   candidates(kind,areas=this.d.areas){
-    return areas.flatMap(area=>this.options.filter(id=>id.startsWith(kind+".") && this.e[id].area===area));
-  }
-  rooms(returning=false,keep=false){
-    const d=this.d,s=this.s;
-    if(!keep)this.pending=[...d.areas];
-    const a=this.pending,redraw=()=>this.rooms(returning,true);
-    this.resume=redraw;
-    const back=returning?()=>this.editor():()=>{this.card.composeDraft={revision:s.revision,digest:s.digest,areas:[...a]};s.order.length?this.library():this.close()};
-    const label=returning?"Cancel":s.order.length?"Your Scenes":this.entry==="report"?"Rehearsal":this.entry==="manage"?"Backstage":"Welcome";
-    this.page("Compose",returning?"Edit Rooms":"Create a Scene","You’re the composer. Bring the controls for one or more rooms together on a single dashboard page.",back,label,keep);
-    const names=s.areas;
-    const remove=id=>{
-      const apply=()=>{a.splice(a.indexOf(id),1);redraw()};
-      const effect=this.roomChanges.impact(id,a.find(x=>x!==id));
-      if(!effect)return apply();
-      this.page("Edit Rooms","Remove "+names[id]+"?",effect,redraw,"Keep room");
-      this.top="<small>ENSEMBLE</small>";
-      this.mount("",this.btn("Keep room",redraw,"soft")+this.primary("Remove room",apply));
-    };
-    const selections=a.map((id,i)=>'<div class="cs-chosen"><b>'+ (i+1)+" · "+escapeHtml(names[id]||id)+'</b>'+(i===0?"<em>Primary</em>":"")+
-      (a.length>1?[-1,1].map(delta=>this.btn(delta<0?"↑":"↓",()=>{a.splice(i+delta,0,...a.splice(i,1));redraw()},"cs-mini",!a[i+delta],delta<0?"Move earlier":"Move later")).join(""):"")+
-      this.btn("×",()=>remove(id),"cs-mini",false,"Remove "+names[id])+"</div>").join("");
-    const floors=new Map((s.floors||[]).map(f=>[f,[]]));
-    let total=0;
-    for(const area of Object.keys(names).sort((a,b)=>names[a].localeCompare(names[b]))){
-      const rows=["light","fan","switch","media_player"].map((k,i)=>{
-        const ids=this.candidates(k,[area]);
-        return ids.length?ids.length+" "+["light","fan","switch","player"][i]+(ids.length===1?"":i===2?"es":"s"):"";
-      }).filter(Boolean);
-      if(!rows.length)continue;
-      total++;
-      const {floor,icon}=this.meta[area]||{},key=floor||"Other rooms";
-      if(!floors.has(key))floors.set(key,[]);
-      const search=names[area]+" "+this.options.filter(id=>this.e[id].area===area).map(id=>this.e[id].name).join(" ");
-      floors.get(key).push('<div data-find="'+escapeHtml(search)+'">'+this.row(names[area],rows.join(" · "),()=>{
-        if(a.includes(area))return remove(area);a.push(area);
-        redraw()
-      },isNativeIcon(icon)?icon:"house","",a.includes(area))+"</div>");
-    }
-    const hint=!a.length?"Choose your primary room first.":a.length===1?"Add rooms to complement "+names[a[0]]+", or continue with just this room.":"Use the arrows to set room order. The first room sets the suggested controls.";
-    const list=[...floors].map(([f,rows])=>rows.length?'<div data-section>'+this.heading(f)+rows.join("")+'</div>':"").join("");
-    const info="<p>For switches and outlets, add the "+escapeHtml(s.common.label)+" label to each eligible entity in Home Assistant, then reopen Compose.</p>";
-    this.mount(this.heading("Choose rooms · "+total)+selections+"<p>"+escapeHtml(hint)+"</p>"+(total?this.search("Find a room or control")+list:"<p>Assign a light, fan or supported player to a room in Home Assistant to get started.</p>")+info,
-      this.primary(returning?"Apply Rooms":"Compose Your Scene",()=>this.acceptRooms(),!a.length));
-    if(!returning&&!s.order.length)this.offerUndo();
+    return areas.flatMap(area=>this.options
+      .filter(id=>id.startsWith(kind+".") && this.e[id].area===area)
+      .sort((a,b)=>sceneLights.cmp(this.e[a].name,this.e[b].name)));
   }
   acceptRooms(){
     this.roomChanges.apply(this.pending);
@@ -394,7 +355,7 @@ class SceneComposer {
       const state=main.filter(id=>this.card.h.states[id]?.state==="on").length;
       const note=!ready?"Set up":main.length?this.live?state+" on":main.length+" on button":selected.length?"Individual only":"Disabled";
       const configure=()=>this.configure(k);
-      content+='<div class="cs-control '+(ready?"":"empty")+'">'+this.btn(renderIcon(icon,25)+"<span><b>"+name+"</b><small>"+note+"</small></span>",!ready?configure:()=>this.use(k),"tile "+k,ready&&!main.length)+
+      content+='<div class="cs-control '+(ready?"":"empty")+'">'+this.btn(renderIcon(ready && main.length ? this.card.summaryIcon(main,k) : icon,25)+"<span><b>"+name+"</b><small>"+note+"</small></span>",!ready?configure:()=>this.use(k),"tile "+k,ready&&!main.length)+
         this.btn(ready?renderIcon("edit",18):"+",configure,"cs-mini",false,"Edit "+name)+"</div>";
     }
     if(d.av || this.candidates("media_player").length)
@@ -442,11 +403,16 @@ class SceneComposer {
     const choices=[...new Set([...this.candidates(k),...ids])];
     const all=d.ready.has(k)?ids:choices.filter(id=>k!=="switch" && !this.e[id]?.group);
     const main=d.ready.has(k)?d.spec[this.mainKey(k)]:all.filter(id=>this.e[id]?.area===d.areas[0]);
-    this.work={k,choices,all:new Set(all),main:new Set(main),moods:structuredClone(d.spec.moods)};
+    this.work={
+      k, choices, all:new Set(all), main:new Set(main), moods:structuredClone(d.spec.moods),
+      controlNames:{...d.spec.controlNames},lightZones:structuredClone(d.spec.lightZones||[])
+    };
     this.matrix();
   }
   matrix(keep=false){
-    const {k,choices,all,main}=this.work;
+    this.work.choices=sceneLights.order(this,this.work.choices,this.work);
+    const {k,choices,all,main,controlNames,lightZones}=this.work;
+    const display=id=>sceneLights.label(this,id,controlNames);
     const name=k==="light"?"Lights":k==="fan"?"Fans":"Switches";
     const noun=k==="switch"?"switches and outlets":name.toLowerCase();
     this.page("Compose · "+name,k==="light"?"Light the Stage":k==="fan"?"Set Up Fans":"Switches & Outlets",
@@ -458,17 +424,24 @@ class SceneComposer {
     };
     const col=(title,set)=>'<div><b>'+title+"</b><em>"+set.size+" selected</em><div>"+this.btn("All",()=>bulk(set,true),"cs-mini",false,title+" · All")+this.btn("Clear",()=>bulk(set,false),"cs-mini",false,title+" · Clear")+"</div></div>";
     let html='<div class="cs-grid labels"><b>'+name+'</b>'+col("Include in Scene",all)+col("Control with "+name+" Button",main)+'</div>';
-    const check=(id,set,disabled=false)=>`<label><input type="checkbox" aria-label="${escapeHtml(this.e[id]?.name||id)} · ${set===all?"Include in scene":"Control with "+name+" button"}" ${disabled?"disabled":""} ${set.has(id)?"checked":""} data-change="${this.on(t=>{
+    const check=(id,set,disabled=false)=>`<label><input type="checkbox" aria-label="${escapeHtml(display(id))} · ${set===all?"Include in scene":"Control with "+name+" button"}" ${disabled?"disabled":""} ${set.has(id)?"checked":""} data-change="${this.on(t=>{
       if(t.checked)set.add(id);else {set.delete(id);if(set===all)main.delete(id)}
       this.matrix(true)
     })}"></label>`;
-    let group;
+    let group,previous;
     for(const id of choices){
       const item=this.e[id]||{},room=item.area||"missing";
-      if(room!==group){group=room;html+=this.heading((this.s.areas[room]||"Review assignment")+(room===this.d.areas[0]?" · Primary":""))}
-      html+='<div class="cs-grid"><span>'+escapeHtml(item.name||id)+'<small>'+escapeHtml(item.reason||(item.group?"Light group":item.dim?"Dimmable":"On and off"))+'</small></span>'+check(id,all)+check(id,main,!all.has(id))+"</div>";
+      if(room!==group){group=room;html+=sceneLights.roomTitle(this,room,true)}
+      const zone=lightZones.find(z=>z.ids.includes(id));
+      if(zone&&zone!==previous)html+=sceneLights.groupTitle(zone);
+      previous=zone;
+      const details=item.reason||(item.group?"Light group":item.dim?"Dimmable":"On and off");
+      html+='<div class="cs-grid" data-id="'+escapeHtml(id)+'"'+sceneLights.member(zone)+'><span>'+
+        escapeHtml(display(id))+'<small>'+escapeHtml(details)+'</small></span>'+
+        check(id,all)+check(id,main,!all.has(id))+"</div>";
     }
     this.mount((k==="light"?this.lightTabs(false):"")+html,this.primary("Done",()=>this.done()));
+    sceneLights.sticky(this.el.querySelector(".cs-body"));
   }
   lightTabs(mood){
     return '<div class="cs-tabs">'+this.btn("Lighting Controls",()=>this.matrix(),mood?"":"chosen")+
@@ -476,6 +449,7 @@ class SceneComposer {
   }
   done(){
     const w=this.work,d=this.d,ids=w.choices.filter(id=>w.all.has(id));
+    sceneLights.commit(this,w);
     d.spec[this.mainKey(w.k)]=ids.filter(id=>w.main.has(id));
     if(w.k==="light"){
       d.lights=Object.fromEntries(ids.map(id=>{
@@ -497,16 +471,16 @@ class SceneComposer {
     w.moods.forEach((m,i)=>{
       const levels=Object.values(m.levels);
       const shift=n=>{w.moods.splice(i+n,0,...w.moods.splice(i,1));this.moods()};
-      html+='<div class="cs-chosen">'+this.btn(escapeHtml(m.name)+renderIcon("edit",16),()=>this.tune(i),"link")+
+      html+='<div class="cs-chosen">'+this.btn(renderIcon(sceneLights.glyph(m),20)+escapeHtml(m.name)+renderIcon("edit",16),()=>this.tune(i),"link")+
         this.btn("↑",()=>shift(-1),"cs-mini",!i,"Earlier")+this.btn("↓",()=>shift(1),"cs-mini",i===w.moods.length-1,"Later")+
         this.btn("×",()=>{w.moods.splice(i,1);this.moods()},"cs-mini",false,"Remove "+m.name)+"</div><small>"+
         levels.filter(v=>v>0).length+" on · "+levels.filter(v=>v===0).length+" off · "+(w.all.size-levels.length)+" unchanged</small>";
     });
-    html+='<p><b>Max</b> · Every light in this scene at its highest allowed brightness.</p>';
+    html+='<p><b>'+renderIcon('sun',19)+' Max</b> · Every light in this scene at its highest allowed brightness.</p>';
     if(w.moods.length<5){
       html+=this.heading("Suggestions");
       for(const [name,desc] of [["Calm","Soft light for unwinding"],["Movie","Low light for watching a movie"],["Focus","Bright in your primary room, soft in the background"]]){
-        if(!w.moods.some(m=>m.name===name))html+=this.row(name,desc,()=>this.tune(-1,name),name==="Calm"?"moon":name==="Focus"?"bulb":"clapper");
+        if(!w.moods.some(m=>m.name===name))html+=this.row(name,desc,()=>this.tune(-1,name),sceneLights.glyph({name}));
       }
       html+=this.btn("+ Add a mood",()=>this.tune(-1),"soft");
     }
@@ -527,14 +501,14 @@ class SceneComposer {
   tuning(i,preserve=false){
     const w=this.work,m=this.mood,levels=m.levels,again=()=>this.tuning(i,true),preview=this.preview;
     const cancel=async()=>{await preview.end();this.moods()};
-    this.page("Compose · Mood Lighting","Tune the Lights","Every light plays a part. Adjust the brightness, soften the background, and bring the right elements forward. When everything feels in harmony, set the mood.",cancel,"Moods",preserve);
+    this.page("Compose · Mood Lighting","Tune the Lights","Set the tone for the moments that matter.",cancel,"Moods",preserve);
     this.top=this.btn("‹ Moods",cancel,"soft")+"<small>ENSEMBLE</small>";
-    let html=this.input("Mood name",m.name,t=>m.name=t,32)+
+    let html=sceneLights.moodTitle(this)+
       this.btn('<span>Live Preview<small>See your lighting change as you compose.</small></span><i></i>',async()=>{
         if(preview.enabled)await preview.end();else preview.enabled=true;
         again();
       },"cs-row cs-preview"+(preview.enabled?" chosen":""));
-    let area;
+    let area,previous;
     for(const id of w.choices){
       if(!w.all.has(id))continue;
       const x=this.e[id]||{},v=levels[id];
@@ -543,11 +517,15 @@ class SceneComposer {
         preview.adjust(id,n);
         if(update)again();
       };
-      if(area!==x.area){area=x.area;html+=this.heading(this.s.areas[area]||"Other lights")}
-      html+='<div class="cs-lamp"><div class="cs-tools">'+
-        this.btn(renderIcon("bulb",20)+escapeHtml(x.name||id),()=>set(v>0?0:100),v>0?"link":"")+
+      if(area!==x.area){area=x.area;html+=sceneLights.roomTitle(this,area)}
+      const zone=w.lightZones.find(z=>z.ids.includes(id));
+      if(zone&&zone!==previous)html+=sceneLights.groupTitle(zone);
+      previous=zone;
+      const name=sceneLights.label(this,id,w.controlNames);
+      html+='<div class="cs-lamp"'+sceneLights.member(zone)+'><div class="cs-tools">'+
+        this.btn(renderIcon("bulb",20)+escapeHtml(name),()=>set(v>0?0:100),v>0?"link":"")+
         "<small>"+(v==null?"Unchanged":v===0?"Off":"On")+"</small>"+
-        this.btn("↺",()=>set(null),"cs-mini",v==null,"Leave "+(x.name||id)+" unchanged")+"</div>"+
+        this.btn("↺",()=>set(null),"cs-mini",v==null,"Leave "+name+" unchanged")+"</div>"+
         (x.dim?this.range(id,v||0,n=>set(n,false),n=>set(n)):"")+"</div>";
     }
     this.mount(html,this.btn("Cancel",cancel,"soft")+this.primary("Set Mood",async()=>{
@@ -558,6 +536,7 @@ class SceneComposer {
       if(i>=0)w.moods[i]=m;else w.moods.push(m);
       this.moods();
     }));
+    sceneLights.sticky(this.el.querySelector(".cs-body"));
     const button=this.el.querySelector(".cs-preview");
     button.setAttribute("role","switch");button.setAttribute("aria-checked",String(preview.enabled));
   }
@@ -618,18 +597,23 @@ class SceneComposer {
     let html="";
     if((!kind||kind==="light")&&this.ids("light").length){
       const all=n=>Object.fromEntries(this.ids("light").map(id=>[id,n]));
-      html='<div class="cs-tabs">'+d.spec.moods.map(m=>this.btn(escapeHtml(m.name),()=>this.send(m.levels,again),"soft",!this.live)).join("")+this.btn("Max",()=>this.send(all(100),again),"soft",!this.live)+this.btn("All Off",()=>this.send(all(0),again),"soft",!this.live)+"</div>";
+      html='<div class="cs-tabs">'+d.spec.moods.map(m=>this.btn(renderIcon(sceneLights.glyph(m),18)+escapeHtml(m.name),()=>this.send(m.levels,again),"soft",!this.live)).join("")+this.btn(renderIcon("sun",18)+"Max",()=>this.send(all(100),again),"soft",!this.live)+this.btn("All Off",()=>this.send(all(0),again),"soft",!this.live)+"</div>";
     }
     for(const a of d.areas){
       const ids=(kind?[kind]:["light","fan","switch"]).flatMap(k=>this.ids(k)).filter(id=>this.e[id]?.area===a);
-      if(ids.length)html+=this.heading(this.s.areas[a]);
-      for(const id of ids){
+      if(ids.length)html+=sceneLights.roomTitle(this,a);
+      let previous;
+      for(const id of sceneLights.order(this,ids,d.spec)){
+        const zone=d.spec.lightZones?.find(z=>z.ids.includes(id));
+        if(zone&&zone!==previous)html+=sceneLights.groupTitle(zone);
+        previous=zone;
         const x=this.e[id],state=this.card.h.states[id],on=state?.state==="on";
-        html+='<div class="cs-chosen"><b>'+escapeHtml(x.name)+"</b>"+this.btn(on?"On":"Off",()=>this.send({[id]:on?0:100},again),on?"chosen":"soft",!this.live||x.group)+"</div>";
+        html+='<div class="cs-chosen"'+sceneLights.member(zone)+'><b>'+escapeHtml(sceneLights.label(this,id,d.spec.controlNames))+"</b>"+this.btn(on?"On":"Off",()=>this.send({[id]:on?0:100},again),on?"chosen":"soft",!this.live||x.group)+"</div>";
         if(this.live && x.dim && !x.group)html+=this.range(id,on?Math.round((state.attributes.brightness||255)/2.55):0,()=>{},n=>this.send({[id]:n},again));
       }
     }
     this.mount(html,this.live?this.primary("Done",back):this.primary("Enable live controls",()=>this.enable(again)));
+    sceneLights.sticky(this.el.querySelector(".cs-body"));
   }
 
   entertainment(){
@@ -655,42 +639,6 @@ class SceneComposer {
   sources(){
     const attrs=this.card.h.states[this.av.tv]?.attributes,raw=attrs?.source_list;
     return Array.isArray(raw)?[...new Set(raw.filter(x=>typeof x==="string"&&x.trim()&&x.length<=160))]:[];
-  }
-  // Remember the listening setup independently of the one endpoint
-  // that receives volume commands. A named, external output has no service.
-  audioSettings(options,back){
-    const v=this.av,other=v.audioOutput?.name;
-    const output=other?"other":v.audioOutput==="none"?"":v.audioOutput?.player||v.soundbar?.player||v.tv||"";
-    const volume=v.volumeVia==="none"?"":v.soundbar?.remote?"ir":v.soundbar?.player||v[v.volumeVia||"tv"]||"";
-    const external=()=>{
-      let label=other||"";
-      this.page("Compose · Entertainment","Other audio output","Name the sound system connected to your display.",back);
-      this.mount(this.input("Output name",label,x=>label=x,64),this.btn("Cancel",back,"soft")+this.primary("Done",()=>{
-        if(!label.trim())throw Error("Enter a name for this output.");
-        v.audioOutput={name:label.trim()};back();
-      }));
-    };
-    const outputChoices=[{id:"",title:"None"},...options,{id:"other",title:"Other audio output",hint:other}];
-    const volumeChoices=[{id:"",title:"No volume control"},...options];
-    if(v.soundbar?.remote)volumeChoices.push({id:"ir",title:"Existing IR remote"});
-    return this.heading("Audio & Volume")+"<p>Where should the sound come from? Record your setup here. Select the physical output on your TV or receiver.</p>"+
-      this.row("Audio output",other||(output?this.avName(output):"None"),()=>{
-        let openName=false;
-        this.picker("Audio output",outputChoices,output,id=>{
-          if(id==="other")openName=true;
-          else v.audioOutput=id?{player:id}:"none";
-        },()=>openName?external():back());
-      },"activity")+
-      this.row("Volume controls",volume==="ir"?"Existing IR remote":volume?this.avName(volume):"No volume control",()=>{
-        this.picker("Volume controls",volumeChoices,volume,id=>{
-          if(id==="ir"||id===volume)return;
-          if(!v.audioOutput&&output)v.audioOutput={player:output};
-          delete v.soundbar;delete v.volumeVia;
-          if(!id)v.volumeVia="none";
-          else if(id===v.apple||id===v.google)v.volumeVia=id===v.apple?"apple":"google";
-          else if(id!==v.tv)v.soundbar={player:id};
-        },back);
-      },"activity");
   }
   avScreen(){
     const v=this.av,back=()=>this.editor(),refresh=()=>this.avScreen();
@@ -902,7 +850,8 @@ class SceneComposer {
     const d=this.d,scene=structuredClone(d.base);
     if(!d.title.trim())throw Error("Name your scene.");
     if(this.s.order.some(id=>id!==this.key&&this.s.scenes[id].title.trim().toLowerCase()===d.title.trim().toLowerCase()))throw Error("Choose a different scene title.");
-    Object.assign(scene,{title:d.title.trim(),areas:[...d.areas],background:d.background,icon:d.icon,sensors:d.sensors,composition:{...d.spec,moods:d.spec.moods.map(({name,levels})=>({name,levels}))}});
+    Object.assign(scene,{title:d.title.trim(),areas:[...d.areas],background:d.background,icon:d.icon,sensors:d.sensors,composition:{...d.spec,moods:d.spec.moods.map(({name,levels,icon})=>icon?{name,levels,icon}:{name,levels})}});
+    sceneLights.serialize(this,scene.composition);
     delete scene.fan;delete scene.controls;delete scene.lights;delete scene.zones;
     if(d.av)scene.av=d.av;else delete scene.av;
     const ids=this.ids("light");
