@@ -16,7 +16,9 @@ Checks run on demand and leave devices and profiles unchanged. Rehearsal keeps t
 
 ## Compose
 
-Only administrators can edit scenes. **Enable live controls**, **Live Preview** and **Test Launch** can operate real devices before a save. Cancel a mood or turn off its preview to request restoration of affected lights. Connectivity, permissions and the lights’ limits can affect restoration. **Set Mood** leaves previewed lights as they are. Discarding a scene or restoring a profile cannot reverse device commands. **Save Scene** opens a review. Confirming applies the changes and creates a private backup. Reordering scenes saves on drop. Deletion requires confirmation. Follow the [rollback procedure](CONFIGURATION.md#storage-and-rollback) before downgrading.
+Only administrators can edit scenes. Drafts can contain device choices and staged photos. They stay in the browser under the current home and account. Use a trusted browser and discard unfinished drafts before handing it over. A browser draft is separate from an exported profile.
+
+**Live Controls** in Preview and explicit tests can operate real equipment. Discarding changes cannot undo commands. A complete scene edit can save immediately. First installation and shared equipment changes require review. Reordering scenes saves on drop. Keep a private backup and follow the [rollback procedure](CONFIGURATION.md#storage-and-rollback) before downgrading.
 
 ## Before sharing code
 

@@ -2,6 +2,16 @@
 
 [GitHub Releases](https://github.com/TwoByteLoop/ensemble/releases) · [Install or update](CONFIGURATION.md#install-or-update) · [Roll back](CONFIGURATION.md#storage-and-rollback)
 
+## 0.14.0b5
+
+**Beta · Compose and shared entertainment**
+
+- Choose from seven scene backgrounds or use your own photos. Preview a change before applying it.
+- Add controls from your rooms, resume unfinished work and discard one task without losing the scene. Reorder saved scenes separately from the opening scene.
+- Adjust the opacity and blur of scene controls and menus in **Backstage → Appearance**.
+- Set up a display, audio system or player first. Reuse confirmed connections in another scene, choose streaming apps and favorite channels, then try a shortcut with **Test Your Setup**.
+- Export a private profile before upgrading. Keep the previous export if you need to [roll back](CONFIGURATION.md#storage-and-rollback) after saving a new equipment configuration.
+
 ## 0.14.0b4
 
 **Beta · Scene controls and household status**

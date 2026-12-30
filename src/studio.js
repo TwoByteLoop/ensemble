@@ -503,7 +503,7 @@ class Studio {
     // A newly selected photo is still local. Use its draft image if it exists before looking up
     // a saved background.
     const uploaded = session.pictures[scene.background];
-    const mime = { jpg: "jpeg", png: "png", webp: "webp" }[scene.background?.split(".").pop()];
+    const mime = { jpg: "jpeg", jpeg: "jpeg", png: "png", webp: "webp" }[scene.background?.split(".").pop()];
     const photo =
       uploaded && mime
         ? '<img alt="" src="data:image/' + mime + ";base64," + escapeHtml(uploaded) + '">'
@@ -512,7 +512,7 @@ class Studio {
       styleKey && /^[a-z][a-z0-9_]*$/.test(styleKey)
         ? ' style="background-image:var(--' + styleKey + '-photo)"'
         : "";
-    return { photo, background };
+    return { photo:photo || (!background && galleryImage(this,session,scene.background)) || "", background };
   }
 
   /**

@@ -7,6 +7,7 @@ import probatio as v
 import yaml
 
 from . import audio_systems, receivers, scene_options
+from . import equipment as shared
 from .const import DATA, INDEXED_VERSION, ROOT, SCHEMA_VERSION
 from .contracts import Profile
 
@@ -830,6 +831,7 @@ def flat_scene(root, key):
             },
         }
     )
+    spec[O("entertainment")] = shared.scene
     spec[O("composition")] = {
         **scene_options.fields(entity),
         R("lights"): [entity("light")],
@@ -930,6 +932,7 @@ def load_flat(root: Path):
     spec.update(
         {
             R("schema_version"): integer,
+            O("equipment"): shared.gear,
             O("label", default="Ensemble"): text,
             O("catalog", default={}): common["catalog"],
         }
@@ -959,6 +962,12 @@ def load_flat(root: Path):
     if (root / "logos").is_symlink() or (root / "config/scenes").is_symlink():
         raise ValueError("Expected local directories.")
     seen = set()
+    stations = {
+        s["logo"]
+        for row in configuration.get("equipment", {}).values()
+        for s in row.get("channels", [])
+        if s.get("logo")
+    }
     for path in sorted((root / "logos").glob("*")):
         if path.stem in seen:
             raise ValueError(f"Duplicate logo for {path.stem}")
@@ -966,7 +975,7 @@ def load_flat(root: Path):
         # A hyphen cannot occur in a catalog ID, so the optional companion
         # file is unambiguous and never replaces the wide launcher artwork.
         app = path.stem.removesuffix("-icon")
-        if app not in configuration["catalog"]:
+        if app not in configuration["catalog"] and path.name not in stations:
             continue
         icon = app != path.stem
         blob = photo(path.name, root, "logos")
@@ -977,6 +986,16 @@ def load_flat(root: Path):
             out = io.BytesIO()
             pixels = im.convert("RGBA")
             pixels.info.clear()
+            if path.name in stations:
+                station = pixels.copy()
+                station.thumbnail((96, 48))
+                encoded = io.BytesIO()
+                station.save(encoded, "PNG")
+                configuration.setdefault("_station_logos", {})[path.name] = (
+                    base64.b64encode(encoded.getvalue()).decode("ascii")
+                )
+                if app not in configuration["catalog"]:
+                    continue
             if not icon:
                 # A replacement wordmark may have a different background from
                 # its old tile. Extend opaque, solid padding into the margins.

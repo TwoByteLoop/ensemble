@@ -190,6 +190,12 @@ class State {
 
   /** The same remote may have one service temporarily unavailable. */
   canKey(sceneId, player, command) {
+    const panel = this.stack.at(-1);
+    if (panel?.[0] === "systemRemote") {
+      const system = this.sceneSystem(sceneId, panel[2]);
+      return this.d.controls && panel[1] === sceneId && system?.available &&
+        system.current === player && system.keys.includes(command);
+    }
     if (!this.canRemote(sceneId, player)) return false;
     if (player === "live") return ["channel_up", "channel_down", "channel"].includes(command);
     if (!["apple", "google"].includes(player)) return false;

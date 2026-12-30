@@ -145,7 +145,9 @@ class Navigation {
           "readings",
           "Room details",
         );
-      if (page.av) meta += '<div class="play-slot">' + this.caption(pageId, playback) + "</div>";
+      if (page.entertainment?.systems?.length)
+        meta += '<div class="play-slot">' + this.systemCaption(pageId) + "</div>";
+      else if (page.av) meta += '<div class="play-slot">' + this.caption(pageId, playback) + "</div>";
       body = this.controls(pageId);
     } else if (pageId === "rooms") {
       meta =

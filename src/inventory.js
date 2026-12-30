@@ -752,6 +752,8 @@ class Inventory {
       list(
         this.rehearsalLink() +
           (this.options?.preview ? "" : line("edit", "Scene Management", "Create and edit scenes in Compose", "compose:manage")) +
+          (this.options?.preview ? "" : line("tv", "Entertainment Systems", "Manage shared equipment and connections", "compose:equipment")) +
+          (this.options?.preview ? "" : line("camera", "Appearance", "Scene Glass and Menu Glass on this device", "compose:glass")) +
           (this.options?.preview ? "" : line("volume", "Audio Systems", "Set up soundbars, receivers and speakers", "compose:audio")) +
           line("house", "Home Studio", "Scenes, Home Check and settings", "studio:open") +
           line("layers", "Profile Management", "Import, export and restore", "profile:open") +

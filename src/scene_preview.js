@@ -4,9 +4,9 @@ function addScenePreview(editor, header) {
   const eye =
     '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.5"/></svg>';
   header.insertAdjacentHTML(
-    "beforeend",
+    "afterbegin",
     editor.btn(
-      eye + "Preview",
+      eye + "<span>Preview</span>",
       () => openScenePreview(editor),
       "soft previewButton",
       false,
@@ -209,6 +209,11 @@ async function openScenePreview(editor) {
           return snapshot;
         }
         return (await request("refresh")).snapshot;
+      }
+      if (msg.type === "ensemble/equipment") {
+        if (!enabled || !editor.current() || document.hidden || msg.page !== page)
+          throw Error("Live Controls are off.");
+        return h.callWS({ ...msg, preview: draft.token });
       }
       if (msg.type === "call_service" && msg.domain === "ensemble")
         return command(msg.domain, msg.service, msg.service_data);

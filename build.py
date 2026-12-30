@@ -44,6 +44,10 @@ STYLE_PARTS = (
     "styles/scene_preview.css",
     "styles/weather_location.css",
     "styles/mobile.css",
+    "styles/appearance.css",
+    "styles/compose_editor.css",
+    "styles/equipment_setup.css",
+    "styles/system_playback.css",
 )
 
 

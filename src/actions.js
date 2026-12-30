@@ -211,6 +211,11 @@ class Actions {
       if (!["back", "dismiss"].includes(kind)) return;
       if (this.stack.at(-1).pilot.note) return this.rehearsalAction("list");
     }
+    if (kind === "system") return this.systemAction(targetKey, argument, via);
+    if (kind === "key" && this.stack.at(-1)?.[0] === "systemRemote") {
+      if (this.canKey(targetKey, argument, via)) return this.systemAction(targetKey, "key", via);
+      return;
+    }
     if (kind === "keyboard" && !this.canKey(targetKey, argument, "keyboard")) return;
     if (kind === "level") return this.stepBrightness(dashboard, targetKey, argument);
     if (kind === "inspect") return this.inspectReading(+targetKey);

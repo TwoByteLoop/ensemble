@@ -1,12 +1,12 @@
-# Configure Ensemble 0.14.0b4
+# Configure Ensemble 0.14.0b5
 
 Administrators can [check the home](#rehearsal), [create a scene](#compose) or [restore a profile](#storage-and-rollback). Existing installations keep their profile and opening page during the upgrade.
 
 ## Install or update
 
 1. Confirm Home Assistant Core 2026.12.3 or later. Back up Home Assistant. For an existing installation, use **Apps → Backstage → Profile Management → Export ZIP** and keep a separate copy of `userdata/`. Store both backups outside the repository.
-2. For a first installation, [add the custom repository](README.md#install). Once published, select **v0.14.0b4** with pre-releases enabled in HACS or Marketplace. On an upgrade, keep the existing integration entry and profile files in place.
-3. Restart Home Assistant. Only new installations need to add the Ensemble integration. Refresh the frontend and verify **0.14.0b4** in **Backstage → About**.
+2. For a first installation, [add the custom repository](README.md#install). Once published, select **v0.14.0b5** with pre-releases enabled in HACS or Marketplace. On an upgrade, keep the existing integration entry and profile files in place.
+3. Restart Home Assistant. Only new installations need to add the Ensemble integration. Refresh the frontend and verify **0.14.0b5** in **Backstage → About**.
 4. On a new installation, open **Ensemble** in the administrator sidebar. Choose **Rehearsal** for recommendations, **Compose** to start a scene, **Encore** to import an existing profile or **Backstage** for diagnostics. On an existing dashboard, open **Apps → Backstage**.
 
 ## Rehearsal
@@ -26,8 +26,8 @@ A scene is one dashboard page for one or more rooms. Open **Compose** from Welco
 2. **Name the page.** Tap **Name Your Scene** or the pencil. Check the floor and rooms. Select a background and confirm temperature and humidity sources if you want readings.
 3. **Assign devices.** Open **Lights**, **Fans** or **Switches & Outlets** when available. Switches and outlets require the configured label on each entity, usually **Ensemble**. Use the two columns below, then choose **Done**.
 4. **Set lighting moods.** In **Lights → Mood Lighting**, try Calm, Movie or Focus, or add a mood. Tap a light to switch it, drag to dim or reset to leave it unchanged. **Set Mood** keeps your choices in the draft. Save up to five custom moods. **Max** covers every included light, even with an empty Lights button group.
-5. **Set up entertainment.** Choose a display, select a connected device and match its input. Use **Help me identify the input** to check what the TV reports. If it may be off, try later or enter the exact label. A manual shortcut can switch inputs on a supported display even without a remote for that device.
-6. **Review and save.** Select **Save Scene** to check the opening scene and profile changes. Confirm with **Save Scene** to update the dashboard and create a private backup. The first save enables the dashboard and room directory for household users, subject to their Home Assistant permissions. Choose **Add Scene** or **Finish**.
+5. **Set up entertainment.** Open **Entertainment** to add a saved system or begin with a display, sound system or player. Follow the [setup steps](#shared-entertainment) or come back later.
+6. **Save Scene.** Review the first installation and confirm household access. Complete edits to existing scenes normally save in one step. Ensemble validates the profile and makes a private backup before replacing it. Save shared connections separately.
 
 | Selection | Effect on the saved scene |
 | --- | --- |
@@ -36,23 +36,35 @@ A scene is one dashboard page for one or more rooms. Open **Compose** from Welco
 
 For example, include seven lights and assign three to **Lights**. Swipe up to find all seven. Tap **Lights** to switch the three together. Choose **Max** to raise all seven to their allowed maximum.
 
-**Live testing is optional.** Enabling live controls lets you operate eligible devices before saving. In the mood editor, **Live Preview** starts off. Turn it on to adjust eligible individual lights in the room. Cancelling the mood or switching preview off requests restoration of just the lights you changed. Turning preview off keeps the draft open. **Set Mood** keeps the previewed settings. Check the actual lights if a device stops responding. Discarding a scene cannot reverse commands already sent.
+**Live testing is optional.** Live Controls in Preview and confirmed equipment tests can change devices. Discarding a draft or restoring a profile cannot undo those actions.
 
-Under **Audio & Volume**, record the physical output, including a named external system if needed. Choose **Volume controls** separately to route commands to the display, a player or a receiver. Choose **No volume control** to omit the slider. Change the physical audio route on the TV or receiver.
+### Shared entertainment
+
+Use **Entertainment** in Compose for the current scene. Use **Apps → Backstage → Entertainment Systems** to manage equipment across the home. Existing profiles keep their original controls. Check a proposed connection before replacing a working route.
+
+1. **Display** identifies the TV or projector. Turn on **Built-in TV Apps** or **Live TV** if you use them. Choose **Browse Other Areas** for equipment elsewhere.
+2. **Sound** determines where audio plays and which device handles volume. An audio-only setup can start here. Configure a receiver’s inputs and the display input separately. Confirm any return path for the TV’s own audio.
+3. **Media** connects a player to its display or receiver. Confirm a suggestion, choose an input manually or leave it for later. To identify an input while watching, switch to the source yourself and check what Home Assistant reports. Discovery sends no power or input commands.
+4. **Favorites** lets you choose and reorder apps, music sources and tuner channels when available. Pin a station for direct access. Keep the full channel number, including any subchannel. Channel discovery and direct tuning each require support from the TV integration. A private station logo refers to a file already included in the profile.
+5. **Test Your Setup** is optional. Check the target before confirming a test. A test can interrupt playback. Change the assigned remote under **Customize Controls** when needed.
+
+You can start with any equipment. Review the affected scenes before saving shared changes. **Remove from Scene** removes a local assignment. **Disconnect Device** in Backstage changes the shared connection. On the dashboard, open **Entertainment** and choose a favorite. Ensemble uses the configured inputs, remote and volume route. Unavailable equipment, an unresolved route or another active input may require attention.
 
 ### Streaming apps
 
-Ensemble pairs a remote when Home Assistant provides an unambiguous device match. Under **Streaming Apps**, choose the preferred player for shared apps. Turn it on and connect it to Home Assistant before choosing **Choose Your Apps**. Apple TV may report its sources. Google TV may report only the current app. A catalog suggestion alone cannot establish that an app is installed. Discovery depends on what the integration exposes.
+Ensemble uses a compatible remote when it finds one unambiguous match. Under **Streaming Apps**, choose the preferred player when several sources offer the same app. App discovery depends on the integration. A catalog suggestion alone cannot establish that an app is installed.
 
-Use **Refresh apps** to recheck. For a missing app, open it on the chosen player and follow the identification prompts or enter its exact source or package. **Test Launch** can interrupt playback. It neither installs an app nor saves your changes.
+Refresh the list to check for changes. For a missing app, confirm the source reported by the player or configure an appropriate launch action. A successful test never installs an app or saves the draft.
 
 ### Scene Management
 
-Open **Apps → Backstage → Scene Management**. Drag a handle, or activate it for move buttons. Dropping saves the swipe order independently of the opening scene. Use the house button to change which scene opens first. Use the trash icon beside the pencil to delete a scene. Choose a replacement before deleting the opening scene if others remain. **Undo** briefly restores the previous order or the deleted scene. Deleting the final scene returns you to **Create a Scene**.
+Open **Apps → Backstage → Scene Management**. Drag a handle or use the move buttons to set **Swipe Order**. The gold house marks the **Opening Scene**. Change it independently. The pencil edits a scene or resumes a draft. The trash icon removes that row. You can undo deletion of a saved scene.
 
 In an editor, select the room names to change the room order or membership. Review affected settings before removal and choose **Apply Rooms**. Add a removed room back before saving to recover its settings. Review any conflicts with newer choices. **Discard Draft** leaves the saved scene intact.
 
-Choose **Add Scene → Duplicate a Scene** to copy settings into a separate draft. You can also hold a scene thumbnail. The copy gets its own name and keeps references to shared systems. Saving appends it to the list and preserves the existing opening scene.
+**Add Scene** opens **Create a Scene**. Choosing rooms is temporary until you enter the editor. A changed scene can be resumed on this browser under the same account. **Finish Later** keeps unfinished work. Discarding a task leaves other changes in place. The browser may limit local draft storage. Save important edits before clearing site data.
+
+Use **Select Background** for the **Ensemble Collection** and **My Photos**. Choose a still JPG, PNG or WebP up to 4 MB. The selected background travels with the saved profile. In **Backstage → Appearance**, adjust **Scene Glass** for scene buttons and Nearby Areas or **Menu Glass** for menus and the floating dock. These settings belong to this browser and account.
 
 **Nearby** opens a separate area picker. Select spaces across floors, then use the handles to arrange the shortcuts horizontally. The dashboard shows up to four at a time. Swipe the row to reach the rest. Changes to Nearby leave the scene’s control assignments alone.
 
@@ -301,6 +313,8 @@ Open **Apps → What’s On** for active controls and current alerts. Safety and
 ## Storage and rollback
 
 Before reverting to b3, restore a profile exported before you used b4-only settings. Older versions may reject new scene and audio fields. Keep both versions of your private export.
+
+**Before downgrading to beta 4**, retain the export made before saving beta 5 equipment. Restore that compatible profile while beta 5 is installed. Older software cannot read all new configuration keys.
 
 **Returning to v0.13.0 after saving a composed scene requires a compatible profile.** The older integration cannot read the new scene settings.
 

@@ -63,6 +63,7 @@ class Preview:
         draft.pending = {}
         draft.dim_sessions = {}
         draft.receiver_ready = set()
+        draft.equipment_approvals = {}
         draft.history = deque(maxlen=runtime.history.maxlen)
         draft.changed = lambda: None
         self.timer = None
@@ -75,6 +76,7 @@ class Preview:
             self.view.closed = True
             self.view = copy(self.view)
             self.view.closed = False
+            self.view.equipment_approvals = {}
         self.live = enabled
 
     def renew(self, sessions):

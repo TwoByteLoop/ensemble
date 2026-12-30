@@ -1,4 +1,4 @@
-// Scene-specific room order, Nearby navigation, copies and read-only discovery.
+// Scene-specific room order, Nearby navigation and read-only discovery.
 const esc = escapeHtml,
   I = renderIcon,
   cmp = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" }).compare;
@@ -376,6 +376,7 @@ class SceneRoomEditor extends SceneComposer {
     const move = (i, j) => {
       if (j === i || j < 0 || j >= n) return;
       moveFn(i, j);
+      this.remember();
       const next = this.el.querySelectorAll(rowSelector)[j]?.querySelector(handleSelector);
       next?.focus({ preventScroll: true });
       next?.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -524,12 +525,13 @@ class SceneRoomEditor extends SceneComposer {
       total = arr.length;
     const old = keep ? this.el.querySelector(".rTiles")?.scrollLeft || 0 : 0;
     const redraw = () => this.rChoose(near, edit, true);
+    this.task = near ? "nearby" : edit ? "rooms" : "picker";
+    if (!near && !edit) this._rSearching = true;
+    const cancel = () => (this.rRoomReturn && !near ? this.rRoomReturn(false) : this.editor());
     const back = edit
-      ? () => (this.rRoomReturn && !near ? this.rRoomReturn(false) : this.editor())
-      : () => {
-          this.card.composeDraft = { revision: s.revision, digest: s.digest, areas: [...arr] };
-          s.order.length ? this.library() : this.close();
-        };
+      ? () => this.guardTask(near ? "nearby areas" : "rooms", sceneTaskChange(this),
+          near ? "Apply Nearby" : "Apply Rooms", cancel)
+      : () => this.leaveEditor();
     let label = edit
       ? "Cancel"
       : s.order.length
@@ -553,7 +555,7 @@ class SceneRoomEditor extends SceneComposer {
       keep,
     );
     this.resume = redraw;
-    if (edit) this.top = this.btn(I("back", 17) + "Cancel", back, "soft") + "<small>ENSEMBLE</small>";
+
     const remove = (id) => {
       const apply = () => {
         if (arr.includes(id)) arr.splice(arr.indexOf(id), 1);
@@ -652,6 +654,7 @@ class SceneRoomEditor extends SceneComposer {
     }
     let html = near
       ? this.heading("Nearby Areas · " + total + " selected")
+      : !edit && !total ? this.heading("Choose Rooms · " + [...floors.values()].reduce((sum, group) => sum + group.length, 0))
       : this.heading("Selected Rooms · " + total);
     if (rows) html += near ? '<div class="rTiles">' + rows + "</div>" : rows;
     if (!near && !edit && total < 2)
@@ -696,7 +699,7 @@ class SceneRoomEditor extends SceneComposer {
         ) +
         "</div>";
     }
-    html +=
+    if (edit || near) html +=
       '<div class="rBar">' +
       this.heading(near ? "Available Areas" : "Available Rooms") +
       this.btn(
@@ -743,6 +746,7 @@ class SceneRoomEditor extends SceneComposer {
         !near && !total,
       ),
     );
+    if (!near && !edit) this.el.dataset.roomStart = "";
     const body = this.el.querySelector(".cs-body"),
       tiles = this.el.querySelector(".rTiles");
     const search = body.querySelector("input[type=search]");
@@ -777,17 +781,13 @@ class SceneRoomEditor extends SceneComposer {
     this.rRoomReturn = null;
     this.work = null;
 
-    if (this.rCopy) {
-      this.d.title = this.rCopy;
-      this.rCopy = null;
-      this.d.base = structuredClone(this.d.base);
-      this.key = this.d.key = "";
-    }
     super.editor();
     const header = this.el.querySelector("header");
     if (!header || !this.el.querySelector(".cs-title")) return;
-    header.insertAdjacentHTML(
-      "beforeend",
+    header.classList.add("edit-header");
+    const buttons = header.querySelector(".edit-actions");
+    buttons.insertAdjacentHTML(
+      "afterbegin",
       this.btn(
         I("more", 21),
         () => {
@@ -804,7 +804,7 @@ class SceneRoomEditor extends SceneComposer {
         "Scene options",
       ),
     );
-    addScenePreview(this, header);
+    addScenePreview(this, buttons);
     const ids = this.d.nearby || [];
     const tiles = ids
       .map(
@@ -816,151 +816,26 @@ class SceneRoomEditor extends SceneComposer {
           "</small></span>",
       )
       .join("");
-    const panel = this.el.querySelector(".cs-body"),
-      anchor = panel.querySelector(".link,.soft,p:last-child");
-    const block =
-      '<div class="rNearEditor">' +
-      this.btn(
-        "Nearby " + I("edit", 16),
-        () => this.rNearby(),
-        "rNearEdit link",
-        false,
-        "Edit Nearby Areas",
-      ) +
-      (ids.length ? '<div class="rNearPreview">' + tiles + "</div>" : "") +
-      "</div>";
-    if (anchor) anchor.insertAdjacentHTML("beforebegin", block);
-    else panel.insertAdjacentHTML("beforeend", block);
+    const panel = this.el.querySelector(".cs-body");
+    panel.classList.add("edit-panel");
+    const block = ids.length ?
+      this.btn("Nearby Areas " + I("edit", 16), () => this.rNearby(), "rNearEdit link", false, "Edit Nearby Areas") +
+        '<div class="rNearPreview" role="region" aria-label="Nearby Areas" tabindex="0">' + tiles + "</div>" :
+      this.heading("Nearby Areas") + "<p>Keep the rooms you visit most just a tap away.</p>" +
+        this.btn(I("plus", 17) + "Add Nearby Areas", () => this.rNearby(), "link edit-add-near", false, "Add Nearby Areas");
+    panel.insertAdjacentHTML("beforeend", '<div class="rNearEditor">' + block + "</div>");
     const track = panel.querySelector(".rNearPreview");
     if (track) attachTrack(track);
+    if (this.editorPosition) {
+      panel.scrollTop = this.editorPosition.top;
+      this.el.scrollTop = this.editorPosition.outer;
+    }
+    this.remember("editor");
   }
   buildScene() {
     const scene = super.buildScene();
     scene.nearby = [...new Set(this.d.nearby || [])];
     return scene;
-  }
-  rCopyScene(key) {
-    const exists = (name) => this.s.order.some((k) => cmp(this.s.scenes[k].title.trim(), name) === 0);
-    const title = this.s.scenes[key].title.trim();
-    let n = 1,
-      result;
-    do {
-      const postfix = n === 1 ? " Copy" : " Copy " + n;
-      result = title.slice(0, 48 - postfix.length).trimEnd() + postfix;
-      n++;
-    } while (exists(result));
-    this.rCopy = result;
-    this.create(key);
-  }
-  rAdd() {
-    if (!this.s.order.length) return this.create();
-    const b = actions(this);
-    const option = (title, hint, icon, fn, cls = "") =>
-      b(
-        "<i>" +
-          I(icon, 21) +
-          "</i><span><b>" +
-          esc(title) +
-          "</b><small>" +
-          esc(hint) +
-          "</small></span>" +
-          I("next", 18),
-        fn,
-        "cs-row rChoice " + cls,
-      );
-    sheet(
-      this,
-      "Add a Scene",
-      "<p>Begin with a blank canvas or draw inspiration from a scene you’ve already composed.</p>" +
-        option("Create a Scene", "Start fresh with your choice of rooms and controls.", "plus", () =>
-          this.create(),
-        ) +
-        option(
-          "Duplicate a Scene",
-          "Build on an existing scene and make it your own.",
-          "layers",
-          () => this.rSources(),
-          "rBlue",
-        ),
-      b("Cancel", () => {}),
-    );
-  }
-  rSources() {
-    const b = actions(this);
-    const rows = this.s.order
-      .map((id) => {
-        const scene = this.s.scenes[id],
-          img = this.card.studioBackground(this.s, scene);
-        return b(
-          '<span class="thumb"' +
-            img.background +
-            ">" +
-            img.photo +
-            "</span><span><b>" +
-            esc(scene.title) +
-            "</b><small>" +
-            esc(scene.areas.map((a) => this.s.areas[a] || a).join(" · ")) +
-            "</small></span>" +
-            I("next", 18),
-          () => this.rCopyScene(id),
-          "cs-row",
-        );
-      })
-      .join("");
-    sheet(
-      this,
-      "Duplicate a Scene",
-      "<p>Choose a scene as your starting point. Your original will remain unchanged.</p>" + rows,
-      b("Back", () => this.rAdd(), "link") + b("Cancel", () => {}),
-    );
-  }
-  library() {
-    super.library();
-    const add = this.el.querySelector("footer .soft");
-    if (add) this.handlers[add.dataset.c] = () => this.rAdd();
-    this.el.querySelectorAll(".cs-managed .thumb").forEach((thumb, i) => {
-      let timer,
-        skip = false;
-      const stop = () => clearTimeout(timer),
-        key = this.s.order[i],
-        view = thumb.closest(".view");
-      thumb.oncontextmenu = (e) => e.preventDefault();
-      thumb.ondragstart = (e) => e.preventDefault();
-      view.addEventListener(
-        "click",
-        (e) => {
-          if (skip) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-          }
-        },
-        true,
-      );
-      thumb.onpointerdown = (e) => {
-        if (e.button !== 0 || !e.isPrimary) return;
-        stop();
-        skip = false;
-        thumb.setPointerCapture?.(e.pointerId);
-        const x = e.clientX,
-          y = e.clientY;
-        thumb.onpointermove = (a) => {
-          if (Math.hypot(a.clientX - x, a.clientY - y) > 6) stop();
-        };
-        thumb.onpointerup = thumb.onpointercancel = thumb.onlostpointercapture = stop;
-        timer = setTimeout(() => {
-          if (!thumb.isConnected || this.cancelMove || !this.current()) return;
-          skip = true;
-          setTimeout(() => (skip = false), 650);
-          const b = actions(this);
-          sheet(
-            this,
-            this.s.scenes[key].title,
-            b(I("layers", 19) + "Duplicate Scene", () => this.rCopyScene(key), "cs-row"),
-            b("Cancel", () => {}),
-          );
-        }, 520);
-      };
-    });
   }
   // Device help stays in its own dialog to preserve the live editor's DOM and pending choices.
   mount(...args) {

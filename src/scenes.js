@@ -258,6 +258,7 @@ class Scenes {
   entertainment(sceneId) {
     const dashboard = this.d,
       scene = dashboard.pages[sceneId];
+    if (scene.entertainment?.systems?.length) return this.systemTile(sceneId);
     let ent = "";
     if (scene.av) {
       const playback = this.media(sceneId),

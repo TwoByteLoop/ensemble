@@ -38,6 +38,13 @@ def check_install_path(path: Path) -> None:
         "credits/NOTICE.txt",
         "credits/Apache-2.0.txt",
         "defaults/backgrounds/welcome.webp",
+        "collection/ensemble_apps_f06eb28559.webp",
+        "collection/ensemble_lounge_a8b445886e.webp",
+        "collection/ensemble_mainstay_a95ed6dad9.webp",
+        "collection/ensemble_retreat_b2ade8d451.webp",
+        "collection/ensemble_rooms_99116141fe.webp",
+        "collection/ensemble_security_dc7faae532.webp",
+        "collection/ensemble_study_94e9968c82.webp",
         "defaults/config/apps.yaml",
         "defaults/config/common.yaml",
     }

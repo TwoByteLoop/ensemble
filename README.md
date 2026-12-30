@@ -1,8 +1,10 @@
 # Ensemble
 
-**v0.14.0b4 · Pre-release for Home Assistant Core 2026.12.3 or later**
+**v0.14.0b5 · Pre-release for Home Assistant Core 2026.12.3 or later**
 
 **Rehearsal** checks your Home Assistant setup and offers a downloadable report. **Compose** creates and edits dashboard scenes from your rooms. [Check your setup](CONFIGURATION.md#rehearsal) or [create a scene](CONFIGURATION.md#compose). Read the [rollback steps](CONFIGURATION.md#storage-and-rollback) before testing the beta.
+
+New in this beta, [shared entertainment](CONFIGURATION.md#shared-entertainment) lets scenes use the same physical connections and keep separate favorites. The [scene editor](CONFIGURATION.md#scene-management) includes resumable drafts, a background gallery and separate glass settings for scenes and menus.
 
 An in-room dashboard and local Home Assistant integration. Use one screen for lighting, fans, entertainment and household status. Each scene can cover multiple areas. A dotted touchpad, playback controls and an optional Live TV keypad share the same remote.
 

@@ -270,7 +270,9 @@ class Controls {
     const areas = this.sceneAreas(scene);
     const grouped = areas.length > 1 && !scene.custom_zones;
     let html = this.sceneInfo(sceneId, false) + this.sceneLighting(sceneId, areas, grouped);
-    if (scene.av) {
+    if (scene.entertainment?.systems?.length) {
+      html += list(line("tv", "Entertainment", this.sceneSystem(sceneId).name, "system:" + sceneId + ":open"));
+    } else if (scene.av) {
       const playback = this.media(sceneId);
       html += list(
         line(

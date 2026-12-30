@@ -67,6 +67,12 @@ def main() -> int:
     run("Rehearsal isolation", HA, "test_rehearsal.py")
     run("Onboarding and report", BROWSER, "test_rehearsal_ui.py")
     run("Compose activation and rollback", HA, "test_compose.py", ENSEMBLE_BROWSER="1")
+    run("Scene drafts and gallery", BROWSER, "test_b5_compose.py")
+    run("Shared equipment commands", HA, "test_b5_equipment.py")
+    run("Authenticated equipment", HA, "test_b5_equipment_ha.py")
+    run("Entertainment setup", BROWSER, "test_b5_equipment_ui.py")
+    run("System shortcuts and remote", BROWSER, "test_b5_playback.py")
+    run("Portable gallery", HA, "test_b5_gallery.py")
     run("HA integration", HA, "test_ha_integration.py")
     run("Generate preview", BROWSER, "generate_preview.py", requires="HA integration")
     run(

@@ -3,11 +3,18 @@
 from browser_helpers import ROOT, launch, make, sync_playwright
 
 
-def exercise(browser, w, h):
+def prepare_editor(browser, w, h):
+    """Use the same isolated dashboard for draft, picker and setup tests."""
     tab = make(browser, ROOT.parent / "docs/index.html", w=w, h=h)
     tab.set_default_timeout(4000)
     errors = []
     tab.on("pageerror", lambda e: errors.append(str(e)))
+    seed_editor(tab)
+    return tab, errors
+
+
+def seed_editor(tab):
+    """Initialize a fictional provider, including after a real browser reload."""
     js = tab.evaluate
     assert js("ui.options.preview && !ui.rehearsalLink()")
     js("""()=>{
@@ -59,6 +66,11 @@ def exercise(browser, w, h):
     ui.sync=async()=>true;
     ui.go("apps");ui.paint();
     }""")
+
+
+def exercise(browser, w, h):
+    tab, errors = prepare_editor(browser, w, h)
+    js = tab.evaluate
     assert js("ui.$('h1').textContent==='Welcome to Ensemble' && reads===0")
     assert js("""!!ui.$('.rh-welcome [data-a="profile:open"]')""")
 
@@ -89,16 +101,20 @@ def exercise(browser, w, h):
     click("Rehearsal")
     assert js("!ui.composer && ui.stack.at(-1)[0]==='rehearsal'")
     act("compose")
+    tab.locator('#composer input[type="search"]').first.wait_for()
+    assert js("!ui.composer.hasDrafts() && !ui.composer.pending.length")
+    click("Gallery")
+    click("Library")
     click("Compose Your Scene")
     click("Name Your Scene")
     tab.locator("#composer input").first.fill("Evening")
-    click("Set Title")
-    click("Select Readings")
+    tab.locator('#composer input[aria-label="Scene name"]').press("Enter")
+    tab.locator("#composer .read-edit").click()
     assert not tab.locator("#composer select").count()
     assert js("ui.composer.el.innerText.includes('71°F')")
     tab.locator("#composer input[type=search]").fill("Porch")
     click("Porch")
-    click("Done")
+    click("Apply Readings")
     assert js('ui.composer.d.sensors.temperature==="sensor.demo_other"')
     assert js("""Array.from(ui.composer.el.querySelectorAll(".cs-control .tile span"))
       .every(label=>label.clientWidth>110 && label.clientHeight<75)""")
@@ -115,7 +131,8 @@ def exercise(browser, w, h):
     assert js("!ui.composer.work.main.size && !ui.composer.work.all.size")
     tab.locator("#composer .cs-grid input").first.click()
     click("Done")
-    click("Entertainment")
+    # Legacy profiles still use the original input, tuner and audio settings.
+    js("ui.composer.legacyEntertainment()")
     click("TV or display")
     click("Gallery TV")
     click("Live TV")
@@ -133,7 +150,7 @@ def exercise(browser, w, h):
       return c.lights.length===1&&c.moods.length===1&&c.fans.length===1&&c.switches.length===1&&!c.switch_button.length&&JSON.stringify(posts[0])===JSON.stringify(posts[1])
     }""")
     click("Add Scene")
-    click("Create a Scene")
+    tab.locator("#composer h1").get_by_text("Create a Scene", exact=True).wait_for()
     click("Your Scenes")
     verify_management(tab)
     click("Close")
@@ -179,11 +196,12 @@ def verify_management(tab):
       s.scenes.second={...structuredClone(s.scenes[first]),title:"Another"};
       s.order.push("second");c.library();
     }""")
-    handle = button("Move Evening")
+    handle = screen.get_by_role("button", name="Move Evening, position")
     handle.press("ArrowDown")
-    button("Undo").wait_for()
+    tab.wait_for_function("ui.composer.s.order[0]==='second' && !ui.composer.applying")
+    assert not button("Undo").count()
     assert js("posts.at(-1).order[0]==='second'&&posts.at(-1).home===first")
-    button("Undo").click()
+    handle.press("ArrowUp")
     tab.wait_for_function("ui.composer.s.order[0]===first && !ui.composer.applying")
     button("Delete Evening").click()
     assert button("Delete Scene").is_disabled()
@@ -197,6 +215,12 @@ def verify_management(tab):
     button("Delete Scene").click()
     button("Undo").wait_for()
     assert js("ui.composer.s.home==='second'&&posts.at(-1).remove===first")
+    assert js("""()=>{
+      const el=ui.composer.el;
+      const spacing=el.querySelector(".arrange .cs-body h3").getBoundingClientRect().top -
+        el.querySelector(".cs-undo").getBoundingClientRect().bottom;
+      return spacing>=16 && spacing<=20;
+    }""")
     button("Undo").click()
     handle.wait_for()
     assert js("ui.composer.s.home===first&&ui.composer.s.order[0]===first")
@@ -205,7 +229,7 @@ def verify_management(tab):
     button("Delete Another").wait_for(state="detached")
     button("Delete Evening").click()
     button("Delete Scene").click()
-    screen.get_by_text("Create a Scene", exact=True).wait_for()
+    button("Undo").wait_for()
     button("Undo").click()
     handle.wait_for()
     assert js(
@@ -408,6 +432,7 @@ def verify_refinements(tab):
     click("Live Preview")
     click("Key light")
     click("Cancel")
+    click("Discard Changes")
     assert js(
         "sent.map(c=>c[2].level).join()==='0,20,100,20' && ui.composer.work.moods[0].levels['light.demo_key']===0"
     )
@@ -447,7 +472,7 @@ def verify_refinements(tab):
       }
       ui.h.states["media_player.demo_tv"].state="on";
       ui.h.states["media_player.demo_tv"].attributes.source="Port 1";
-      c.entertainment();
+      c.legacyEntertainment();
     }""")
     click("TV or display")
     click("Gallery TV")

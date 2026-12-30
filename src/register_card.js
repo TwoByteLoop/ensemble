@@ -12,6 +12,7 @@ for (const feature of [
   Scenes,
   Navigation,
   Entertainment,
+  SystemPlayback,
   Weather,
   WeatherLocation,
   Sensors,

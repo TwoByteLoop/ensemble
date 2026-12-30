@@ -32,6 +32,12 @@ Starter
 Rehearsal isolation
 Onboarding and report
 Compose activation and rollback
+Scene drafts and gallery
+Shared equipment commands
+Authenticated equipment
+Entertainment setup
+System shortcuts and remote
+Portable gallery
 HA integration
 Generate preview
 Signed-in dashboard
@@ -419,7 +425,7 @@ def review(mode):
         "",
         f"**{mode}** · v{expected['version']} · `{expected['revision']}`",
         "",
-        "Package, privacy, Hassfest and HACS passed. All 51 functional stages, both demo retests, the short benchmark and five sustained workers passed.",
+        "Package, privacy, Hassfest and HACS passed. All 57 functional stages, both demo retests, the short benchmark and five sustained workers passed.",
         "",
         f"[Jobs and reports]({link}/actions/runs/{expected['run']}) · [Release notes]({source}/CHANGELOG.md) · [Install and rollback]({source}/CONFIGURATION.md)",
         "",

@@ -29,6 +29,10 @@ class Sheets {
     const page = dashboard.pages[key];
     const apps = dashboard.pages.apps;
     switch (kind) {
+      case "systemPick":
+      case "systemChannels":
+      case "systemRemote":
+        return !!this.sceneSystem(key, argument);
       case "calendar":
         return !!apps?.calendar;
       case "atmosphere":
@@ -111,6 +115,7 @@ class Sheets {
   /** @param {string[]} panel Ordered panel kind, page or group, and optional argument. */
   describe(panel) {
     const [kind] = panel;
+    if (["systemPick", "systemRemote", "systemChannels"].includes(kind)) return this.systemView(panel);
     if (kind === "rehearsal" && this.d.admin) return this.rehearsalView(panel);
     if (kind === "studio" && this.d.admin) return this.studioView();
     if (["nav", "room", "destination", "lights", "readings", "lamp", "lightZone"].includes(kind))

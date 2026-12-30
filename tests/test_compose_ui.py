@@ -85,9 +85,25 @@ with sync_playwright() as p:
         click("Gallery")
         click("Terrace")
         click("Compose Your Scene")
+        click("Select Background")
+        photos = card.locator("#composer .g5-thumb")
+        assert photos.count() == 7
+        # An authenticated image must decode before it can be a usable choice.
+        images = card.locator("#composer .g5-thumb img[src]")
+        images.nth(6).wait_for(state="attached")
+        assert (
+            images.evaluate_all(
+                "images => Promise.all(images.map(async img => {await img.decode(); return img.naturalWidth>0}))"
+            )
+            == [True] * 7
+        )
+        photos.first.click()
+        assert photos.first.get_attribute("aria-pressed") == "true"
+        click("Apply Background")
+        assert js("ui.composer.d.background.startsWith('ensemble_')")
         click("Name Your Scene")
         card.locator("#composer input").first.fill("Evening")
-        click("Set Title")
+        card.locator('#composer input[aria-label="Scene name"]').press("Enter")
         click("Lights")
         click("Mood Lighting")
         click("Calm")
@@ -100,7 +116,7 @@ with sync_playwright() as p:
         card.locator("#composer .cs-grid input").nth(1).click()
         click("Done")
         # Same dashboard, same state, with no write until explicit activation.
-        card.locator('[aria-label="Edit Nearby Areas"]').click()
+        card.locator('[aria-label="Add Nearby Areas"]').click()
         click("Select All")
         click("Apply Nearby")
         card.locator('[aria-label="Preview scene"]').click()
@@ -124,7 +140,7 @@ with sync_playwright() as p:
         card.locator("#composer").get_by_text("Your Scenes", exact=True).first.wait_for(
             timeout=9000
         )
-        click("Finish")
+        click("Open Ensemble")
         card.locator("h1").filter(has_text="Evening").first.wait_for()
         assert js("ui.d.pages[ui.page].title==='Evening'")
         compare(draft_shots, captures(card, "saved"))
@@ -140,9 +156,8 @@ with sync_playwright() as p:
         card.locator("#composer .cs-grid.labels button").last.click()
         click("Done")
         click("Save Scene")
-        card.locator("#composer").get_by_text("Profile changes", exact=True).wait_for()
-        click("Save Scene")
-        click("Finish")
+        # Straightforward edits still go through server-side review.
+        click("Open Ensemble")
         card.locator("h1").filter(has_text="Evening").first.wait_for()
         assert js("ui.d.pages[ui.page].composition.lights.length===0")
         js("ui.act('destination:'+ui.page)")

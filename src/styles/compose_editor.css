@@ -1,0 +1,236 @@
+#composer ha-icon{display:inline-block;width:var(--mdc-icon-size,20px);height:var(--mdc-icon-size,20px);flex-shrink:0;line-height:1;pointer-events:none}
+#composer[data-room-start] header{display:grid;grid-template-columns:1fr auto 1fr}
+#composer[data-room-start] header small{justify-self:center;letter-spacing:.15em;margin:0;color:var(--gold)}
+#composer[data-room-start] header button:first-child{justify-self:start}
+#composer[data-room-start] header button:last-child{justify-self:end}
+#composer[data-room-start] h1{letter-spacing:-.056em;line-height:1.06;overflow-wrap:normal}
+#composer[data-room-start] .cs-tag{letter-spacing:.135em;color:var(--gold)}
+#composer[data-room-start] .rPicker>h3:first-child{margin-top:0}
+#composer[data-room-start] .rPicker input[type=search]{margin:0 0 10px}
+#composer[data-room-start] .rPicker [data-section]{margin-bottom:12px}
+#composer .cs-caution{color:#ffbeac}
+#composer .rSheet.cs-decision .rContent p{line-height:1.5}
+#composer .rSheet.cs-decision footer{flex-wrap:wrap}
+#composer .rSheet.cs-decision footer button{white-space:normal;min-width:min(125px,100%);flex:1}
+#composer .rSheet.cs-decision .rContent .cs-row>span{min-width:0}
+#composer .rSheet.cs-decision .rContent .cs-row{white-space:normal}
+#composer .rSheet.cs-decision footer button.cs-caution{color:#ffbeac}
+@media(max-width:435px){
+#composer[data-room-start] header{gap:4px}
+#composer[data-room-start] header button{padding-inline:7px;gap:3px;font-size:14px}
+#composer[data-room-start] header small{font-size:10px;letter-spacing:.08em}
+#composer[data-room-start] h1{font-size:min(9.7vw,2.52rem)}
+#composer .rSheet.cs-decision footer button{min-width:100%;flex:auto}
+}
+@media(max-width:354px){
+#composer[data-room-start] header{grid-template-columns:auto 1fr auto}
+#composer[data-room-start] header button{font-size:13px}
+}
+#composer[data-room-start] .cs-panel .rPicker [data-section]>h3{color:var(--gold)}
+#composer:has(.arrange) header:has(>button:first-child+small+button:last-child){display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+#composer:has(.arrange) header:has(>button:first-child+small+button:last-child)>button:first-child{justify-self:start}
+#composer:has(.arrange) header:has(>button:first-child+small+button:last-child)>button:last-child{justify-self:end}
+@media(max-width:460px){#composer:has(.arrange) header:has(>button:first-child+small+button:last-child){grid-template-columns:auto 1fr auto}#composer header>small{text-align:center}}
+@media(max-width:390px){#composer header:has(.cs-tag) small,#composer header:has(.previewButton) small{letter-spacing:.05em;font-size:10px}}
+
+/* ENS-045. The released list, backdrop, glass and action bar remain in use. */
+#composer .arrange .arr-hint {
+  margin: 0 0 8px;
+  font-size: .9em;
+  line-height: 1.4;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+#composer .arrange .cs-managed .grip {
+  gap: 5px;
+  font-size: 1em;
+  color: var(--gold);
+  width: 44px;
+  min-height: 44px;
+  font-variant-numeric: tabular-nums;
+}
+#composer .arrange .grip>span:first-child {font-size:1.28em;font-weight:400;opacity:.78}
+#composer .arrange .grip:disabled {opacity:1}
+#composer .arrange .grip:disabled>span:first-child {visibility:hidden}
+#composer .arrange .cs-managed.lift {
+  border: 0;
+  border-bottom: 1px solid transparent;
+  box-shadow: inset 0 0 0 1px var(--gold),0 12px 32px #0007;
+}
+#composer .arrange .cs-managed.lift .grip {cursor:grabbing}
+#composer .arrange .cs-managed .view>span:last-child {min-width:0;flex:1}
+#composer .arrange .cs-managed .arr-label {color:var(--gold);font-weight:700}
+#composer .arrange .cs-managed .chosen svg {color:var(--gold)}
+#composer .arrange .cs-managed .view .thumb {align-self:center}
+@media(max-width:1150px) {
+  #composer .arrange .cs-managed .view {gap:10px}
+  #composer .arrange .cs-managed .grip {width:42px}
+}
+@media(max-width:375px) {
+  #composer .arrange .cs-managed .view .thumb {width:44px;height:44px}
+}
+
+#composer header.arr-header {display:grid;grid-template-columns:1fr auto 1fr}
+#composer header.arr-header button {justify-self:start}
+#composer .arrange .cs-undo {margin:0 0 18px;flex-shrink:0;line-height:1.32}
+#composer .arrange .cs-undo button {flex-shrink:0}
+#composer .arrange .cs-managed.arr-draft .view {grid-column:2}
+#composer .arrange .cs-managed.arr-draft .arr-label {white-space:nowrap}
+#composer .arrange .cs-managed .view b {overflow-wrap:anywhere}
+#composer .arrange .cs-managed .view .thumb {overflow:hidden}
+#composer .arrange .cs-managed .view .thumb img{height:100%;width:100%;object-fit:cover}
+#composer .arr-tooltip {display:block;position:fixed;max-width:95vw;z-index:1000;font-weight:600;font-size:.84em;line-height:1.35;color:#ffe2ab;background:#251f1bf5;border:1px solid #ffdfac33;box-shadow:0 3px 16px #0005;padding:8px 14px;border-radius:12px;pointer-events:none}
+#composer .arrange .cs-managed button {user-select:none;-webkit-touch-callout:none}
+@media(min-width:1151px){#composer .arrange .cs-managed.arr-draft {padding-left:50px}}
+@media(max-width:500px){#composer header.arr-header {grid-template-columns:auto 1fr auto}#composer header.arr-header small {justify-self:center}}
+
+/* The editor keeps Beta 4's split view and menu glass. */
+#composer header.edit-header:has(.previewButton) {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;
+  gap:8px;
+}
+#composer header.edit-header>.edit-return {justify-self:start}
+#composer header.edit-header>.edit-actions {
+  display:flex;
+  gap:9px;
+  justify-self:end;
+  align-items:center;
+}
+#composer header.edit-header:has(.rOptions)>small:nth-child(2) {
+  display:block;
+  margin:0;
+  text-align:center;
+  letter-spacing:.15em;
+}
+#composer .edit-header .edit-close svg {display:none}
+#composer .edit-header .edit-actions button {white-space:nowrap;min-width:44px;min-height:44px}
+#composer .edit-header .edit-actions .rOptions {padding-inline:10px}
+#composer .edit-header+main h1 .cs-title {
+  display:block;
+  text-wrap:balance;
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+#composer .edit-header+main .cs-title .edit-last {
+  display:inline-block;
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+#composer .edit-header+main .cs-title svg {
+  vertical-align:baseline;
+  width:.42em;
+  height:.42em;
+  min-width:17px;
+  min-height:17px;
+  max-width:30px;
+  max-height:30px;
+  margin-inline-start:.18em;
+  position:relative;
+  bottom:.05em;
+}
+#composer .edit-header+main h1 input.edit-name[type=text] {
+  font:inherit;
+  letter-spacing:inherit;
+  line-height:1.1;
+  padding:.03em 0 .1em;
+  color:var(--ink);
+  margin:0;
+  border:0;
+  border-radius:0;
+  border-bottom:2px solid var(--gold);
+  outline:none;
+  background:transparent;
+  text-shadow:0 2px 18px #0005;
+  caret-color:var(--gold);
+}
+#composer .edit-name::placeholder {color:#fff8e89c}
+#composer .edit-header+main .read-edit {gap:12px;text-align:left}
+#composer .edit-header+main .read-edit span {display:inline-flex;gap:6px;align-items:center}
+#composer .edit-header+main .read-edit svg {flex-shrink:0}
+#composer .edit-panel .edit-guide,#composer .edit-panel .rNearEditor p {
+  color:var(--muted);
+  line-height:1.42;
+  text-wrap:pretty;
+  font-size:.94em;
+  margin:0 0 15px;
+}
+#composer .edit-panel .edit-control {gap:0;min-height:72px}
+#composer .edit-panel .edit-control .tile {gap:10px;padding-inline:8px 2px}
+#composer .edit-panel .edit-control .tile>svg,
+#composer .edit-panel .edit-control .tile>ha-icon {flex-shrink:0}
+#composer .edit-panel .edit-control .tile>span {line-height:1.3;overflow-wrap:break-word}
+#composer .edit-panel .edit-control .cs-mini {width:44px;min-height:44px;min-width:44px}
+#composer .edit-panel .edit-control .edit-all {
+  font-size:.91em;
+  width:auto;
+  gap:5px;
+  padding-inline:7px;
+  white-space:nowrap;
+}
+#composer .edit-panel .rNearEditor {margin:18px 0 0}
+#composer .edit-panel .rNearEditor:has(.rNearPreview) {margin-top:7px}
+#composer .edit-panel .rNearEdit {padding-inline:0 8px;font-size:.78em;letter-spacing:.13em}
+#composer .edit-panel .rNearEditor p {margin:0}
+#composer .edit-panel .edit-add-near {font-size:.95em;padding-inline:0 8px;gap:6px}
+#composer .edit-panel .rNearPreview {padding-block:4px}
+#composer .edit-panel .rNearPreview:focus-visible {outline:2px solid var(--gold);outline-offset:-2px}
+@media(max-width:745px) {
+  #composer .edit-header .edit-actions .previewButton span {display:none}
+  #composer .edit-header .edit-actions .previewButton {padding-inline:8px}
+}
+@media(max-width:540px) {
+  #composer header.edit-header>.edit-actions {gap:5px}
+  #composer .edit-header .edit-actions .edit-close span {display:none}
+  #composer .edit-header .edit-actions .edit-close svg {display:block}
+  #composer .edit-header .edit-actions button {padding-inline:8px;width:44px}
+  #composer .edit-header .edit-return {font-size:.93em;padding-inline:8px;gap:4px}
+}
+@media(max-width:421px) {
+  #composer header.edit-header:has(.previewButton) {grid-template-columns:minmax(0,1fr) auto;gap:8px 5px}
+  #composer header.edit-header:has(.rOptions)>small:nth-child(2) {grid-area:1/1/2/-1}
+  #composer .edit-header .edit-actions .previewButton span {display:inline}
+  #composer .edit-header .edit-actions .previewButton {width:auto;font-size:.93em}
+}
+@media(max-width:369px) {
+  #composer .edit-header .edit-actions .previewButton span {display:none}
+  #composer .edit-panel .edit-control .edit-all {white-space:normal;text-wrap:balance;max-width:40%;padding-inline:3px;gap:2px}
+  #composer .edit-panel .edit-control .edit-all svg {flex-shrink:0}
+  #composer .edit-panel .edit-control .tile {padding-inline-start:3px;gap:6px}
+}
+@media(max-width:800px) and (orientation: portrait) {
+  #composer:has(>.edit-header) main {
+    min-height:min-content;
+    grid-template-rows:auto minmax(300px, auto);
+    flex:1 0 auto;
+    align-content:safe center;
+  }
+  #composer:has(>.edit-header) .cs-panel {max-height:max(380px,calc(100dvh - 335px))}
+  #composer:has(>.edit-header) .cs-panel .cs-body {min-height:165px}
+}
+
+/* Keep the final word and the edit glyph together at the line break. */
+#composer .edit-header+main h1 button.cs-title .edit-last {
+  display:inline-flex;align-items:baseline;vertical-align:baseline;max-width:100%;gap:.14em;
+}
+#composer .edit-header+main h1 button.cs-title .edit-last svg {
+  flex:0 0 auto;display:inline-block;margin:0;align-self:baseline;
+}
+#composer .edit-header+main h1 button.cs-title[hidden] {display:none}
+#composer .edit-header+main h1 input.edit-name {width:100%;max-width:100%;min-width:0}
+#composer .arrange .cs-managed .view span:not(.thumb) {overflow-wrap:anywhere}
+#composer .arrange footer {align-items:stretch}
+
+#composer .arrange .arr-draft>div {margin-left:auto}
+#composer .arrange .arr-draft .thumb {background:var(--line) center / cover}
+#composer .arrange .cs-body>h3:first-child {margin-top:0}
+#composer .arrange .cs-undo {margin-bottom:18px}
+#composer .edit-header + main .cs-title {width:fit-content}
+#composer .edit-header + main .cs-title .edit-last {min-width:0}
+#composer .edit-header + main .cs-title .edit-last svg {flex-shrink:0}
+#composer .edit-header + main .cs-caution {color:#ffbeac}
+#composer .edit-header + main .edit-actions {flex-shrink:0}
+#composer .cs-decision .rContent ul {padding-left:1.5em}
+#composer .cs-decision footer .cs-caution {color:#ffbeac}
+#composer .cs-decision footer button {white-space:normal;line-height:1.3}

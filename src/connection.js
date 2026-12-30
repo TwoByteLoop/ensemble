@@ -385,6 +385,7 @@ class Transport extends HTMLElement {
         snapshot.appearance.font === "serif" ? "Georgia,serif" : "Arial,sans-serif",
       );
     else this.style.removeProperty("--font");
+    sceneAppearance.apply(this);
     this.resume(snapshot, !this.d);
     this.activity = null;
     this.adjustments?.clear();

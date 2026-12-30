@@ -1,5 +1,9 @@
 # Ensemble regression results
 
+## Version 0.14.0b5
+
+Six additional functional stages cover [resumable drafts](test_b5_compose.py), [background portability](test_b5_gallery.py), [guided setup](test_b5_equipment_ui.py), [shared equipment](test_b5_equipment.py), [authenticated equipment commands](test_b5_equipment_ha.py) and [dashboard shortcuts](test_b5_playback.py). These use disposable profiles, synthetic devices and local browsers. Verify the [complete 57-stage run and performance evidence](PERFORMANCE.md) on the exact commit before publishing. Physical input reporting, app launches, audio return, remote control and tuner behavior still need a pilot installation.
+
 ## Version 0.14.0b4
 
 The [Compose lab](test_compose.py) checks draft access, live control gating, projection equality, command scope and rollback. The [editor tests](test_rehearsal_ui.py) cover names, zones, icons and audio on phone and desktop. The [activity checks](test_activity_details.py) cover unavailable readings and safety visibility. The [weather checks](test_weather.py) use test data. Verify physical equipment, location permissions and the Companion app on your own devices after backing up.

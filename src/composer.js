@@ -1,10 +1,105 @@
+// Shared layout and one-tap control assignments. Opening any editor
+// remains read-only until the administrator chooses to save.
+const composeEditor = (() => {
+  const categories = [
+    ['light','Lights','bulb'], ['fan','Fans','fan'],
+    ['switch','Switches & Outlets','plug'], ['entertainment','Entertainment','tv']
+  ];
+  const fields=['temperature','humidity'];
+  const plural = (n, noun, suffix='s') => n+' '+noun+(n===1?'':suffix);
+  const hasAV = c => !!sceneEntertainmentSummary(c);
+  const avSummary = c => sceneEntertainmentSummary(c);
+  function readButton(c){
+    const btn=c.el.querySelector('.read-edit'), labels=[];
+    const readings=fields.map(metric=>{
+      const id=c.sensor(metric);
+      if(!id)return '';
+      const value=c.reading(id).replace(/°[FC]$/i,'°');
+      labels.push((metric==='temperature'?'Temperature ':'Humidity ')+value);
+      return '<span>'+renderIcon(metric==='temperature'?'temp':'drop',20)+esc(value)+'</span>';
+    }).join('');
+    btn.innerHTML=readings ? readings+renderIcon('edit',18) :
+      renderIcon('temp',20)+'Add Temperature &amp; Humidity'+renderIcon('plus',18);
+    btn.setAttribute('aria-label', readings ? 'Edit Temperature & Humidity · '+labels.join(' · ') : 'Add Temperature & Humidity');
+  }
+  const hasControls=c=>hasAV(c)||categories.slice(0,3).some(([key])=>c.ids(key).length);
+  function setGuide(c){
+    const p=c.el.querySelector('.edit-guide');
+    if(!p)return;
+    p.textContent=!c.d.title.trim() ? 'Give your scene a name, then bring your favorite controls together.' :
+      hasControls(c) ? 'Preview your scene to see how everything comes together.' :
+      'Add the controls you’d like at your fingertips.';
+  }
+  function setTitle(c){
+    const button=c.el.querySelector('.cs-title'), title=c.d.title || 'Name Your Scene';
+    const split=title.lastIndexOf(' ')+1;
+    button.innerHTML=esc(title.slice(0,split))+'<span class="edit-last">'+esc(title.slice(split))+renderIcon('edit',24)+'</span>';
+    button.setAttribute('aria-label',c.d.title ? 'Edit scene name · '+title : title);
+    setGuide(c);
+  }
+  function quickAdd(c,k){
+    const choices=[...new Set(c.candidates(k))].filter(id=>{
+      const x=c.e[id];
+      return eligible(id,x) && !x.reason && !x.hidden && !x.disabled;
+    });
+    const manual=()=>c.configure(k);
+    if(!choices.length || k==='fan' && choices.length!==1)return manual();
+    const selected=new Set(choices), covered=new Set();
+    for(const id of choices){
+      if(c.rRecovered?.has(id))return manual();
+      if(!c.e[id].group)continue;
+      // Studio omits every member of a validated light group and supplies
+      // only the usable helper. If an inventory includes member links as
+      // well, never count or issue a command to the same lamp twice.
+      const members=c.e[id].members;
+      if(!members){
+        if(c.e[id].reason!=="" || !("bounds" in c.e[id]))return manual();
+        continue;
+      }
+      if(!Array.isArray(members) || !members.length)return manual();
+      for(const m of members){
+        const record=c.e[m];
+        if(!record || !c.d.areas.includes(record.area) || record.group || record.reason || covered.has(m))return manual();
+        covered.add(m);
+        selected.delete(m);
+      }
+    }
+    const main=[...selected].filter(id=>k==='fan' || c.e[id].area===c.d.areas[0]);
+    if(!main.length)return manual();
+    const spec=c.d.spec;
+    c.work={k,choices,all:selected,main:new Set(main),moods:structuredClone(spec.moods),
+      controlNames:{...spec.controlNames},lightZones:structuredClone(spec.lightZones||[])};
+    const top=c.el.querySelector('.cs-body').scrollTop, outer=c.el.scrollTop;
+    c.done();
+    c.el.querySelector('.cs-body').scrollTop=top;c.el.scrollTop=outer;
+    c.el.querySelector('.tile.'+k)?.focus({preventScroll:true});
+  }
+  function renderControl(c,k,name,icon) {
+    const entertainment=k==='entertainment';
+    const selected=entertainment?[]:c.ids(k);
+    const ready=entertainment?hasAV(c):!!selected.length;
+    if(!ready && !entertainment && !c.candidates(k).length)return '';
+    const desc=!ready ? 'Set up' : entertainment ? avSummary(c) :
+      plural(selected.length,k,k==='switch'?'es':'s');
+    const assigned=entertainment?[]:c.d.spec[c.mainKey(k)];
+    const symbol=assigned?.length ? c.card.summaryIcon(assigned,k) : icon;
+    const config=()=>entertainment ? c.entertainment() : c.configure(k);
+    const bulk=!ready && k==='light';
+    const add=()=>!ready && (bulk || k==='fan') ? quickAdd(c,k) : config();
+    const label=ready?'Edit '+name:bulk?'Add All Lights':'Add '+name;
+    return '<div class="cs-control edit-control'+(ready?'':' empty')+'">'+
+      c.btn(renderIcon(symbol,25)+'<span><b>'+esc(name)+'</b><small>'+esc(desc)+'</small></span>',config,'tile '+k)+
+      c.btn(renderIcon(ready?'edit':'plus',18)+(bulk?'Add All Lights':''),add,'cs-mini'+(bulk?' edit-all':''),false,label)+'</div>';
+  }
+  return { setGuide, setTitle, readButton, hasControls, tiles:c=>categories.map(row=>renderControl(c,...row)).join('') };
+})();
 /** Explicitly opened, admin-only editor. Only a reviewed proposal may be committed. */
 function openComposer(card,entry) {
   if (!card.d?.admin || card.options?.preview || card.composer) return;
   const editor=card.composer=new SceneRoomEditor(card,entry);
   return editor.start();
 }
-class SceneComposer extends AudioSystemsEditor {
+class SceneComposer extends ComposeSession {
   constructor(card,entry){
     super();
     this.card=card;
@@ -17,7 +112,7 @@ class SceneComposer extends AudioSystemsEditor {
     card.shadowRoot.append(this.el);
     for(const name of ["click","input","change","keydown","keyup","pointerdown","pointerup","pointercancel","pointermove","touchstart","touchmove","touchend","dblclick","contextmenu"])
       this.el.addEventListener(name,e=>e.stopPropagation());
-    this.el.oncancel=e=>{e.preventDefault();if(this.cancelMove)this.cancelMove();else if(!this.busy)this.back?.()};
+    this.el.oncancel=e=>{e.preventDefault();if(this.cancelMove)this.cancelMove();else if(!this.busy&&this.back)this.run(this.back)};
     this.el.onclick=e=>{
       const btn=e.target.closest("[data-c]");
       if(!btn || btn.disabled || this.busy || !this.current())return;
@@ -26,17 +121,68 @@ class SceneComposer extends AudioSystemsEditor {
     };
     this.el.oninput=e=>{
       const cb=this.handlers[e.target.dataset.input];
-      if(cb && !this.busy && this.current()) cb(e.target);
+      if(cb && !this.busy && this.current()){
+        cb(e.target);
+        if(this.task!=="av" && this.task!=="gallery")this.remember();
+      }
     };
     this.el.onchange=e=>{
       const cb=this.handlers[e.target.dataset.change];
       if(cb && !this.busy && this.current())this.run(()=>cb(e.target));
     };
+    this.book = new SceneDraftBook(this);
+    this.el.addEventListener("scroll", event => {
+      if (event.target !== this.el && !event.target.matches(".cs-body")) return;
+      const id=this.draftId, draft=this.book.records.get(id);
+      if (!this.entered || !draft || this.task!==draft.task || this.restoring || !this.current()) return;
+      const top=this.el.querySelector(".cs-body")?.scrollTop || 0;
+      if (draft.scroll===top && draft.outer===this.el.scrollTop) return;
+      draft.scroll=top;
+      draft.outer=this.el.scrollTop;
+      clearTimeout(this.positionTimer);
+      this.positionTimer=setTimeout(()=>{
+        if (this.current() && draft===this.book.records.get(id)) this.book.put(id, draft);
+      },180);
+    }, true);
     this.el.showModal();
+    this.manageHistory();
   }
-  current(){return this.card.composer===this && this.epoch===this.card.epoch && this.card.d?.admin && this.el.open}
+  // One history marker for the whole editor. Dialogs take precedence so
+  // a device Back gesture unwinds exactly the same task as the visible Back.
+  manageHistory(){
+    const token = crypto.getRandomValues(new Uint32Array(2)).join("-");
+    const mark = () => {
+      try { history.pushState({...history.state, ensembleCompose: token}, ""); } catch {}
+    };
+    const back = () => {
+      if(!this.current() || this.endPreview || history.state?.ensembleCompose === token)return;
+      mark();
+      if(this.busy)return;
+      const dialog=[...this.el.querySelectorAll("dialog[open]")].at(-1);
+      if(dialog){
+        if(dialog.oncancel)dialog.dispatchEvent(new Event("cancel",{cancelable:true}));
+        else dialog.querySelector("button")?.focus();
+        return;
+      }
+      if(this.cancelMove)this.cancelMove();
+      else if(this.back)this.run(this.back);
+    };
+    mark();
+    window.addEventListener("popstate", back);
+    this.releaseHistory = () => {
+      window.removeEventListener("popstate", back);
+      if(history.state?.ensembleCompose===token)history.back();
+    };
+  }
+  current(){
+    return this.card.composer===this && this.epoch===this.card.epoch &&
+      this.card.d?.admin && this.el.open && this.book?.user===this.card.h?.user?.id;
+  }
   close(){
+    this.releaseHistory?.();
     this.endPreview?.();
+    clearTimeout(this.positionTimer);
+    this.book.close();
     this.el.close();this.el.remove();this.handlers=[];
     clearTimeout(this.tapTimer);clearTimeout(this.undoTimer);this.cancelMove?.();
     if(this.card.composer===this)this.card.composer=null;
@@ -45,7 +191,10 @@ class SceneComposer extends AudioSystemsEditor {
   async run(cb){
     if(!this.current()||this.busy)return;
     this.busy=true;this.el.setAttribute("aria-busy","true");
-    try {await cb()}
+    try {
+      await cb();
+      if(this.current() && !this.el.querySelector("dialog[open]") && this.task!=="av" && this.task!=="gallery")this.remember();
+    }
     catch(e){
       if(this.current()){
         const node=this.el.querySelector('[role="alert"]');
@@ -58,10 +207,12 @@ class SceneComposer extends AudioSystemsEditor {
     return this.run(async()=>{
       this.page("Compose","Opening Home Studio","Reading your rooms and saved scenes…",()=>this.close());
       this.mount("");
-      await this.load();
+      await Promise.all([this.load(),this.book.open()]);
       if(!this.current())return;
       if(this.entry==="audio")return this.audioHome();
-      if(this.s.order.length)this.library();else this.create();
+      if(this.entry==="glass")return openSceneGlass(this);
+      if(this.entry==="equipment")return openEquipmentLibrary(this);
+      if(this.s.order.length||this.hasDrafts())this.library();else this.create();
     });
   }
   async load(){
@@ -75,6 +226,8 @@ class SceneComposer extends AudioSystemsEditor {
     });
   }
   page(tag,title,text,back,label="Back",preserve=false){
+    delete this.el.dataset.roomStart;
+    if(this.el.querySelector(".cs-title"))this.editorPosition={outer:this.el.scrollTop,top:this.el.querySelector(".cs-body")?.scrollTop||0};
     this.y=preserve?this.el.querySelector(".cs-body")?.scrollTop||0:0;
     this.handlers=[];this.back=back;
     this.top=this.btn(renderIcon("back",17)+escapeHtml(label),back,"soft")+
@@ -135,96 +288,172 @@ class SceneComposer extends AudioSystemsEditor {
     this.mount(html||"<p>No available choices.</p>",this.btn("Cancel",leave,"soft"));
     this.el.querySelector(".chosen")?.scrollIntoView({block:"nearest"});
   }
-  exit(){
-    if(!this.d)return this.close();
-    if(this.confirming)return;
-    this.confirming=true;
-    const resume=()=>{this.confirming=false;this.resume?.()};
-    this.page("Compose","Discard this draft?","Your saved scenes stay in place. Live device changes remain.",resume);
-    this.top="<small>ENSEMBLE</small>";
-    this.mount("",this.btn("Discard Draft",()=>{delete this.card.composeDraft;this.s.order.length?this.library():this.close()},"soft")+this.primary("Keep editing",resume));
+  openingTip(house,k) {
+    const c=this;
+    const text='Set as Opening Scene';
+    house.setAttribute('aria-label',text+' · '+c.s.scenes[k].title);
+    let timer,hideTimer,x,y,held=false,tip;
+    const hide=()=>{clearTimeout(timer);clearTimeout(hideTimer);tip?.remove();tip=null};
+    const show=()=>{
+      if(!house.isConnected)return;
+      hide();tip=document.createElement('span');
+      tip.className='arr-tooltip';tip.setAttribute('role','tooltip');tip.textContent=text;
+      c.el.append(tip);
+      const b=house.getBoundingClientRect();
+      tip.style.left=Math.max(10,Math.min(innerWidth-tip.offsetWidth-10,b.left+(b.width-tip.offsetWidth)/2))+'px';
+      tip.style.top=(b.top<tip.offsetHeight+15?b.bottom+6:b.top-tip.offsetHeight-6)+'px';
+      hideTimer=setTimeout(hide,2300);
+    };
+    house.onpointerenter=e=>{if(e.pointerType==='mouse')timer=setTimeout(show,350)};
+    house.onpointerleave=house.onblur=house.onpointercancel=hide;
+    house.onfocus=()=>{if(house.matches(':focus-visible'))show()};
+    house.onpointerdown=e=>{
+      hide();held=false;x=e.clientX;y=e.clientY;
+      timer=setTimeout(()=>{held=true;show()},500)
+    };
+    house.onpointermove=e=>{if(e.buttons&&Math.hypot(x-e.clientX,y-e.clientY)>9)hide()};
+    house.onpointerup=()=>clearTimeout(timer);
+    house.oncontextmenu=e=>e.preventDefault();
+    house.addEventListener('click',e=>{
+      if(held&&e.detail){held=false;e.preventDefault();e.stopImmediatePropagation();return}
+      hide();c.arrRestore={key:k,kind:'home',outer:c.el.scrollTop};
+    },true);
+    c.handlers[house.dataset.c]=()=>c.commitList(c.s.order,c.s.scenes,k);
   }
-
   library(){
-    this.d=null;this.live=false;this.resume=null;
+    this.entered=false;
+    this.d=this.s.edit=this.draftId=this.initial=this.task=this.taskState=null;
+    this.work=this.originalWork=this.readingStart=this.resume=this.editorPosition=null;
+    this.pendingEquipment=this.conflict=false;
+    this.live=false;
     const s=this.s;
+    const back=()=>{
+      const card=this.card;
+      this.close();
+      if(this.entry==="manage" && card.d?.admin && card.stack.at(-1)?.[0]!=="setup")return card.open(["setup"]);
+    };
     this.page("Home Studio",this.entry==="manage"?"Scene Management":"Your Scenes",
       "Arrange your scenes to reflect the rhythm of your home. Keep the spaces you move between most often just a swipe apart.",
-      ()=>this.close(),this.entry==="report"?"Rehearsal":this.entry==="saved"?"Dashboard":"Backstage");
-    const html=s.order.map((k,i)=>{
+      back,this.entry==="report"?"Rehearsal":this.entry==="saved"?"Dashboard":"Backstage");
+    if(this.entry==="manage"){
+      this.top=this.btn(I("back",17)+"Backstage",this.back,"soft")+"<small>ENSEMBLE</small>";
+    }
+    const html=this.draftRows()+(s.order.length?
+      this.heading("Swipe Order")+(s.order.length>1?'<p class="arr-hint">Drag scenes to change the order they appear as you swipe through Ensemble.</p>':''):
+      '<p>Choose a room to compose your first scene.</p>')+s.order.map((k,i)=>{
       const scene=s.scenes[k],name=scene.title;
       const {photo,background}=this.card.studioBackground(s,scene);
-      const room=scene.areas.map(a=>s.areas[a]||a).join(" · ");
+      let room=scene.areas.map(a=>s.areas[a]||a).join(" · ");
       const floor=scene.composition?.floor||this.meta[scene.areas[0]]?.floor||this.card.d.pages[k]?.floor;
+      if(room===floor)room="";
       const button=(icon,label,fn,cls="",off=false)=>this.btn(renderIcon(icon,19),fn,"cs-mini "+cls,off,label+" "+name);
       return `<div class="cs-managed" data-index="${i}">
-        ${this.btn("⠿",()=>this.moveMenu(i),"cs-mini grip",s.order.length===1,"Move "+name)}
-        ${this.btn(`<span class="thumb"${background}>${photo}</span><span><b>${escapeHtml(name)}</b><small>${escapeHtml([floor,room].filter(Boolean).join(" · "))}</small></span>`,()=>{this.close();this.card.hide();this.card.go(k)},"view",false,"Open "+name)}
-        <div>${button("house",s.home===k?"Opening scene":"Open first",()=>this.review(k,true),s.home===k?"chosen":"muted",s.home===k)}
+        ${this.btn('<span aria-hidden="true">⠿</span><span class="arr-position">'+(i+1)+'</span>',()=>this.moveMenu(i),'cs-mini grip',s.order.length===1,'Move '+name+', position '+(i+1)+' of '+s.order.length)}
+        ${this.btn(`<span class="thumb"${background}>${photo}</span><span><b>${escapeHtml(name)}</b>${s.home===k?'<small class="arr-label">Opening Scene</small>':""}<small>${escapeHtml([floor,room].filter(Boolean).join(" · "))}</small></span>`,()=>{this.close();this.card.hide();this.card.go(k)},"view",false,"Open "+name+(s.home===k?", Opening Scene":""))}
+        <div>${button("house",s.home===k?"Opening Scene ·":"Set as Opening Scene ·",()=>this.commitList(s.order,s.scenes,k),s.home===k?"chosen":"muted",s.home===k)}
         ${button("edit","Edit",()=>this.create(k))}${button("mdi:trash-can-outline","Delete",()=>this.deleteScene(k),"delete")}</div></div>`;
     }).join("");
-    this.mount(html,this.btn("+ Add Scene",()=>this.create(),"soft")+this.primary("Finish",()=>{
+    this.mount(html,this.btn("+ Add Scene",()=>this.create(),"soft")+(s.order.length?this.primary("Open Ensemble",()=>{
       const card=this.card;this.close();card.hide();
       if(card.d.pages[s.home])card.go(s.home);
-    }));
+    }):""));
     this.offerUndo();
-    this.el.querySelectorAll(".grip").forEach((handle,i)=>this.drag(handle,i));
+    this.el.querySelector(".cs-panel").classList.add("arrange");
+    if(this.entry==="manage")this.el.querySelector("header").classList.add("arr-header");
     const body=this.el.querySelector(".cs-body");
+    const rows=[...body.querySelectorAll(".cs-managed:not(.arr-draft)")];
+    rows.forEach((row,i)=>{
+      const handle=row.querySelector(".grip"), house=row.querySelector(".muted");
+      row.dataset.scene=s.order[i];
+      if(house)this.openingTip(house,s.order[i]);
+      handle.title="Drag to reorder or choose Move up or Move down";
+      this.drag(handle,i);
+    });
+    this.arrShowOrder=keys=>rows.forEach((r,i)=>r.querySelector(".arr-position").textContent=keys.indexOf(s.order[i])+1);
     body.scrollTop=this.managementScroll||0;
     body.onscroll=()=>{this.managementScroll=body.scrollTop};
+    if(this.arrRestore){
+      const {key,kind,outer}=this.arrRestore;
+      this.arrRestore=null;
+      const row=rows[s.order.indexOf(key)];
+      const target=row?.querySelector(kind==="grip"?".grip":".view");
+      this.el.scrollTop=outer;
+      target?.focus({preventScroll:true});
+      target?.scrollIntoView({block:"nearest"});
+    }
   }
   moveMenu(i){
     const s=this.s,k=s.order[i],back=()=>this.library();
-    this.page("Scene Management","Move "+s.scenes[k].title,"Choose a new position.",back);
+    this.arrRestore={key:k,kind:"grip",outer:this.el.scrollTop};
+    this.page("Swipe Order","Move "+s.scenes[k].title,"Choose a new position.",back);
     this.mount(this.btn("↑ Move up",()=>this.move(i,i-1),"soft",!i)+this.btn("↓ Move down",()=>this.move(i,i+1),"soft",i===s.order.length-1),this.btn("Cancel",back,"soft"));
   }
-  drag(handle,i){
-    const body=handle.closest(".cs-body"),row=handle.parentElement;
-    handle.onkeydown=e=>{
-      if(!["ArrowUp","ArrowDown"].includes(e.key))return;
-      e.preventDefault();this.run(()=>this.move(i,i+(e.key==="ArrowUp"?-1:1)));
-    };
-    handle.onpointerdown=e=>{
-      if(this.busy||e.button!==0)return;
-      const rows=[...body.querySelectorAll(".cs-managed")],start=e.clientY,top=body.scrollTop;
+  move(i,j) {
+    const keys = [...this.s.order], k = keys[i];
+    if (!k || i===j || !keys[j]) return;
+    keys.splice(j,0,...keys.splice(i,1));
+    this.arrRestore={key:k,kind:"grip",outer:this.arrRestore?.outer ?? this.el.scrollTop};
+    return this.commitList(keys,this.s.scenes,this.s.home);
+  }
+  drag(handle,i) {
+    const body = handle.closest(".cs-body"), row = handle.parentElement;
+    handle.onkeydown = e => {
+      if (!["ArrowUp","ArrowDown"].includes(e.key) || this.cancelMove) return;
+      e.preventDefault();
+      this.run(()=>this.move(i,i+(e.key==="ArrowUp"?-1:1)));
+    }
+    handle.onpointerdown = e => {
+      if (this.busy || this.cancelMove || !e.isPrimary || e.button!==0) return;
+      const rows = [...body.querySelectorAll(".cs-managed:not(.arr-draft)")], keys = [...this.s.order];
+      const top = body.scrollTop, outer = this.el.scrollTop, start = e.clientY, height = row.offsetHeight;
+      const mids = rows.map(r=>r.getBoundingClientRect().top+r.offsetHeight/2);
+      const scroller = getComputedStyle(body).overflowY==="visible" ? this.el : body;
       let y=start,dest=i,frame,moving=false;
       handle.setPointerCapture(e.pointerId);
-      const tick=()=>{
-        const box=body.getBoundingClientRect();
-        if(y>box.bottom-35)body.scrollTop+=7;
-        if(y<box.top+35)body.scrollTop-=7;
-        row.style.transform="translateY("+(y-start+body.scrollTop-top)+"px)";
-        dest=rows.reduce((n,r,j)=>j===i?n:n+Number(y>box.top+r.offsetTop-body.scrollTop+r.offsetHeight/2),0);
+      const place = () => {
+        const shift = body.scrollTop-top+this.el.scrollTop-outer;
+        row.style.transform="translateY("+(y-start+shift)+"px)";
+        const next = mids.reduce((n,mid,j)=>n+Number(j!==i && y+shift>mid),0);
+        if (next===dest) return;
+        dest=next;
         rows.forEach((r,j)=>{
-          if(j!==i)r.style.transform="translateY("+(j>i&&j<=dest?-row.offsetHeight:j<i&&j>=dest?row.offsetHeight:0)+"px)";
+          if (j!==i) r.style.transform="translateY("+(j>i&&j<=dest?-height:j<i&&j>=dest?height:0)+"px)";
         });
-        frame=requestAnimationFrame(tick);
-      };
-      handle.onpointermove=ev=>{
+        const ordered=[...keys];
+        ordered.splice(dest,0,...ordered.splice(i,1));
+        this.arrShowOrder?.(ordered);
+      }
+      const tick = () => {
+        const box=scroller.getBoundingClientRect();
+        if(y>Math.min(innerHeight,box.bottom)-35) scroller.scrollTop+=7;
+        if(y<Math.max(0,box.top)+35) scroller.scrollTop-=7;
+        place(); frame=requestAnimationFrame(tick);
+      }
+      handle.onpointermove = ev => {
         y=ev.clientY;
-        if(!moving&&Math.abs(y-start)>5){moving=true;row.classList.add("lift");tick()}
-      };
-      const stop=commit=>{
+        if(!moving && Math.abs(y-start)>5){moving=true;row.classList.add("lift");tick()}
+      }
+      const stop = commit => {
         cancelAnimationFrame(frame);
         handle.onpointerup=handle.onpointercancel=handle.onpointermove=handle.onlostpointercapture=null;
         this.cancelMove=null;
-        row.classList.remove("lift");rows.forEach(r=>r.style.transform="");
-        if(moving){
-          const suppress=ev=>{ev.stopPropagation();ev.preventDefault()};
-          handle.addEventListener("click",suppress,{once:true});
-          setTimeout(()=>handle.removeEventListener("click",suppress),400);
-          if(commit&&i!==dest)this.run(()=>this.move(i,dest));
+        row.classList.remove("lift");
+        rows.forEach(r=>r.style.transform="");
+        if(!moving)return;
+        const block=ev=>{ev.stopPropagation();ev.preventDefault()};
+        handle.addEventListener("click",block,{once:true,capture:true});
+        setTimeout(()=>handle.removeEventListener("click",block,true),360);
+        if(commit && i!==dest) {
+          this.managementScroll=body.scrollTop;
+          this.run(()=>this.move(i,dest));
+        } else {
+          this.arrShowOrder?.(keys);
+          if(!commit){body.scrollTop=top;this.el.scrollTop=outer}
         }
-      };
-      handle.onpointerup=()=>stop(true);
+      }
+      handle.onpointerup = ev => {if(moving){y=ev.clientY;place()}stop(true)};
       this.cancelMove=handle.onlostpointercapture=handle.onpointercancel=()=>stop(false);
-    };
-  }
-  move(i,j){
-    const order=[...this.s.order];
-    if(i===j||!order[j])return;
-    order.splice(j,0,...order.splice(i,1));
-    return this.commitList(order,this.s.scenes,this.s.home,"Order saved");
+    }
   }
   deleteScene(k,replacement=""){
     const s=this.s,order=s.order.filter(id=>id!==k),back=()=>this.library(),other=k===s.home&&order.length;
@@ -245,14 +474,13 @@ class SceneComposer extends AudioSystemsEditor {
     const payload=structuredClone({revision,digest,resume,order,scenes,home,remove});
     const review=await this.card.studioRequest("-review",payload);
     if(!this.current()||!review.token)throw Error("Reopen Scene Management to refresh your scenes.");
-    this.undo=message?{...old,message,until:Date.now()+12000}:null;
-    await this.apply(payload,review.token,true);
+    await this.apply(payload,review.token,true,remove?{...old,message,until:Date.now()+12000}:null);
   }
   offerUndo(){
     const saved=this.undo;
     if(!saved||Date.now()>=saved.until)return;
     const el=document.createElement("div");
-    el.className="cs-undo";el.innerHTML=escapeHtml(saved.message)+this.btn("Undo",()=>this.commitList(saved.order,saved.scenes,saved.home),"link");
+    el.className="cs-undo";el.setAttribute("role","status");el.innerHTML=escapeHtml(saved.message)+this.btn("Undo",()=>this.commitList(saved.order,saved.scenes,saved.home),"link");
     this.el.querySelector(".cs-panel").prepend(el);
     clearTimeout(this.undoTimer);
     this.undoTimer=setTimeout(()=>{el.remove();this.undo=null},saved.until-Date.now());
@@ -260,6 +488,11 @@ class SceneComposer extends AudioSystemsEditor {
 
   create(key=""){
     const s=this.s;
+    this.entered=this.conflict=this.pendingEquipment=false;
+    this.taskState=this.work=this.originalWork=this.readingStart=this.editorPosition=null;
+    this.task="editor";
+    this.draftId=key?"scene:"+key:"scene:new:"+crypto.getRandomValues(new Uint32Array(3)).join("-");
+    if(key&&this.book.records.has(this.draftId))return this.resumeDraft(this.draftId);
     this.card.studioEdit(s,key);
     const e=this.d=s.edit;
     this.roomChanges=new RoomChanges(this);
@@ -276,12 +509,10 @@ class SceneComposer extends AudioSystemsEditor {
     e.spec.hide??=[];
     e.ready=new Set(key?["light","fan","switch"].filter(k=>this.ids(k).length):[]);
     e.av=structuredClone(e.base.av||null);
-    if(key)this.editor();
-    else {
-      const previous=this.card.composeDraft;
-      if(previous?.revision===s.revision && previous.digest===s.digest)e.areas=previous.areas.filter(id=>Object.hasOwn(s.areas,id));
-      this.rooms();
-    }
+    if(e.base.entertainment!==undefined)e.entertainment=structuredClone(e.base.entertainment);
+    this.initial=structuredClone(e);
+    if(key){this.entered=true;this.editor()}
+    else this.rooms();
   }
   ids(k){return k==="light"?Object.keys(this.d.lights):this.d.spec[k==="fan"?"fans":"switches"]}
   mainKey(k){return k==="light"?"lights":k+"_button"}
@@ -292,7 +523,14 @@ class SceneComposer extends AudioSystemsEditor {
   }
   acceptRooms(){
     this.roomChanges.apply(this.pending);
-    delete this.card.composeDraft;
+    if(!this.entered){
+      this.entered=true;
+      this.d.background=suggestedScenePhoto(this)||this.d.background;
+      for(const metric of ["temperature","humidity"]){
+        const id=this.sensor(metric);
+        if(id)this.d.sensors[metric]=id;
+      }
+    }
     this.editor();
   }
   floor(){
@@ -302,8 +540,14 @@ class SceneComposer extends AudioSystemsEditor {
   sensor(metric){
     const d=this.d;
     if(d.spec.hide.includes(metric))return "";
-    const room=d.areas[0],list=this.sensorIds(metric).filter(id=>this.e[id].area===room);
-    return d.sensors[metric]||this.meta[room]?.preferred?.[metric]||(list.length===1?list[0]:"");
+    const room=d.areas[0];
+    const list=this.sensorIds(metric).filter(id=>{
+      const item=this.e[id], value=this.card.h.states[id];
+      return eligible(id,item)&&item.area===room&&!item.reason&&!item.hidden&&!item.disabled&&
+        value?.state!=null&&String(value.state).trim()!==""&&!offline(value.state)&&
+        !value.attributes?.restored&&Number.isFinite(Number(value.state));
+    });
+    return d.sensors[metric]||(list.length===1?list[0]:"");
   }
   sensorIds(metric){return this.options.filter(id=>id.startsWith("sensor.")&&this.e[id].kind===metric)}
   reading(id){
@@ -313,8 +557,13 @@ class SceneComposer extends AudioSystemsEditor {
   }
   readings(tab="temperature"){
     const d=this.d,selected=this.sensor(tab),list=this.sensorIds(tab);
-    const leave=()=>{this.editor();this.el.querySelector(".read-edit")?.focus()};
-    this.page("Compose","Room Readings","Choose a source for each reading. Only the values appear on your scene.",leave);
+    this.task="readings";this.readingTab=tab;
+    const values=()=>({sensors:{...d.sensors},hide:[...d.spec.hide]});
+    this.readingStart??=values();
+    const leave=()=>{this.readingStart=null;this.editor();this.el.querySelector(".read-edit")?.focus()};
+    const discard=()=>{d.sensors=this.readingStart.sensors;d.spec.hide=this.readingStart.hide;leave()};
+    const back=()=>this.guardTask("room readings",!sameSceneChoice(this.readingStart,values()),"Apply Readings",discard);
+    this.page("Compose","Room Readings","Choose a source for each reading. Only the values appear on your scene.",back);
     let html='<div class="cs-tabs">'+["temperature","humidity"].map(metric=>this.btn(displayTitle(metric),()=>this.readings(metric),metric===tab?"chosen":"")).join("")+"</div>";
     html+=this.search("Find a room or sensor");
     const choose=id=>{
@@ -329,76 +578,96 @@ class SceneComposer extends AudioSystemsEditor {
       const title=this.e[id].name;
       return '<div data-find="'+escapeHtml(name+" "+title+" "+id)+'">'+this.row(name,title,()=>choose(id),tab==="temperature"?"temp":"drop",this.reading(id),id===d.sensors[tab])+'</div>';
     }).join("")+"</div>";
-    html+=this.row("Automatic","Use the primary room’s preferred or only sensor",()=>choose(null),"house",selected&&!d.sensors[tab]?this.reading(selected):"",!d.spec.hide.includes(tab)&&!d.sensors[tab]);
+    html+=this.row("Automatic","Use the primary room’s only suitable sensor",()=>choose(null),"house",selected&&!d.sensors[tab]?this.reading(selected):"",!d.spec.hide.includes(tab)&&!d.sensors[tab]);
     const current=d.areas.flatMap(k=>list.filter(id=>area(id)===k)),other=list.filter(id=>!d.areas.includes(area(id)));
     if(current.length)html+=entries(current,"In this scene");
     if(other.length)html+='<details data-section '+(other.includes(selected)?"open":"")+'><summary>Other rooms</summary>'+entries(other,"")+"</details>";
     html+=this.row("Don’t show","",()=>choose(""),"close","",d.spec.hide.includes(tab));
-    this.mount(html,this.primary("Done",leave));
+    this.mount(html,this.primary("Apply Readings",leave));
     this.el.querySelector(".cs-row.chosen")?.scrollIntoView({block:"nearest"});
   }
   editor(){
     const d=this.d,back=()=>this.editor();
+    this.task="editor";
+    this.taskState=this.originalWork=null;
+    this.live=false;
     this.resume=back;
-    this.page("Home Studio",d.title||"Name Your Scene","",()=>this.exit());
-    this.top="<small>"+renderIcon("mark",22)+" ENSEMBLE</small><small>Home Studio</small>";
+    const destination=this.s.order.length||this.hasDrafts()&&this.key ? 'Your Scenes' :
+      this.entry==='report'?'Rehearsal':this.entry==='manage'?'Backstage':'Welcome';
+    this.page("Compose",d.title||"Name Your Scene","",()=>this.exit(),destination);
+    this.top=this.btn(I('back',17)+'<span>'+esc(destination)+'</span>',this.back,'soft edit-return',false,destination)+
+      '<small>ENSEMBLE</small><div class="edit-actions">'+this.btn(I('close',18)+'<span>Close</span>',()=>this.exit(),'soft edit-close',false,'Close')+'</div>';
     this.intro=this.btn(escapeHtml(this.floor()||"Select Floor")+renderIcon("edit",16),()=>this.picker("Scene Floor",
       [{id:"",title:"Automatic"},...(this.s.floors||[]).map(id=>({id,title:id}))],d.spec.floor||"",id=>{if(id)d.spec.floor=id;else delete d.spec.floor},back),"cs-tag")+
       '<h1 tabindex="-1">'+this.btn(escapeHtml(d.title||"Name Your Scene")+renderIcon("edit",24),()=>this.rename(),"cs-title")+"</h1><p>"+
       this.btn(escapeHtml(d.areas.map(id=>this.s.areas[id]).join(" · "))+renderIcon("edit",18),()=>this.rooms(true),"cs-rooms",false,"Edit Rooms")+"</p>";
-    const readings=["temperature","humidity"].filter(k=>this.sensor(k)).map(k=>renderIcon(k==="temperature"?"temp":"drop",20)+escapeHtml(this.reading(this.sensor(k)))).join(" ");
-    this.intro+=this.btn(readings?readings+renderIcon("edit",18):"Select Readings",()=>this.readings(),"read-edit")+this.btn("Select Background",()=>this.backgrounds(),"soft");
-    let content="";
-    for(const [k,name,icon] of [["light","Lights","bulb"],["fan","Fans","fan"],["switch","Switches & Outlets","plug"]]){
-      if(!this.candidates(k).length&&!this.ids(k).length)continue;
-      const selected=this.ids(k),main=d.spec[this.mainKey(k)],ready=d.ready.has(k);
-      const state=main.filter(id=>this.card.h.states[id]?.state==="on").length;
-      const note=!ready?"Set up":main.length?this.live?state+" on":main.length+" on button":selected.length?"Individual only":"Disabled";
-      const configure=()=>this.configure(k);
-      content+='<div class="cs-control '+(ready?"":"empty")+'">'+this.btn(renderIcon(ready && main.length ? this.card.summaryIcon(main,k) : icon,25)+"<span><b>"+name+"</b><small>"+note+"</small></span>",!ready?configure:()=>this.use(k),"tile "+k,ready&&!main.length)+
-        this.btn(ready?renderIcon("edit",18):"+",configure,"cs-mini",false,"Edit "+name)+"</div>";
-    }
-    if(d.av || this.candidates("media_player").length)
-      content+=this.row("Entertainment",d.av?"Edit display, inputs and audio":"Set up entertainment",()=>this.entertainment(),"tv");
-    const count=["light","fan","switch"].reduce((s,k)=>s+this.ids(k).length,0);
-    const footer=this.btn("× Discard Draft",()=>this.exit(),"soft")+this.primary("Save Scene",()=>d.title.trim()?this.review():this.rename(),!count&&!d.av);
-    this.mount(this.heading("Scene controls")+this.roomChanges.messages.map(x=>"<p>"+escapeHtml(x)+"</p>").join("")+(content||"<p>Choose rooms with available equipment.</p>")+
-      (count?this.btn("Individual controls"+(this.ids("light").length?" & moods":""),()=>this.individual(),"link"):"")+
-      (count?this.btn(this.live?"Live controls on · Disable":"Enable live controls",()=>this.live?this.disable():this.enable(back),"soft"):"")+
-      "<p>"+(this.live?"Taps operate real devices. Use the pencils to edit.":"Choose a control to set it up. Only assigned buttons appear after saving.")+"</p>",footer);
-    this.gestures();
+    this.intro+=this.btn("",()=>this.readings(),"read-edit")+this.btn("Select Background",()=>this.backgrounds(),"soft");
+    const intro=this.key?"":'<p class="edit-guide" aria-live="polite"></p>';
+    const notices=this.roomChanges.messages.map(x=>"<p>"+esc(x)+"</p>").join("");
+    const content=this.heading("Compose Your Scene")+intro+notices+composeEditor.tiles(this);
+    const footer=this.btn("Discard Scene Draft",()=>this.discardDraft(),"soft cs-caution")+
+      this.primary("Save Scene",()=>d.title.trim()?this.review():this.rename(),!composeEditor.hasControls(this));
+    this.mount(content,footer);
+    composeEditor.setTitle(this);
+    composeEditor.readButton(this);
+    if(this.d.nameInput!=null)this.rename();
   }
   rename(){
-    let title=this.d.title || this.d.areas.map(a=>this.s.areas[a]).join(" + ").slice(0,48);
-    this.page("Compose","Name Your Scene","Choose the title you’ll see on the dashboard.",()=>this.editor());
-    this.mount(this.input("Scene title",title,t=>{title=t}),this.primary("Set Title",()=>{
-      if(!title.trim())throw Error("Enter a title.");
-      this.d.title=title.trim();this.editor()
-    }));
-    this.el.querySelector("input").select();
-  }
-  backgrounds(){
-    const d=this.d;
-    this.page("Compose","Select Background","Use a profile image or add a JPG, PNG or WebP file.",()=>this.editor());
-    const pick=async t=>{
-      const file=t.files[0];if(!file)return;
-      if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>4*1024**2)throw Error("Choose a JPG, PNG or WebP up to 4 MB.");
-      const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file)});
-      if(!this.current())return;
-      const name="scene_"+Date.now()+"."+file.type.split("/")[1].replace("jpeg","jpg");
-      this.s.pictures[name]=data.split(",")[1];d.background=name;this.editor();
+    const button=this.el.querySelector('.cs-title');
+    if(!button || button.hidden)return;
+    const input=document.createElement('input'), heading=button.closest('h1');
+    const previous=this.d.title;
+    input.type='text';input.className='edit-name';input.maxLength=48;
+    input.value=this.d.nameInput??previous;input.placeholder='Name Your Scene';
+    input.setAttribute('aria-label','Scene name');input.setAttribute('enterkeyhint','done');
+    heading.style.minHeight=heading.offsetHeight+'px';
+    button.hidden=true;heading.append(input);
+    const info=this.el.querySelector('[role=alert]');
+    info.textContent='';
+    const leave=(cancel,refocus)=>{
+      if(!input.isConnected)return;
+      const value=input.value.trim().replace(/\s+/g,' ');
+      let error='';
+      if(!cancel){
+        if(!value || /^name your scene$/i.test(value))error='Enter a name for your scene.';
+        else if(this.s.order.some(k=>k!==this.key && this.s.scenes[k].title.trim().toLowerCase()===value.toLowerCase()))
+          error='That name is already in use. Choose a different scene name.';
+      }
+      info.textContent=error;
+      if(error && refocus){input.select();return}
+      input.onblur=null;
+      delete this.d.nameInput;
+      this.d.title=cancel||error ? previous : value;
+      input.remove();button.hidden=false;heading.style.minHeight='';
+      composeEditor.setTitle(this);
+      if(refocus)button.focus({preventScroll:true});
+      this.remember('editor');
     };
-    const items=[...this.s.photos,...Object.keys(this.s.pictures)].map(name=>{
-      const img=this.card.studioBackground(this.s,{background:name});
-      return this.btn('<span class="thumb"'+img.background+'>'+img.photo+'</span><span>'+escapeHtml(name)+'</span>'+renderIcon(d.background===name?"check":"next",18),()=>{d.background=name;this.editor()},"cs-row");
-    }).join("");
-    this.mount(items+`<label class="cs-input">Add a photo<input type="file" accept="image/jpeg,image/png,image/webp" data-change="${this.on(pick)}"></label>`);
+    input.dataset.input=String(this.on(()=>{
+      if(input.value===previous)delete this.d.nameInput;
+      else this.d.nameInput=input.value;
+      info.textContent='';
+    }));
+    input.onkeydown=ev=>{
+      if(ev.isComposing || !['Enter','Escape'].includes(ev.key))return;
+      ev.preventDefault();ev.stopPropagation();leave(ev.key==='Escape',true);
+    };
+    input.onblur=()=>leave(false,false);
+    input.focus();
+    if(this.d.nameInput)input.setSelectionRange(input.value.length,input.value.length);
+    else input.select();
+  };
+  backgrounds(){
+    this.task="gallery";
+    this.taskState=null;
+    return openSceneGallery(this);
   }
   trimMoods(moods,ids){
     for(const m of moods)for(const id of Object.keys(m.levels))if(!ids.includes(id))delete m.levels[id];
     for(let i=moods.length-1;i>=0;i--)if(!Object.keys(moods[i].levels).length)moods.splice(i,1);
   }
   configure(k){
+    this.task="controls";
     const d=this.d,ids=this.ids(k);
     const choices=[...new Set([...this.candidates(k),...ids])];
     const all=d.ready.has(k)?ids:choices.filter(id=>k!=="switch" && !this.e[id]?.group);
@@ -408,22 +677,24 @@ class SceneComposer extends AudioSystemsEditor {
       controlNames:{...d.spec.controlNames},lightZones:structuredClone(d.spec.lightZones||[])
     };
     this.matrix();
+    this.originalWork=structuredClone(this.work);
   }
   matrix(keep=false){
+    this.task="controls";
     this.work.choices=sceneLights.order(this,this.work.choices,this.work);
     const {k,choices,all,main,controlNames,lightZones}=this.work;
     const display=id=>sceneLights.label(this,id,controlNames);
     const name=k==="light"?"Lights":k==="fan"?"Fans":"Switches";
     const noun=k==="switch"?"switches and outlets":name.toLowerCase();
     this.page("Compose · "+name,k==="light"?"Light the Stage":k==="fan"?"Set Up Fans":"Switches & Outlets",
-      "Include the "+noun+" you want to see when you swipe up. Choose which ones switch together when you tap "+name+".",()=>this.editor(),"Scene",keep);
+      "Include the "+noun+" you want to see when you swipe up. Choose which ones switch together when you tap "+name+".",()=>this.guardTask(noun,this.workChanged(),"Apply Changes",()=>this.editor()),"Scene",keep);
     const bulk=(which,on)=>{
       if(which===all){all.clear();if(on)choices.forEach(id=>all.add(id));else main.clear()}
       else {main.clear();if(on)all.forEach(id=>main.add(id))}
       this.matrix(true)
     };
     const col=(title,set)=>'<div><b>'+title+"</b><em>"+set.size+" selected</em><div>"+this.btn("All",()=>bulk(set,true),"cs-mini",false,title+" · All")+this.btn("Clear",()=>bulk(set,false),"cs-mini",false,title+" · Clear")+"</div></div>";
-    let html='<div class="cs-grid labels"><b>'+name+'</b>'+col("Include in Scene",all)+col("Control with "+name+" Button",main)+'</div>';
+    let html='<div class="cs-grid labels"><b>'+name+'</b>'+col("In Scene",all)+col(name+" Button",main)+'</div>';
     const check=(id,set,disabled=false)=>`<label><input type="checkbox" aria-label="${escapeHtml(display(id))} · ${set===all?"Include in scene":"Control with "+name+" button"}" ${disabled?"disabled":""} ${set.has(id)?"checked":""} data-change="${this.on(t=>{
       if(t.checked)set.add(id);else {set.delete(id);if(set===all)main.delete(id)}
       this.matrix(true)
@@ -464,6 +735,7 @@ class SceneComposer extends AudioSystemsEditor {
     d.ready.add(w.k);this.editor();
   }
   moods(){
+    this.task="moods";
     const w=this.work;
     this.trimMoods(w.moods,[...w.all]);
     this.page("Compose · Lighting","Set the Mood","Choose a suggestion or create a mood. Set up to five, plus Max.",()=>this.matrix(),"Lights");
@@ -496,13 +768,14 @@ class SceneComposer extends AudioSystemsEditor {
       if(suggestion==="Focus")this.mood.levels[id]=x.dim?(primary?90:30):(primary?100:0);
       else if(primary)this.mood.levels[id]=x.dim?(suggestion==="Calm"?35:12):0;
     }
+    this.originalMood=structuredClone(this.mood);
     this.tuning(index);
   }
   tuning(i,preserve=false){
+    this.task="tuning";this.moodIndex=i;
     const w=this.work,m=this.mood,levels=m.levels,again=()=>this.tuning(i,true),preview=this.preview;
-    const cancel=async()=>{await preview.end();this.moods()};
+    const cancel=()=>this.guardTask("this mood", !sameSceneChoice(m,this.originalMood), "Set Mood", async()=>{await preview.end();this.moods()});
     this.page("Compose · Mood Lighting","Tune the Lights","Set the tone for the moments that matter.",cancel,"Moods",preserve);
-    this.top=this.btn("‹ Moods",cancel,"soft")+"<small>ENSEMBLE</small>";
     let html=sceneLights.moodTitle(this)+
       this.btn('<span>Live Preview<small>See your lighting change as you compose.</small></span><i></i>',async()=>{
         if(preview.enabled)await preview.end();else preview.enabled=true;
@@ -544,79 +817,12 @@ class SceneComposer extends AudioSystemsEditor {
     const [lo,hi]=this.e[id].bounds||[0,100];
     return `<label class="cs-range"><input type="range" min="${Math.max(1,lo)}" max="${hi}" value="${v}" aria-label="${escapeHtml(this.e[id].name)} brightness" data-input="${this.on(t=>{t.nextElementSibling.textContent=t.value+"%";input(+t.value)})}" data-change="${this.on(t=>change?.(+t.value))}"><output>${Math.max(lo,Math.min(v,hi))}%</output></label>`;
   }
-  disable(){this.live=false;this.editor()}
-  enable(back){
-    this.page("Compose","Enable live controls?","Your taps and tests will operate real lights, fans and switches. Leaving without saving won’t undo those changes.",back);
-    this.mount("<p>Lighting groups and entertainment become available on the saved dashboard.</p>",
-      this.btn("Cancel",back,"soft")+this.primary("Enable live controls",()=>{this.live=true;back()}));
+  entertainment(state){
+    this.task="av";
+    this.taskState=state;
+    return openSceneEntertainment(this,state);
   }
-  async send(values,after){
-    if(!this.live || !this.current())return;
-    if(!Object.keys(values).length)throw Error("Select a device to test.");
-    if(Object.keys(values).some(id=>!this.e[id]||this.e[id].group))throw Error("Test light groups from the saved dashboard.");
-    for(const [id,level] of Object.entries(values)){
-      if(!this.current()||!this.live)return;
-      await this.card.h.callService("ensemble","set_lighting",{operation:"studio_test",device:id,level,studio_area:this.e[id].area,studio_revision:this.s.revision});
-    }
-    if(this.current())after();
-  }
-  use(k){
-    if(!this.live)return this.enable(()=>this.editor());
-    if(this.tapTimer){
-      clearTimeout(this.tapTimer);this.tapTimer=null;
-      if(this.tapKind===k && this.tapView===this.handlers)return this.individual(k);
-    }
-    this.tapKind=k;this.tapView=this.handlers;
-    const token=this.handlers;
-    this.tapTimer=setTimeout(()=>{
-      this.tapTimer=null;
-      if(this.handlers!==token)return;
-      const ids=this.d.spec[this.mainKey(k)];
-      const on=ids.some(id=>this.card.h.states[id]?.state==="on");
-      this.run(()=>this.send(Object.fromEntries(ids.map(id=>[id,on?0:100])),()=>this.editor()));
-    },285);
-  }
-  gestures(){
-    const tile=this.el.querySelector(".tile.light");
-    if(!tile||!this.live || !this.d.ready.has("light"))return;
-    let y=null;
-    tile.onpointerdown=e=>{y=e.clientY;tile.setPointerCapture(e.pointerId)};
-    tile.onpointercancel=()=>{y=null};
-    tile.onpointerup=e=>{
-      if(y===null || Math.abs(e.clientY-y)<9)return;
-      const ids=this.d.spec.lights.filter(id=>this.e[id]?.dim);
-      const n=Math.round(Math.max(1,Math.min(100,100*(tile.getBoundingClientRect().bottom-e.clientY)/tile.offsetHeight)));
-      y=null;tile.disabled=true;
-      this.run(()=>this.send(Object.fromEntries(ids.map(id=>[id,n])),()=>this.editor())).finally(()=>tile.disabled=false);
-    };
-    tile.style.touchAction="none";
-  }
-  individual(kind=""){
-    const back=()=>this.editor(),again=()=>this.individual(kind),d=this.d;
-    this.page("Compose","Scene controls",this.live?"Changes here operate real devices.":"Enable live controls to test these devices.",back,"Scene");
-    let html="";
-    if((!kind||kind==="light")&&this.ids("light").length){
-      const all=n=>Object.fromEntries(this.ids("light").map(id=>[id,n]));
-      html='<div class="cs-tabs">'+d.spec.moods.map(m=>this.btn(renderIcon(sceneLights.glyph(m),18)+escapeHtml(m.name),()=>this.send(m.levels,again),"soft",!this.live)).join("")+this.btn(renderIcon("sun",18)+"Max",()=>this.send(all(100),again),"soft",!this.live)+this.btn("All Off",()=>this.send(all(0),again),"soft",!this.live)+"</div>";
-    }
-    for(const a of d.areas){
-      const ids=(kind?[kind]:["light","fan","switch"]).flatMap(k=>this.ids(k)).filter(id=>this.e[id]?.area===a);
-      if(ids.length)html+=sceneLights.roomTitle(this,a);
-      let previous;
-      for(const id of sceneLights.order(this,ids,d.spec)){
-        const zone=d.spec.lightZones?.find(z=>z.ids.includes(id));
-        if(zone&&zone!==previous)html+=sceneLights.groupTitle(zone);
-        previous=zone;
-        const x=this.e[id],state=this.card.h.states[id],on=state?.state==="on";
-        html+='<div class="cs-chosen"'+sceneLights.member(zone)+'><b>'+escapeHtml(sceneLights.label(this,id,d.spec.controlNames))+"</b>"+this.btn(on?"On":"Off",()=>this.send({[id]:on?0:100},again),on?"chosen":"soft",!this.live||x.group)+"</div>";
-        if(this.live && x.dim && !x.group)html+=this.range(id,on?Math.round((state.attributes.brightness||255)/2.55):0,()=>{},n=>this.send({[id]:n},again));
-      }
-    }
-    this.mount(html,this.live?this.primary("Done",back):this.primary("Enable live controls",()=>this.enable(again)));
-    sceneLights.sticky(this.el.querySelector(".cs-body"));
-  }
-
-  entertainment(){
+  legacyEntertainment(){
     this.maps=new Map();
     this.av=structuredClone(this.d.av||{});
     this.apps=structuredClone(this.catalog);
@@ -853,7 +1059,12 @@ class SceneComposer extends AudioSystemsEditor {
     Object.assign(scene,{title:d.title.trim(),areas:[...d.areas],background:d.background,icon:d.icon,sensors:d.sensors,composition:{...d.spec,moods:d.spec.moods.map(({name,levels,icon})=>icon?{name,levels,icon}:{name,levels})}});
     sceneLights.serialize(this,scene.composition);
     delete scene.fan;delete scene.controls;delete scene.lights;delete scene.zones;
-    if(d.av)scene.av=d.av;else delete scene.av;
+    if(d.entertainment!==undefined){
+      delete scene.av;
+      if(d.entertainment?.systems?.length)scene.entertainment=structuredClone(d.entertainment);
+      else delete scene.entertainment;
+    }else if(d.av)scene.av=d.av;else delete scene.av;
+    if(equipmentPending(this))equipmentReady(this,scene);
     const ids=this.ids("light");
     const zoned=ids.some(id=>d.lights[id].zone);
     for(const id of ids){
@@ -882,37 +1093,102 @@ class SceneComposer extends AudioSystemsEditor {
       if(this.ids("light").length)body+="<p>Moods · "+escapeHtml([...scene.composition.moods.map(m=>m.name),"Max"].join(" · "))+"</p>";
       if(scene.av)body+="<p>Entertainment · "+escapeHtml(this.e[scene.av.tv]?.name||"Player")+"</p>";
     }else title=scenes[home].title;
+    const pending=!only&&equipmentPending(this);
+    if (pending && typeof equipmentNeedsReview==="function" && equipmentNeedsReview(this)) {
+      if (!this.readyOnly) {
+        return this.prompt("Review Equipment",
+          "<p>Some shortcuts depend on unsaved equipment. Save those connections separately or leave them under Needs Setup.</p>", [
+          ["Keep Editing",()=>{}],
+          ["Save Ready Changes",async()=>{this.readyOnly=true;try{await this.review()}finally{this.readyOnly=false}}],
+          ["Review Equipment",()=>equipmentReview(this),"primary"],
+        ]);
+      }
+    }
+    if (this.key && !this.s.scenes[this.key]) throw Error("This scene was deleted. Restore the scene before saving.");
     const payload=structuredClone({digest:s.digest,revision:s.revision,scenes,order,home,pictures,catalog:only?s.catalog:this.catalog,resume:s.resume});
-    const review=await this.card.studioRequest("-review",payload);
+    let review;
+    try{
+      review=await this.card.studioRequest("-review",payload);
+    }catch(error){
+      if(!this.current())return;
+      this.remember();
+      this.prompt("Couldn’t review this scene",
+        "<p>"+esc(error.message||"Check your connection.")+"</p><p>Your draft has been kept.</p>",[
+        ["Keep Editing",()=>{}],
+        ["Retry",()=>this.review(opening,only),"primary"],
+      ]);
+      return;
+    }
     if(!this.current())return;
     if(!review.token)throw Error("Review expired. Please try again.");
+    if(!only && s.order.length && !pending && !this.conflict && !review.warnings?.length)
+      return this.apply(payload,review.token);
+    if(this.conflict)body="<p>The saved scene changed since this draft began. Saving replaces that version with your reviewed choices.</p>"+body;
+    if(pending){
+      const scene=scenes[this.key||order.at(-1)];
+      if(scene.entertainment?.systems?.length)body+="<p>Entertainment · "+scene.entertainment.systems.length+" ready</p>";
+      body=this.heading("Ready to Save")+body+this.heading("Needs Setup")+
+        "<p>Incomplete entertainment changes will stay in your draft. Existing working connections will be kept.</p>";
+    }
     const back=only?()=>this.library():()=>this.editor();
     this.resume=back;
     this.page("Home Studio · Review",title,only?"Make this the first scene when you open Ensemble.":"Saving updates the installed dashboard and creates a private backup.",back,only?"Your Scenes":"Scene");
     if(!s.order.length)body+="<p>First setup enables the dashboard and room directory for household users, subject to their Home Assistant permissions.</p>";
     body+="<p>Opening scene · "+escapeHtml(scenes[home]?.title)+"</p>"+
       '<details><summary>Profile changes</summary>'+Object.entries(review.files||{}).map(([verb,files])=>files.length?"<p>"+escapeHtml(verb+" · "+files.join(", "))+"</p>":"").join("")+"</details>";
-    this.mount(body,this.btn("Back",back,"soft")+this.primary(only?"Set opening scene":"Save Scene",()=>this.apply(payload,review.token)));
+    this.mount(body,this.btn("Back",back,"soft")+this.primary(only?"Set opening scene":pending?"Save Ready Changes":"Save Scene",()=>this.apply(payload,review.token)));
   }
-  async apply(payload,token,management=false){
-    if(!this.current()||this.applying || this.card.d.revision!==payload.revision)return;
+  async apply(payload,token,management=false,undo=null){
+    if(!this.current()||this.applying)return;
+    if(this.card.d.revision!==payload.revision)throw Error("This profile changed. Reopen Compose to review the latest version.");
+    if(!management)await this.book.tail;
+    if(!this.current())return;
+    if(!management&&this.book.blocked.has(this.draftId))throw Error("This draft changed in another tab. Reopen Compose before saving.");
     this.applying=true;
-    this.el.querySelector("footer").innerHTML="<p>Saving your dashboard…</p>";
+    const partial=!management&&equipmentPending(this);
+    const key=this.key||Object.keys(payload.scenes).find(k=>!this.s.scenes[k]);
+    const oldId=this.draftId;
+    let committed=false;
     try{
       await this.card.studioRequest("-apply",payload,token);
+      committed=true;
       if(!this.current())return;
       const c=this.card;
+      if(!management){
+        if(partial){
+          // Only unresolved tasks follow the newly committed scene. Keep
+          // previous working routes in service until equipment is saved.
+          this.draftId="scene:"+key;
+          this.key=this.d.key=key;
+          this.d.base=structuredClone(payload.scenes[key]);
+          this.initial=structuredClone(this.d);
+          this.initial.entertainment=structuredClone(this.d.base.entertainment);
+          this.pendingEquipment=true;
+          this.remember("editor");
+        }
+        if(!partial||oldId!==this.draftId)await this.book.drop(oldId);
+        if(!this.current())return;
+      }
+      this.undo=undo;
+      this.entered=false;
       c.hide();c.studio=null;c.composeDraft=null;this.d=null;
-      if(!management){this.entry="saved";this.undo=null}
+      if(this.entry!=="manage")this.entry="saved";
       await c.sync();
       if(!this.current())return;
       await this.load();
-      if(this.current())this.s.order.length?this.library():this.create();
+      if(this.current())this.library();
     }catch(err){
-      if(this.current()){
-        this.page("Compose","Check your dashboard","Reopen Scene Management to verify the saved version before retrying.",()=>this.close());
-        this.mount("");
-        throw err;
+      if(!this.current())return;
+      if(committed){
+        this.page("Compose","Check your dashboard","Your changes were saved. Reopen Scene Management to refresh.",()=>this.close());
+        this.mount("",this.btn("Close",()=>this.close(),"soft"));
+      }else{
+        this.remember();
+        this.prompt("Couldn’t save this change","<p>"+esc(err.message||"Check your connection.")+"</p>"+
+          (management?"":"<p>Your draft has been kept.</p>"),[
+          ["Keep Editing",()=>management?this.library():this.editor()],
+          ["Retry",()=>management?this.commitList(payload.order,payload.scenes,payload.home,undo?.message,payload.remove):this.review(),"primary"],
+        ]);
       }
     }finally{this.applying=false}
   }

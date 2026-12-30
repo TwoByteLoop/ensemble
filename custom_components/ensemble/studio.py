@@ -14,8 +14,17 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import floor_registry as fr
 from homeassistant.helpers import label_registry as lr
 
-from . import audio_systems, registry, scene_options, scene_readings, schema
+from . import (
+    audio_systems,
+    equipment_discovery,
+    registry,
+    scene_options,
+    scene_readings,
+    schema,
+)
+from . import equipment as shared
 from . import profile_files as files
+from .gallery import include_collection
 
 
 def inventory(runtime, user):
@@ -170,6 +179,9 @@ def inventory(runtime, user):
             )
         if registry_entry.domain in audio_systems.SOURCES:
             result[entity_id]["platform"] = registry_entry.platform
+            equipment_discovery.properties(
+                registry_entry, device, state, result[entity_id]
+            )
             # Identify candidate IR hardware by its display name only. An
             # ESPHome button is an action, never an infrared code library.
             if (
@@ -192,6 +204,7 @@ def inventory(runtime, user):
                 )
         if registry_entry.domain == "weather":
             result[entity_id]["weatherArea"] = schema.weather_area(attrs)
+    equipment_discovery.remotes(result)
     floors = fr.async_get(hass)
     meta = {}
     for row in ar.async_get(hass).async_list_areas():
@@ -253,7 +266,8 @@ def documents(tree):
 
 def load(root):
     """Take one copy of the files so the draft describes a single revision."""
-    return documents(files.snapshot(root))
+    result = documents(files.snapshot(root))
+    return {**result, **shared.legacy(result["common"], result["scenes"])}
 
 
 def stage(root, request, scan):
@@ -279,8 +293,16 @@ def stage(root, request, scan):
         ).encode()
 
     common = deepcopy(original["common"])
+    if request.get("equipment_only") is True:
+        affected = shared.update(common, request, original, scan)
+        if common != original["common"]:
+            write("config/common.yaml", common)
+        return files.pack(tree), affected
     if "audio_only" in request:
         audio_systems.update(common, request, scan)
+        for row in common.get("equipment", {}).values():
+            if row.get("audio") == request["audio_only"]:
+                shared.bind_targets(row, scan, common["audio_systems"])
         if common != original["common"]:
             write("config/common.yaml", common)
         return files.pack(tree), ["Audio Systems"]
@@ -305,6 +327,7 @@ def stage(root, request, scan):
         del tree[f"config/scenes/{target}.yaml"]
         changed[-1] = target + " (delete)"
     _add_pictures(tree, request)
+    include_collection(tree, request)
     _update_navigation(navigation, request, scenes)
 
     if "catalog" in request and request["catalog"] != common.get("catalog", {}):
@@ -383,6 +406,13 @@ def _stage_scenes(scenes, original, scan, tree, write):
         if prior is None and path in tree:
             raise ValueError("Inactive scene already uses this name.")
         _validate_room_controls(scene, scan)
+        if "entertainment" in scene:
+            shared.validate_scene(
+                scene["entertainment"],
+                (prior or {}).get("entertainment"),
+                original["common"].get("equipment", {}),
+                scan,
+            )
         _validate_playback_targets(scene, prior, scan)
         write(path, {"scene": scene})
         changed.append(key)
@@ -426,7 +456,11 @@ def _validate_room_controls(scene, scan):
                 raise ValueError(
                     "Only dimmable lights can use a brightness percentage."
                 )
-    if not ids and not scene.get("av"):
+    if (
+        not ids
+        and not scene.get("av")
+        and not scene.get("entertainment", {}).get("systems")
+    ):
         raise ValueError("Select a light, fan, switch or entertainment system.")
     for entity_id in ids:
         item = scan["entities"].get(entity_id)

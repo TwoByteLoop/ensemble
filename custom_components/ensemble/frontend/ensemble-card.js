@@ -14038,6 +14038,956 @@ button.mini {
     font-size: 1rem;
   }
 }
+/* ENS-045. Use the original Glass F surface variables. Only the front panel blurs. */
+#composer .cs-panel,
+#composer .rSheet,
+#composer header .soft,
+#composer .cs-intro .soft {
+  background: var(--menu-tone, #28272b);
+  -webkit-backdrop-filter: var(--menu-blur);
+  backdrop-filter: var(--menu-blur);
+  text-shadow: 0 1px 4px #100a08a6;
+}
+#composer .cs-panel button.primary {
+  text-shadow: none;
+}
+#app #veil,
+#app #veil.from-top,
+#composer .rSheet::backdrop,
+#composer:has(.rSheet[open]) .cs-panel,
+#app:has(#veil:not([hidden])) #scene .glass,
+#app:has(#veil:not([hidden])) #scene .near-icon,
+#app:has(#veil:not([hidden])) #dock {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+#composer .cs-photo.g5-cover :is(img, i) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--g5x) var(--g5y);
+  background-size: cover;
+  background-position: var(--g5x) var(--g5y);
+}
+#composer .cs-photo.g5-cover::after {
+  background:
+    radial-gradient(ellipse 47% 11% at 5% 73%, #0706069e, transparent 98%),
+    radial-gradient(ellipse 91% 34% at 14% 27%, #0e0c0cd6 5%, #100e0f67 62%, transparent 100%),
+    linear-gradient(
+      180deg,
+      #08070b96 0%,
+      #0a080815 15%,
+      #0c0a0a0f 36%,
+      #0807088a 47%,
+      #08070929 59%,
+      #08070954 73%,
+      #08070990 84%,
+      #080709b3 96%
+    );
+}
+@media (min-width: 760px) {
+  #composer .cs-photo.g5-cover::after {
+    background:
+      radial-gradient(ellipse 53% 67% at 9% 42%, #0a090aca, transparent 93%),
+      linear-gradient(180deg, #08070b99, #0a080811 29%, #09080738 54%, #080709b0 96%);
+  }
+}
+@media (min-width: 850px) {
+  #composer .cs-photo.g5-cover :is(img, i) {
+    object-position: var(--g5x) var(--g5wide);
+    background-position: var(--g5x) var(--g5wide);
+  }
+}
+/* ENS-041. Full image, immediate feedback, and a local file picker. */
+#composer .g5-name {
+  display: block;
+  color: var(--gold);
+  font-weight: 700;
+  margin-top: 1em;
+  overflow-wrap: anywhere;
+}
+#composer:has(.g5-grid) .cs-intro,
+#composer:has(.g5-film) .cs-intro {
+  text-shadow: 0 2px 9px #0c0705c9;
+}
+#composer :is(.g5-grid, .g5-tabs, .g5-presets, .g5-pair) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+#composer .g5-tabs {
+  gap: 4px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #ffffff20;
+  padding: 0 0 12px;
+}
+#composer .g5-tabs button {
+  font-size: 0.93em;
+  padding: 8px 4px;
+}
+#composer :is(.g5-tabs, .g5-presets) .chosen {
+  color: var(--gold);
+  background: #ffdc9e15;
+  border: 1px solid #ffdc9e55;
+}
+#composer .g5-grid {
+  row-gap: 14px;
+  padding: 3px 4px 6px;
+}
+#composer button.g5-thumb {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  padding: 0;
+  align-content: start;
+  text-align: left;
+  font-size: 0.93em;
+}
+#composer button.g5-thumb b {
+  margin-inline: 5px;
+  overflow-wrap: anywhere;
+}
+#composer button.g5-thumb[aria-pressed="true"] {
+  color: var(--gold);
+}
+#composer .g5-picture {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16/10;
+  border-radius: 15px;
+  width: 100%;
+  display: block;
+  background: #201d1d;
+}
+#composer .g5-picture :is(img, i) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background-size: cover;
+  background-position: center;
+}
+#composer .g5-picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 1px #fff3;
+  border-radius: inherit;
+}
+#composer [aria-pressed="true"] .g5-picture::after {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+#composer .g5-picture span {
+  display: none;
+}
+#composer [aria-pressed="true"] .g5-picture span {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  height: 26px;
+  width: 26px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #271b0e;
+  box-shadow: 0 1px 8px #0005;
+}
+#composer .g5-upload-btn {
+  width: 100%;
+  color: var(--gold);
+}
+#composer .g5-upload-btn + input + small {
+  margin: 8px 0 18px;
+  text-align: center;
+}
+/* Glass controls and the read-only live sample. */
+#composer .g5-heading,
+#composer .g5-reset,
+#composer button.g5-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#composer .g5-heading h3 {
+  margin: 0;
+}
+#composer .g5-heading .g5-values {
+  font-size: 0.88em;
+  font-variant-numeric: tabular-nums;
+}
+#composer .g5-block p {
+  margin: 5px 0 1px;
+  color: var(--ink);
+}
+#composer :is(.g5-note, .g5-warn, .g5-reset small) {
+  display: block;
+  color: #eee8e2;
+  font-size: 0.86em;
+  line-height: 1.4;
+}
+#composer .g5-warn {
+  color: var(--gold);
+  padding-top: 8px;
+}
+#composer .g5-block {
+  padding: 2px 2px 8px;
+}
+#composer .g5-block + .g5-block {
+  border-top: 1px solid #fff2;
+  padding-top: 18px;
+}
+#composer .g5-presets {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  border-radius: 16px;
+  background: #15111652;
+  margin: 12px 0 0;
+  padding: 3px;
+}
+#composer .g5-presets button {
+  font-size: 0.87em;
+  padding: 6px 1px;
+  border-radius: 13px;
+}
+#composer .g5-reset small {
+  text-align: right;
+  opacity: 0.92;
+}
+#composer button.g5-default {
+  flex-shrink: 0;
+  padding-left: 0;
+  color: var(--gold);
+  font-size: 0.88em;
+}
+#composer button.g5-link {
+  width: 100%;
+  padding-inline: 0;
+  font-size: 0.94em;
+  margin: 7px 0 0;
+}
+#composer .g5-link i {
+  width: 42px;
+  border: 1px solid #fff4;
+  border-radius: 14px;
+  padding: 3px;
+  background: #ffffff16;
+  flex-shrink: 0;
+}
+#composer .g5-link i::before {
+  content: "";
+  display: block;
+  width: 17px;
+  height: 17px;
+  background: #fff;
+  border-radius: 50%;
+}
+#composer .g5-link[aria-checked="true"] i {
+  background: var(--gold);
+}
+#composer .g5-link[aria-checked="true"] i::before {
+  margin-left: auto;
+  background: #322619;
+}
+#composer .g5-slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  margin: 12px 0 0;
+  font-weight: 600;
+  font-size: 0.94em;
+}
+#composer .g5-slider output {
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+#composer .g5-slider input[type="range"] {
+  grid-column: 1/-1;
+  display: block;
+  position: static;
+  pointer-events: auto;
+  accent-color: var(--gold);
+  opacity: 1;
+  width: 100%;
+  height: 35px;
+  margin: 0;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  touch-action: pan-y;
+}
+#composer .cs-intro:has(.g5-film) {
+  max-width: 470px;
+}
+#composer .cs-intro button.g5-change {
+  font-size: 0.85em;
+  padding-inline: 10px;
+}
+#composer .g5-frame {
+  display: grid;
+  gap: 14px;
+  margin-top: 12px;
+  pointer-events: none;
+  text-shadow: 0 1px 4px #100a08a6;
+}
+#composer .g5-frame :is(.near-icon, .g5-tile) {
+  background: var(--tile-tone);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+}
+#composer .g5-frame :is(.g5-tile, .g5-dock, .g5-sheet) {
+  box-shadow:
+    inset 0 0 0 1px #ffffff24,
+    0 5px 22px #06060b38;
+}
+#composer .g5-frame .g5-tile {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 74px;
+  padding: 12px;
+  border-radius: 22px;
+  font-size: 0.97em;
+}
+#composer .g5-frame .g5-tile.lit {
+  background: var(--active-tone);
+}
+#composer .g5-tile .quick-text {
+  display: grid;
+  gap: 2px;
+}
+#composer .g5-tile .disc {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  background: none;
+}
+#composer .g5-tile.lit :is(small, .disc),
+#composer .g5-sheet strong,
+#composer .g5-current {
+  color: var(--gold);
+}
+#composer .g5-frame .g5-near,
+#composer .g5-frame .g5-dock {
+  display: flex;
+  justify-content: space-around;
+  gap: 4px;
+  text-align: center;
+  font-size: 0.82em;
+}
+#composer .g5-frame :is(.g5-near, .g5-dock) > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+#composer .g5-near .near-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+}
+#composer .g5-frame .g5-sheet {
+  display: grid;
+  gap: 9px;
+  background: var(--menu-tone);
+  -webkit-backdrop-filter: var(--menu-blur);
+  backdrop-filter: var(--menu-blur);
+  border-radius: 26px;
+  padding: 9px 20px 16px;
+}
+#composer .g5-sheet i {
+  width: 34px;
+  height: 4px;
+  border-radius: 2px;
+  background: #fff7;
+  justify-self: center;
+}
+#composer .g5-sheet span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid #fff2;
+  padding-top: 9px;
+  font-size: 0.91em;
+}
+#composer .g5-sheet strong {
+  margin-left: auto;
+}
+#composer .g5-frame .g5-dock {
+  background: var(--dock-tone);
+  -webkit-backdrop-filter: var(--dock-blur);
+  backdrop-filter: var(--dock-blur);
+  border-radius: 40px;
+  max-width: 430px;
+  width: 100%;
+  justify-self: center;
+  padding: 9px;
+  font-size: 0.78em;
+  font-weight: 700;
+}
+#composer .g5-dock svg {
+  width: 22px;
+  height: 22px;
+}
+@media (max-width: 1000px) {
+  #composer .g5-presets button {
+    font-size: 0.81em;
+  }
+}
+@media (max-width: 800px), (max-height: 710px) {
+  #composer .cs-intro:has(.g5-film) {
+    width: 100%;
+    justify-self: center;
+  }
+  #composer .cs-intro:has(.g5-film) > h1 {
+    margin: 0.14em 0 0.18em;
+  }
+  #composer .g5-frame {
+    gap: 8px;
+    margin-top: 6px;
+  }
+  #composer .g5-frame .g5-tile {
+    min-height: 54px;
+    padding: 7px 9px;
+    border-radius: 16px;
+    font-size: 0.88em;
+    gap: 4px;
+  }
+  #composer .g5-near .near-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 12px;
+  }
+  #composer .g5-frame .g5-sheet {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    border-radius: 20px;
+    font-size: 0.9em;
+  }
+  #composer .g5-sheet i {
+    display: none;
+  }
+  #composer .g5-sheet span {
+    border: 0;
+    border-left: 1px solid #fff3;
+    padding: 0 0 0 10px;
+    flex: 1;
+  }
+  #composer .g5-frame .g5-dock {
+    padding: 6px 8px;
+  }
+  #composer .g5-frame .g5-dock svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+@media (max-width: 800px) and (max-height: 760px) {
+  #composer .cs-intro:has(.g5-film) > .cs-tag,
+  #composer .g5-name,
+  #composer:has(.g5-grid) .cs-intro p {
+    display: none;
+  }
+  #composer .cs-intro:has(.g5-film) > h1 {
+    display: inline-block;
+    position: absolute;
+    font-size: 1.6em;
+    line-height: 44px;
+    margin: 0;
+  }
+  #composer .cs-intro:has(.g5-film) .g5-heading .cs-tag {
+    visibility: hidden;
+  }
+  #composer .g5-frame .g5-dock span {
+    display: none;
+  }
+}
+@media (max-width: 375px), (min-width: 801px) and (max-width: 860px) {
+  #composer .g5-presets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  #composer .g5-tabs button {
+    font-size: 0.85em;
+  }
+  #composer .g5-grid {
+    gap: 12px 9px;
+  }
+  #composer .g5-grid .g5-picture {
+    border-radius: 12px;
+  }
+  #composer .g5-grid b {
+    font-size: 0.93em;
+  }
+}
+#composer ha-icon{display:inline-block;width:var(--mdc-icon-size,20px);height:var(--mdc-icon-size,20px);flex-shrink:0;line-height:1;pointer-events:none}
+#composer[data-room-start] header{display:grid;grid-template-columns:1fr auto 1fr}
+#composer[data-room-start] header small{justify-self:center;letter-spacing:.15em;margin:0;color:var(--gold)}
+#composer[data-room-start] header button:first-child{justify-self:start}
+#composer[data-room-start] header button:last-child{justify-self:end}
+#composer[data-room-start] h1{letter-spacing:-.056em;line-height:1.06;overflow-wrap:normal}
+#composer[data-room-start] .cs-tag{letter-spacing:.135em;color:var(--gold)}
+#composer[data-room-start] .rPicker>h3:first-child{margin-top:0}
+#composer[data-room-start] .rPicker input[type=search]{margin:0 0 10px}
+#composer[data-room-start] .rPicker [data-section]{margin-bottom:12px}
+#composer .cs-caution{color:#ffbeac}
+#composer .rSheet.cs-decision .rContent p{line-height:1.5}
+#composer .rSheet.cs-decision footer{flex-wrap:wrap}
+#composer .rSheet.cs-decision footer button{white-space:normal;min-width:min(125px,100%);flex:1}
+#composer .rSheet.cs-decision .rContent .cs-row>span{min-width:0}
+#composer .rSheet.cs-decision .rContent .cs-row{white-space:normal}
+#composer .rSheet.cs-decision footer button.cs-caution{color:#ffbeac}
+@media(max-width:435px){
+#composer[data-room-start] header{gap:4px}
+#composer[data-room-start] header button{padding-inline:7px;gap:3px;font-size:14px}
+#composer[data-room-start] header small{font-size:10px;letter-spacing:.08em}
+#composer[data-room-start] h1{font-size:min(9.7vw,2.52rem)}
+#composer .rSheet.cs-decision footer button{min-width:100%;flex:auto}
+}
+@media(max-width:354px){
+#composer[data-room-start] header{grid-template-columns:auto 1fr auto}
+#composer[data-room-start] header button{font-size:13px}
+}
+#composer[data-room-start] .cs-panel .rPicker [data-section]>h3{color:var(--gold)}
+#composer:has(.arrange) header:has(>button:first-child+small+button:last-child){display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+#composer:has(.arrange) header:has(>button:first-child+small+button:last-child)>button:first-child{justify-self:start}
+#composer:has(.arrange) header:has(>button:first-child+small+button:last-child)>button:last-child{justify-self:end}
+@media(max-width:460px){#composer:has(.arrange) header:has(>button:first-child+small+button:last-child){grid-template-columns:auto 1fr auto}#composer header>small{text-align:center}}
+@media(max-width:390px){#composer header:has(.cs-tag) small,#composer header:has(.previewButton) small{letter-spacing:.05em;font-size:10px}}
+
+/* ENS-045. The released list, backdrop, glass and action bar remain in use. */
+#composer .arrange .arr-hint {
+  margin: 0 0 8px;
+  font-size: .9em;
+  line-height: 1.4;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+#composer .arrange .cs-managed .grip {
+  gap: 5px;
+  font-size: 1em;
+  color: var(--gold);
+  width: 44px;
+  min-height: 44px;
+  font-variant-numeric: tabular-nums;
+}
+#composer .arrange .grip>span:first-child {font-size:1.28em;font-weight:400;opacity:.78}
+#composer .arrange .grip:disabled {opacity:1}
+#composer .arrange .grip:disabled>span:first-child {visibility:hidden}
+#composer .arrange .cs-managed.lift {
+  border: 0;
+  border-bottom: 1px solid transparent;
+  box-shadow: inset 0 0 0 1px var(--gold),0 12px 32px #0007;
+}
+#composer .arrange .cs-managed.lift .grip {cursor:grabbing}
+#composer .arrange .cs-managed .view>span:last-child {min-width:0;flex:1}
+#composer .arrange .cs-managed .arr-label {color:var(--gold);font-weight:700}
+#composer .arrange .cs-managed .chosen svg {color:var(--gold)}
+#composer .arrange .cs-managed .view .thumb {align-self:center}
+@media(max-width:1150px) {
+  #composer .arrange .cs-managed .view {gap:10px}
+  #composer .arrange .cs-managed .grip {width:42px}
+}
+@media(max-width:375px) {
+  #composer .arrange .cs-managed .view .thumb {width:44px;height:44px}
+}
+
+#composer header.arr-header {display:grid;grid-template-columns:1fr auto 1fr}
+#composer header.arr-header button {justify-self:start}
+#composer .arrange .cs-undo {margin:0 0 18px;flex-shrink:0;line-height:1.32}
+#composer .arrange .cs-undo button {flex-shrink:0}
+#composer .arrange .cs-managed.arr-draft .view {grid-column:2}
+#composer .arrange .cs-managed.arr-draft .arr-label {white-space:nowrap}
+#composer .arrange .cs-managed .view b {overflow-wrap:anywhere}
+#composer .arrange .cs-managed .view .thumb {overflow:hidden}
+#composer .arrange .cs-managed .view .thumb img{height:100%;width:100%;object-fit:cover}
+#composer .arr-tooltip {display:block;position:fixed;max-width:95vw;z-index:1000;font-weight:600;font-size:.84em;line-height:1.35;color:#ffe2ab;background:#251f1bf5;border:1px solid #ffdfac33;box-shadow:0 3px 16px #0005;padding:8px 14px;border-radius:12px;pointer-events:none}
+#composer .arrange .cs-managed button {user-select:none;-webkit-touch-callout:none}
+@media(min-width:1151px){#composer .arrange .cs-managed.arr-draft {padding-left:50px}}
+@media(max-width:500px){#composer header.arr-header {grid-template-columns:auto 1fr auto}#composer header.arr-header small {justify-self:center}}
+
+/* The editor keeps Beta 4's split view and menu glass. */
+#composer header.edit-header:has(.previewButton) {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;
+  gap:8px;
+}
+#composer header.edit-header>.edit-return {justify-self:start}
+#composer header.edit-header>.edit-actions {
+  display:flex;
+  gap:9px;
+  justify-self:end;
+  align-items:center;
+}
+#composer header.edit-header:has(.rOptions)>small:nth-child(2) {
+  display:block;
+  margin:0;
+  text-align:center;
+  letter-spacing:.15em;
+}
+#composer .edit-header .edit-close svg {display:none}
+#composer .edit-header .edit-actions button {white-space:nowrap;min-width:44px;min-height:44px}
+#composer .edit-header .edit-actions .rOptions {padding-inline:10px}
+#composer .edit-header+main h1 .cs-title {
+  display:block;
+  text-wrap:balance;
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+#composer .edit-header+main .cs-title .edit-last {
+  display:inline-block;
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+#composer .edit-header+main .cs-title svg {
+  vertical-align:baseline;
+  width:.42em;
+  height:.42em;
+  min-width:17px;
+  min-height:17px;
+  max-width:30px;
+  max-height:30px;
+  margin-inline-start:.18em;
+  position:relative;
+  bottom:.05em;
+}
+#composer .edit-header+main h1 input.edit-name[type=text] {
+  font:inherit;
+  letter-spacing:inherit;
+  line-height:1.1;
+  padding:.03em 0 .1em;
+  color:var(--ink);
+  margin:0;
+  border:0;
+  border-radius:0;
+  border-bottom:2px solid var(--gold);
+  outline:none;
+  background:transparent;
+  text-shadow:0 2px 18px #0005;
+  caret-color:var(--gold);
+}
+#composer .edit-name::placeholder {color:#fff8e89c}
+#composer .edit-header+main .read-edit {gap:12px;text-align:left}
+#composer .edit-header+main .read-edit span {display:inline-flex;gap:6px;align-items:center}
+#composer .edit-header+main .read-edit svg {flex-shrink:0}
+#composer .edit-panel .edit-guide,#composer .edit-panel .rNearEditor p {
+  color:var(--muted);
+  line-height:1.42;
+  text-wrap:pretty;
+  font-size:.94em;
+  margin:0 0 15px;
+}
+#composer .edit-panel .edit-control {gap:0;min-height:72px}
+#composer .edit-panel .edit-control .tile {gap:10px;padding-inline:8px 2px}
+#composer .edit-panel .edit-control .tile>svg,
+#composer .edit-panel .edit-control .tile>ha-icon {flex-shrink:0}
+#composer .edit-panel .edit-control .tile>span {line-height:1.3;overflow-wrap:break-word}
+#composer .edit-panel .edit-control .cs-mini {width:44px;min-height:44px;min-width:44px}
+#composer .edit-panel .edit-control .edit-all {
+  font-size:.91em;
+  width:auto;
+  gap:5px;
+  padding-inline:7px;
+  white-space:nowrap;
+}
+#composer .edit-panel .rNearEditor {margin:18px 0 0}
+#composer .edit-panel .rNearEditor:has(.rNearPreview) {margin-top:7px}
+#composer .edit-panel .rNearEdit {padding-inline:0 8px;font-size:.78em;letter-spacing:.13em}
+#composer .edit-panel .rNearEditor p {margin:0}
+#composer .edit-panel .edit-add-near {font-size:.95em;padding-inline:0 8px;gap:6px}
+#composer .edit-panel .rNearPreview {padding-block:4px}
+#composer .edit-panel .rNearPreview:focus-visible {outline:2px solid var(--gold);outline-offset:-2px}
+@media(max-width:745px) {
+  #composer .edit-header .edit-actions .previewButton span {display:none}
+  #composer .edit-header .edit-actions .previewButton {padding-inline:8px}
+}
+@media(max-width:540px) {
+  #composer header.edit-header>.edit-actions {gap:5px}
+  #composer .edit-header .edit-actions .edit-close span {display:none}
+  #composer .edit-header .edit-actions .edit-close svg {display:block}
+  #composer .edit-header .edit-actions button {padding-inline:8px;width:44px}
+  #composer .edit-header .edit-return {font-size:.93em;padding-inline:8px;gap:4px}
+}
+@media(max-width:421px) {
+  #composer header.edit-header:has(.previewButton) {grid-template-columns:minmax(0,1fr) auto;gap:8px 5px}
+  #composer header.edit-header:has(.rOptions)>small:nth-child(2) {grid-area:1/1/2/-1}
+  #composer .edit-header .edit-actions .previewButton span {display:inline}
+  #composer .edit-header .edit-actions .previewButton {width:auto;font-size:.93em}
+}
+@media(max-width:369px) {
+  #composer .edit-header .edit-actions .previewButton span {display:none}
+  #composer .edit-panel .edit-control .edit-all {white-space:normal;text-wrap:balance;max-width:40%;padding-inline:3px;gap:2px}
+  #composer .edit-panel .edit-control .edit-all svg {flex-shrink:0}
+  #composer .edit-panel .edit-control .tile {padding-inline-start:3px;gap:6px}
+}
+@media(max-width:800px) and (orientation: portrait) {
+  #composer:has(>.edit-header) main {
+    min-height:min-content;
+    grid-template-rows:auto minmax(300px, auto);
+    flex:1 0 auto;
+    align-content:safe center;
+  }
+  #composer:has(>.edit-header) .cs-panel {max-height:max(380px,calc(100dvh - 335px))}
+  #composer:has(>.edit-header) .cs-panel .cs-body {min-height:165px}
+}
+
+/* Keep the final word and the edit glyph together at the line break. */
+#composer .edit-header+main h1 button.cs-title .edit-last {
+  display:inline-flex;align-items:baseline;vertical-align:baseline;max-width:100%;gap:.14em;
+}
+#composer .edit-header+main h1 button.cs-title .edit-last svg {
+  flex:0 0 auto;display:inline-block;margin:0;align-self:baseline;
+}
+#composer .edit-header+main h1 button.cs-title[hidden] {display:none}
+#composer .edit-header+main h1 input.edit-name {width:100%;max-width:100%;min-width:0}
+#composer .arrange .cs-managed .view span:not(.thumb) {overflow-wrap:anywhere}
+#composer .arrange footer {align-items:stretch}
+
+#composer .arrange .arr-draft>div {margin-left:auto}
+#composer .arrange .arr-draft .thumb {background:var(--line) center / cover}
+#composer .arrange .cs-body>h3:first-child {margin-top:0}
+#composer .arrange .cs-undo {margin-bottom:18px}
+#composer .edit-header + main .cs-title {width:fit-content}
+#composer .edit-header + main .cs-title .edit-last {min-width:0}
+#composer .edit-header + main .cs-title .edit-last svg {flex-shrink:0}
+#composer .edit-header + main .cs-caution {color:#ffbeac}
+#composer .edit-header + main .edit-actions {flex-shrink:0}
+#composer .cs-decision .rContent ul {padding-left:1.5em}
+#composer .cs-decision footer .cs-caution {color:#ffbeac}
+#composer .cs-decision footer button {white-space:normal;line-height:1.3}
+/* Device names, room and hardware stay legible within the normal Compose panel. */
+#composer .eq-body,
+#composer .eq-body > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#composer .eq-body .cs-row em {
+  white-space: normal;
+  max-width: 30%;
+  text-align: right;
+}
+#composer .eq-identity {
+  color: var(--muted);
+  margin-block: 14px;
+  font-size: 1em;
+}
+#composer .cs-intro p.eq-gold,
+#composer .eq-other summary {
+  color: var(--gold);
+}
+#composer .eq-other > summary {
+  cursor: pointer;
+  padding: 14px 5px;
+  min-height: 44px;
+  font-weight: 700;
+}
+#composer .eq-notice {
+  padding: 14px;
+  border: 1px solid #ffdc9d55;
+  border-radius: 18px;
+  margin-bottom: 15px;
+}
+#composer .eq-body .av-danger {
+  color: #ffc6ad;
+}
+#composer .eq-device {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+#composer .eq-device .cs-row {
+  border: 0;
+  padding-block: 14px;
+}
+#composer .eq-info[open] {
+  grid-column: 1/-1;
+}
+#composer .eq-info summary {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  list-style: none;
+  cursor: pointer;
+}
+#composer .eq-info summary::-webkit-details-marker {
+  display: none;
+}
+#composer .eq-info dl {
+  max-height: min(32dvh, 350px);
+  overflow: auto;
+  margin: 0 0 10px;
+  padding: 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 7px;
+  border-radius: 16px;
+  background: #161515a8;
+  font: 400 0.92rem/1.4 var(--font);
+}
+#composer .eq-info dd {
+  margin: 0;
+  min-width: 0;
+}
+#composer .eq-info dt {
+  color: var(--muted);
+}
+#composer .eq-toggle .eq-switch {
+  display: block;
+  flex: none;
+  width: 46px;
+  height: 27px;
+  border-radius: 22px;
+  background: #fff3;
+  padding: 3px;
+}
+#composer .eq-switch::before {
+  content: "";
+  display: block;
+  width: 21px;
+  height: 21px;
+  background: var(--ink);
+  border-radius: 50%;
+}
+#composer .eq-toggle .eq-switch.on {
+  background: var(--gold);
+}
+#composer .eq-switch.on::before {
+  transform: translateX(19px);
+  background: #271b0e;
+}
+#composer .eq-favorite {
+  display: flex;
+  align-items: center;
+  padding-block: 5px;
+  border-bottom: 1px solid var(--line);
+}
+#composer .eq-favorite .eq-name {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 4px;
+  text-align: left;
+  justify-content: start;
+}
+#composer .eq-name span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  white-space: normal;
+}
+#composer .eq-favorite .cs-mini {
+  width: 44px;
+  flex: none;
+  padding: 0;
+}
+#composer .eq-favorite.lift {
+  position: relative;
+  z-index: 3;
+  background: #29221f;
+  outline: 1px solid var(--gold);
+  border-radius: 12px;
+}
+#composer .eq-star.selected svg {
+  fill: currentColor;
+}
+#composer .eq-handle {
+  cursor: grab;
+  touch-action: none;
+}
+#composer .eq-test {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-block: 7px;
+}
+@media (max-width: 800px) {
+  #composer .eq-device .cs-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 4px 8px;
+  }
+  #composer .eq-device .cs-row i {
+    grid-row: 1/3;
+  }
+  #composer .eq-device .cs-row em {
+    grid-area: 2 / 2;
+    max-width: none;
+    text-align: left;
+  }
+  #composer .eq-device .cs-row > svg {
+    grid-area: 1 / 3 / span 2;
+  }
+  #composer .eq-device .cs-row em:empty {
+    display: none;
+  }
+  #composer .cs-intro:has(.eq-gold) p {
+    font-size: 1rem;
+    line-height: 1.36;
+    margin-block: 8px;
+  }
+}
+/* Reuse the dashboard sheet, touchpad and slider, including larger text and safe areas. */
+#app #sheet .system-options,
+#app #sheet .system-transport {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: 8px;
+  margin-block: 10px;
+}
+#app #sheet :is(.system-options, .system-transport) button {
+  min-height: 48px;
+  min-width: 0;
+  border: 1px solid #ffffff1c;
+  border-radius: 16px;
+  background: #ffffff0c;
+  padding: 12px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+#app #sheet .system-options .selected {
+  border-color: var(--gold, #ffdd9d);
+  color: var(--gold, #ffdd9d);
+}
+#app #sheet .system-choice .label {
+  white-space: normal;
+  text-align: left;
+  min-width: 0;
+}
+#app #sheet .system-choice small {
+  display: block;
+  margin-top: 4px;
+}
+#app #sheet[data-panel="systemRemote"] .pad {
+  width: min(100%, 320px);
+  margin: 12px auto;
+  height: clamp(126px, 27vh, 242px);
+}
+#app #sheet .system-choice > svg {
+  width: 42px;
+  height: 34px;
+  flex: none;
+}
+#app #sheet .system-stations {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: contain;
+}
+#app #sheet .system-stations button {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
 `;
 const words = {
   "en": {
@@ -14915,6 +15865,7 @@ class Transport extends HTMLElement {
         snapshot.appearance.font === "serif" ? "Georgia,serif" : "Arial,sans-serif",
       );
     else this.style.removeProperty("--font");
+    sceneAppearance.apply(this);
     this.resume(snapshot, !this.d);
     this.activity = null;
     this.adjustments?.clear();
@@ -15252,6 +16203,12 @@ class State {
 
   /** The same remote may have one service temporarily unavailable. */
   canKey(sceneId, player, command) {
+    const panel = this.stack.at(-1);
+    if (panel?.[0] === "systemRemote") {
+      const system = this.sceneSystem(sceneId, panel[2]);
+      return this.d.controls && panel[1] === sceneId && system?.available &&
+        system.current === player && system.keys.includes(command);
+    }
     if (!this.canRemote(sceneId, player)) return false;
     if (player === "live") return ["channel_up", "channel_down", "channel"].includes(command);
     if (!["apple", "google"].includes(player)) return false;
@@ -15921,6 +16878,7 @@ class Scenes {
   entertainment(sceneId) {
     const dashboard = this.d,
       scene = dashboard.pages[sceneId];
+    if (scene.entertainment?.systems?.length) return this.systemTile(sceneId);
     let ent = "";
     if (scene.av) {
       const playback = this.media(sceneId),
@@ -16414,7 +17372,9 @@ class Navigation {
           "readings",
           "Room details",
         );
-      if (page.av) meta += '<div class="play-slot">' + this.caption(pageId, playback) + "</div>";
+      if (page.entertainment?.systems?.length)
+        meta += '<div class="play-slot">' + this.systemCaption(pageId) + "</div>";
+      else if (page.av) meta += '<div class="play-slot">' + this.caption(pageId, playback) + "</div>";
       body = this.controls(pageId);
     } else if (pageId === "rooms") {
       meta =
@@ -19752,7 +20712,9 @@ class Controls {
     const areas = this.sceneAreas(scene);
     const grouped = areas.length > 1 && !scene.custom_zones;
     let html = this.sceneInfo(sceneId, false) + this.sceneLighting(sceneId, areas, grouped);
-    if (scene.av) {
+    if (scene.entertainment?.systems?.length) {
+      html += list(line("tv", "Entertainment", this.sceneSystem(sceneId).name, "system:" + sceneId + ":open"));
+    } else if (scene.av) {
       const playback = this.media(sceneId);
       html += list(
         line(
@@ -19897,6 +20859,10 @@ class Sheets {
     const page = dashboard.pages[key];
     const apps = dashboard.pages.apps;
     switch (kind) {
+      case "systemPick":
+      case "systemChannels":
+      case "systemRemote":
+        return !!this.sceneSystem(key, argument);
       case "calendar":
         return !!apps?.calendar;
       case "atmosphere":
@@ -19979,6 +20945,7 @@ class Sheets {
   /** @param {string[]} panel Ordered panel kind, page or group, and optional argument. */
   describe(panel) {
     const [kind] = panel;
+    if (["systemPick", "systemRemote", "systemChannels"].includes(kind)) return this.systemView(panel);
     if (kind === "rehearsal" && this.d.admin) return this.rehearsalView(panel);
     if (kind === "studio" && this.d.admin) return this.studioView();
     if (["nav", "room", "destination", "lights", "readings", "lamp", "lightZone"].includes(kind))
@@ -20989,6 +21956,11 @@ class Actions {
     if (this.stack.at(-1)?.[0] === "rehearsal") {
       if (!["back", "dismiss"].includes(kind)) return;
       if (this.stack.at(-1).pilot.note) return this.rehearsalAction("list");
+    }
+    if (kind === "system") return this.systemAction(targetKey, argument, via);
+    if (kind === "key" && this.stack.at(-1)?.[0] === "systemRemote") {
+      if (this.canKey(targetKey, argument, via)) return this.systemAction(targetKey, "key", via);
+      return;
     }
     if (kind === "keyboard" && !this.canKey(targetKey, argument, "keyboard")) return;
     if (kind === "level") return this.stepBrightness(dashboard, targetKey, argument);
@@ -23028,7 +24000,7 @@ class Gestures {
     }
     input.style.setProperty("--pct", input.value + "%");
     input.setAttribute("aria-valuetext", input.value + "%");
-    if (input.dataset.range?.startsWith("volume:")) {
+    if (/^(volume|systemVolume):/.test(input.dataset.range)) {
       const readout = input.closest(".volume:not(.is-muted)")?.querySelector("output");
       if (readout) readout.value = input.value + "%";
     }
@@ -23093,6 +24065,7 @@ class Gestures {
       const [cmd, targetId] = input.dataset.range.split(":"),
         level = Number(input.value);
       if (!input.matches(":focus-visible")) input.blur();
+      if (cmd === "systemVolume") return this.systemAction(targetId, "volume", level);
       if (cmd === "volume" || cmd === "volumeSteps") {
         const relative = cmd === "volumeSteps";
         if (relative) {
@@ -23251,7 +24224,7 @@ class Gestures {
         this.exit ||
         !event.isPrimary ||
         event.button !== 0 ||
-        event.target.closest("input:not([data-range]),select,textarea,.hourly,summary,.chartArea")
+        event.target.closest("input:not([data-range]),select,textarea,.hourly,.system-stations,summary,.chartArea")
       )
         return;
       const lightControl = this.lightFace(event.target);
@@ -23360,7 +24333,9 @@ class Gestures {
         this.block = Date.now() + 360;
         try {
           this.feedback("", gesture.dir);
-          await this.service("remote", {
+          if (gesture.sheet?.[0] === "systemRemote")
+            await this.systemAction(gesture.pad, "key", gesture.dir);
+          else await this.service("remote", {
             room: gesture.pad,
             player: gesture.player,
             command: gesture.dir,
@@ -23501,7 +24476,9 @@ class Gestures {
       if (
         gesture.count ||
         gesture.sheet !== this.stack.at(-1) ||
-        this.media(gesture.pad).dest !== gesture.player
+        (gesture.sheet?.[0] === "systemRemote"
+          ? this.sceneSystem(gesture.pad, gesture.sheet[2])?.current
+          : this.media(gesture.pad).dest) !== gesture.player
       )
         return;
       const key = isHorizontal ? (distanceX > 0 ? "right" : "left") : distanceY > 0 ? "down" : "up";
@@ -23585,7 +24562,7 @@ class Gestures {
         if (
           !this.d ||
           event.target.closest(
-            "input:not([data-range]),select,textarea,[data-pad],.chartArea,.hourly",
+            "input:not([data-range]),select,textarea,[data-pad],.chartArea,.hourly,.system-stations",
           )
         )
           return;
@@ -24400,6 +25377,8 @@ class Inventory {
       list(
         this.rehearsalLink() +
           (this.options?.preview ? "" : line("edit", "Scene Management", "Create and edit scenes in Compose", "compose:manage")) +
+          (this.options?.preview ? "" : line("tv", "Entertainment Systems", "Manage shared equipment and connections", "compose:equipment")) +
+          (this.options?.preview ? "" : line("camera", "Appearance", "Scene Glass and Menu Glass on this device", "compose:glass")) +
           (this.options?.preview ? "" : line("volume", "Audio Systems", "Set up soundbars, receivers and speakers", "compose:audio")) +
           line("house", "Home Studio", "Scenes, Home Check and settings", "studio:open") +
           line("layers", "Profile Management", "Import, export and restore", "profile:open") +
@@ -26673,14 +27652,479 @@ function createSceneLights() {
 const sceneLights = createSceneLights();
 
 
+// src/compose_drafts.js
+/**
+ * Recover work on this browser, independently of published profiles. IndexedDB
+ * preserves Maps, Sets and staged images without putting them in URLs, history
+ * or Home Assistant state. Only the active administrator opens a notebook.
+ * Never save service tokens, live consent, handlers or a copy of HA state.
+ */
+class SceneDraftBook {
+  constructor(editor) {
+    this.editor = editor;
+    this.user = editor.card.h?.user?.id;
+    this.scope = this.user ? JSON.stringify([location.origin, this.user]) : null;
+    this.records = new Map();
+    this.versions = new Map();
+    this.blocked = new Set();
+    this.tail = Promise.resolve();
+  }
+
+  permitted() {
+    return this.editor.current() && this.user === this.editor.card.h?.user?.id;
+  }
+
+  async open() {
+    if (!this.scope || !this.permitted()) return;
+    try {
+      const db = await new Promise((resolve, reject) => {
+        const request = indexedDB.open("ensemble-compose", 1);
+        request.onupgradeneeded = () => request.result.createObjectStore("drafts");
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = request.onblocked = () => reject();
+      });
+      if (!this.permitted()) return db.close();
+      this.db = db;
+      db.onversionchange = () => { db.close(); this.db = null; };
+      const tx = db.transaction("drafts");
+      const range = IDBKeyRange.bound([this.scope], [this.scope, []], false, true);
+      const scan = tx.objectStore("drafts").openCursor(range);
+      scan.onsuccess = () => {
+        const cursor = scan.result;
+        if (!cursor || !this.permitted()) return;
+        const { value, version } = cursor.value;
+        this.records.set(cursor.key[1], value);
+        this.versions.set(cursor.key[1], version);
+        cursor.continue();
+      };
+      await new Promise((resolve, reject) => {
+        tx.oncomplete = resolve;
+        tx.onabort = reject;
+      });
+    } catch {
+      this.db?.close();
+      this.db = null;
+    }
+  }
+
+  async list() { return this.permitted() ? structuredClone(this.records) : new Map(); }
+  async get(key) { return this.permitted() ? structuredClone(this.records.get(key)) : undefined; }
+  put(key, value) { return this.write(key, structuredClone(value)); }
+  drop(key) { return this.write(key, undefined); }
+
+  // Update the editor synchronously. Compare the stored version in the same
+  // transaction as the write so a stale tab cannot replace another tab's work.
+  write(key, value) {
+    if (!this.permitted()) return Promise.resolve(false);
+    if (value === undefined) this.records.delete(key);
+    else this.records.set(key, value);
+    this.tail = this.tail.then(async () => {
+      if (this.blocked.has(key)) return false;
+      if (this.records.get(key) !== value) return true;
+      if (!this.db) throw Error("Session only");
+      const address = [this.scope, key];
+      const store = this.db.transaction("drafts", "readwrite").objectStore("drafts");
+      const read = store.get(address);
+      const version = crypto.getRandomValues(new Uint32Array(4)).join("-");
+      read.onsuccess = () => {
+        if (read.result?.version !== this.versions.get(key)) {
+          this.blocked.add(key);
+          return store.transaction.abort();
+        }
+        if (value === undefined) store.delete(address);
+        else store.put({ version, value }, address);
+      };
+      await new Promise((resolve, reject) => {
+        store.transaction.oncomplete = resolve;
+        store.transaction.onabort = reject;
+      });
+      if (value === undefined) this.versions.delete(key);
+      else this.versions.set(key, version);
+      return true;
+    }).catch(() => {
+      if (this.permitted()) {
+        const alert = this.editor.el.querySelector('[role="alert"]');
+        if (alert && !alert.textContent) alert.textContent = this.blocked.has(key)
+          ? "This draft changed in another tab. Reopen Compose before continuing."
+          : "Draft storage is unavailable. Keep Compose open until you save.";
+      }
+      return false;
+    });
+    return this.tail;
+  }
+
+  close() {
+    this.tail.then(() => this.db?.close());
+  }
+}
+
+function sameSceneChoice(a, b) {
+  const ordered = (_, value) => value instanceof Set ? [...value].sort() : value;
+  return JSON.stringify(a, ordered) === JSON.stringify(b, ordered);
+}
+
+function changedSceneFields(before, after) {
+  const a = before.spec, b = after.spec;
+  const differs = (x, y) => !sameSceneChoice(x, y);
+  return [
+    (before.title !== after.title || after.nameInput != null) && "Scene name",
+    (differs(before.areas, after.areas) || a.floor !== b.floor) && "Rooms and floor",
+    before.background !== after.background && "Background",
+    (differs(before.sensors, after.sensors) || differs(a.hide, b.hide)) && "Room readings",
+    differs(before.nearby, after.nearby) && "Nearby Areas",
+    (differs(before.lights, after.lights) || differs(a.lights, b.lights) ||
+      differs(a.lightZones, b.lightZones)) && "Lighting",
+    differs(a.moods, b.moods) && "Mood Lighting",
+    differs(a.controlNames, b.controlNames) && "Control names",
+    (differs(a.fans, b.fans) || differs(a.fan_button, b.fan_button)) && "Fans",
+    (differs(a.switches, b.switches) || differs(a.switch_button, b.switch_button)) && "Switches & Outlets",
+    (differs(before.av, after.av) || differs(before.entertainment, after.entertainment) || differs(before.avResume, after.avResume)) && "Entertainment",
+  ].filter(Boolean);
+}
+
+// The original per-visit values remain in the snapshot. Cancelling an edit
+// after a reload therefore restores the same choice as an immediate Cancel.
+function storedTask(editor) {
+  const c = editor;
+  const task = c.task || "editor";
+  const state = { task, scroll: c.el.querySelector(".cs-body")?.scrollTop || 0, outer: c.el.scrollTop };
+  if (task === "controls" || task === "moods" || task === "tuning") {
+    Object.assign(state, { work: c.work, originalWork: c.originalWork });
+    if (task === "tuning") Object.assign(state, {
+      mood: c.mood, moodIndex: c.moodIndex, originalMood: c.originalMood,
+    });
+  } else if (task === "rooms" || task === "nearby") {
+    Object.assign(state, {
+      pending: task === "rooms" ? c.pending : c.rPending,
+      query: c._rQuery || "", searching: c._rSearching,
+    });
+  } else if (task === "readings") {
+    Object.assign(state, { readingStart: c.readingStart, tab: c.readingTab });
+  } else if (task === "av" || task === "gallery") state.state = c.taskState;
+  return state;
+}
+
+function sceneTaskChange(editor) {
+  const c = editor;
+  switch (c.task) {
+    case "rooms": return !sameSceneChoice(c.pending, c.d.areas) && "Rooms";
+    case "nearby": return !sameSceneChoice(c.rPending, c.d.nearby || []) && "Nearby Areas";
+    case "tuning":
+      if (!sameSceneChoice(c.mood, c.originalMood)) return "Mood Lighting";
+      // A previous, unapplied change may also be waiting in the matrix.
+    case "moods":
+    case "controls":
+      return c.workChanged() && ({ light: "Lights", fan: "Fans", switch: "Switches & Outlets" })[c.work.k];
+    case "av": return c.taskState != null && "Entertainment";
+    case "gallery": return c.taskState?.chosen && c.taskState.chosen !== c.d.background && "Background";
+  }
+  return false;
+}
+
+class ComposeSession extends AudioSystemsEditor {
+  // Returning to the editor does not save to the profile. Recompute changes
+  // against the original edit, never against the most recently visited screen.
+  remember(task, state) {
+    if (!this.entered || !this.d || this.restoring || !this.current()) return;
+    if (task) {
+      this.task = task;
+      this.taskState = state;
+    }
+    const changes = changedSceneFields(this.initial, this.d);
+    const pending = sceneTaskChange(this);
+    if (pending && !changes.includes(pending)) changes.push(pending);
+    if (this.key && !changes.length && !this.pendingEquipment) {
+      if (this.book.records.has(this.draftId)) this.book.drop(this.draftId);
+      return;
+    }
+    if (this.pendingEquipment) changes.push("Entertainment tasks awaiting setup");
+    // Keep only the staged photos for this scene, not another scene's uploads.
+    const pictures = {};
+    for (const key of [this.d.background, this.taskState?.chosen, this.taskState?.name]) {
+      if (key && Object.hasOwn(this.s.pictures, key)) pictures[key] = this.s.pictures[key];
+    }
+    const { editor, ...rooms } = this.roomChanges;
+    const catalogUpdates = Object.fromEntries(Object.entries(this.catalog).filter(
+      ([key, value]) => !sameSceneChoice(this.s.catalog[key], value)
+    ));
+    this.book.put(this.draftId, {
+      id: this.draftId, key: this.key, d: this.d, initial: this.initial, changes, rooms, catalogUpdates,
+      revision: this.s.revision, digest: this.s.digest, pictures, pendingEquipment: this.pendingEquipment,
+      ...storedTask(this),
+    });
+  }
+
+  renewDraft() {
+    if (!this.entered || !this.d) return;
+    this.s.edit = this.d;
+    if (this.key && this.s.scenes[this.key]) {
+      this.d.base = this.initial.base = structuredClone(this.s.scenes[this.key]);
+    }
+    this.remember();
+  }
+
+  workChanged() {
+    const values = w => [w.all, w.main, w.moods, w.controlNames, w.lightZones];
+    return this.work && this.originalWork && !sameSceneChoice(values(this.work), values(this.originalWork));
+  }
+
+  async resumeDraft(id) {
+    const draft = await this.book.get(id);
+    if (!draft || !this.current()) return;
+    const { key, d, task } = draft;
+    if (!d?.areas?.length) throw Error("This draft has no rooms. Discard it and choose a room to start.");
+    const blocked = d.areas.some(area => !Object.hasOwn(this.s.areas, area) || this.meta[area]?.hidden);
+    if (blocked) throw Error("A room in this draft is unavailable. Check access in Home Assistant and try again.");
+    this.restoring = true;
+    try {
+      this.key = key;
+      this.draftId = id;
+      this.entered = true;
+      this.maps = new Map();
+      this.catalog = { ...structuredClone(this.s.catalog), ...draft.catalogUpdates };
+      this.d = this.s.edit = d;
+      this.initial = draft.initial;
+      this.pendingEquipment = draft.pendingEquipment;
+      this.roomChanges = Object.assign(new RoomChanges(this), draft.rooms);
+      this.conflict = (!!key && !sameSceneChoice(this.initial.base, this.s.scenes[key])) ||
+        (!!Object.keys(draft.catalogUpdates || {}).length && draft.digest !== this.s.digest);
+      this.work = this.readingStart = this.editorPosition = this.rRoomReturn = null;
+      Object.assign(this.s.pictures, draft.pictures);
+      this.editor();
+      this.task = task;
+      this.taskState = draft.state;
+      if (task === "rooms" || task === "nearby") {
+        this[task === "rooms" ? "pending" : "rPending"] = draft.pending;
+        this._rQuery = draft.query;
+        this._rSearching = draft.searching;
+        this.rChoose(task === "nearby", true, true);
+      } else if (task === "controls" || task === "moods" || task === "tuning") {
+        this.originalWork = draft.originalWork;
+        this.work = draft.work;
+        if (task === "controls") this.matrix();
+        if (task === "moods") this.moods();
+        if (task === "tuning") {
+          this.mood = draft.mood;
+          this.originalMood = draft.originalMood;
+          this.preview = new MoodPreview(this);
+          this.tuning(draft.moodIndex, true);
+        }
+      } else if (task === "readings") {
+        this.readingStart = draft.readingStart;
+        this.readings(draft.tab);
+      } else if (task === "gallery") await openSceneGallery(this, draft.state);
+      else if (task === "av") await this.entertainment(draft.state);
+      if (!this.current()) return;
+      const body = this.el.querySelector(".cs-body");
+      if (body) body.scrollTop = draft.scroll;
+      this.el.scrollTop = draft.outer;
+    } finally {
+      this.restoring = false;
+    }
+  }
+
+  draftRows() {
+    let html = "";
+    for (const [id, draft] of this.book.records) {
+      if (!id.startsWith("scene:")) continue;
+      const d = draft.d, title = d?.title?.trim() || "New Scene";
+      const rooms = (d?.areas || []).map(area => this.s.areas[area]).filter(Boolean).join(" · ");
+      const { photo, background } = this.card.studioBackground(
+        { ...this.s, pictures: draft.pictures || {} }, { background: d?.background });
+      const resume = () => this.resumeDraft(id);
+      const info = '<span class="thumb"' + background + '>' + photo + '</span><span><b>' +
+        esc(title) + '</b><small>' + (rooms ? esc(rooms) + ' · ' : '') +
+        '<span class="arr-label">Draft</span></small></span>';
+      html += '<div class="cs-managed arr-draft">' + this.btn(info, resume, "view", false, "Continue editing " + title) +
+        '<div>' + this.btn(I("edit",19), resume, "cs-mini", false, "Edit draft " + title) +
+        this.btn(I("mdi:trash-can-outline",19), () => this.discardDraft(id, true),
+          "cs-mini delete", false, "Discard draft " + title) + '</div></div>';
+    }
+    return html;
+  }
+
+  discardDraft(id = this.draftId, fromList = false, resume) {
+    if (!fromList && !resume) this.remember();
+    const record = this.book.records.get(id);
+    if (!record) return this.leaveEditor();
+    const title = record.d?.title || "New Scene";
+    const rooms = (record.d?.areas || []).map(id => this.s.areas[id]).filter(Boolean).join(" · ");
+    const changes = (record.changes || []).map(change => "<li>" + esc(change) + "</li>").join("");
+    const cancel = () => resume ? this.resumeDraft(id) : undefined;
+    this.prompt("Discard Scene Draft",
+      "<p>Discard the draft for “" + esc(title) + "”" + (rooms ? " (" + esc(rooms) + ")" : "") +
+      "? Your saved scenes, other drafts and shared equipment will stay as they are.</p>" +
+      (changes ? "<ul>" + changes + "</ul>" : ""),
+      [["Cancel", cancel], ["Discard Scene Draft", async () => {
+        if (typeof equipmentDropObservations === "function") await equipmentDropObservations(this, id);
+        if (!this.current()) return;
+        this.entered = false;
+        await this.book.drop(id);
+        if (!this.current()) return;
+        if (fromList || record.key) this.library();
+        else this.leaveEditor();
+      }, "soft cs-caution"]], cancel);
+  }
+
+  prompt(title, text, buttons, cancel) {
+    const b = actions(this);
+    const { box } = sheet(this, title, text, buttons.map(([name, fn, style]) => b(esc(name), fn, style)).join(""), cancel);
+    box.classList.add("cs-decision");
+  }
+
+  leaveEditor() {
+    this.entered = false;
+    if (this.s.order.length || this.undo || this.hasDrafts()) return this.library();
+    this.close();
+  }
+
+  hasDrafts() {
+    return [...this.book.records.keys()].some(id => id.startsWith("scene:"));
+  }
+
+  exit() {
+    if (!this.d) return this.close();
+    if (!this.entered) return this.leaveEditor();
+    this.remember();
+    if (!this.book.records.has(this.draftId)) return this.leaveEditor();
+    const choices = [["Keep Editing", () => {}]];
+    if (this.task !== "editor") choices.push(["Review Scene Before Discarding", async () => {
+      if (this.task === "tuning") await this.preview.end();
+      if (!this.current()) return;
+      this.restoring = true;
+      try { this.editor(); } finally { this.restoring = false; }
+      this.discardDraft(this.draftId, false, true);
+    }, "link"]);
+    choices.push(["Resume Later", async () => {
+      if (this.task === "tuning") await this.preview.end();
+      if (!this.current()) return;
+      this.remember();
+      await this.book.tail;
+      if (!this.current()) return;
+      this.managementScroll = 0;
+      this.library();
+    }, "primary"]);
+    this.prompt("Pause this scene?", "<p>Return to this draft in Scene Management on this device.</p>", choices);
+  }
+
+  guardTask(label, changed, apply, discard) {
+    if (!changed) return discard();
+    this.prompt("Keep changes to " + label + "?", "<p>Your other scene settings will be kept.</p>", [
+      ["Keep Editing", () => {}],
+      ["Discard Changes", discard, "soft cs-caution"],
+      [apply, () => {
+        const button = this.el.querySelector(".cs-panel > footer .primary");
+        if (!button || button.disabled) throw Error("Finish this selection first.");
+        return this.handlers[button.dataset.c]();
+      }, "primary"],
+    ]);
+  }
+}
+
+
 // src/composer.js
+// Shared layout and one-tap control assignments. Opening any editor
+// remains read-only until the administrator chooses to save.
+const composeEditor = (() => {
+  const categories = [
+    ['light','Lights','bulb'], ['fan','Fans','fan'],
+    ['switch','Switches & Outlets','plug'], ['entertainment','Entertainment','tv']
+  ];
+  const fields=['temperature','humidity'];
+  const plural = (n, noun, suffix='s') => n+' '+noun+(n===1?'':suffix);
+  const hasAV = c => !!sceneEntertainmentSummary(c);
+  const avSummary = c => sceneEntertainmentSummary(c);
+  function readButton(c){
+    const btn=c.el.querySelector('.read-edit'), labels=[];
+    const readings=fields.map(metric=>{
+      const id=c.sensor(metric);
+      if(!id)return '';
+      const value=c.reading(id).replace(/°[FC]$/i,'°');
+      labels.push((metric==='temperature'?'Temperature ':'Humidity ')+value);
+      return '<span>'+renderIcon(metric==='temperature'?'temp':'drop',20)+esc(value)+'</span>';
+    }).join('');
+    btn.innerHTML=readings ? readings+renderIcon('edit',18) :
+      renderIcon('temp',20)+'Add Temperature &amp; Humidity'+renderIcon('plus',18);
+    btn.setAttribute('aria-label', readings ? 'Edit Temperature & Humidity · '+labels.join(' · ') : 'Add Temperature & Humidity');
+  }
+  const hasControls=c=>hasAV(c)||categories.slice(0,3).some(([key])=>c.ids(key).length);
+  function setGuide(c){
+    const p=c.el.querySelector('.edit-guide');
+    if(!p)return;
+    p.textContent=!c.d.title.trim() ? 'Give your scene a name, then bring your favorite controls together.' :
+      hasControls(c) ? 'Preview your scene to see how everything comes together.' :
+      'Add the controls you’d like at your fingertips.';
+  }
+  function setTitle(c){
+    const button=c.el.querySelector('.cs-title'), title=c.d.title || 'Name Your Scene';
+    const split=title.lastIndexOf(' ')+1;
+    button.innerHTML=esc(title.slice(0,split))+'<span class="edit-last">'+esc(title.slice(split))+renderIcon('edit',24)+'</span>';
+    button.setAttribute('aria-label',c.d.title ? 'Edit scene name · '+title : title);
+    setGuide(c);
+  }
+  function quickAdd(c,k){
+    const choices=[...new Set(c.candidates(k))].filter(id=>{
+      const x=c.e[id];
+      return eligible(id,x) && !x.reason && !x.hidden && !x.disabled;
+    });
+    const manual=()=>c.configure(k);
+    if(!choices.length || k==='fan' && choices.length!==1)return manual();
+    const selected=new Set(choices), covered=new Set();
+    for(const id of choices){
+      if(c.rRecovered?.has(id))return manual();
+      if(!c.e[id].group)continue;
+      // Studio omits every member of a validated light group and supplies
+      // only the usable helper. If an inventory includes member links as
+      // well, never count or issue a command to the same lamp twice.
+      const members=c.e[id].members;
+      if(!members){
+        if(c.e[id].reason!=="" || !("bounds" in c.e[id]))return manual();
+        continue;
+      }
+      if(!Array.isArray(members) || !members.length)return manual();
+      for(const m of members){
+        const record=c.e[m];
+        if(!record || !c.d.areas.includes(record.area) || record.group || record.reason || covered.has(m))return manual();
+        covered.add(m);
+        selected.delete(m);
+      }
+    }
+    const main=[...selected].filter(id=>k==='fan' || c.e[id].area===c.d.areas[0]);
+    if(!main.length)return manual();
+    const spec=c.d.spec;
+    c.work={k,choices,all:selected,main:new Set(main),moods:structuredClone(spec.moods),
+      controlNames:{...spec.controlNames},lightZones:structuredClone(spec.lightZones||[])};
+    const top=c.el.querySelector('.cs-body').scrollTop, outer=c.el.scrollTop;
+    c.done();
+    c.el.querySelector('.cs-body').scrollTop=top;c.el.scrollTop=outer;
+    c.el.querySelector('.tile.'+k)?.focus({preventScroll:true});
+  }
+  function renderControl(c,k,name,icon) {
+    const entertainment=k==='entertainment';
+    const selected=entertainment?[]:c.ids(k);
+    const ready=entertainment?hasAV(c):!!selected.length;
+    if(!ready && !entertainment && !c.candidates(k).length)return '';
+    const desc=!ready ? 'Set up' : entertainment ? avSummary(c) :
+      plural(selected.length,k,k==='switch'?'es':'s');
+    const assigned=entertainment?[]:c.d.spec[c.mainKey(k)];
+    const symbol=assigned?.length ? c.card.summaryIcon(assigned,k) : icon;
+    const config=()=>entertainment ? c.entertainment() : c.configure(k);
+    const bulk=!ready && k==='light';
+    const add=()=>!ready && (bulk || k==='fan') ? quickAdd(c,k) : config();
+    const label=ready?'Edit '+name:bulk?'Add All Lights':'Add '+name;
+    return '<div class="cs-control edit-control'+(ready?'':' empty')+'">'+
+      c.btn(renderIcon(symbol,25)+'<span><b>'+esc(name)+'</b><small>'+esc(desc)+'</small></span>',config,'tile '+k)+
+      c.btn(renderIcon(ready?'edit':'plus',18)+(bulk?'Add All Lights':''),add,'cs-mini'+(bulk?' edit-all':''),false,label)+'</div>';
+  }
+  return { setGuide, setTitle, readButton, hasControls, tiles:c=>categories.map(row=>renderControl(c,...row)).join('') };
+})();
 /** Explicitly opened, admin-only editor. Only a reviewed proposal may be committed. */
 function openComposer(card,entry) {
   if (!card.d?.admin || card.options?.preview || card.composer) return;
   const editor=card.composer=new SceneRoomEditor(card,entry);
   return editor.start();
 }
-class SceneComposer extends AudioSystemsEditor {
+class SceneComposer extends ComposeSession {
   constructor(card,entry){
     super();
     this.card=card;
@@ -26693,7 +28137,7 @@ class SceneComposer extends AudioSystemsEditor {
     card.shadowRoot.append(this.el);
     for(const name of ["click","input","change","keydown","keyup","pointerdown","pointerup","pointercancel","pointermove","touchstart","touchmove","touchend","dblclick","contextmenu"])
       this.el.addEventListener(name,e=>e.stopPropagation());
-    this.el.oncancel=e=>{e.preventDefault();if(this.cancelMove)this.cancelMove();else if(!this.busy)this.back?.()};
+    this.el.oncancel=e=>{e.preventDefault();if(this.cancelMove)this.cancelMove();else if(!this.busy&&this.back)this.run(this.back)};
     this.el.onclick=e=>{
       const btn=e.target.closest("[data-c]");
       if(!btn || btn.disabled || this.busy || !this.current())return;
@@ -26702,17 +28146,68 @@ class SceneComposer extends AudioSystemsEditor {
     };
     this.el.oninput=e=>{
       const cb=this.handlers[e.target.dataset.input];
-      if(cb && !this.busy && this.current()) cb(e.target);
+      if(cb && !this.busy && this.current()){
+        cb(e.target);
+        if(this.task!=="av" && this.task!=="gallery")this.remember();
+      }
     };
     this.el.onchange=e=>{
       const cb=this.handlers[e.target.dataset.change];
       if(cb && !this.busy && this.current())this.run(()=>cb(e.target));
     };
+    this.book = new SceneDraftBook(this);
+    this.el.addEventListener("scroll", event => {
+      if (event.target !== this.el && !event.target.matches(".cs-body")) return;
+      const id=this.draftId, draft=this.book.records.get(id);
+      if (!this.entered || !draft || this.task!==draft.task || this.restoring || !this.current()) return;
+      const top=this.el.querySelector(".cs-body")?.scrollTop || 0;
+      if (draft.scroll===top && draft.outer===this.el.scrollTop) return;
+      draft.scroll=top;
+      draft.outer=this.el.scrollTop;
+      clearTimeout(this.positionTimer);
+      this.positionTimer=setTimeout(()=>{
+        if (this.current() && draft===this.book.records.get(id)) this.book.put(id, draft);
+      },180);
+    }, true);
     this.el.showModal();
+    this.manageHistory();
   }
-  current(){return this.card.composer===this && this.epoch===this.card.epoch && this.card.d?.admin && this.el.open}
+  // One history marker for the whole editor. Dialogs take precedence so
+  // a device Back gesture unwinds exactly the same task as the visible Back.
+  manageHistory(){
+    const token = crypto.getRandomValues(new Uint32Array(2)).join("-");
+    const mark = () => {
+      try { history.pushState({...history.state, ensembleCompose: token}, ""); } catch {}
+    };
+    const back = () => {
+      if(!this.current() || this.endPreview || history.state?.ensembleCompose === token)return;
+      mark();
+      if(this.busy)return;
+      const dialog=[...this.el.querySelectorAll("dialog[open]")].at(-1);
+      if(dialog){
+        if(dialog.oncancel)dialog.dispatchEvent(new Event("cancel",{cancelable:true}));
+        else dialog.querySelector("button")?.focus();
+        return;
+      }
+      if(this.cancelMove)this.cancelMove();
+      else if(this.back)this.run(this.back);
+    };
+    mark();
+    window.addEventListener("popstate", back);
+    this.releaseHistory = () => {
+      window.removeEventListener("popstate", back);
+      if(history.state?.ensembleCompose===token)history.back();
+    };
+  }
+  current(){
+    return this.card.composer===this && this.epoch===this.card.epoch &&
+      this.card.d?.admin && this.el.open && this.book?.user===this.card.h?.user?.id;
+  }
   close(){
+    this.releaseHistory?.();
     this.endPreview?.();
+    clearTimeout(this.positionTimer);
+    this.book.close();
     this.el.close();this.el.remove();this.handlers=[];
     clearTimeout(this.tapTimer);clearTimeout(this.undoTimer);this.cancelMove?.();
     if(this.card.composer===this)this.card.composer=null;
@@ -26721,7 +28216,10 @@ class SceneComposer extends AudioSystemsEditor {
   async run(cb){
     if(!this.current()||this.busy)return;
     this.busy=true;this.el.setAttribute("aria-busy","true");
-    try {await cb()}
+    try {
+      await cb();
+      if(this.current() && !this.el.querySelector("dialog[open]") && this.task!=="av" && this.task!=="gallery")this.remember();
+    }
     catch(e){
       if(this.current()){
         const node=this.el.querySelector('[role="alert"]');
@@ -26734,10 +28232,12 @@ class SceneComposer extends AudioSystemsEditor {
     return this.run(async()=>{
       this.page("Compose","Opening Home Studio","Reading your rooms and saved scenes…",()=>this.close());
       this.mount("");
-      await this.load();
+      await Promise.all([this.load(),this.book.open()]);
       if(!this.current())return;
       if(this.entry==="audio")return this.audioHome();
-      if(this.s.order.length)this.library();else this.create();
+      if(this.entry==="glass")return openSceneGlass(this);
+      if(this.entry==="equipment")return openEquipmentLibrary(this);
+      if(this.s.order.length||this.hasDrafts())this.library();else this.create();
     });
   }
   async load(){
@@ -26751,6 +28251,8 @@ class SceneComposer extends AudioSystemsEditor {
     });
   }
   page(tag,title,text,back,label="Back",preserve=false){
+    delete this.el.dataset.roomStart;
+    if(this.el.querySelector(".cs-title"))this.editorPosition={outer:this.el.scrollTop,top:this.el.querySelector(".cs-body")?.scrollTop||0};
     this.y=preserve?this.el.querySelector(".cs-body")?.scrollTop||0:0;
     this.handlers=[];this.back=back;
     this.top=this.btn(renderIcon("back",17)+escapeHtml(label),back,"soft")+
@@ -26811,96 +28313,172 @@ class SceneComposer extends AudioSystemsEditor {
     this.mount(html||"<p>No available choices.</p>",this.btn("Cancel",leave,"soft"));
     this.el.querySelector(".chosen")?.scrollIntoView({block:"nearest"});
   }
-  exit(){
-    if(!this.d)return this.close();
-    if(this.confirming)return;
-    this.confirming=true;
-    const resume=()=>{this.confirming=false;this.resume?.()};
-    this.page("Compose","Discard this draft?","Your saved scenes stay in place. Live device changes remain.",resume);
-    this.top="<small>ENSEMBLE</small>";
-    this.mount("",this.btn("Discard Draft",()=>{delete this.card.composeDraft;this.s.order.length?this.library():this.close()},"soft")+this.primary("Keep editing",resume));
+  openingTip(house,k) {
+    const c=this;
+    const text='Set as Opening Scene';
+    house.setAttribute('aria-label',text+' · '+c.s.scenes[k].title);
+    let timer,hideTimer,x,y,held=false,tip;
+    const hide=()=>{clearTimeout(timer);clearTimeout(hideTimer);tip?.remove();tip=null};
+    const show=()=>{
+      if(!house.isConnected)return;
+      hide();tip=document.createElement('span');
+      tip.className='arr-tooltip';tip.setAttribute('role','tooltip');tip.textContent=text;
+      c.el.append(tip);
+      const b=house.getBoundingClientRect();
+      tip.style.left=Math.max(10,Math.min(innerWidth-tip.offsetWidth-10,b.left+(b.width-tip.offsetWidth)/2))+'px';
+      tip.style.top=(b.top<tip.offsetHeight+15?b.bottom+6:b.top-tip.offsetHeight-6)+'px';
+      hideTimer=setTimeout(hide,2300);
+    };
+    house.onpointerenter=e=>{if(e.pointerType==='mouse')timer=setTimeout(show,350)};
+    house.onpointerleave=house.onblur=house.onpointercancel=hide;
+    house.onfocus=()=>{if(house.matches(':focus-visible'))show()};
+    house.onpointerdown=e=>{
+      hide();held=false;x=e.clientX;y=e.clientY;
+      timer=setTimeout(()=>{held=true;show()},500)
+    };
+    house.onpointermove=e=>{if(e.buttons&&Math.hypot(x-e.clientX,y-e.clientY)>9)hide()};
+    house.onpointerup=()=>clearTimeout(timer);
+    house.oncontextmenu=e=>e.preventDefault();
+    house.addEventListener('click',e=>{
+      if(held&&e.detail){held=false;e.preventDefault();e.stopImmediatePropagation();return}
+      hide();c.arrRestore={key:k,kind:'home',outer:c.el.scrollTop};
+    },true);
+    c.handlers[house.dataset.c]=()=>c.commitList(c.s.order,c.s.scenes,k);
   }
-
   library(){
-    this.d=null;this.live=false;this.resume=null;
+    this.entered=false;
+    this.d=this.s.edit=this.draftId=this.initial=this.task=this.taskState=null;
+    this.work=this.originalWork=this.readingStart=this.resume=this.editorPosition=null;
+    this.pendingEquipment=this.conflict=false;
+    this.live=false;
     const s=this.s;
+    const back=()=>{
+      const card=this.card;
+      this.close();
+      if(this.entry==="manage" && card.d?.admin && card.stack.at(-1)?.[0]!=="setup")return card.open(["setup"]);
+    };
     this.page("Home Studio",this.entry==="manage"?"Scene Management":"Your Scenes",
       "Arrange your scenes to reflect the rhythm of your home. Keep the spaces you move between most often just a swipe apart.",
-      ()=>this.close(),this.entry==="report"?"Rehearsal":this.entry==="saved"?"Dashboard":"Backstage");
-    const html=s.order.map((k,i)=>{
+      back,this.entry==="report"?"Rehearsal":this.entry==="saved"?"Dashboard":"Backstage");
+    if(this.entry==="manage"){
+      this.top=this.btn(I("back",17)+"Backstage",this.back,"soft")+"<small>ENSEMBLE</small>";
+    }
+    const html=this.draftRows()+(s.order.length?
+      this.heading("Swipe Order")+(s.order.length>1?'<p class="arr-hint">Drag scenes to change the order they appear as you swipe through Ensemble.</p>':''):
+      '<p>Choose a room to compose your first scene.</p>')+s.order.map((k,i)=>{
       const scene=s.scenes[k],name=scene.title;
       const {photo,background}=this.card.studioBackground(s,scene);
-      const room=scene.areas.map(a=>s.areas[a]||a).join(" · ");
+      let room=scene.areas.map(a=>s.areas[a]||a).join(" · ");
       const floor=scene.composition?.floor||this.meta[scene.areas[0]]?.floor||this.card.d.pages[k]?.floor;
+      if(room===floor)room="";
       const button=(icon,label,fn,cls="",off=false)=>this.btn(renderIcon(icon,19),fn,"cs-mini "+cls,off,label+" "+name);
       return `<div class="cs-managed" data-index="${i}">
-        ${this.btn("⠿",()=>this.moveMenu(i),"cs-mini grip",s.order.length===1,"Move "+name)}
-        ${this.btn(`<span class="thumb"${background}>${photo}</span><span><b>${escapeHtml(name)}</b><small>${escapeHtml([floor,room].filter(Boolean).join(" · "))}</small></span>`,()=>{this.close();this.card.hide();this.card.go(k)},"view",false,"Open "+name)}
-        <div>${button("house",s.home===k?"Opening scene":"Open first",()=>this.review(k,true),s.home===k?"chosen":"muted",s.home===k)}
+        ${this.btn('<span aria-hidden="true">⠿</span><span class="arr-position">'+(i+1)+'</span>',()=>this.moveMenu(i),'cs-mini grip',s.order.length===1,'Move '+name+', position '+(i+1)+' of '+s.order.length)}
+        ${this.btn(`<span class="thumb"${background}>${photo}</span><span><b>${escapeHtml(name)}</b>${s.home===k?'<small class="arr-label">Opening Scene</small>':""}<small>${escapeHtml([floor,room].filter(Boolean).join(" · "))}</small></span>`,()=>{this.close();this.card.hide();this.card.go(k)},"view",false,"Open "+name+(s.home===k?", Opening Scene":""))}
+        <div>${button("house",s.home===k?"Opening Scene ·":"Set as Opening Scene ·",()=>this.commitList(s.order,s.scenes,k),s.home===k?"chosen":"muted",s.home===k)}
         ${button("edit","Edit",()=>this.create(k))}${button("mdi:trash-can-outline","Delete",()=>this.deleteScene(k),"delete")}</div></div>`;
     }).join("");
-    this.mount(html,this.btn("+ Add Scene",()=>this.create(),"soft")+this.primary("Finish",()=>{
+    this.mount(html,this.btn("+ Add Scene",()=>this.create(),"soft")+(s.order.length?this.primary("Open Ensemble",()=>{
       const card=this.card;this.close();card.hide();
       if(card.d.pages[s.home])card.go(s.home);
-    }));
+    }):""));
     this.offerUndo();
-    this.el.querySelectorAll(".grip").forEach((handle,i)=>this.drag(handle,i));
+    this.el.querySelector(".cs-panel").classList.add("arrange");
+    if(this.entry==="manage")this.el.querySelector("header").classList.add("arr-header");
     const body=this.el.querySelector(".cs-body");
+    const rows=[...body.querySelectorAll(".cs-managed:not(.arr-draft)")];
+    rows.forEach((row,i)=>{
+      const handle=row.querySelector(".grip"), house=row.querySelector(".muted");
+      row.dataset.scene=s.order[i];
+      if(house)this.openingTip(house,s.order[i]);
+      handle.title="Drag to reorder or choose Move up or Move down";
+      this.drag(handle,i);
+    });
+    this.arrShowOrder=keys=>rows.forEach((r,i)=>r.querySelector(".arr-position").textContent=keys.indexOf(s.order[i])+1);
     body.scrollTop=this.managementScroll||0;
     body.onscroll=()=>{this.managementScroll=body.scrollTop};
+    if(this.arrRestore){
+      const {key,kind,outer}=this.arrRestore;
+      this.arrRestore=null;
+      const row=rows[s.order.indexOf(key)];
+      const target=row?.querySelector(kind==="grip"?".grip":".view");
+      this.el.scrollTop=outer;
+      target?.focus({preventScroll:true});
+      target?.scrollIntoView({block:"nearest"});
+    }
   }
   moveMenu(i){
     const s=this.s,k=s.order[i],back=()=>this.library();
-    this.page("Scene Management","Move "+s.scenes[k].title,"Choose a new position.",back);
+    this.arrRestore={key:k,kind:"grip",outer:this.el.scrollTop};
+    this.page("Swipe Order","Move "+s.scenes[k].title,"Choose a new position.",back);
     this.mount(this.btn("↑ Move up",()=>this.move(i,i-1),"soft",!i)+this.btn("↓ Move down",()=>this.move(i,i+1),"soft",i===s.order.length-1),this.btn("Cancel",back,"soft"));
   }
-  drag(handle,i){
-    const body=handle.closest(".cs-body"),row=handle.parentElement;
-    handle.onkeydown=e=>{
-      if(!["ArrowUp","ArrowDown"].includes(e.key))return;
-      e.preventDefault();this.run(()=>this.move(i,i+(e.key==="ArrowUp"?-1:1)));
-    };
-    handle.onpointerdown=e=>{
-      if(this.busy||e.button!==0)return;
-      const rows=[...body.querySelectorAll(".cs-managed")],start=e.clientY,top=body.scrollTop;
+  move(i,j) {
+    const keys = [...this.s.order], k = keys[i];
+    if (!k || i===j || !keys[j]) return;
+    keys.splice(j,0,...keys.splice(i,1));
+    this.arrRestore={key:k,kind:"grip",outer:this.arrRestore?.outer ?? this.el.scrollTop};
+    return this.commitList(keys,this.s.scenes,this.s.home);
+  }
+  drag(handle,i) {
+    const body = handle.closest(".cs-body"), row = handle.parentElement;
+    handle.onkeydown = e => {
+      if (!["ArrowUp","ArrowDown"].includes(e.key) || this.cancelMove) return;
+      e.preventDefault();
+      this.run(()=>this.move(i,i+(e.key==="ArrowUp"?-1:1)));
+    }
+    handle.onpointerdown = e => {
+      if (this.busy || this.cancelMove || !e.isPrimary || e.button!==0) return;
+      const rows = [...body.querySelectorAll(".cs-managed:not(.arr-draft)")], keys = [...this.s.order];
+      const top = body.scrollTop, outer = this.el.scrollTop, start = e.clientY, height = row.offsetHeight;
+      const mids = rows.map(r=>r.getBoundingClientRect().top+r.offsetHeight/2);
+      const scroller = getComputedStyle(body).overflowY==="visible" ? this.el : body;
       let y=start,dest=i,frame,moving=false;
       handle.setPointerCapture(e.pointerId);
-      const tick=()=>{
-        const box=body.getBoundingClientRect();
-        if(y>box.bottom-35)body.scrollTop+=7;
-        if(y<box.top+35)body.scrollTop-=7;
-        row.style.transform="translateY("+(y-start+body.scrollTop-top)+"px)";
-        dest=rows.reduce((n,r,j)=>j===i?n:n+Number(y>box.top+r.offsetTop-body.scrollTop+r.offsetHeight/2),0);
+      const place = () => {
+        const shift = body.scrollTop-top+this.el.scrollTop-outer;
+        row.style.transform="translateY("+(y-start+shift)+"px)";
+        const next = mids.reduce((n,mid,j)=>n+Number(j!==i && y+shift>mid),0);
+        if (next===dest) return;
+        dest=next;
         rows.forEach((r,j)=>{
-          if(j!==i)r.style.transform="translateY("+(j>i&&j<=dest?-row.offsetHeight:j<i&&j>=dest?row.offsetHeight:0)+"px)";
+          if (j!==i) r.style.transform="translateY("+(j>i&&j<=dest?-height:j<i&&j>=dest?height:0)+"px)";
         });
-        frame=requestAnimationFrame(tick);
-      };
-      handle.onpointermove=ev=>{
+        const ordered=[...keys];
+        ordered.splice(dest,0,...ordered.splice(i,1));
+        this.arrShowOrder?.(ordered);
+      }
+      const tick = () => {
+        const box=scroller.getBoundingClientRect();
+        if(y>Math.min(innerHeight,box.bottom)-35) scroller.scrollTop+=7;
+        if(y<Math.max(0,box.top)+35) scroller.scrollTop-=7;
+        place(); frame=requestAnimationFrame(tick);
+      }
+      handle.onpointermove = ev => {
         y=ev.clientY;
-        if(!moving&&Math.abs(y-start)>5){moving=true;row.classList.add("lift");tick()}
-      };
-      const stop=commit=>{
+        if(!moving && Math.abs(y-start)>5){moving=true;row.classList.add("lift");tick()}
+      }
+      const stop = commit => {
         cancelAnimationFrame(frame);
         handle.onpointerup=handle.onpointercancel=handle.onpointermove=handle.onlostpointercapture=null;
         this.cancelMove=null;
-        row.classList.remove("lift");rows.forEach(r=>r.style.transform="");
-        if(moving){
-          const suppress=ev=>{ev.stopPropagation();ev.preventDefault()};
-          handle.addEventListener("click",suppress,{once:true});
-          setTimeout(()=>handle.removeEventListener("click",suppress),400);
-          if(commit&&i!==dest)this.run(()=>this.move(i,dest));
+        row.classList.remove("lift");
+        rows.forEach(r=>r.style.transform="");
+        if(!moving)return;
+        const block=ev=>{ev.stopPropagation();ev.preventDefault()};
+        handle.addEventListener("click",block,{once:true,capture:true});
+        setTimeout(()=>handle.removeEventListener("click",block,true),360);
+        if(commit && i!==dest) {
+          this.managementScroll=body.scrollTop;
+          this.run(()=>this.move(i,dest));
+        } else {
+          this.arrShowOrder?.(keys);
+          if(!commit){body.scrollTop=top;this.el.scrollTop=outer}
         }
-      };
-      handle.onpointerup=()=>stop(true);
+      }
+      handle.onpointerup = ev => {if(moving){y=ev.clientY;place()}stop(true)};
       this.cancelMove=handle.onlostpointercapture=handle.onpointercancel=()=>stop(false);
-    };
-  }
-  move(i,j){
-    const order=[...this.s.order];
-    if(i===j||!order[j])return;
-    order.splice(j,0,...order.splice(i,1));
-    return this.commitList(order,this.s.scenes,this.s.home,"Order saved");
+    }
   }
   deleteScene(k,replacement=""){
     const s=this.s,order=s.order.filter(id=>id!==k),back=()=>this.library(),other=k===s.home&&order.length;
@@ -26921,14 +28499,13 @@ class SceneComposer extends AudioSystemsEditor {
     const payload=structuredClone({revision,digest,resume,order,scenes,home,remove});
     const review=await this.card.studioRequest("-review",payload);
     if(!this.current()||!review.token)throw Error("Reopen Scene Management to refresh your scenes.");
-    this.undo=message?{...old,message,until:Date.now()+12000}:null;
-    await this.apply(payload,review.token,true);
+    await this.apply(payload,review.token,true,remove?{...old,message,until:Date.now()+12000}:null);
   }
   offerUndo(){
     const saved=this.undo;
     if(!saved||Date.now()>=saved.until)return;
     const el=document.createElement("div");
-    el.className="cs-undo";el.innerHTML=escapeHtml(saved.message)+this.btn("Undo",()=>this.commitList(saved.order,saved.scenes,saved.home),"link");
+    el.className="cs-undo";el.setAttribute("role","status");el.innerHTML=escapeHtml(saved.message)+this.btn("Undo",()=>this.commitList(saved.order,saved.scenes,saved.home),"link");
     this.el.querySelector(".cs-panel").prepend(el);
     clearTimeout(this.undoTimer);
     this.undoTimer=setTimeout(()=>{el.remove();this.undo=null},saved.until-Date.now());
@@ -26936,6 +28513,11 @@ class SceneComposer extends AudioSystemsEditor {
 
   create(key=""){
     const s=this.s;
+    this.entered=this.conflict=this.pendingEquipment=false;
+    this.taskState=this.work=this.originalWork=this.readingStart=this.editorPosition=null;
+    this.task="editor";
+    this.draftId=key?"scene:"+key:"scene:new:"+crypto.getRandomValues(new Uint32Array(3)).join("-");
+    if(key&&this.book.records.has(this.draftId))return this.resumeDraft(this.draftId);
     this.card.studioEdit(s,key);
     const e=this.d=s.edit;
     this.roomChanges=new RoomChanges(this);
@@ -26952,12 +28534,10 @@ class SceneComposer extends AudioSystemsEditor {
     e.spec.hide??=[];
     e.ready=new Set(key?["light","fan","switch"].filter(k=>this.ids(k).length):[]);
     e.av=structuredClone(e.base.av||null);
-    if(key)this.editor();
-    else {
-      const previous=this.card.composeDraft;
-      if(previous?.revision===s.revision && previous.digest===s.digest)e.areas=previous.areas.filter(id=>Object.hasOwn(s.areas,id));
-      this.rooms();
-    }
+    if(e.base.entertainment!==undefined)e.entertainment=structuredClone(e.base.entertainment);
+    this.initial=structuredClone(e);
+    if(key){this.entered=true;this.editor()}
+    else this.rooms();
   }
   ids(k){return k==="light"?Object.keys(this.d.lights):this.d.spec[k==="fan"?"fans":"switches"]}
   mainKey(k){return k==="light"?"lights":k+"_button"}
@@ -26968,7 +28548,14 @@ class SceneComposer extends AudioSystemsEditor {
   }
   acceptRooms(){
     this.roomChanges.apply(this.pending);
-    delete this.card.composeDraft;
+    if(!this.entered){
+      this.entered=true;
+      this.d.background=suggestedScenePhoto(this)||this.d.background;
+      for(const metric of ["temperature","humidity"]){
+        const id=this.sensor(metric);
+        if(id)this.d.sensors[metric]=id;
+      }
+    }
     this.editor();
   }
   floor(){
@@ -26978,8 +28565,14 @@ class SceneComposer extends AudioSystemsEditor {
   sensor(metric){
     const d=this.d;
     if(d.spec.hide.includes(metric))return "";
-    const room=d.areas[0],list=this.sensorIds(metric).filter(id=>this.e[id].area===room);
-    return d.sensors[metric]||this.meta[room]?.preferred?.[metric]||(list.length===1?list[0]:"");
+    const room=d.areas[0];
+    const list=this.sensorIds(metric).filter(id=>{
+      const item=this.e[id], value=this.card.h.states[id];
+      return eligible(id,item)&&item.area===room&&!item.reason&&!item.hidden&&!item.disabled&&
+        value?.state!=null&&String(value.state).trim()!==""&&!offline(value.state)&&
+        !value.attributes?.restored&&Number.isFinite(Number(value.state));
+    });
+    return d.sensors[metric]||(list.length===1?list[0]:"");
   }
   sensorIds(metric){return this.options.filter(id=>id.startsWith("sensor.")&&this.e[id].kind===metric)}
   reading(id){
@@ -26989,8 +28582,13 @@ class SceneComposer extends AudioSystemsEditor {
   }
   readings(tab="temperature"){
     const d=this.d,selected=this.sensor(tab),list=this.sensorIds(tab);
-    const leave=()=>{this.editor();this.el.querySelector(".read-edit")?.focus()};
-    this.page("Compose","Room Readings","Choose a source for each reading. Only the values appear on your scene.",leave);
+    this.task="readings";this.readingTab=tab;
+    const values=()=>({sensors:{...d.sensors},hide:[...d.spec.hide]});
+    this.readingStart??=values();
+    const leave=()=>{this.readingStart=null;this.editor();this.el.querySelector(".read-edit")?.focus()};
+    const discard=()=>{d.sensors=this.readingStart.sensors;d.spec.hide=this.readingStart.hide;leave()};
+    const back=()=>this.guardTask("room readings",!sameSceneChoice(this.readingStart,values()),"Apply Readings",discard);
+    this.page("Compose","Room Readings","Choose a source for each reading. Only the values appear on your scene.",back);
     let html='<div class="cs-tabs">'+["temperature","humidity"].map(metric=>this.btn(displayTitle(metric),()=>this.readings(metric),metric===tab?"chosen":"")).join("")+"</div>";
     html+=this.search("Find a room or sensor");
     const choose=id=>{
@@ -27005,76 +28603,96 @@ class SceneComposer extends AudioSystemsEditor {
       const title=this.e[id].name;
       return '<div data-find="'+escapeHtml(name+" "+title+" "+id)+'">'+this.row(name,title,()=>choose(id),tab==="temperature"?"temp":"drop",this.reading(id),id===d.sensors[tab])+'</div>';
     }).join("")+"</div>";
-    html+=this.row("Automatic","Use the primary room’s preferred or only sensor",()=>choose(null),"house",selected&&!d.sensors[tab]?this.reading(selected):"",!d.spec.hide.includes(tab)&&!d.sensors[tab]);
+    html+=this.row("Automatic","Use the primary room’s only suitable sensor",()=>choose(null),"house",selected&&!d.sensors[tab]?this.reading(selected):"",!d.spec.hide.includes(tab)&&!d.sensors[tab]);
     const current=d.areas.flatMap(k=>list.filter(id=>area(id)===k)),other=list.filter(id=>!d.areas.includes(area(id)));
     if(current.length)html+=entries(current,"In this scene");
     if(other.length)html+='<details data-section '+(other.includes(selected)?"open":"")+'><summary>Other rooms</summary>'+entries(other,"")+"</details>";
     html+=this.row("Don’t show","",()=>choose(""),"close","",d.spec.hide.includes(tab));
-    this.mount(html,this.primary("Done",leave));
+    this.mount(html,this.primary("Apply Readings",leave));
     this.el.querySelector(".cs-row.chosen")?.scrollIntoView({block:"nearest"});
   }
   editor(){
     const d=this.d,back=()=>this.editor();
+    this.task="editor";
+    this.taskState=this.originalWork=null;
+    this.live=false;
     this.resume=back;
-    this.page("Home Studio",d.title||"Name Your Scene","",()=>this.exit());
-    this.top="<small>"+renderIcon("mark",22)+" ENSEMBLE</small><small>Home Studio</small>";
+    const destination=this.s.order.length||this.hasDrafts()&&this.key ? 'Your Scenes' :
+      this.entry==='report'?'Rehearsal':this.entry==='manage'?'Backstage':'Welcome';
+    this.page("Compose",d.title||"Name Your Scene","",()=>this.exit(),destination);
+    this.top=this.btn(I('back',17)+'<span>'+esc(destination)+'</span>',this.back,'soft edit-return',false,destination)+
+      '<small>ENSEMBLE</small><div class="edit-actions">'+this.btn(I('close',18)+'<span>Close</span>',()=>this.exit(),'soft edit-close',false,'Close')+'</div>';
     this.intro=this.btn(escapeHtml(this.floor()||"Select Floor")+renderIcon("edit",16),()=>this.picker("Scene Floor",
       [{id:"",title:"Automatic"},...(this.s.floors||[]).map(id=>({id,title:id}))],d.spec.floor||"",id=>{if(id)d.spec.floor=id;else delete d.spec.floor},back),"cs-tag")+
       '<h1 tabindex="-1">'+this.btn(escapeHtml(d.title||"Name Your Scene")+renderIcon("edit",24),()=>this.rename(),"cs-title")+"</h1><p>"+
       this.btn(escapeHtml(d.areas.map(id=>this.s.areas[id]).join(" · "))+renderIcon("edit",18),()=>this.rooms(true),"cs-rooms",false,"Edit Rooms")+"</p>";
-    const readings=["temperature","humidity"].filter(k=>this.sensor(k)).map(k=>renderIcon(k==="temperature"?"temp":"drop",20)+escapeHtml(this.reading(this.sensor(k)))).join(" ");
-    this.intro+=this.btn(readings?readings+renderIcon("edit",18):"Select Readings",()=>this.readings(),"read-edit")+this.btn("Select Background",()=>this.backgrounds(),"soft");
-    let content="";
-    for(const [k,name,icon] of [["light","Lights","bulb"],["fan","Fans","fan"],["switch","Switches & Outlets","plug"]]){
-      if(!this.candidates(k).length&&!this.ids(k).length)continue;
-      const selected=this.ids(k),main=d.spec[this.mainKey(k)],ready=d.ready.has(k);
-      const state=main.filter(id=>this.card.h.states[id]?.state==="on").length;
-      const note=!ready?"Set up":main.length?this.live?state+" on":main.length+" on button":selected.length?"Individual only":"Disabled";
-      const configure=()=>this.configure(k);
-      content+='<div class="cs-control '+(ready?"":"empty")+'">'+this.btn(renderIcon(ready && main.length ? this.card.summaryIcon(main,k) : icon,25)+"<span><b>"+name+"</b><small>"+note+"</small></span>",!ready?configure:()=>this.use(k),"tile "+k,ready&&!main.length)+
-        this.btn(ready?renderIcon("edit",18):"+",configure,"cs-mini",false,"Edit "+name)+"</div>";
-    }
-    if(d.av || this.candidates("media_player").length)
-      content+=this.row("Entertainment",d.av?"Edit display, inputs and audio":"Set up entertainment",()=>this.entertainment(),"tv");
-    const count=["light","fan","switch"].reduce((s,k)=>s+this.ids(k).length,0);
-    const footer=this.btn("× Discard Draft",()=>this.exit(),"soft")+this.primary("Save Scene",()=>d.title.trim()?this.review():this.rename(),!count&&!d.av);
-    this.mount(this.heading("Scene controls")+this.roomChanges.messages.map(x=>"<p>"+escapeHtml(x)+"</p>").join("")+(content||"<p>Choose rooms with available equipment.</p>")+
-      (count?this.btn("Individual controls"+(this.ids("light").length?" & moods":""),()=>this.individual(),"link"):"")+
-      (count?this.btn(this.live?"Live controls on · Disable":"Enable live controls",()=>this.live?this.disable():this.enable(back),"soft"):"")+
-      "<p>"+(this.live?"Taps operate real devices. Use the pencils to edit.":"Choose a control to set it up. Only assigned buttons appear after saving.")+"</p>",footer);
-    this.gestures();
+    this.intro+=this.btn("",()=>this.readings(),"read-edit")+this.btn("Select Background",()=>this.backgrounds(),"soft");
+    const intro=this.key?"":'<p class="edit-guide" aria-live="polite"></p>';
+    const notices=this.roomChanges.messages.map(x=>"<p>"+esc(x)+"</p>").join("");
+    const content=this.heading("Compose Your Scene")+intro+notices+composeEditor.tiles(this);
+    const footer=this.btn("Discard Scene Draft",()=>this.discardDraft(),"soft cs-caution")+
+      this.primary("Save Scene",()=>d.title.trim()?this.review():this.rename(),!composeEditor.hasControls(this));
+    this.mount(content,footer);
+    composeEditor.setTitle(this);
+    composeEditor.readButton(this);
+    if(this.d.nameInput!=null)this.rename();
   }
   rename(){
-    let title=this.d.title || this.d.areas.map(a=>this.s.areas[a]).join(" + ").slice(0,48);
-    this.page("Compose","Name Your Scene","Choose the title you’ll see on the dashboard.",()=>this.editor());
-    this.mount(this.input("Scene title",title,t=>{title=t}),this.primary("Set Title",()=>{
-      if(!title.trim())throw Error("Enter a title.");
-      this.d.title=title.trim();this.editor()
-    }));
-    this.el.querySelector("input").select();
-  }
-  backgrounds(){
-    const d=this.d;
-    this.page("Compose","Select Background","Use a profile image or add a JPG, PNG or WebP file.",()=>this.editor());
-    const pick=async t=>{
-      const file=t.files[0];if(!file)return;
-      if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>4*1024**2)throw Error("Choose a JPG, PNG or WebP up to 4 MB.");
-      const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file)});
-      if(!this.current())return;
-      const name="scene_"+Date.now()+"."+file.type.split("/")[1].replace("jpeg","jpg");
-      this.s.pictures[name]=data.split(",")[1];d.background=name;this.editor();
+    const button=this.el.querySelector('.cs-title');
+    if(!button || button.hidden)return;
+    const input=document.createElement('input'), heading=button.closest('h1');
+    const previous=this.d.title;
+    input.type='text';input.className='edit-name';input.maxLength=48;
+    input.value=this.d.nameInput??previous;input.placeholder='Name Your Scene';
+    input.setAttribute('aria-label','Scene name');input.setAttribute('enterkeyhint','done');
+    heading.style.minHeight=heading.offsetHeight+'px';
+    button.hidden=true;heading.append(input);
+    const info=this.el.querySelector('[role=alert]');
+    info.textContent='';
+    const leave=(cancel,refocus)=>{
+      if(!input.isConnected)return;
+      const value=input.value.trim().replace(/\s+/g,' ');
+      let error='';
+      if(!cancel){
+        if(!value || /^name your scene$/i.test(value))error='Enter a name for your scene.';
+        else if(this.s.order.some(k=>k!==this.key && this.s.scenes[k].title.trim().toLowerCase()===value.toLowerCase()))
+          error='That name is already in use. Choose a different scene name.';
+      }
+      info.textContent=error;
+      if(error && refocus){input.select();return}
+      input.onblur=null;
+      delete this.d.nameInput;
+      this.d.title=cancel||error ? previous : value;
+      input.remove();button.hidden=false;heading.style.minHeight='';
+      composeEditor.setTitle(this);
+      if(refocus)button.focus({preventScroll:true});
+      this.remember('editor');
     };
-    const items=[...this.s.photos,...Object.keys(this.s.pictures)].map(name=>{
-      const img=this.card.studioBackground(this.s,{background:name});
-      return this.btn('<span class="thumb"'+img.background+'>'+img.photo+'</span><span>'+escapeHtml(name)+'</span>'+renderIcon(d.background===name?"check":"next",18),()=>{d.background=name;this.editor()},"cs-row");
-    }).join("");
-    this.mount(items+`<label class="cs-input">Add a photo<input type="file" accept="image/jpeg,image/png,image/webp" data-change="${this.on(pick)}"></label>`);
+    input.dataset.input=String(this.on(()=>{
+      if(input.value===previous)delete this.d.nameInput;
+      else this.d.nameInput=input.value;
+      info.textContent='';
+    }));
+    input.onkeydown=ev=>{
+      if(ev.isComposing || !['Enter','Escape'].includes(ev.key))return;
+      ev.preventDefault();ev.stopPropagation();leave(ev.key==='Escape',true);
+    };
+    input.onblur=()=>leave(false,false);
+    input.focus();
+    if(this.d.nameInput)input.setSelectionRange(input.value.length,input.value.length);
+    else input.select();
+  };
+  backgrounds(){
+    this.task="gallery";
+    this.taskState=null;
+    return openSceneGallery(this);
   }
   trimMoods(moods,ids){
     for(const m of moods)for(const id of Object.keys(m.levels))if(!ids.includes(id))delete m.levels[id];
     for(let i=moods.length-1;i>=0;i--)if(!Object.keys(moods[i].levels).length)moods.splice(i,1);
   }
   configure(k){
+    this.task="controls";
     const d=this.d,ids=this.ids(k);
     const choices=[...new Set([...this.candidates(k),...ids])];
     const all=d.ready.has(k)?ids:choices.filter(id=>k!=="switch" && !this.e[id]?.group);
@@ -27084,22 +28702,24 @@ class SceneComposer extends AudioSystemsEditor {
       controlNames:{...d.spec.controlNames},lightZones:structuredClone(d.spec.lightZones||[])
     };
     this.matrix();
+    this.originalWork=structuredClone(this.work);
   }
   matrix(keep=false){
+    this.task="controls";
     this.work.choices=sceneLights.order(this,this.work.choices,this.work);
     const {k,choices,all,main,controlNames,lightZones}=this.work;
     const display=id=>sceneLights.label(this,id,controlNames);
     const name=k==="light"?"Lights":k==="fan"?"Fans":"Switches";
     const noun=k==="switch"?"switches and outlets":name.toLowerCase();
     this.page("Compose · "+name,k==="light"?"Light the Stage":k==="fan"?"Set Up Fans":"Switches & Outlets",
-      "Include the "+noun+" you want to see when you swipe up. Choose which ones switch together when you tap "+name+".",()=>this.editor(),"Scene",keep);
+      "Include the "+noun+" you want to see when you swipe up. Choose which ones switch together when you tap "+name+".",()=>this.guardTask(noun,this.workChanged(),"Apply Changes",()=>this.editor()),"Scene",keep);
     const bulk=(which,on)=>{
       if(which===all){all.clear();if(on)choices.forEach(id=>all.add(id));else main.clear()}
       else {main.clear();if(on)all.forEach(id=>main.add(id))}
       this.matrix(true)
     };
     const col=(title,set)=>'<div><b>'+title+"</b><em>"+set.size+" selected</em><div>"+this.btn("All",()=>bulk(set,true),"cs-mini",false,title+" · All")+this.btn("Clear",()=>bulk(set,false),"cs-mini",false,title+" · Clear")+"</div></div>";
-    let html='<div class="cs-grid labels"><b>'+name+'</b>'+col("Include in Scene",all)+col("Control with "+name+" Button",main)+'</div>';
+    let html='<div class="cs-grid labels"><b>'+name+'</b>'+col("In Scene",all)+col(name+" Button",main)+'</div>';
     const check=(id,set,disabled=false)=>`<label><input type="checkbox" aria-label="${escapeHtml(display(id))} · ${set===all?"Include in scene":"Control with "+name+" button"}" ${disabled?"disabled":""} ${set.has(id)?"checked":""} data-change="${this.on(t=>{
       if(t.checked)set.add(id);else {set.delete(id);if(set===all)main.delete(id)}
       this.matrix(true)
@@ -27140,6 +28760,7 @@ class SceneComposer extends AudioSystemsEditor {
     d.ready.add(w.k);this.editor();
   }
   moods(){
+    this.task="moods";
     const w=this.work;
     this.trimMoods(w.moods,[...w.all]);
     this.page("Compose · Lighting","Set the Mood","Choose a suggestion or create a mood. Set up to five, plus Max.",()=>this.matrix(),"Lights");
@@ -27172,13 +28793,14 @@ class SceneComposer extends AudioSystemsEditor {
       if(suggestion==="Focus")this.mood.levels[id]=x.dim?(primary?90:30):(primary?100:0);
       else if(primary)this.mood.levels[id]=x.dim?(suggestion==="Calm"?35:12):0;
     }
+    this.originalMood=structuredClone(this.mood);
     this.tuning(index);
   }
   tuning(i,preserve=false){
+    this.task="tuning";this.moodIndex=i;
     const w=this.work,m=this.mood,levels=m.levels,again=()=>this.tuning(i,true),preview=this.preview;
-    const cancel=async()=>{await preview.end();this.moods()};
+    const cancel=()=>this.guardTask("this mood", !sameSceneChoice(m,this.originalMood), "Set Mood", async()=>{await preview.end();this.moods()});
     this.page("Compose · Mood Lighting","Tune the Lights","Set the tone for the moments that matter.",cancel,"Moods",preserve);
-    this.top=this.btn("‹ Moods",cancel,"soft")+"<small>ENSEMBLE</small>";
     let html=sceneLights.moodTitle(this)+
       this.btn('<span>Live Preview<small>See your lighting change as you compose.</small></span><i></i>',async()=>{
         if(preview.enabled)await preview.end();else preview.enabled=true;
@@ -27220,79 +28842,12 @@ class SceneComposer extends AudioSystemsEditor {
     const [lo,hi]=this.e[id].bounds||[0,100];
     return `<label class="cs-range"><input type="range" min="${Math.max(1,lo)}" max="${hi}" value="${v}" aria-label="${escapeHtml(this.e[id].name)} brightness" data-input="${this.on(t=>{t.nextElementSibling.textContent=t.value+"%";input(+t.value)})}" data-change="${this.on(t=>change?.(+t.value))}"><output>${Math.max(lo,Math.min(v,hi))}%</output></label>`;
   }
-  disable(){this.live=false;this.editor()}
-  enable(back){
-    this.page("Compose","Enable live controls?","Your taps and tests will operate real lights, fans and switches. Leaving without saving won’t undo those changes.",back);
-    this.mount("<p>Lighting groups and entertainment become available on the saved dashboard.</p>",
-      this.btn("Cancel",back,"soft")+this.primary("Enable live controls",()=>{this.live=true;back()}));
+  entertainment(state){
+    this.task="av";
+    this.taskState=state;
+    return openSceneEntertainment(this,state);
   }
-  async send(values,after){
-    if(!this.live || !this.current())return;
-    if(!Object.keys(values).length)throw Error("Select a device to test.");
-    if(Object.keys(values).some(id=>!this.e[id]||this.e[id].group))throw Error("Test light groups from the saved dashboard.");
-    for(const [id,level] of Object.entries(values)){
-      if(!this.current()||!this.live)return;
-      await this.card.h.callService("ensemble","set_lighting",{operation:"studio_test",device:id,level,studio_area:this.e[id].area,studio_revision:this.s.revision});
-    }
-    if(this.current())after();
-  }
-  use(k){
-    if(!this.live)return this.enable(()=>this.editor());
-    if(this.tapTimer){
-      clearTimeout(this.tapTimer);this.tapTimer=null;
-      if(this.tapKind===k && this.tapView===this.handlers)return this.individual(k);
-    }
-    this.tapKind=k;this.tapView=this.handlers;
-    const token=this.handlers;
-    this.tapTimer=setTimeout(()=>{
-      this.tapTimer=null;
-      if(this.handlers!==token)return;
-      const ids=this.d.spec[this.mainKey(k)];
-      const on=ids.some(id=>this.card.h.states[id]?.state==="on");
-      this.run(()=>this.send(Object.fromEntries(ids.map(id=>[id,on?0:100])),()=>this.editor()));
-    },285);
-  }
-  gestures(){
-    const tile=this.el.querySelector(".tile.light");
-    if(!tile||!this.live || !this.d.ready.has("light"))return;
-    let y=null;
-    tile.onpointerdown=e=>{y=e.clientY;tile.setPointerCapture(e.pointerId)};
-    tile.onpointercancel=()=>{y=null};
-    tile.onpointerup=e=>{
-      if(y===null || Math.abs(e.clientY-y)<9)return;
-      const ids=this.d.spec.lights.filter(id=>this.e[id]?.dim);
-      const n=Math.round(Math.max(1,Math.min(100,100*(tile.getBoundingClientRect().bottom-e.clientY)/tile.offsetHeight)));
-      y=null;tile.disabled=true;
-      this.run(()=>this.send(Object.fromEntries(ids.map(id=>[id,n])),()=>this.editor())).finally(()=>tile.disabled=false);
-    };
-    tile.style.touchAction="none";
-  }
-  individual(kind=""){
-    const back=()=>this.editor(),again=()=>this.individual(kind),d=this.d;
-    this.page("Compose","Scene controls",this.live?"Changes here operate real devices.":"Enable live controls to test these devices.",back,"Scene");
-    let html="";
-    if((!kind||kind==="light")&&this.ids("light").length){
-      const all=n=>Object.fromEntries(this.ids("light").map(id=>[id,n]));
-      html='<div class="cs-tabs">'+d.spec.moods.map(m=>this.btn(renderIcon(sceneLights.glyph(m),18)+escapeHtml(m.name),()=>this.send(m.levels,again),"soft",!this.live)).join("")+this.btn(renderIcon("sun",18)+"Max",()=>this.send(all(100),again),"soft",!this.live)+this.btn("All Off",()=>this.send(all(0),again),"soft",!this.live)+"</div>";
-    }
-    for(const a of d.areas){
-      const ids=(kind?[kind]:["light","fan","switch"]).flatMap(k=>this.ids(k)).filter(id=>this.e[id]?.area===a);
-      if(ids.length)html+=sceneLights.roomTitle(this,a);
-      let previous;
-      for(const id of sceneLights.order(this,ids,d.spec)){
-        const zone=d.spec.lightZones?.find(z=>z.ids.includes(id));
-        if(zone&&zone!==previous)html+=sceneLights.groupTitle(zone);
-        previous=zone;
-        const x=this.e[id],state=this.card.h.states[id],on=state?.state==="on";
-        html+='<div class="cs-chosen"'+sceneLights.member(zone)+'><b>'+escapeHtml(sceneLights.label(this,id,d.spec.controlNames))+"</b>"+this.btn(on?"On":"Off",()=>this.send({[id]:on?0:100},again),on?"chosen":"soft",!this.live||x.group)+"</div>";
-        if(this.live && x.dim && !x.group)html+=this.range(id,on?Math.round((state.attributes.brightness||255)/2.55):0,()=>{},n=>this.send({[id]:n},again));
-      }
-    }
-    this.mount(html,this.live?this.primary("Done",back):this.primary("Enable live controls",()=>this.enable(again)));
-    sceneLights.sticky(this.el.querySelector(".cs-body"));
-  }
-
-  entertainment(){
+  legacyEntertainment(){
     this.maps=new Map();
     this.av=structuredClone(this.d.av||{});
     this.apps=structuredClone(this.catalog);
@@ -27529,7 +29084,12 @@ class SceneComposer extends AudioSystemsEditor {
     Object.assign(scene,{title:d.title.trim(),areas:[...d.areas],background:d.background,icon:d.icon,sensors:d.sensors,composition:{...d.spec,moods:d.spec.moods.map(({name,levels,icon})=>icon?{name,levels,icon}:{name,levels})}});
     sceneLights.serialize(this,scene.composition);
     delete scene.fan;delete scene.controls;delete scene.lights;delete scene.zones;
-    if(d.av)scene.av=d.av;else delete scene.av;
+    if(d.entertainment!==undefined){
+      delete scene.av;
+      if(d.entertainment?.systems?.length)scene.entertainment=structuredClone(d.entertainment);
+      else delete scene.entertainment;
+    }else if(d.av)scene.av=d.av;else delete scene.av;
+    if(equipmentPending(this))equipmentReady(this,scene);
     const ids=this.ids("light");
     const zoned=ids.some(id=>d.lights[id].zone);
     for(const id of ids){
@@ -27558,37 +29118,102 @@ class SceneComposer extends AudioSystemsEditor {
       if(this.ids("light").length)body+="<p>Moods · "+escapeHtml([...scene.composition.moods.map(m=>m.name),"Max"].join(" · "))+"</p>";
       if(scene.av)body+="<p>Entertainment · "+escapeHtml(this.e[scene.av.tv]?.name||"Player")+"</p>";
     }else title=scenes[home].title;
+    const pending=!only&&equipmentPending(this);
+    if (pending && typeof equipmentNeedsReview==="function" && equipmentNeedsReview(this)) {
+      if (!this.readyOnly) {
+        return this.prompt("Review Equipment",
+          "<p>Some shortcuts depend on unsaved equipment. Save those connections separately or leave them under Needs Setup.</p>", [
+          ["Keep Editing",()=>{}],
+          ["Save Ready Changes",async()=>{this.readyOnly=true;try{await this.review()}finally{this.readyOnly=false}}],
+          ["Review Equipment",()=>equipmentReview(this),"primary"],
+        ]);
+      }
+    }
+    if (this.key && !this.s.scenes[this.key]) throw Error("This scene was deleted. Restore the scene before saving.");
     const payload=structuredClone({digest:s.digest,revision:s.revision,scenes,order,home,pictures,catalog:only?s.catalog:this.catalog,resume:s.resume});
-    const review=await this.card.studioRequest("-review",payload);
+    let review;
+    try{
+      review=await this.card.studioRequest("-review",payload);
+    }catch(error){
+      if(!this.current())return;
+      this.remember();
+      this.prompt("Couldn’t review this scene",
+        "<p>"+esc(error.message||"Check your connection.")+"</p><p>Your draft has been kept.</p>",[
+        ["Keep Editing",()=>{}],
+        ["Retry",()=>this.review(opening,only),"primary"],
+      ]);
+      return;
+    }
     if(!this.current())return;
     if(!review.token)throw Error("Review expired. Please try again.");
+    if(!only && s.order.length && !pending && !this.conflict && !review.warnings?.length)
+      return this.apply(payload,review.token);
+    if(this.conflict)body="<p>The saved scene changed since this draft began. Saving replaces that version with your reviewed choices.</p>"+body;
+    if(pending){
+      const scene=scenes[this.key||order.at(-1)];
+      if(scene.entertainment?.systems?.length)body+="<p>Entertainment · "+scene.entertainment.systems.length+" ready</p>";
+      body=this.heading("Ready to Save")+body+this.heading("Needs Setup")+
+        "<p>Incomplete entertainment changes will stay in your draft. Existing working connections will be kept.</p>";
+    }
     const back=only?()=>this.library():()=>this.editor();
     this.resume=back;
     this.page("Home Studio · Review",title,only?"Make this the first scene when you open Ensemble.":"Saving updates the installed dashboard and creates a private backup.",back,only?"Your Scenes":"Scene");
     if(!s.order.length)body+="<p>First setup enables the dashboard and room directory for household users, subject to their Home Assistant permissions.</p>";
     body+="<p>Opening scene · "+escapeHtml(scenes[home]?.title)+"</p>"+
       '<details><summary>Profile changes</summary>'+Object.entries(review.files||{}).map(([verb,files])=>files.length?"<p>"+escapeHtml(verb+" · "+files.join(", "))+"</p>":"").join("")+"</details>";
-    this.mount(body,this.btn("Back",back,"soft")+this.primary(only?"Set opening scene":"Save Scene",()=>this.apply(payload,review.token)));
+    this.mount(body,this.btn("Back",back,"soft")+this.primary(only?"Set opening scene":pending?"Save Ready Changes":"Save Scene",()=>this.apply(payload,review.token)));
   }
-  async apply(payload,token,management=false){
-    if(!this.current()||this.applying || this.card.d.revision!==payload.revision)return;
+  async apply(payload,token,management=false,undo=null){
+    if(!this.current()||this.applying)return;
+    if(this.card.d.revision!==payload.revision)throw Error("This profile changed. Reopen Compose to review the latest version.");
+    if(!management)await this.book.tail;
+    if(!this.current())return;
+    if(!management&&this.book.blocked.has(this.draftId))throw Error("This draft changed in another tab. Reopen Compose before saving.");
     this.applying=true;
-    this.el.querySelector("footer").innerHTML="<p>Saving your dashboard…</p>";
+    const partial=!management&&equipmentPending(this);
+    const key=this.key||Object.keys(payload.scenes).find(k=>!this.s.scenes[k]);
+    const oldId=this.draftId;
+    let committed=false;
     try{
       await this.card.studioRequest("-apply",payload,token);
+      committed=true;
       if(!this.current())return;
       const c=this.card;
+      if(!management){
+        if(partial){
+          // Only unresolved tasks follow the newly committed scene. Keep
+          // previous working routes in service until equipment is saved.
+          this.draftId="scene:"+key;
+          this.key=this.d.key=key;
+          this.d.base=structuredClone(payload.scenes[key]);
+          this.initial=structuredClone(this.d);
+          this.initial.entertainment=structuredClone(this.d.base.entertainment);
+          this.pendingEquipment=true;
+          this.remember("editor");
+        }
+        if(!partial||oldId!==this.draftId)await this.book.drop(oldId);
+        if(!this.current())return;
+      }
+      this.undo=undo;
+      this.entered=false;
       c.hide();c.studio=null;c.composeDraft=null;this.d=null;
-      if(!management){this.entry="saved";this.undo=null}
+      if(this.entry!=="manage")this.entry="saved";
       await c.sync();
       if(!this.current())return;
       await this.load();
-      if(this.current())this.s.order.length?this.library():this.create();
+      if(this.current())this.library();
     }catch(err){
-      if(this.current()){
-        this.page("Compose","Check your dashboard","Reopen Scene Management to verify the saved version before retrying.",()=>this.close());
-        this.mount("");
-        throw err;
+      if(!this.current())return;
+      if(committed){
+        this.page("Compose","Check your dashboard","Your changes were saved. Reopen Scene Management to refresh.",()=>this.close());
+        this.mount("",this.btn("Close",()=>this.close(),"soft"));
+      }else{
+        this.remember();
+        this.prompt("Couldn’t save this change","<p>"+esc(err.message||"Check your connection.")+"</p>"+
+          (management?"":"<p>Your draft has been kept.</p>"),[
+          ["Keep Editing",()=>management?this.library():this.editor()],
+          ["Retry",()=>management?this.commitList(payload.order,payload.scenes,payload.home,undo?.message,payload.remove):this.review(),"primary"],
+        ]);
       }
     }finally{this.applying=false}
   }
@@ -28101,7 +29726,7 @@ class Studio {
     // A newly selected photo is still local. Use its draft image if it exists before looking up
     // a saved background.
     const uploaded = session.pictures[scene.background];
-    const mime = { jpg: "jpeg", png: "png", webp: "webp" }[scene.background?.split(".").pop()];
+    const mime = { jpg: "jpeg", jpeg: "jpeg", png: "png", webp: "webp" }[scene.background?.split(".").pop()];
     const photo =
       uploaded && mime
         ? '<img alt="" src="data:image/' + mime + ";base64," + escapeHtml(uploaded) + '">'
@@ -28110,7 +29735,7 @@ class Studio {
       styleKey && /^[a-z][a-z0-9_]*$/.test(styleKey)
         ? ' style="background-image:var(--' + styleKey + '-photo)"'
         : "";
-    return { photo, background };
+    return { photo:photo || (!background && galleryImage(this,session,scene.background)) || "", background };
   }
 
   /**
@@ -29261,7 +30886,7 @@ class Studio {
 
 
 // src/scene_rooms.js
-// Scene-specific room order, Nearby navigation, copies and read-only discovery.
+// Scene-specific room order, Nearby navigation and read-only discovery.
 const esc = escapeHtml,
   I = renderIcon,
   cmp = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" }).compare;
@@ -29639,6 +31264,7 @@ class SceneRoomEditor extends SceneComposer {
     const move = (i, j) => {
       if (j === i || j < 0 || j >= n) return;
       moveFn(i, j);
+      this.remember();
       const next = this.el.querySelectorAll(rowSelector)[j]?.querySelector(handleSelector);
       next?.focus({ preventScroll: true });
       next?.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -29787,12 +31413,13 @@ class SceneRoomEditor extends SceneComposer {
       total = arr.length;
     const old = keep ? this.el.querySelector(".rTiles")?.scrollLeft || 0 : 0;
     const redraw = () => this.rChoose(near, edit, true);
+    this.task = near ? "nearby" : edit ? "rooms" : "picker";
+    if (!near && !edit) this._rSearching = true;
+    const cancel = () => (this.rRoomReturn && !near ? this.rRoomReturn(false) : this.editor());
     const back = edit
-      ? () => (this.rRoomReturn && !near ? this.rRoomReturn(false) : this.editor())
-      : () => {
-          this.card.composeDraft = { revision: s.revision, digest: s.digest, areas: [...arr] };
-          s.order.length ? this.library() : this.close();
-        };
+      ? () => this.guardTask(near ? "nearby areas" : "rooms", sceneTaskChange(this),
+          near ? "Apply Nearby" : "Apply Rooms", cancel)
+      : () => this.leaveEditor();
     let label = edit
       ? "Cancel"
       : s.order.length
@@ -29816,7 +31443,7 @@ class SceneRoomEditor extends SceneComposer {
       keep,
     );
     this.resume = redraw;
-    if (edit) this.top = this.btn(I("back", 17) + "Cancel", back, "soft") + "<small>ENSEMBLE</small>";
+
     const remove = (id) => {
       const apply = () => {
         if (arr.includes(id)) arr.splice(arr.indexOf(id), 1);
@@ -29915,6 +31542,7 @@ class SceneRoomEditor extends SceneComposer {
     }
     let html = near
       ? this.heading("Nearby Areas · " + total + " selected")
+      : !edit && !total ? this.heading("Choose Rooms · " + [...floors.values()].reduce((sum, group) => sum + group.length, 0))
       : this.heading("Selected Rooms · " + total);
     if (rows) html += near ? '<div class="rTiles">' + rows + "</div>" : rows;
     if (!near && !edit && total < 2)
@@ -29959,7 +31587,7 @@ class SceneRoomEditor extends SceneComposer {
         ) +
         "</div>";
     }
-    html +=
+    if (edit || near) html +=
       '<div class="rBar">' +
       this.heading(near ? "Available Areas" : "Available Rooms") +
       this.btn(
@@ -30006,6 +31634,7 @@ class SceneRoomEditor extends SceneComposer {
         !near && !total,
       ),
     );
+    if (!near && !edit) this.el.dataset.roomStart = "";
     const body = this.el.querySelector(".cs-body"),
       tiles = this.el.querySelector(".rTiles");
     const search = body.querySelector("input[type=search]");
@@ -30040,17 +31669,13 @@ class SceneRoomEditor extends SceneComposer {
     this.rRoomReturn = null;
     this.work = null;
 
-    if (this.rCopy) {
-      this.d.title = this.rCopy;
-      this.rCopy = null;
-      this.d.base = structuredClone(this.d.base);
-      this.key = this.d.key = "";
-    }
     super.editor();
     const header = this.el.querySelector("header");
     if (!header || !this.el.querySelector(".cs-title")) return;
-    header.insertAdjacentHTML(
-      "beforeend",
+    header.classList.add("edit-header");
+    const buttons = header.querySelector(".edit-actions");
+    buttons.insertAdjacentHTML(
+      "afterbegin",
       this.btn(
         I("more", 21),
         () => {
@@ -30067,7 +31692,7 @@ class SceneRoomEditor extends SceneComposer {
         "Scene options",
       ),
     );
-    addScenePreview(this, header);
+    addScenePreview(this, buttons);
     const ids = this.d.nearby || [];
     const tiles = ids
       .map(
@@ -30079,151 +31704,26 @@ class SceneRoomEditor extends SceneComposer {
           "</small></span>",
       )
       .join("");
-    const panel = this.el.querySelector(".cs-body"),
-      anchor = panel.querySelector(".link,.soft,p:last-child");
-    const block =
-      '<div class="rNearEditor">' +
-      this.btn(
-        "Nearby " + I("edit", 16),
-        () => this.rNearby(),
-        "rNearEdit link",
-        false,
-        "Edit Nearby Areas",
-      ) +
-      (ids.length ? '<div class="rNearPreview">' + tiles + "</div>" : "") +
-      "</div>";
-    if (anchor) anchor.insertAdjacentHTML("beforebegin", block);
-    else panel.insertAdjacentHTML("beforeend", block);
+    const panel = this.el.querySelector(".cs-body");
+    panel.classList.add("edit-panel");
+    const block = ids.length ?
+      this.btn("Nearby Areas " + I("edit", 16), () => this.rNearby(), "rNearEdit link", false, "Edit Nearby Areas") +
+        '<div class="rNearPreview" role="region" aria-label="Nearby Areas" tabindex="0">' + tiles + "</div>" :
+      this.heading("Nearby Areas") + "<p>Keep the rooms you visit most just a tap away.</p>" +
+        this.btn(I("plus", 17) + "Add Nearby Areas", () => this.rNearby(), "link edit-add-near", false, "Add Nearby Areas");
+    panel.insertAdjacentHTML("beforeend", '<div class="rNearEditor">' + block + "</div>");
     const track = panel.querySelector(".rNearPreview");
     if (track) attachTrack(track);
+    if (this.editorPosition) {
+      panel.scrollTop = this.editorPosition.top;
+      this.el.scrollTop = this.editorPosition.outer;
+    }
+    this.remember("editor");
   }
   buildScene() {
     const scene = super.buildScene();
     scene.nearby = [...new Set(this.d.nearby || [])];
     return scene;
-  }
-  rCopyScene(key) {
-    const exists = (name) => this.s.order.some((k) => cmp(this.s.scenes[k].title.trim(), name) === 0);
-    const title = this.s.scenes[key].title.trim();
-    let n = 1,
-      result;
-    do {
-      const postfix = n === 1 ? " Copy" : " Copy " + n;
-      result = title.slice(0, 48 - postfix.length).trimEnd() + postfix;
-      n++;
-    } while (exists(result));
-    this.rCopy = result;
-    this.create(key);
-  }
-  rAdd() {
-    if (!this.s.order.length) return this.create();
-    const b = actions(this);
-    const option = (title, hint, icon, fn, cls = "") =>
-      b(
-        "<i>" +
-          I(icon, 21) +
-          "</i><span><b>" +
-          esc(title) +
-          "</b><small>" +
-          esc(hint) +
-          "</small></span>" +
-          I("next", 18),
-        fn,
-        "cs-row rChoice " + cls,
-      );
-    sheet(
-      this,
-      "Add a Scene",
-      "<p>Begin with a blank canvas or draw inspiration from a scene you’ve already composed.</p>" +
-        option("Create a Scene", "Start fresh with your choice of rooms and controls.", "plus", () =>
-          this.create(),
-        ) +
-        option(
-          "Duplicate a Scene",
-          "Build on an existing scene and make it your own.",
-          "layers",
-          () => this.rSources(),
-          "rBlue",
-        ),
-      b("Cancel", () => {}),
-    );
-  }
-  rSources() {
-    const b = actions(this);
-    const rows = this.s.order
-      .map((id) => {
-        const scene = this.s.scenes[id],
-          img = this.card.studioBackground(this.s, scene);
-        return b(
-          '<span class="thumb"' +
-            img.background +
-            ">" +
-            img.photo +
-            "</span><span><b>" +
-            esc(scene.title) +
-            "</b><small>" +
-            esc(scene.areas.map((a) => this.s.areas[a] || a).join(" · ")) +
-            "</small></span>" +
-            I("next", 18),
-          () => this.rCopyScene(id),
-          "cs-row",
-        );
-      })
-      .join("");
-    sheet(
-      this,
-      "Duplicate a Scene",
-      "<p>Choose a scene as your starting point. Your original will remain unchanged.</p>" + rows,
-      b("Back", () => this.rAdd(), "link") + b("Cancel", () => {}),
-    );
-  }
-  library() {
-    super.library();
-    const add = this.el.querySelector("footer .soft");
-    if (add) this.handlers[add.dataset.c] = () => this.rAdd();
-    this.el.querySelectorAll(".cs-managed .thumb").forEach((thumb, i) => {
-      let timer,
-        skip = false;
-      const stop = () => clearTimeout(timer),
-        key = this.s.order[i],
-        view = thumb.closest(".view");
-      thumb.oncontextmenu = (e) => e.preventDefault();
-      thumb.ondragstart = (e) => e.preventDefault();
-      view.addEventListener(
-        "click",
-        (e) => {
-          if (skip) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-          }
-        },
-        true,
-      );
-      thumb.onpointerdown = (e) => {
-        if (e.button !== 0 || !e.isPrimary) return;
-        stop();
-        skip = false;
-        thumb.setPointerCapture?.(e.pointerId);
-        const x = e.clientX,
-          y = e.clientY;
-        thumb.onpointermove = (a) => {
-          if (Math.hypot(a.clientX - x, a.clientY - y) > 6) stop();
-        };
-        thumb.onpointerup = thumb.onpointercancel = thumb.onlostpointercapture = stop;
-        timer = setTimeout(() => {
-          if (!thumb.isConnected || this.cancelMove || !this.current()) return;
-          skip = true;
-          setTimeout(() => (skip = false), 650);
-          const b = actions(this);
-          sheet(
-            this,
-            this.s.scenes[key].title,
-            b(I("layers", 19) + "Duplicate Scene", () => this.rCopyScene(key), "cs-row"),
-            b("Cancel", () => {}),
-          );
-        }, 520);
-      };
-    });
   }
   // Device help stays in its own dialog to preserve the live editor's DOM and pending choices.
   mount(...args) {
@@ -30543,6 +32043,3997 @@ class SceneRoomEditor extends SceneComposer {
 }
 
 
+// src/equipment_setup.js
+/**
+ * Compose and Backstage use the same Studio inventory, staging and review API.
+ * A system refers to real equipment by entity, never by room or display name.
+ * Keep draft wiring out of the scene payload even when editing in Compose.
+ */
+const equipmentBookKey = "av:hardware";
+const avText = (value) => escapeHtml(String(value ?? ""));
+const avCopy = (value) => structuredClone(value);
+const avSame = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const avUnique = (values) => [...new Set(values.filter(Boolean))];
+const avJoin = (...parts) => parts.filter(Boolean).join(" · ");
+const avCount = (n, label) => (n ? n + " " + label + (n === 1 ? "" : "s") : "");
+const avConnection = (db, id, target) =>
+  !!db[id]?.input &&
+  (db[id].to === target || (db[id].to && db[db[id].to]?.input && db[db[id].to].to === target));
+const avAudio = (row) => ["receiver", "speaker", "soundbar"].includes(row?.kind);
+const avPlayer = (row) => ["player", "console"].includes(row?.kind);
+const avUsed = (s, db) =>
+  avUnique([
+    s.id,
+    db[s.id]?.output,
+    db[s.id]?.volume,
+    ...(s.sources || []),
+    ...(s.sources || []).map((k) => db[k]?.to),
+  ]);
+function avProblem(s, db) {
+  const root = db[s.id];
+  if (!root) return "Choose equipment";
+  if (avPlayer(root)) return "Connect a display or receiver";
+  if (root.kind === "display" && !root.output && !root.audio) return "Choose sound";
+  if (avAudio(root) && root.purpose === "watch" && !root.to) return "Connect a display";
+  if ((s.sources || []).some((k) => !avConnection(db, k, s.id) || !db[k]?.input)) return "Review inputs";
+  for (const app of s.apps || []) {
+    const choices = avAppPlayers(s, db, app);
+    if (!avAppPlayer(s, choices, app, db)) return "Choose an app player";
+  }
+  return "";
+}
+const openHardware = (c) => c._avDraft || c.book?.records.get(equipmentBookKey);
+function equipmentNeedsReview(c) {
+  const dirty = openHardware(c)?.changed || {},
+    db = { ...c.s.common.equipment, ...dirty };
+  return !!c.d?.entertainment?.systems?.some((s) => avUsed(s, db).some((k) => dirty[k]));
+}
+async function equipmentDropObservations(c, draftId) {
+  const hardware = openHardware(c);
+  let removed = false;
+  for (const [source, row] of Object.entries(hardware?.observations || {})) {
+    if (draftId && row.draftId !== draftId) continue;
+    await c.card.h
+      .callWS({ type: "ensemble/observation", action: "stop", source, target: row.target })
+      .catch(() => {});
+    delete hardware.observations[source];
+    removed = true;
+  }
+  if (removed) await c.book.put(equipmentBookKey, hardware);
+}
+function equipmentPending(c) {
+  const saved = c.s.common.equipment || {};
+  return (
+    equipmentNeedsReview(c) ||
+    !!c.d?.avResume ||
+    !!c.d?.entertainment?.systems?.some((s) => avProblem(s, saved))
+  );
+}
+function equipmentReady(c, scene) {
+  const saved = c.s.common.equipment || {},
+    old = c.d.base?.entertainment;
+  const copy = scene.entertainment;
+  if (!copy) return;
+  const dirty = openHardware(c)?.changed || {};
+  copy.systems = copy.systems
+    .map((s) =>
+      avProblem(s, saved) || avUsed(s, saved).some((id) => dirty[id])
+        ? avCopy(old?.systems?.find((x) => x.id === s.id))
+        : s,
+    )
+    .filter(Boolean);
+  if (copy.systems.length) {
+    if (!copy.systems.some((s) => s.id === copy.default)) copy.default = copy.systems[0].id;
+  } else {
+    delete scene.entertainment;
+    if (c.d.base?.av) scene.av = avCopy(c.d.base.av);
+  }
+}
+function sceneEntertainmentSummary(c) {
+  const systems = c.d?.entertainment?.systems;
+  if (!systems) return c.d?.avResume ? "Needs Setup" : c.d?.av ? "1 system" : "";
+  const db = { ...c.s.common.equipment, ...openHardware(c)?.changed };
+  if (systems.length > 1) return avCount(systems.length, "system");
+  const s = systems[0];
+  if (!s) return "";
+  const kind = db[s.id]?.kind;
+  return avJoin(
+    kind === "display" ? "1 TV" : avAudio(db[s.id]) ? "1 audio system" : "1 player",
+    avCount(s.sources?.length, "device"),
+    (avProblem(s, db) || c.d.avResume) && "Needs Setup",
+  );
+}
+async function equipmentOpen(c, { backstage = false, state, review = false } = {}) {
+  const editor = new EquipmentFavorites(c, backstage);
+  await editor.open(state, review);
+}
+const equipmentSummary = sceneEntertainmentSummary;
+const openSceneEntertainment = (c, state) => equipmentOpen(c, { state: state || c.d?.avResume });
+const openEquipmentLibrary = (c) => equipmentOpen(c, { backstage: true });
+const equipmentReview = (c) => equipmentOpen(c, { review: true });
+
+class EquipmentSetup {
+  constructor(c, backstage) {
+    this.c = c;
+    this.backstage = backstage;
+    this.frames = [];
+    this.hardware = {};
+    this.applying = false;
+    this.sceneSetup = avCopy(c.d?.entertainment || { systems: [], default: "" });
+  }
+  get baseline() {
+    return this.c.s.common.equipment || {};
+  }
+  get db() {
+    return { ...this.baseline, ...this.hardware.changed };
+  }
+  get top() {
+    return this.frames.at(-1);
+  }
+  get sceneName() {
+    return this.c.d?.title?.trim() || "this new scene";
+  }
+  get heading() {
+    return this.backstage ? "Backstage" : avJoin("Compose", this.c.d?.title);
+  }
+  get dirty() {
+    return !!Object.keys(this.hardware.changed).length;
+  }
+  entry(id) {
+    return this.c.e[id] || {};
+  }
+  allowed(id) {
+    const entity = this.c.e[id];
+    return !!entity && (!entity.reason || entity.reason === "Offline");
+  }
+  name(id) {
+    return this.allowed(id) ? this.entry(id).name || id : "Unavailable device";
+  }
+  model(id) {
+    const e = this.entry(id);
+    return [e.manufacturer, e.model].filter(Boolean).join(" ") || e.platform || "";
+  }
+  place(id) {
+    const area = this.entry(id).area;
+    return avJoin(this.c.s.areas[area] || "Unassigned", this.c.meta[area]?.floor);
+  }
+  onScene(id) {
+    return this.backstage || this.c.d.areas.includes(this.entry(id).area);
+  }
+  ids(domain = "media_player") {
+    return Object.keys(this.c.e)
+      .filter((k) => k.startsWith(domain + ".") && this.allowed(k))
+      .sort((x, y) => cmp(this.name(x), this.name(y)));
+  }
+  state(id) {
+    return this.allowed(id) ? this.c.card.h.states?.[id] : null;
+  }
+  available(id) {
+    return this.allowed(id) && !this.entry(id).reason && this.entry(id).available !== false;
+  }
+  system(id) {
+    return this.sceneSetup.systems.find((s) => s.id === id);
+  }
+  icon(id) {
+    const kind = this.db[id]?.kind;
+    if (id?.startsWith("remote.")) return "remote";
+    return avAudio(this.db[id])
+      ? "volume"
+      : kind === "console"
+        ? "game"
+        : kind === "player"
+          ? "remote"
+          : "tv";
+  }
+  ports(id) {
+    return avUnique((this.entry(id).inputs || []).filter((x) => typeof x === "string" && x.trim()));
+  }
+  remoteChoices(id) {
+    const e = this.entry(id);
+    return !e.equipment
+      ? []
+      : this.ids("remote").filter((k) => this.available(k) && this.entry(k).equipment === e.equipment);
+  }
+  device(id, kind) {
+    const item = this.db[id];
+    if (item) return avCopy(item);
+    const remotes = this.remoteChoices(id);
+    const e = this.entry(id);
+    const row = { kind };
+    if (remotes.length === 1) row.remote = remotes[0];
+    if (e.apps?.length) row.apps = avCopy(e.apps);
+    if (kind === "display" && e.tuner) row.tuner = e.tuner;
+    if (kind === "display" && e.channels?.length) row.channels = avCopy(e.channels);
+    return row;
+  }
+  async open(state, review) {
+    const c = this.c;
+    const hardware = await c.book.get(equipmentBookKey);
+    if (!c.current()) return;
+    const stored = hardware || c._avDraft;
+    this.hardware = stored || { changed: {}, base: {}, observations: {} };
+    this.hardware.observations ||= {};
+    this.conflicts = Object.keys(this.hardware.changed).filter(
+      (id) =>
+        !avSame(this.hardware.base[id], this.baseline[id]) &&
+        !avSame(this.hardware.changed[id], this.baseline[id]),
+    );
+    for (const id of Object.keys(this.hardware.changed)) {
+      if (avSame(this.hardware.changed[id], this.baseline[id])) delete this.hardware.changed[id];
+    }
+    c._avDraft = this.hardware;
+    if (this.conflicts.length) return this.conflict();
+    await Promise.all(
+      Object.entries(this.hardware.observations).map(async ([source, row]) => {
+        try {
+          const status = await this.observe("read", source, row.target);
+          if (!status.active && !status.suggestion) delete this.hardware.observations[source];
+          else row.suggestion = status.suggestion;
+        } catch {
+          delete this.hardware.observations[source];
+        }
+      }),
+    );
+    if (!c.current()) return;
+    if (state?.frames?.length && state.frames.every((f) => this.canResume(f))) {
+      this.frames = avCopy(state.frames);
+      delete c.d.avResume;
+      this.hasLocal = true;
+      return this.render();
+    }
+    if (review) return this.review();
+    if (this.backstage) return this.go("library");
+    if (this.sceneSetup.systems.length > 1) return this.go("systems");
+    if (this.sceneSetup.systems.length) return this.go("summary", { id: this.sceneSetup.systems[0].id });
+    if (c.d.av) return this.go("legacy");
+    this.addSystem();
+  }
+  canResume(f) {
+    return (
+      [
+        "library",
+        "systems",
+        "summary",
+        "legacy",
+        "reuse",
+        "start",
+        "choose",
+        "display",
+        "sound",
+        "purpose",
+        "connection",
+        "inputs",
+        "media",
+        "speaker",
+        "controls",
+        "commands",
+        "action",
+        "favorites",
+        "apps",
+        "catalog",
+        "manualApp",
+        "appPlayer",
+        "channels",
+        "manualChannel",
+        "music",
+        "rename",
+        "identify",
+        "preferred",
+        "destination",
+        "test",
+        "appsFor",
+        "stationSettings",
+        "signal",
+      ].includes(f.view) &&
+      (!f.id || this.allowed(f.id)) &&
+      (!f.target || this.allowed(f.target))
+    );
+  }
+  async persist() {
+    if (!this.c.current()) return;
+    this.hardware.needsSave = this.dirty;
+    if (this.dirty || Object.keys(this.hardware.observations).length || this.hardware.resume)
+      await this.c.book.put(equipmentBookKey, avCopy(this.hardware));
+    else await this.c.book.drop(equipmentBookKey);
+  }
+  change(id, value) {
+    if (!this.allowed(id)) throw Error("Check access to the selected device.");
+    if (avSame(value, this.baseline[id])) {
+      delete this.hardware.base[id];
+      delete this.hardware.changed[id];
+    } else {
+      if (!Object.hasOwn(this.hardware.changed, id)) this.hardware.base[id] = avCopy(this.baseline[id]);
+      this.hardware.changed[id] = avCopy(value);
+    }
+    this.hardware.needsSave = this.dirty;
+    this.persist();
+  }
+  remember(force = false) {
+    const c = this.c;
+    if (!c.current()) return;
+    if (this.backstage) {
+      if (this.top?.view !== "library" && (this.dirty || this.frames.some((f) => this.modified(f)))) {
+        this.hardware.resume = avCopy(this.frames);
+        this.persist();
+      }
+      return;
+    }
+    const changed = !avSame(this.sceneSetup, c.d.entertainment || { systems: [], default: "" });
+    if (changed) c.d.entertainment = avCopy(this.sceneSetup);
+    if (changed || force || this.frames.some((f) => this.modified(f))) this.hasLocal = true;
+    if (this.hasLocal) c.remember("av", { frames: avCopy(this.frames) });
+  }
+  putSystem(id, patch = {}) {
+    let s = this.system(id);
+    if (!s) {
+      s = { id, sources: [], apps: [], channels: [], overrides: {}, pins: [] };
+      this.sceneSetup.systems.push(s);
+      this.sceneSetup.default ||= id;
+    }
+    Object.assign(s, avCopy(patch));
+    return s;
+  }
+  dropSystem(id) {
+    this.sceneSetup.systems = this.sceneSetup.systems.filter((s) => s.id !== id);
+    if (this.sceneSetup.default === id) this.sceneSetup.default = this.sceneSetup.systems[0]?.id || "";
+  }
+  routePlayers(id) {
+    const db = this.db;
+    return Object.keys(db).filter((k) => this.allowed(k) && avPlayer(db[k]) && avConnection(db, k, id));
+  }
+  link(id, patch = {}) {
+    if (this.backstage) return;
+    const connected = this.routePlayers(id);
+    const refs = this.sceneSetup.systems.filter(
+      (s) =>
+        s.id !== id &&
+        avConnection(this.db, s.id, id) &&
+        (avPlayer(this.db[s.id]) || this.db[s.id]?.purpose === "watch"),
+    );
+    const s = this.system(id) || this.putSystem(id, { sources: connected });
+    for (const ref of refs) {
+      s.sources = avUnique([...(s.sources || []), ...(ref.sources || []), ...connected]);
+      s.apps = avUnique([...(s.apps || []), ...(ref.apps || [])]);
+      s.overrides = { ...ref.overrides, ...s.overrides };
+      s.preferred ||= ref.preferred;
+      if (!s.preferred) delete s.preferred;
+      this.dropSystem(ref.id);
+    }
+    Object.assign(s, avCopy(patch));
+    this.remember();
+    return s;
+  }
+  /** Every route is data, not a closure over a stale form or an HA object. */
+  capture() {
+    if (this.top) this.top.scroll = this.c.el.querySelector(".cs-body")?.scrollTop || 0;
+  }
+  go(view, fields = {}, replace = false) {
+    this.capture();
+    if (replace) this.frames.pop();
+    this.frames.push({ view, ...fields });
+    return this.render();
+  }
+  task(view, fields, values) {
+    return this.go(view, { ...fields, initial: avCopy(values), work: avCopy(values) });
+  }
+  modified(f) {
+    return !!f?.work && !avSame(f.work, f.initial);
+  }
+  render() {
+    const f = this.top;
+    if (!f || !this.c.current()) return;
+    this.remember();
+    return this[f.view](f);
+  }
+  pop() {
+    this.frames.pop();
+    if (!this.frames.length) return this.finish();
+    return this.render();
+  }
+  back() {
+    if (!this.modified(this.top)) return this.pop();
+    const c = this.c,
+      a = actions(c);
+    sheet(
+      c,
+      "Keep your changes?",
+      "<p>Your other scene settings will be kept.</p>",
+      a("Keep Editing", () => {}) +
+        a("Discard Changes", () => this.discardVisit(), "soft av-danger") +
+        (this.accept
+          ? a(avText(this.accept.label), this.accept.fn, "primary")
+          : a("Finish Later", () => this.finish(true), "primary")),
+    );
+  }
+  discardVisit() {
+    const c = this.c,
+      a = actions(c);
+    sheet(
+      c,
+      "Discard changes to " + (this.taskTitle || "this task") + "?",
+      "<p>Your other scene settings will be kept.</p>",
+      a("Keep Editing", () => {}) + a("Discard Changes", () => this.pop(), "primary"),
+    );
+  }
+  finish(park = false) {
+    if (this.backstage) {
+      if (park) {
+        this.remember();
+        return this.c.close();
+      }
+      if (this.frames.length && this.top.view !== "library") return this.root("library");
+      return this.c.close();
+    }
+    if (park) {
+      this.remember(true);
+      this.c.d.avResume = { frames: avCopy(this.frames) };
+    } else delete this.c.d.avResume;
+    this.c.editor();
+  }
+  root(view, fields = {}) {
+    this.frames = [];
+    return this.go(view, fields);
+  }
+  hub(id) {
+    if (this.backstage) return this.root("summary", { id });
+    if (this.sceneSetup.systems.length > 1) this.frames = [{ view: "systems" }];
+    else this.frames = [];
+    return this.go("summary", { id });
+  }
+  row(...args) {
+    return this.c.row(...args);
+  }
+  linkButton(label, fn, extra = "") {
+    return this.c.btn(avText(label), fn, "link " + extra);
+  }
+  primary(label, fn, disabled = false) {
+    return this.c.primary(label, fn, disabled);
+  }
+  later() {
+    return this.linkButton("Finish Later", () => this.finish(true));
+  }
+  acceptButton(label, fn, disabled = false) {
+    this.accept = disabled ? null : { label, fn };
+    return this.primary(label, fn, disabled);
+  }
+  page(tag, title, text = "", id = "", back = () => this.back()) {
+    const c = this.c;
+    this.taskTitle = title;
+    this.accept = null;
+    c.page(tag, title, text, back);
+    c.resume = () => this.render();
+    if (id && this.allowed(id)) c.intro += this.identity(id);
+    if (this.backstage)
+      c.top =
+        c.btn(renderIcon("back", 16) + " Back", back, "soft") +
+        "<small>ENSEMBLE</small>" +
+        c.btn("Close", () => this.finish(true), "soft");
+  }
+  mount(content, footer = "") {
+    const c = this.c;
+    c.mount('<div class="eq-body">' + content + "</div>", footer);
+    const area = c.el.querySelector(".cs-body");
+    area.scrollTop = this.top?.scroll || 0;
+    area.onscroll = () => {
+      if (this.top) this.top.scroll = area.scrollTop;
+    };
+    this.bindDrag?.(area);
+  }
+  details(id) {
+    if (!this.allowed(id)) return "";
+    const e = this.entry(id),
+      g = this.db[id] || {};
+    const controls = [
+      e.features & 128 && "Power",
+      this.ports(id).length && "Inputs",
+      e.live && "Live TV",
+      e.native && "Built-in TV Apps",
+      e.features & 4 && "Volume",
+      e.features & 8 && "Mute",
+    ].filter(Boolean);
+    const rows = [
+      ["Home Assistant", e.name],
+      ["Manufacturer", e.manufacturer],
+      ["Model", e.model],
+      ["Integration", e.platform],
+      ["Location", this.place(id)],
+      ["Availability", e.reason || "Available"],
+      ["Controls", controls.join(" · ")],
+      ["Entity", id],
+      ["Remote", this.allowed(g.remote) && g.remote],
+    ];
+    return (
+      '<details class="eq-info"><summary aria-label="' +
+      avText("Device details for " + e.name) +
+      '">' +
+      renderIcon("info", 19) +
+      "</summary><dl>" +
+      rows
+        .filter(([, value]) => value)
+        .map(([field, value]) => "<dt>" + field + "</dt><dd>" + avText(value) + "</dd>")
+        .join("") +
+      "</dl></details>"
+    );
+  }
+  identity(id) {
+    return (
+      '<div class="eq-identity">' +
+      avText(avJoin(this.model(id), this.place(id))) +
+      this.details(id) +
+      "</div>"
+    );
+  }
+  deviceRow(id, fn, action = "", extra = "", selected = false) {
+    const e = this.entry(id);
+    const hint = this.allowed(id)
+      ? [this.model(id), this.place(id), e.reason, extra].filter(Boolean)
+      : [];
+    const name = this.backstage ? "" : this.system(id)?.name;
+    return (
+      '<div class="eq-device">' +
+      this.c.btn(
+        "<i>" +
+          renderIcon(this.icon(id), 20) +
+          "</i><span><b>" +
+          avText(name || this.name(id)) +
+          "</b>" +
+          hint.map((t) => "<small>" + avText(t) + "</small>").join("") +
+          "</span><em>" +
+          avText(action) +
+          "</em>" +
+          renderIcon(selected ? "check" : "next", 17),
+        fn,
+        "cs-row",
+        !this.allowed(id),
+      ) +
+      this.details(id) +
+      "</div>"
+    );
+  }
+  groups(ids, makeRow, label = "In This Scene", showEmpty = true) {
+    const here = ids.filter((id) => this.onScene(id)),
+      others = ids.filter((id) => !this.onScene(id));
+    let body = here.length
+      ? this.c.heading(this.backstage ? "Available equipment" : label) + here.map(makeRow).join("")
+      : "";
+    if (!this.backstage) {
+      const groups = new Map();
+      for (const id of others) {
+        const key = this.place(id);
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(id);
+      }
+      if (others.length || showEmpty)
+        body +=
+          '<details class="eq-other"><summary>Browse Other Areas</summary>' +
+          ([...groups]
+            .sort(([a], [b]) => cmp(a, b))
+            .map(([key, list]) => this.c.heading(key) + list.map(makeRow).join(""))
+            .join("") || "<p>No other compatible devices.</p>") +
+          "</details>";
+    }
+    return body;
+  }
+  async refresh() {
+    const c = this.c;
+    const raw = await c.card.studioRequest("");
+    if (!c.current()) return;
+    if (raw.revision !== c.s.revision || raw.digest !== c.s.digest)
+      throw Error("The profile changed. Reopen Compose to review your draft.");
+    c.e = raw.entities;
+    c.meta = raw.areaInfo;
+    c.s.areas = raw.areas;
+    this.capture();
+    this.render();
+  }
+  async resetDraft(saved = false) {
+    if (!saved) await equipmentDropObservations(this.c);
+    this.hardware = { changed: {}, base: {}, observations: saved ? this.hardware.observations : {} };
+    this.c._avDraft = this.hardware;
+    this.conflicts = [];
+    return this.persist();
+  }
+  conflict() {
+    this.page(
+      "Shared equipment",
+      "Review your draft",
+      "The saved equipment has changed since your last edit. Your scene is still intact.",
+      "",
+      () => this.c.close(),
+    );
+    this.mount(
+      this.conflicts.map((k) => this.deviceRow(k, () => {})).join(""),
+      this.c.btn("Keep Draft", () => this.c.close(), "soft") +
+        this.primary("Use Saved Equipment", async () => {
+          await this.resetDraft();
+          return this.open();
+        }),
+    );
+  }
+  discardEquipment() {
+    const c = this.c,
+      a = actions(c);
+    sheet(
+      c,
+      "Discard equipment edits?",
+      "<p>Your saved connections and scene choices will stay in place.</p>",
+      a("Cancel", () => {}) +
+        a(
+          "Discard Equipment Draft",
+          async () => {
+            await this.resetDraft();
+            this.backstage ? this.root("library") : this.finish();
+          },
+          "primary",
+        ),
+    );
+  }
+  notice() {
+    const c = this.c;
+    if (!this.dirty) return "";
+    return (
+      '<section class="eq-notice">' +
+      c.heading("Shared equipment") +
+      this.row(
+        "Review Equipment",
+        "Changes apply across scenes only after you save.",
+        () => this.review(),
+        "edit",
+      ) +
+      this.linkButton("Discard Equipment Draft", () => this.discardEquipment(), "av-danger") +
+      "</section>"
+    );
+  }
+  async review(disconnect = null) {
+    const c = this.c;
+    if (!disconnect && !this.dirty) return this.finish();
+    if (c.book.blocked.has(equipmentBookKey))
+      throw Error("This equipment draft changed in another tab. Reopen Compose.");
+    const { digest, revision } = c.s;
+    // Disconnect reviews one link against the saved graph. Do not stage that
+    // removal in the draft, or include unrelated edits in its transaction.
+    const changes = disconnect || this.hardware.changed;
+    const equipment = avCopy({ ...this.baseline, ...changes });
+    const payload = { digest, revision, equipment_only: true, equipment };
+    const review = await c.card.studioRequest("-review", payload);
+    if (!c.current()) return;
+    if (!review.token || revision !== c.card.d.revision)
+      throw Error("Reopen Compose to review newer changes.");
+    const impacted = Array.isArray(review.changes) ? review.changes : [];
+    const connection = (row) => (row?.to ? avJoin(this.name(row.to), row.input) : "No connection");
+    const done = () => (this.top ? this.render() : c.editor());
+    const back = done;
+    this.page(
+      "Shared equipment",
+      disconnect ? "Disconnect Device" : "Review Equipment",
+      "Changing equipment updates every scene that uses it. Playback will continue uninterrupted.",
+      "",
+      back,
+    );
+    let html = Object.entries(changes)
+      .map(([id, row]) => {
+        const prev = this.baseline[id];
+        const hint =
+          row.to !== prev?.to || row.input !== prev?.input
+            ? connection(prev) + " → " + connection(row)
+            : avJoin(
+                this.model(id),
+                this.place(id),
+                row.output && row.output !== "none" && this.name(row.output),
+              );
+        const power = row.controls?.wake
+          ? "Custom wake action"
+          : row.wake === "direct"
+            ? "Wake automatically"
+            : "Turn on manually";
+        const details = avJoin(hint, power, row.remote && this.name(row.remote));
+        return (
+          "<p><b>" + avText(this.name(id)) + "</b><br>" + avText(details) + "</p>" + this.details(id)
+        );
+      })
+      .join("");
+    html += c.heading(
+      impacted.length
+        ? avCount(impacted.length, "scene") + " affected"
+        : "No saved scenes use this connection",
+    );
+    for (const id of impacted) {
+      const scene = c.s.scenes[id],
+        affected = [];
+      for (const system of scene?.entertainment?.systems || []) {
+        for (const app of system.apps || []) {
+          const before = avAppPlayer(
+            system,
+            avAppPlayers(system, this.baseline, app),
+            app,
+            this.baseline,
+          );
+          const after = avAppPlayer(system, avAppPlayers(system, equipment, app), app, equipment);
+          if (before && before !== after)
+            affected.push(this.baseline[before]?.apps?.find((x) => x.id === app)?.name || app);
+        }
+      }
+      html +=
+        "<p>" +
+        avText(scene?.title || "Saved scene") +
+        (affected.length
+          ? "<br>Review these shortcuts · " + avText(avUnique(affected).join(", "))
+          : "") +
+        "</p>";
+    }
+    const label = disconnect
+      ? impacted.length > 1
+        ? "Disconnect from All Scenes"
+        : "Disconnect Device"
+      : impacted.length
+        ? "Update All " + avCount(impacted.length, "Scene")
+        : "Save Equipment";
+    this.mount(
+      html,
+      c.btn("Cancel", back, "soft") +
+        this.primary(label, async () => {
+          if (c.book.blocked.has(equipmentBookKey) || c.card.d.revision !== revision)
+            throw Error("A newer version is available. Review again.");
+          c.applying = true;
+          try {
+            const result = await c.card.studioRequest("-apply", payload, review.token);
+            if (!c.current()) return;
+            await c.card.sync();
+            const raw = await c.card.studioRequest("");
+            if (!c.current()) return;
+            if (result.revision !== raw.revision || raw.revision !== c.card.d.revision)
+              throw Error("The profile changed. Reopen Compose.");
+            Object.assign(c.s, {
+              common: raw.common,
+              digest: raw.digest,
+              revision: raw.revision,
+              scenes: raw.scenes,
+            });
+            c.e = raw.entities;
+            if (!disconnect) await this.resetDraft(true);
+            await c.renewDraft?.();
+            done();
+          } finally {
+            c.applying = false;
+          }
+        }),
+    );
+  }
+}
+
+
+// src/equipment_connections.js
+/** Equipment selection and wiring. Nothing in discovery calls a device service. */
+function avPort(value) {
+  const key = String(value || "")
+    .replace(/\s/g, "")
+    .toLowerCase();
+  return key.replace(/^hdmi[-_]?0*(\d+)(?:\(e?arc\))?$/, "hdmi$1");
+}
+function avSuggestion(player, destination, inputs, players) {
+  const current = destination?.attributes?.source;
+  const playing = player?.state === "playing" && !player.attributes?.restored;
+  const active =
+    destination && !["off", "standby", "unavailable", "unknown"].includes(destination.state);
+  if (
+    !playing ||
+    !active ||
+    destination.attributes?.restored ||
+    !inputs.includes(current) ||
+    /^(hdmi|unknown|tv|none|unavailable)$/i.test(current.trim())
+  )
+    return "";
+  if (players.some((p) => p !== player && p?.state === "playing")) return "";
+  return current;
+}
+class EquipmentConnections extends EquipmentSetup {
+  library() {
+    const c = this.c;
+    this.page(
+      "Backstage",
+      "Entertainment Systems",
+      "Set up your equipment once and use it across scenes.",
+      "",
+      () => c.close(),
+    );
+    const resume = this.hardware.resume;
+    const rows = Object.entries(this.db)
+      .filter(([k]) => this.allowed(k))
+      .map(([id, g]) =>
+        this.deviceRow(
+          id,
+          () => this.hub(id),
+          "Edit",
+          g.to ? avJoin(this.name(g.to), g.input || "Needs Setup") : "",
+        ),
+      )
+      .join("");
+    let html = this.notice();
+    if (resume?.length && resume.at(-1).view !== "library" && resume.every((f) => this.canResume(f))) {
+      html += this.row(
+        "Resume Equipment Setup",
+        "Continue your unfinished task",
+        () => {
+          this.frames = avCopy(resume);
+          this.render();
+        },
+        "edit",
+      );
+    }
+    html += rows
+      ? c.heading("Shared equipment") + rows
+      : "<p>Your saved displays, speakers and players will appear here.</p>";
+    html += this.linkButton("Audio Systems", () => c.audioHome());
+    this.mount(
+      html,
+      this.primary("+ Add Equipment", () => this.go("start")),
+    );
+  }
+  legacy() {
+    const c = this.c;
+    const setup = c.s.legacySystems?.[c.key];
+    this.page(
+      this.heading,
+      "Entertainment",
+      "Keep your current setup or review it for use with shared equipment.",
+    );
+    let html = this.row(
+      "Edit Existing Setup",
+      "Keep this scene’s current connections.",
+      () => c.legacyEntertainment(),
+      "tv",
+    );
+    if (setup) {
+      const table = c.s.legacyEquipment || {};
+      const ids = avUnique(setup.systems.flatMap((s) => avUsed(s, table))).filter((k) => table[k]);
+      html +=
+        c.heading("Review connections") +
+        ids
+          .map((id) =>
+            this.deviceRow(
+              id,
+              () => this.go("signal", { id }),
+              "",
+              avJoin(table[id].to && this.name(table[id].to), table[id].input),
+            ),
+          )
+          .join("");
+      html +=
+        "<p>Confirm these connections before sharing them. Save Equipment separately. Your current setup remains active until you save this scene.</p>";
+      html += this.linkButton("Use Confirmed Connections", () => {
+        for (const id of ids) if (!this.baseline[id]) this.change(id, table[id]);
+        this.sceneSetup = avCopy(setup);
+        this.remember();
+        this.hub(this.sceneSetup.default || this.sceneSetup.systems[0].id);
+      });
+    }
+    const replace = () => {
+      const a = actions(c);
+      sheet(
+        c,
+        "Replace this setup?",
+        "<p>Keep the existing settings until you save their replacement.</p>",
+        a("Cancel", () => {}) + a("Start New Setup", () => this.addSystem(), "primary"),
+      );
+    };
+    this.mount(html, this.linkButton("Set Up Other Equipment", replace));
+  }
+  signal({ id }) {
+    this.page("Device details", this.name(id), "", id);
+    this.mount(
+      this.details(id),
+      this.primary("Done", () => this.pop()),
+    );
+    this.c.el.querySelector(".eq-body details").open = true;
+  }
+  systems() {
+    this.page(this.heading, "Entertainment", "Choose the system you’d like to fine-tune.");
+    this.mount(
+      this.notice() +
+        this.c.heading("In this scene") +
+        this.sceneSetup.systems
+          .map((s) =>
+            this.deviceRow(
+              s.id,
+              () => this.hub(s.id),
+              "",
+              avJoin(s.id === this.sceneSetup.default && "Default", avProblem(s, this.db)),
+            ),
+          )
+          .join(""),
+      this.linkButton("+ Add Another System", () => this.addSystem()) +
+        this.primary("Done", () => this.finish()),
+    );
+  }
+  candidates() {
+    return Object.entries(this.db)
+      .filter(
+        ([id, g]) =>
+          this.allowed(id) &&
+          !this.system(id) &&
+          (g.kind === "display" || (avAudio(g) && (!g.to || ["music", "both"].includes(g.purpose)))),
+      )
+      .map(([k]) => k);
+  }
+  addSystem() {
+    const local = this.candidates().some((k) => this.onScene(k));
+    return this.go(local ? "reuse" : "start");
+  }
+  savedRows(othersOnly = false) {
+    const ids = this.candidates().filter((k) => !othersOnly || !this.onScene(k));
+    return this.groups(
+      ids,
+      (id) => {
+        const g = this.db[id],
+          sources = this.routePlayers(id);
+        const count = avUnique(sources.flatMap((k) => this.db[k].apps?.map((a) => a.id) || [])).length;
+        const hint = avJoin(
+          ...sources.map((k) => this.name(k)),
+          g.output === id ? "TV Speakers" : g.output && g.output !== "none" ? this.name(g.output) : "",
+          avCount(count, "available app"),
+        );
+        return this.deviceRow(
+          id,
+          () => {
+            this.link(id);
+            if (g.kind === "display" && !g.output && !g.audio)
+              return this.go("sound", { id, guided: true });
+            this.favoritesOrDone(id);
+          },
+          "+ Add to Scene",
+          hint,
+        );
+      },
+      "Available in This Scene",
+      !othersOnly,
+    );
+  }
+  reuse() {
+    this.page(
+      this.heading,
+      "Entertainment",
+      "Bring an existing system into this scene, or set up something new.",
+    );
+    this.mount(
+      this.notice() +
+        this.savedRows() +
+        this.linkButton("Set Up Other Equipment", () => this.go("start")),
+      this.linkButton("Set Up Later", () => this.finish()),
+    );
+  }
+  start(f) {
+    const c = this.c;
+    this.page(
+      this.heading,
+      "Entertainment",
+      "We’ll guide you through connecting your devices, choosing where sound plays and bringing your favorite apps and channels together.",
+    );
+    c.intro +=
+      "<p>With a single tap, Ensemble selects the right inputs, brings your picture and sound together and puts the right remote at your fingertips.</p>" +
+      '<p class="eq-gold">Choose what you want to watch or listen to. Let Ensemble orchestrate the rest.</p>';
+    const choose = (role) => this.go("choose", { role, guided: true });
+    const recommend = !(this.sceneSetup.systems.length || c._equipmentStarted);
+    c._equipmentStarted = true;
+    this.mount(
+      c.heading("Where would you like to begin?") +
+        this.row(
+          "Display",
+          "Start with your TV or projector. Ensemble will guide you through sound, media and favorites.",
+          () => choose("display"),
+          "tv",
+          recommend ? "Recommended" : "",
+        ) +
+        this.row(
+          "Sound",
+          "Set up speakers, a soundbar or a receiver for music, television or both.",
+          () => choose("audio"),
+          "volume",
+        ) +
+        this.row(
+          "Media",
+          "Add a streaming player or game console and choose where it connects.",
+          () => choose("player"),
+          "remote",
+        ) +
+        "<p>You can start anywhere. Ensemble remembers each connection as you go.</p>" +
+        (!this.backstage && !this.frames.some((x) => x.view === "reuse") ? this.savedRows(true) : "") +
+        this.notice(),
+      this.linkButton("Set Up Later", () => this.finish()),
+    );
+  }
+  compatible(id, role) {
+    const g = this.db[id],
+      e = this.entry(id);
+    if (g) return role === "audio" ? avAudio(g) : role === "player" ? avPlayer(g) : role === g.kind;
+    if (role === "display")
+      return (
+        e.kind === "tv" && !["apple_tv", "cast", "androidtv", "androidtv_remote"].includes(e.platform)
+      );
+    if (role === "audio")
+      return (
+        ["speaker", "receiver", "soundbar"].includes(e.kind) ||
+        ["denonavr", "onkyo", "sonos", "yamaha"].includes(e.platform)
+      );
+    if (role === "receiver")
+      return e.kind === "receiver" || ["denonavr", "onkyo", "yamaha"].includes(e.platform);
+    return (
+      e.kind !== "speaker" &&
+      (e.kind !== "tv" ||
+        ["apple_tv", "cast", "androidtv", "androidtv_remote", "roku"].includes(e.platform))
+    );
+  }
+  choose(f) {
+    const { role, target, source } = f;
+    const title = {
+      display: "Choose a Display",
+      audio: "Choose an Audio System",
+      receiver: "Choose a Receiver",
+      player: "Choose a Media Device",
+    };
+    this.page(
+      this.heading,
+      title[role],
+      target
+        ? "Connect equipment to " + this.name(target) + "."
+        : source
+          ? "Where does " + this.name(source) + " connect?"
+          : role === "display"
+            ? "Which TV or projector are you setting up?"
+            : "Choose the device you use in this space.",
+    );
+    const all = this.ids().filter(
+      (id) => id !== target && id !== source && (!this.db[id] || this.compatible(id, role)),
+    );
+    const row = (id) => this.deviceRow(id, () => this.select(f, id));
+    const ranked = all.filter((id) => this.compatible(id, role)),
+      others = all.filter((id) => !ranked.includes(id));
+    let html = this.groups(ranked, row);
+    if (others.length)
+      html +=
+        '<details class="eq-other"><summary>More media players</summary>' +
+        this.groups(others, row) +
+        "</details>";
+    if (!all.length)
+      html =
+        "<p>No matching equipment was found. Check the integration and device permissions in Home Assistant.</p>";
+    html += this.linkButton("Recheck Devices", () => this.refresh());
+    this.mount(
+      html,
+      this.linkButton("Set Up Later", () => this.finish()),
+    );
+  }
+  select(f, id) {
+    const { role, target, source, guided } = f;
+    if (role === "audio" || role === "receiver") {
+      const e = this.entry(id);
+      const kind =
+        this.db[id]?.kind ||
+        (role === "receiver" || this.compatible(id, "receiver")
+          ? "receiver"
+          : e.kind === "soundbar"
+            ? "soundbar"
+            : "speaker");
+      const g = this.device(id, kind);
+      if (this.db[id] && source) return this.connect(source, id, { ...f, role: "player" });
+      if (this.db[id] && !target && !source) {
+        this.link(id);
+        return this.hub(id);
+      }
+      if (!this.db[id] && e.kind === "speaker" && !source && !target && kind === "speaker") {
+        this.change(id, { ...g, purpose: "music" });
+        this.link(id);
+        return this.favoritesOrDone(id);
+      }
+      return this.task("purpose", { id, target, source, guided, receiver: role === "receiver" }, g);
+    }
+    if (role === "display") {
+      if (!this.db[id]) this.change(id, this.device(id, "display"));
+      this.link(id);
+      if (source) return this.connect(source, id, { root: id, guided });
+      return this.features(id, guided);
+    }
+    if (!this.db[id]) this.change(id, this.device(id, "player"));
+    if (target) return this.connect(id, target, f);
+    const owner = this.db[id].to;
+    if (owner) return this.connect(id, owner, f);
+    this.go("destination", { id, guided });
+  }
+  destination(f) {
+    const { id, guided } = f;
+    this.page("Media", this.name(id), "Where does this device connect?", id);
+    const choose = (role) => this.go("choose", { role, source: id, guided });
+    this.mount(
+      this.row("TV or Projector", "Connect directly to a display.", () => choose("display"), "tv") +
+        this.row(
+          "AV Receiver",
+          "Choose the receiver that switches your inputs.",
+          () => choose("receiver"),
+          "volume",
+        ) +
+        this.linkButton("Set Up Later", () => {
+          this.link(id);
+          this.hub(id);
+        }),
+      this.later(),
+    );
+  }
+  toggle(title, hint, on, change) {
+    return this.c
+      .btn(
+        "<span><b>" +
+          avText(title) +
+          "</b><small>" +
+          avText(hint) +
+          "</small></span>" +
+          '<i class="eq-switch' +
+          (on ? " on" : "") +
+          '"></i>',
+        change,
+        "cs-row eq-toggle",
+      )
+      .replace("<button ", '<button role="switch" aria-checked="' + !!on + '" ');
+  }
+  features(id, guided) {
+    const s = this.system(id),
+      e = this.entry(id);
+    if (this.backstage || !(e.live || e.native || s?.live || s?.native))
+      return this.afterDisplay(id, guided);
+    this.task("display", { id, guided }, { native: !!s?.native, live: !!s?.live });
+  }
+  display({ id, guided, work }) {
+    const e = this.entry(id);
+    this.page("Display", this.name(id), "Choose the features you use on this TV.", id);
+    let html = this.c.heading("Built Into This TV");
+    if (e.live || work.live)
+      html += this.toggle("Live TV", "Use the TV tuner and channel remote.", work.live, () => {
+        work.live = !work.live;
+        this.render();
+      });
+    if (e.native || work.native)
+      html += this.toggle("Built-in TV Apps", "Open apps with the TV remote.", work.native, () => {
+        work.native = !work.native;
+        this.render();
+      });
+    this.mount(
+      html,
+      this.acceptButton(guided && !this.db[id].output ? "Continue to Sound" : "Apply Features", () => {
+        this.link(id, work);
+        this.frames.pop();
+        this.afterDisplay(id, guided);
+      }),
+    );
+  }
+  afterDisplay(id, guided) {
+    if (!guided) return this.hub(id);
+    if (!this.db[id].output && !this.db[id].audio) return this.go("sound", { id, guided });
+    if (this.routePlayers(id).length) return this.favoritesOrDone(id);
+    this.go("media", { id, guided });
+  }
+  sound({ id, guided }) {
+    this.page("Sound", this.name(id), "Where should sound play?", id);
+    const g = this.db[id],
+      simple = (output) => {
+        const next = { ...g, output, volume: output };
+        for (const k of ["cable", "returnInput", "audio"]) delete next[k];
+        this.change(id, next);
+        this.afterSound(id, guided);
+      };
+    const audio = this.ids().filter((k) => k !== id && this.compatible(k, "audio"));
+    let html = this.row(
+      "TV Speakers",
+      "Use this display for volume and mute.",
+      () => simple(id),
+      "tv",
+      "",
+      g.output === id,
+    );
+    html += this.groups(audio, (k) =>
+      this.deviceRow(k, () => this.select({ role: "audio", target: id, guided }, k)),
+    );
+    const mapped = Object.entries(this.c.audioSystems || {}).filter(
+      ([, row]) => this.backstage || this.c.d.areas.includes(row.room),
+    );
+    const chooseAudio = (key) => {
+      const updated = { ...g, audio: key, output: id, volume: id };
+      delete updated.returnInput;
+      delete updated.cable;
+      this.change(id, updated);
+      this.afterSound(id, guided);
+    };
+    for (const [key, row] of mapped)
+      html += this.row(
+        row.name,
+        this.c.s.areas[row.room],
+        () => chooseAudio(key),
+        "volume",
+        "",
+        g.audio === key,
+      );
+    html +=
+      this.linkButton("+ Add Audio System", () =>
+        this.go("choose", { role: "audio", target: id, guided }),
+      ) +
+      this.linkButton("Infrared or External Audio", () =>
+        this.c.addAudio((key) => {
+          this.c.renewDraft?.();
+          key ? chooseAudio(key) : this.render();
+        }),
+      ) +
+      this.row(
+        "No Audio",
+        "Hide volume and mute.",
+        () => simple("none"),
+        "volume",
+        "",
+        g.output === "none",
+      );
+    this.mount(html, this.later());
+  }
+  afterSound(id, guided) {
+    if (!guided) return this.hub(id);
+    return this.go("media", { id, guided });
+  }
+  purpose(f) {
+    const { id, work: w, target, source, guided } = f,
+      c = this.c;
+    this.page("Sound", this.name(id), "How will you use this system?", id);
+    let html = "";
+    const choose = (key, value) => {
+      w[key] = value;
+      this.render();
+    };
+    if (!this.db[id] && !f.receiver) {
+      html += c.heading("Audio system");
+      for (const [k, name] of Object.entries({
+        speaker: "Speakers",
+        soundbar: "Soundbar",
+        receiver: "AV Receiver",
+      }))
+        html += this.row(name, "", () => choose("kind", k), "volume", "", w.kind === k);
+    }
+    if (w.kind === "receiver") {
+      html += c.heading("Use this receiver for");
+      for (const [k, name] of Object.entries({
+        watch: "Watch TV & Movies",
+        music: "Listen to Music",
+        both: "Both",
+        later: "Set Up Later",
+      }))
+        html += this.row(name, "", () => choose("purpose", k), "volume", "", w.purpose === k);
+      html += c.input("Listening zone (optional)", w.zone, (v) => {
+        w.zone = v.trim();
+        this.remember();
+      });
+      if (w.purpose !== "music" && w.purpose !== "later")
+        html += this.toggle(
+          "Switch video inputs",
+          "Media players connect through this receiver.",
+          w.switching,
+          () => choose("switching", !w.switching),
+        );
+    }
+    html += this.toggle(
+      "Separate music player",
+      "Choose a player and input for music.",
+      !!w.separate,
+      () => choose("separate", !w.separate),
+    );
+    const use = () => {
+      const { separate, ...g } = w;
+      if (source) g.switching = true;
+      if (!g.purpose) g.purpose = target || source ? "watch" : "music";
+      this.change(id, g);
+      this.frames.pop();
+      if (source) return this.connect(source, id, { guided });
+      if (target) return this.audioLink(target, id, guided);
+      this.link(id);
+      if (separate)
+        return this.go("choose", { role: "player", target: id, root: id, music: true, guided });
+      if (g.purpose === "later") return this.hub(id);
+      if (g.purpose === "watch" || g.purpose === "both") return this.go("media", { id, guided });
+      this.favoritesOrDone(id);
+    };
+    this.mount(
+      html,
+      this.acceptButton(w.kind === "receiver" ? "Use Receiver" : "Use Audio System", use),
+    );
+  }
+  audioLink(id, output, guided) {
+    const tv = this.db[id];
+    const { audio, ...next } = tv;
+    next.output = next.volume = output;
+    this.task("speaker", { id, output, guided }, next);
+  }
+  speaker({ id, output, guided, work: w }) {
+    const c = this.c,
+      receiver = this.db[output];
+    this.page("Sound", this.name(output), "How does sound return from " + this.name(id) + "?", output);
+    let html = c.heading("TV audio connection");
+    for (const cable of ["HDMI ARC", "HDMI eARC", "Optical", "Analog", "No return connection"])
+      html += this.row(
+        cable,
+        "",
+        () => {
+          w.cable = cable;
+          this.render();
+        },
+        "plug",
+        "",
+        w.cable === cable,
+      );
+    if (w.cable && w.cable !== "No return connection") {
+      html += c.heading("Input on " + this.name(output));
+      html += this.ports(output)
+        .map((input) =>
+          this.row(
+            input,
+            "",
+            () => {
+              w.returnInput = input;
+              this.render();
+            },
+            "plug",
+            "",
+            w.returnInput === input,
+          ),
+        )
+        .join("");
+      html += c.input(
+        "Audio input label",
+        w.returnInput,
+        (v) => {
+          w.returnInput = v.trim();
+          this.remember();
+        },
+        120,
+      );
+    }
+    this.mount(
+      html,
+      this.later() +
+        this.acceptButton("Apply Audio", () => {
+          if (!w.cable) throw Error("Choose how this system receives TV sound.");
+          if (w.cable === "No return connection") delete w.returnInput;
+          else if (!w.returnInput && this.ports(output).length)
+            throw Error("Choose or enter the TV audio input.");
+          this.change(id, w);
+          this.frames.pop();
+          if (receiver.switching && !(receiver.to === id && receiver.input))
+            return this.connect(output, id, { root: id, guided, receiver: true });
+          this.afterSound(id, guided);
+        }),
+    );
+  }
+  media({ id, guided }) {
+    const c = this.c,
+      g = this.db[id],
+      s = this.system(id);
+    this.page(
+      "Connected Devices",
+      this.name(id),
+      "Which devices do you use with " + this.name(id) + "?",
+      id,
+    );
+    const visible = (k) => this.backstage || !s?.sources || s.sources.includes(k);
+    const targets = [
+      id,
+      ...Object.keys(this.db).filter(
+        (k) => this.db[k].to === id && avAudio(this.db[k]) && this.allowed(k),
+      ),
+    ];
+    let html = "";
+    const players = this.routePlayers(id);
+    const stale = (s?.sources || []).filter((k) => !players.includes(k));
+    if (stale.length) {
+      html += c.heading("Needs Setup");
+      for (const k of stale) {
+        if (this.allowed(k) && this.db[k])
+          html += this.deviceRow(
+            k,
+            () => this.go("connection", { id: k, root: id }),
+            "Review",
+            "Connection unavailable",
+          );
+        html += this.linkButton(
+          "Remove " + this.name(k) + " from Scene",
+          () => this.remove(id, k),
+          "av-danger",
+        );
+      }
+    }
+    for (const target of targets) {
+      const rows = players.filter((k) => this.db[k].to === target && visible(k));
+      html += c.heading("Connected to " + this.name(target));
+      if (target !== id)
+        html += this.deviceRow(
+          target,
+          () => this.go("connection", { id: target, root: id }),
+          "Edit",
+          avJoin(this.db[target].receiverOutput, this.name(id), this.db[target].input),
+        );
+      html += rows
+        .map((k) =>
+          this.deviceRow(
+            k,
+            () => this.go("connection", { id: k, root: id }),
+            "Edit",
+            this.db[k].input || "Needs Setup",
+          ),
+        )
+        .join("");
+      html += this.linkButton("+ Add a Device to " + this.name(target), () =>
+        this.go("choose", { role: "player", target, root: id, guided }),
+      );
+    }
+    for (const k of players.filter((k) => !visible(k)))
+      html += this.deviceRow(
+        k,
+        () => {
+          this.link(id, { sources: avUnique([...s.sources, k]) });
+          this.render();
+        },
+        "+ Add",
+        avJoin(this.name(this.db[k].to), this.db[k].input),
+      );
+    if (avAudio(g)) {
+      if (!g.to)
+        html += this.linkButton("Connect a Display", () =>
+          this.go("choose", { role: "display", source: id, guided }),
+        );
+      else html += this.deviceRow(g.to, () => this.go("connection", { id, root: id }), "Edit", g.input);
+    }
+    if (this.playerChoices(id).length)
+      html += this.linkButton("Streaming Apps", () =>
+        this.backstage ? this.go("appsFor", { id }) : this.beginApps(id),
+      );
+    if (!this.backstage && !players.length && g.kind === "display")
+      html += this.linkButton("Use only TV features", () => this.favoritesOrDone(id));
+    const hasFavorites = !this.backstage && (this.playerChoices(id).length || s?.live);
+    this.mount(
+      html,
+      this.later() +
+        this.primary(guided && hasFavorites ? "Continue to Favorites" : "Done", () =>
+          guided ? this.favoritesOrDone(id) : this.hub(id),
+        ),
+    );
+  }
+  connect(id, target, options = {}) {
+    const g = this.db[id],
+      root = options.root || this.db[target]?.to || target;
+    const fields = {
+      id,
+      target,
+      root,
+      guided: options.guided,
+      receiver: avAudio(g),
+      music: options.music,
+    };
+    if (g.to === target && g.input) return this.linkPlayer(fields);
+    this.task("inputs", fields, { input: "", receiverOutput: g.receiverOutput || "" });
+  }
+  linkPlayer(f) {
+    const { id, target, root, guided } = f;
+    const g = this.db[id];
+    const s = this.link(root);
+    if (s && avPlayer(g)) this.link(root, { sources: avUnique([...(s.sources || []), id]) });
+    if (s && avAudio(g) && root !== id)
+      this.link(root, { sources: avUnique([...(s.sources || []), ...this.routePlayers(id)]) });
+    if (avAudio(g) && !this.db[target].output) return this.audioLink(target, id, guided);
+    if (this.db[root]?.kind === "display" && !this.db[root].output)
+      return this.go("sound", { id: root, guided });
+    if (f.music) return this.favoritesOrDone(root);
+    this.go("media", { id: root, guided });
+  }
+  connection({ id, root }) {
+    const g = this.db[id],
+      target = g?.to;
+    if (!g) return this.hub(root);
+    this.page(
+      "Device connection",
+      this.name(id),
+      target ? "Connected to " + this.name(target) : "Choose where this device connects.",
+      id,
+    );
+    let html =
+      this.c.heading("Shared equipment") + this.deviceRow(id, () => this.customize(id), "Controls");
+    if (target) {
+      html +=
+        this.c.heading("Connected to") +
+        this.deviceRow(
+          target,
+          () => this.go("destination", { id }),
+          "Change",
+          avJoin(g.receiverOutput, g.input),
+        ) +
+        this.row(
+          "Input on " + this.name(target),
+          g.input || "Choose an input",
+          () =>
+            this.task(
+              "inputs",
+              { id, target, root, receiver: avAudio(g) },
+              { input: g.input || "", receiverOutput: g.receiverOutput || "" },
+            ),
+          "plug",
+        );
+    } else html += this.linkButton("Connect Device", () => this.go("destination", { id }));
+    html += this.linkButton("Customize Controls", () => this.customize(id));
+    if (this.backstage && target)
+      html += this.linkButton("Disconnect Device", () => this.disconnect(id), "av-danger");
+    if (!this.backstage)
+      html += this.linkButton("Remove from Scene", () => this.remove(root, id), "av-danger");
+    this.mount(
+      html,
+      this.primary("Done", () => this.pop()),
+    );
+  }
+  occupied(target, value, id) {
+    return Object.entries(this.db).some(
+      ([k, g]) => k !== id && g.to === target && g.input && avPort(g.input) === avPort(value),
+    );
+  }
+  inputs(f) {
+    const { id, target, work: w } = f,
+      c = this.c;
+    const device = this.db[id];
+    this.page(
+      "Device connection",
+      "Connect " + this.name(id) + " to " + this.name(target),
+      "Which input on " + this.name(target) + " receives this signal?",
+      id,
+    );
+    const values = this.ports(target);
+    let html = this.deviceRow(target, () => this.go("destination", { id }), "Change");
+    if (f.receiver)
+      html += c.input(
+        "Output on " + this.name(id),
+        w.receiverOutput,
+        (v) => {
+          w.receiverOutput = v.trim();
+          this.remember();
+        },
+        120,
+      );
+    const proposed = values.filter((x) => x.trim().toLowerCase() === this.name(id).trim().toLowerCase());
+    if (!f.receiver && !this.baseline[id])
+      html += this.toggle(
+        "Game console",
+        "Offer this input without a streaming app menu.",
+        w.console ?? device.kind === "console",
+        () => {
+          w.console = !(w.console ?? device.kind === "console");
+          this.render();
+        },
+      );
+    const observation = this.hardware.observations[id];
+    const observed = observation?.target === target && observation.suggestion;
+    const cec = this.cecInput(id, target);
+    const hints = avUnique([f.suggested, cec, proposed.length === 1 && proposed[0], observed]);
+    const suggestion = hints.length === 1 && values.includes(hints[0]) ? hints[0] : "";
+    if (suggestion && !f.manual && !device.input && !this.occupied(target, suggestion, id)) {
+      html +=
+        c.heading("Suggested") +
+        this.row(
+          avJoin(this.name(target), suggestion),
+          f.suggested || observed
+            ? "Reported while watching"
+            : cec
+              ? "Reported by HDMI-CEC"
+              : "Matches the input label.",
+          () => this.assign(f, suggestion),
+          "plug",
+          "Confirm Input",
+        ) +
+        this.linkButton("Choose Another", () => {
+          f.manual = true;
+          this.render();
+        });
+    } else {
+      html += c.heading("Input on " + this.name(target));
+      for (const value of values) {
+        const busy = this.occupied(target, value, id);
+        html += busy
+          ? "<p>" + avText(value) + " · In use</p>"
+          : this.row(value, "", () => this.assign(f, value), "plug", "", device.input === value);
+      }
+      html += c.input(
+        "Enter an input label",
+        w.input,
+        (v) => {
+          w.input = v.trim();
+          this.remember();
+        },
+        120,
+      );
+    }
+    if (observation?.target === target)
+      html += this.linkButton("Stop Identifying", async () => {
+        await this.stopObservation(id);
+        this.render();
+      });
+    if (!suggestion || f.manual)
+      html += this.linkButton("Help Me Identify an Input", () => this.go("identify", { id, target }));
+    this.mount(
+      html,
+      this.later() +
+        (!suggestion || f.manual || device.input
+          ? this.acceptButton("Use Input", () => this.assign(f, w.input))
+          : ""),
+    );
+  }
+  assign(f, input) {
+    const { id, target, work: w } = f;
+    if (!input || this.occupied(target, input, id)) throw Error("Choose an unused input.");
+    if (f.receiver && !w.receiverOutput) throw Error("Enter the receiver output first.");
+    const apply = async () => {
+      if (this.hardware.observations[id]) await this.stopObservation(id);
+      if (!this.c.current()) return;
+      const g = { ...this.db[id], to: target, input };
+      if (w.console !== undefined) g.kind = w.console ? "console" : "player";
+      if (f.receiver) g.receiverOutput = w.receiverOutput;
+      delete this.hardware.observations[id];
+      this.change(id, g);
+      this.frames.pop();
+      this.linkPlayer(f);
+    };
+    if (this.db[id].input && (this.db[id].to !== target || this.db[id].input !== input)) {
+      const c = this.c,
+        a = actions(c);
+      return sheet(
+        c,
+        "Change this connection?",
+        "<p>" +
+          avText(this.name(id) + " → " + this.name(target) + " · " + input) +
+          "</p><p>Review the affected scenes before saving equipment.</p>",
+        a("Cancel", () => {}) + a("Apply Connection", apply, "primary"),
+      );
+    }
+    return apply();
+  }
+  cecInput(id, target) {
+    if (!this.available(id) || !this.available(target)) return "";
+    const child = this.entry(id).cec?.split("."),
+      owner = this.entry(target).cec?.split(".");
+    if (!child || !owner || !owner.includes("0")) return "";
+    const index = owner.indexOf("0");
+    if (child[index] === "0" || !child.every((v, i) => i === index || v === owner[i])) return "";
+    const key = "hdmi" + parseInt(child[index], 16);
+    const values = this.ports(target).filter((input) => avPort(input) === key);
+    return values.length === 1 ? values[0] : "";
+  }
+  observe(action, source, target) {
+    const c = this.c;
+    if (
+      !c.current() ||
+      !c.book.permitted() ||
+      c.card.options?.preview ||
+      !c.card.h.callWS ||
+      !this.allowed(source) ||
+      !this.allowed(target)
+    )
+      throw Error("Observation is unavailable.");
+    return c.card.h.callWS({ type: "ensemble/observation", action, source, target });
+  }
+  async stopObservation(source) {
+    const row = this.hardware.observations[source];
+    if (!row) return;
+    await this.observe("stop", source, row.target);
+    delete this.hardware.observations[source];
+    await this.persist();
+  }
+  suggest(id, target) {
+    const other = this.ids().filter(
+      (k) => k !== id && k !== target && this.entry(k).area === this.entry(id).area,
+    );
+    return avSuggestion(
+      this.state(id),
+      this.state(target),
+      this.ports(target),
+      other.map((k) => this.state(k)),
+    );
+  }
+  identify({ id, target }) {
+    const parent = this.frames.at(-2);
+    this.page(
+      "Help Me Identify an Input",
+      this.name(id),
+      "Ensemble can compare playback and the input reported by " +
+        this.name(target) +
+        " without interrupting what’s playing.",
+      id,
+    );
+    this.mount(
+      this.row(
+        "Identify While Watching",
+        "Continue watching and check the current input.",
+        () => {
+          const value = this.suggest(id, target);
+          if (!value)
+            throw Error(
+              "The input is off, ambiguous or unavailable. Try again during playback or choose manually.",
+            );
+          parent.suggested = value;
+          parent.manual = false;
+          this.pop();
+        },
+        "tv",
+      ) +
+        this.row(
+          "Identify Later",
+          "Observe playback for 30 minutes. Return to confirm any suggestion.",
+          async () => {
+            await this.stopObservation(id);
+            const job = await this.observe("start", id, target);
+            if (!this.c.current()) return;
+            if (!job.active && !job.suggestion)
+              throw Error("Unable to observe this input. Select it manually or try again later.");
+            delete parent.suggested;
+            parent.manual = false;
+            this.hardware.observations[id] = {
+              target,
+              suggestion: job.suggestion || "",
+              draftId: this.backstage ? "" : this.c.draftId,
+            };
+            await this.persist();
+            this.frames.pop();
+            this.finish(true);
+          },
+          "clock",
+        ) +
+        this.row(
+          "Choose Manually",
+          "Enter or select an input on " + this.name(target) + ".",
+          () => {
+            parent.manual = true;
+            this.pop();
+          },
+          "edit",
+        ),
+      this.primary("Back", () => this.pop()),
+    );
+  }
+  disconnect(id) {
+    const original = this.db[id],
+      g = { ...original };
+    delete g.to;
+    delete g.input;
+    delete g.receiverOutput;
+    if (!this.baseline[id]?.to) {
+      this.change(id, g);
+      return this.render();
+    }
+    if (this.hardware.changed[id])
+      throw Error("Save or discard edits to this device before disconnecting it.");
+    return this.review({ [id]: g });
+  }
+  remove(root, id) {
+    const c = this.c,
+      a = actions(c),
+      s = this.system(root),
+      db = this.db;
+    const removed = new Set((s.sources || []).filter((k) => k === id || db[k]?.to === id));
+    const affected = new Map();
+    for (const app of s.apps || []) {
+      const chosen =
+        avAppPlayer(s, avAppPlayers(s, db, app), app, db) || s.overrides?.[app] || s.preferred;
+      if (chosen && (root === id || removed.has(chosen))) affected.set(app, chosen);
+    }
+    const names = [...affected].map(
+      ([app, source]) => db[source]?.apps?.find((x) => x.id === app)?.name || app,
+    );
+    const message =
+      root === id
+        ? "Only this scene will lose access to this system."
+        : removed.size
+          ? "The shared connection will remain available to your other scenes."
+          : "This connection is shared. No players from this connection are assigned to the scene.";
+    const apply = (repair) => {
+      if (id === root) this.dropSystem(id);
+      else {
+        s.sources = (s.sources || []).filter((k) => !removed.has(k));
+        s.music = (s.music || []).filter((k) => !removed.has(k));
+        // Keep the selected routes visible as Needs Setup until they are repaired.
+        for (const [app, chosen] of affected) {
+          if (!s.overrides?.[app] && s.preferred !== chosen) (s.overrides ||= {})[app] = chosen;
+        }
+      }
+      this.remember();
+      if (repair) return this.beginApps(root);
+      this.finish();
+    };
+    const repair = names.length && root !== id;
+    sheet(
+      c,
+      "Remove " + this.name(id) + " from " + this.sceneName + "?",
+      "<p>" +
+        avText(message) +
+        "</p>" +
+        (names.length ? "<p>Affected shortcuts · " + avText(names.join(", ")) + "</p>" : "") +
+        (repair
+          ? "<p>Choose a replacement or keep these shortcuts in your draft under Needs Setup.</p>"
+          : ""),
+      a("Cancel", () => {}) +
+        (repair ? a("Remove and Choose Player", () => apply(true)) : "") +
+        a("Remove from Scene", () => apply(false), "primary"),
+    );
+  }
+}
+
+
+// src/equipment_controls.js
+/** Keep control overrides opt-in. Only an explicit test action enters the device command path. */
+class EquipmentControls extends EquipmentConnections {
+  summary({ id }) {
+    const c = this.c,
+      g = this.db[id],
+      s = this.system(id);
+    if (!g || !this.allowed(id)) {
+      this.page(this.heading, "Needs Setup", "Check access and availability in Home Assistant.");
+      const remove =
+        !this.backstage && s
+          ? this.linkButton("Remove from Scene", () => this.remove(id, id), "av-danger")
+          : "";
+      return this.mount(
+        this.linkButton("Recheck Devices", () => this.refresh()) + remove,
+        this.primary("Back", () => this.pop()),
+      );
+    }
+    const display = g.kind === "display",
+      audio = avAudio(g),
+      player = avPlayer(g);
+    const output = g.audio
+      ? c.audioSystems[g.audio]?.name
+      : g.output === "none"
+        ? "No Audio"
+        : g.output === id
+          ? "TV Speakers"
+          : g.output
+            ? this.name(g.output)
+            : "";
+    this.page(
+      this.backstage ? "Shared equipment" : this.heading,
+      s?.name || this.name(id),
+      this.backstage
+        ? "Review equipment shared by your scenes."
+        : "Fine-tune your system and bring your favorites together.",
+      id,
+    );
+    let html = this.notice();
+    const issue = s && avProblem(s, this.db);
+    if (issue) html += c.heading("Needs Setup") + "<p>" + avText(issue) + "</p>";
+    const show = () => this.go("media", { id });
+    if (s && display && (this.entry(id).live || this.entry(id).native || s.live || s.native))
+      html += this.row(
+        "Display",
+        avJoin(s.native && "Built-in TV Apps", s.live && "Live TV") || "TV features",
+        () => this.features(id, false),
+        "tv",
+      );
+    if (display)
+      html += this.row(
+        "Sound",
+        avJoin(output, g.cable, g.returnInput) || "Choose where sound plays.",
+        () => this.go("sound", { id }),
+        "volume",
+      );
+    if (audio) {
+      html += this.row(
+        "Sound",
+        avJoin(g.zone, g.purpose === "both" ? "TV and music" : g.purpose === "watch" ? "TV" : "Music"),
+        () => this.task("purpose", { id }, g),
+        "volume",
+      );
+      if (g.kind === "receiver" || g.to)
+        html += this.row(
+          g.to ? "Connected Display" : "Connect a Display",
+          g.to ? avJoin(this.name(g.to), g.input) : "Set up viewing when you’re ready.",
+          () =>
+            g.to
+              ? this.go("connection", { id, root: id })
+              : this.go("choose", { role: "display", source: id, guided: true }),
+          "tv",
+        );
+    }
+    if (player)
+      html += this.row(
+        g.to ? "Connection" : "Connect Device",
+        g.to ? avJoin(this.name(g.to), g.input) : "Choose a TV or receiver.",
+        () =>
+          g.to ? this.go("connection", { id, root: id }) : this.go("destination", { id, guided: true }),
+        "plug",
+      );
+    if (!player)
+      html += this.row(
+        audio && g.purpose === "music" ? "Music Sources" : "Connected Devices",
+        avCount(s?.sources?.length ?? this.routePlayers(id).length, "device") || "Add a device",
+        show,
+        "remote",
+      );
+    if (s) {
+      if (this.hasFavorites(id))
+        html += this.row(
+          "Favorites",
+          "Choose and arrange shortcuts.",
+          () => this.beginFavorites(id),
+          "star",
+        );
+      if (this.playerChoices(id).length || s.apps?.length)
+        html += this.row(
+          "Streaming Apps",
+          avCount(s.apps?.length, "app") || "Choose your apps.",
+          () => this.beginApps(id),
+          "apps",
+        );
+      if (s.live)
+        html += this.row(
+          "Live TV",
+          avCount(s.channels?.length, "favorite channel") || "Choose your channels.",
+          () => this.beginChannels(id),
+          "tv",
+        );
+    } else {
+      if (this.playerChoices(id).length)
+        html += this.row(
+          "Streaming Apps",
+          "Manage the shared inventory.",
+          () => this.go("appsFor", { id }),
+          "apps",
+        );
+      if (display && this.entry(id).live)
+        html += this.row("Live TV", "Manage this tuner’s lineup.", () => this.beginChannels(id), "tv");
+    }
+    const remote = g.remote
+      ? this.name(g.remote)
+      : this.remoteChoices(id).length > 1
+        ? "Choose Remote"
+        : "Navigation not assigned";
+    const volume = g.audio
+      ? c.audioSystems[g.audio]?.name
+      : g.volume === "none"
+        ? "No volume"
+        : this.name(g.volume || g.output || id);
+    html += this.row(
+      "Customize Controls",
+      avJoin(!audio && remote, volume && "Volume · " + volume),
+      () => this.customize(id),
+      "remote",
+    );
+    if (s) {
+      html += this.row(
+        "Test Your Setup",
+        "Try your shortcuts and remote when you’re ready.",
+        () => this.go("test", { id }),
+        "play",
+      );
+      html += c.heading("This scene");
+      html += this.linkButton("Rename", () =>
+        this.task("rename", { id }, { name: s.name || this.name(id) }),
+      );
+      if (this.sceneSetup.systems.length > 1 && this.sceneSetup.default !== id)
+        html += this.linkButton("Make Default", () => {
+          this.sceneSetup.default = id;
+          this.render();
+        });
+      html += this.linkButton("Remove from Scene", () => this.remove(id, id), "av-danger");
+      html += this.linkButton("+ Add Another System", () => this.addSystem());
+    } else if (g.to)
+      html += this.linkButton("Disconnect Device", () => this.disconnect(id), "av-danger");
+    this.mount(
+      html,
+      this.primary("Done", () => this.finish()),
+    );
+  }
+  rename({ id, work }) {
+    this.page("This scene", "Name Your System", "Your other scenes keep their own names.", id);
+    this.mount(
+      this.c.input("System name", work.name, (v) => {
+        work.name = v;
+        this.remember();
+      }),
+      this.acceptButton("Apply Name", () => {
+        this.link(id, { name: work.name.trim() });
+        this.pop();
+      }),
+    );
+  }
+  customize(id) {
+    this.task("controls", { id }, this.db[id]);
+  }
+  controls({ id, work: w, returnToTest }) {
+    const c = this.c;
+    this.page(
+      "Shared equipment",
+      "Customize Controls",
+      "Navigation follows the active player. Volume and mute stay with the sound system.",
+      id,
+    );
+    const matches = this.remoteChoices(id);
+    const automatic = () => {
+      if (matches.length === 1) w.remote = matches[0];
+      else delete w.remote;
+      w.remoteMode = "auto";
+      this.render();
+    };
+    const remote = (id) =>
+      this.deviceRow(
+        id,
+        () => {
+          w.remote = id;
+          w.remoteMode = "manual";
+          this.render();
+        },
+        "",
+        "",
+        id === w.remote,
+      );
+    let html = c.heading("Navigation");
+    if (w.remote && !this.available(w.remote))
+      html += "<p>The assigned remote is unavailable. Keep it for retry or choose a replacement.</p>";
+    if (!w.remote && !matches.length)
+      html +=
+        "<p>No matching remote was found. Assign individual actions for navigation or finish later.</p>";
+    html +=
+      this.row(
+        "Automatic",
+        matches.length === 1
+          ? this.name(matches[0])
+          : matches.length
+            ? "Choose Remote"
+            : "No matching remote",
+        automatic,
+        "remote",
+        "",
+        w.remoteMode !== "manual",
+      ) +
+      '<details class="eq-other"><summary>Choose Remote</summary>' +
+      this.groups(this.ids("remote"), remote) +
+      "</details>" +
+      this.linkButton("Recheck Devices", () => this.refresh());
+    html += c.heading("Power");
+    for (const key of this.entry(id).features & 128 || w.wake === "direct"
+      ? ["manual", "direct"]
+      : ["manual"])
+      html += this.row(
+        key === "direct" ? "Wake automatically" : "Turn on manually",
+        "",
+        () => {
+          w.wake = key;
+          if (key === "manual") delete w.controls?.wake;
+          this.render();
+        },
+        "power",
+        "",
+        (w.wake || "manual") === key,
+      );
+    html += '<details class="eq-other"><summary>Volume and mute</summary>';
+    const assign = (key) => {
+      w.volume = key;
+      delete w.audio;
+      this.render();
+    };
+    const output = w.output || id;
+    if (output !== "none")
+      html += this.row(
+        "Use " + this.name(output),
+        "",
+        () => assign(output),
+        "volume",
+        "",
+        w.volume === output && !w.audio,
+      );
+    html +=
+      this.row("No volume control", "", () => assign("none"), "volume", "", w.volume === "none") +
+      this.groups(
+        this.ids().filter((k) => k !== output && this.entry(k).features & (4 | 8 | 1024)),
+        (k) => this.deviceRow(k, () => assign(k), "", "", w.volume === k && !w.audio),
+      );
+    for (const [key, system] of Object.entries(c.audioSystems || {})) {
+      if (this.backstage || this.c.d.areas.includes(system.room))
+        html += this.row(
+          system.name,
+          this.c.s.areas[system.room],
+          () => {
+            w.audio = key;
+            this.render();
+          },
+          "volume",
+          "",
+          w.audio === key,
+        );
+    }
+    html += "</details>";
+    html += this.row(
+      "Individual actions",
+      "Use infrared, scripts or Home Assistant buttons.",
+      () => this.go("commands", { id }),
+      "edit",
+    );
+    this.mount(
+      html,
+      this.later() +
+        this.acceptButton("Apply Controls", () => {
+          this.change(id, w);
+          if (returnToTest) {
+            this.frames.pop();
+            return this.remotePanel(returnToTest, id);
+          }
+          this.pop();
+        }),
+    );
+  }
+  commands({ id }) {
+    this.page("Customize Controls", this.name(id), "Assign only the controls this device supports.", id);
+    const p = this.frames.at(-2).work;
+    const commands = ["up", "down", "left", "right", "ok", "back", "home", "play", "pause", "wake"];
+    if (this.entry(id).live) commands.push("channel_up", "channel_down");
+    this.mount(
+      commands
+        .map((key) => {
+          const route = p.controls?.[key];
+          return this.row(
+            displayTitle(key.replaceAll("_", " ")),
+            route ? this.name(route.target) : "Automatic",
+            () => this.task("action", { id, key }, route || {}),
+            "remote",
+          );
+        })
+        .join(""),
+      this.primary("Done", () => this.pop()),
+    );
+  }
+  action({ id, key, work: w }) {
+    const c = this.c,
+      p = this.frames.at(-3).work;
+    this.page(
+      this.name(id),
+      displayTitle(key.replaceAll("_", " ")),
+      "Choose the action to use for this key.",
+      id,
+    );
+    const targets = [...this.ids("remote"), ...this.ids("script"), ...this.ids("button")];
+    let html = this.row(
+      "Automatic",
+      "Use the device’s own controls.",
+      () => {
+        delete p.controls?.[key];
+        this.pop();
+      },
+      "remote",
+    );
+    html += this.groups(targets, (k) =>
+      this.deviceRow(
+        k,
+        () => {
+          delete w.value;
+          delete w.device;
+          w.target = k;
+          this.render();
+        },
+        "",
+        k.split(".")[0],
+        k === w.target,
+      ),
+    );
+    if (w.target?.startsWith("remote.")) {
+      html +=
+        c.input(
+          "Remote command",
+          w.value,
+          (v) => {
+            w.value = v.trim();
+            this.remember();
+          },
+          120,
+        ) +
+        c.input(
+          "Infrared device (optional)",
+          w.device,
+          (v) => {
+            w.device = v.trim();
+            this.remember();
+          },
+          120,
+        );
+    }
+    this.mount(
+      html,
+      this.acceptButton(
+        "Apply Action",
+        () => {
+          if (w.target.startsWith("remote.") && !w.value) throw Error("Enter the remote command.");
+          if (!w.device) delete w.device;
+          (p.controls ||= {})[key] = avCopy(w);
+          this.pop();
+        },
+        !w.target,
+      ),
+    );
+  }
+  test({ id }) {
+    const c = this.c,
+      s = this.system(id),
+      g = this.db[id];
+    this.page(
+      "Test Your Setup",
+      this.name(id),
+      "Ready for your first performance? Choose a favorite and see how Ensemble brings everything together.",
+      id,
+    );
+    let html =
+      "<p>Each live test asks before it starts. Discarding edits cannot undo commands already sent.</p>";
+    for (const app of s.apps || []) {
+      const player = avAppPlayer(s, avAppPlayers(s, this.db, app), app, this.db);
+      const title = this.db[player]?.apps?.find((a) => a.id === app)?.name || app;
+      html += this.row(
+        title,
+        player ? this.name(player) : "Needs Setup",
+        () => (player ? this.trial(id, "app", app, player) : this.beginApps(id)),
+        "play",
+      );
+    }
+    for (const number of s.live ? s.channels || [] : []) {
+      const name = g.channels?.find((v) => v.number === number)?.name;
+      html += this.row(
+        avJoin(number, name),
+        "Live TV",
+        () => this.trial(id, "channel", number, id),
+        "tv",
+      );
+    }
+    for (const source of s.music || [])
+      html += this.row(source, "Music", () => this.trial(id, "music", source, id), "volume");
+    for (const k of s.sources || [])
+      html += this.row(this.name(k), this.db[k]?.input, () => this.trial(id, "source", k, k), "plug");
+    html += this.row(
+      "Test Controls",
+      "Try navigation, playback or volume.",
+      () => this.testKeys(id, id),
+      "remote",
+    );
+    this.mount(
+      html,
+      this.primary("Skip", () => this.pop()),
+    );
+  }
+  trial(id, action, value, source, temporary) {
+    const c = this.c;
+    if (!c.current() || c.card.options?.preview || !c.card.h.callWS)
+      throw Error("Live testing is unavailable.");
+    const db = temporary?.db || this.db;
+    const payload = {
+      type: "ensemble/equipment",
+      page: c.key || "new",
+      system: id,
+      action,
+      value,
+      test: {
+        digest: c.s.digest,
+        revision: c.s.revision,
+        equipment: avCopy(db),
+        entertainment: avCopy(temporary?.sceneSetup || this.sceneSetup),
+      },
+    };
+    if (source && ["key", "play", "pause", "stop"].includes(action)) payload.source = source;
+    const send = async (approved) => {
+      if (!c.current() || payload.test.revision !== c.card.d.revision) return;
+      const result = await c.card.h.callWS(approved ? { ...payload, approved } : payload);
+      if (!c.current()) return;
+      if (result.status === "confirm") {
+        if (!result.approved) throw Error("Please review the connection and try again.");
+        const a = actions(c);
+        return sheet(
+          c,
+          "Run this live test?",
+          "<p>" +
+            avText(result.message) +
+            "</p><p>This will operate real equipment. Nothing will be saved.</p>",
+          a("Cancel", () => {}) + a("Run Test", () => send(result.approved), "primary"),
+        );
+      }
+      if (result.status !== "ok") throw Error(result.message || "Check your equipment and try again.");
+      if (!["key", "volume", "mute", "pause", "play", "stop"].includes(action))
+        this.testKeys(id, result.source || source || id, temporary, result.keys);
+    };
+    return send();
+  }
+  testKeys(id, source, temporary, keys) {
+    const c = this.c,
+      g = this.db[id],
+      a = actions(c);
+    sheet(
+      c,
+      "Test " + this.name(source) + " controls",
+      "<p>Continue to send individual key presses to real equipment. Volume and mute ask separately.</p>",
+      a("Cancel", () => {}) +
+        a("Continue", () => this.remotePanel(id, source, temporary, keys), "primary"),
+    );
+  }
+  remotePanel(id, source, temporary, reported) {
+    const c = this.c,
+      g = this.db[id],
+      p = this.db[source];
+    this.page(
+      "Test Your Setup",
+      this.name(source),
+      "Try the controls and confirm that the intended device responds.",
+      source,
+      () => this.render(),
+    );
+    const press = (label, action, value) =>
+      c.btn(label, () => this.trial(id, action, value, source, temporary), "soft");
+    let html = "";
+    const nav = ["up", "left", "ok", "right", "down", "back", "home"];
+    const allowed = new Set(reported || []);
+    if (!reported) {
+      if (
+        this.available(p.remote) &&
+        ["apple_tv", "androidtv_remote", "samsungtv", "roku"].includes(this.entry(p.remote).platform)
+      )
+        nav.forEach((key) => allowed.add(key));
+      for (const [key, route] of Object.entries(p.controls || {}))
+        if (this.available(route.target)) allowed.add(key);
+      if (this.entry(source).features & 16384) allowed.add("play");
+      if (this.entry(source).features & 1) allowed.add("pause");
+    }
+    const keys = [...nav, "channel_up", "channel_down"].filter((k) => allowed.has(k));
+    if (keys.length)
+      html +=
+        c.heading("Navigation") +
+        '<div class="eq-test">' +
+        keys
+          .map((k) => press(k === "ok" ? "Select" : displayTitle(k.replaceAll("_", " ")), "key", k))
+          .join("") +
+        "</div>";
+    html += this.linkButton("Customize Controls", () =>
+      this.task("controls", { id: source, returnToTest: id }, p),
+    );
+    const playback = ["play", "pause", "stop"].filter((k) => allowed.has(k));
+    if (playback.length)
+      html +=
+        '<div class="eq-test">' + playback.map((k) => press(displayTitle(k), k, "")).join("") + "</div>";
+    const out = this.db[g.output] || {},
+      target = g.volume || out.volume || g.output || id;
+    const maps = c.audioSystems[g.audio || out.audio]?.maps;
+    const sound = [];
+    for (const [key, label] of [
+      ["down", "Volume −"],
+      ["up", "Volume +"],
+      ["mute", "Mute"],
+    ]) {
+      const mute = key === "mute";
+      if (
+        maps
+          ? this.available(maps[key]?.target)
+          : this.available(target) && this.entry(target).features & (mute ? 8 : 1024)
+      )
+        sound.push(press(label, mute ? "mute" : "volume", mute ? "" : key));
+    }
+    if (g.output !== "none" && sound.length)
+      html += c.heading("Sound") + '<div class="eq-test">' + sound.join("") + "</div>";
+    this.mount(
+      html,
+      this.linkButton("Back", () => this.render()) +
+        this.primary("Verified", () => {
+          this.render();
+          c.el.querySelector('[role="alert"]').textContent =
+            "Test complete for " + this.name(source) + ".";
+        }),
+    );
+  }
+}
+
+
+// src/equipment_favorites.js
+/** Favorites are ordered per system, while launch methods belong to the shared player. */
+function avCandidateSources(s, db) {
+  const ids = (s.sources || []).filter((k) => avConnection(db, k, s.id));
+  if (s.native || avAudio(db[s.id]) || db[s.id]?.kind === "player") ids.push(s.id);
+  return avUnique(ids);
+}
+function avAppPlayers(s, db, app) {
+  return avCandidateSources(s, db).filter((k) => db[k]?.apps?.some((a) => a.id === app));
+}
+// Mirror equipment.resolve. A missing connection needs confirmation, even when
+// another player happens to offer the same app. Never use availability as a tiebreaker.
+function avAppPlayer(s, ids, app, db) {
+  const choice = Object.hasOwn(s.overrides || {}, app) && s.overrides[app];
+  if (choice) return ids.includes(choice) ? choice : "";
+  if (s.preferred && !avCandidateSources(s, db).includes(s.preferred)) return "";
+  if (ids.includes(s.preferred)) return s.preferred;
+  return ids.length === 1 ? ids[0] : "";
+}
+function avAppId(name) {
+  const id = name.toLowerCase().replace(/[^a-z0-9]/g, "");
+  return (
+    {
+      __proto__: null,
+      youtubecom: "youtube",
+      primevideo: "prime",
+      amazonprimevideo: "prime",
+      hbo: "max",
+      hbomax: "max",
+      disneyplus: "disney",
+      paramountplus: "paramount",
+    }[id] || id.slice(0, 80)
+  );
+}
+function avCategory(name) {
+  if (/espn|sport|fubo|dazn|mlb|nba|nfl|nhl|tennis/i.test(name)) return "Sports";
+  if (/music|spotify|pandora|tidal|deezer|tunein|radio|sounds|soundcloud/i.test(name)) return "Music";
+  if (/live|sling|pluto|philo|youtube tv/i.test(name)) return "Live Television";
+  if (/kids|disney/i.test(name)) return "Kids & Family";
+  if (/news|cnn|haystack/i.test(name)) return "News";
+  if (/plex|kodi|vlc|emby|jellyfin/i.test(name)) return "Personal Media";
+  return "Movies & Television";
+}
+function avMergeInventory(previous, incoming, field) {
+  const conflicts = [],
+    result = avCopy(previous || []);
+  for (const item of incoming || []) {
+    const found = result.find((x) => x[field] === item[field] || (item.id && x.id === item.id));
+    if (!found) result.push(avCopy(item));
+    else if (found[field] !== item[field] || (item.id && found.id && item.id !== found.id))
+      conflicts.push(item.name);
+  }
+  return { result, conflicts };
+}
+class EquipmentFavorites extends EquipmentControls {
+  playerChoices(id) {
+    const g = this.db[id],
+      s = this.system(id);
+    const players = (s?.sources || this.routePlayers(id)).filter(
+      (k) => this.allowed(k) && this.db[k]?.kind === "player" && avConnection(this.db, k, id),
+    );
+    if (
+      (avAudio(g) && g.apps?.length) ||
+      g?.kind === "player" ||
+      (g?.kind === "display" && (this.backstage ? this.entry(id).native : s?.native))
+    )
+      players.push(id);
+    return avUnique(players);
+  }
+  hasFavorites(id) {
+    const s = this.system(id);
+    return (
+      this.playerChoices(id).length ||
+      s?.live ||
+      s?.apps?.length ||
+      (avAudio(this.db[id]) && (this.ports(id).length || s?.music?.length))
+    );
+  }
+  favoritesOrDone(id) {
+    if (this.backstage) return this.hub(id);
+    if (this.hasFavorites(id)) return this.beginFavorites(id);
+    this.finish();
+  }
+  choices(id) {
+    return {
+      sources: [],
+      apps: [],
+      channels: [],
+      music: [],
+      pins: [],
+      overrides: {},
+      ...(this.system(id) || { id }),
+    };
+  }
+  beginFavorites(id) {
+    this.task("favorites", { id }, this.choices(id));
+  }
+  beginApps(id, nested = false) {
+    this.task("apps", { id, nested }, nested ? this.top.work : this.choices(id));
+  }
+  beginChannels(id, nested = false) {
+    this.task("channels", { id, nested }, nested ? this.top.work : this.choices(id));
+  }
+  applyChoices(f) {
+    for (const app of f.work.apps) {
+      const players = avAppPlayers(f.work, this.db, app);
+      if (!avAppPlayer(f.work, players, app, this.db) && players.length)
+        return this.go("appPlayer", { id: f.id, app });
+    }
+    if (f.nested) {
+      this.frames.at(-2).work = avCopy(f.work);
+      return this.pop();
+    }
+    if (!this.backstage) this.link(f.id, f.work);
+    this.finish();
+  }
+  appChoices(s) {
+    const rows = new Map();
+    for (const id of this.playerChoices(s.id))
+      for (const app of this.db[id]?.apps || []) rows.set(app.id, app.name);
+    return rows;
+  }
+  favoriteRows(f, key, options, extra) {
+    const c = this.c,
+      selected = f.work[key],
+      list = avUnique([...selected, ...options.keys()]);
+    if (!list.length) return "<p>No choices yet.</p>";
+    const reorder = (from, to) => {
+      if (from < 0 || to < 0 || to >= selected.length || from === to) return;
+      this.capture();
+      slot(selected, from, to);
+      this.render();
+    };
+    (this.moves ||= {})[key] = reorder;
+    return (
+      '<div class="eq-items" data-order="' +
+      key +
+      '">' +
+      list
+        .map((item, i) => {
+          const chosen = selected.includes(item),
+            title = options.get(item) || item;
+          const toggle = () => {
+            if (chosen) {
+              selected.splice(selected.indexOf(item), 1);
+              if (key === "channels") f.work.pins = f.work.pins.filter((k) => k !== item);
+            } else selected.push(item);
+            this.capture();
+            this.render();
+          };
+          const drag = chosen
+            ? c.btn(
+                "⠿",
+                () => {
+                  const a = actions(c);
+                  sheet(
+                    c,
+                    "Move " + title,
+                    "",
+                    a("Move Up", () => reorder(i, i - 1), "soft", i ? "" : "disabled") +
+                      a(
+                        "Move Down",
+                        () => reorder(i, i + 1),
+                        "soft",
+                        i + 1 < selected.length ? "" : "disabled",
+                      ),
+                  );
+                },
+                "cs-mini eq-handle",
+                false,
+                "Move " + title,
+              )
+            : "";
+          const star = c
+            .btn(
+              renderIcon("star", 19),
+              toggle,
+              "cs-mini eq-star" + (chosen ? " selected" : ""),
+              false,
+              (chosen ? "Remove " : "Add ") + title + (chosen ? " from" : " to") + " favorites",
+            )
+            .replace("<button ", '<button aria-pressed="' + chosen + '" ');
+          let subtitle = "",
+            open = toggle;
+          if (key === "apps") {
+            const ids = avAppPlayers(f.work, this.db, item),
+              resolved = avAppPlayer(f.work, ids, item, this.db);
+            subtitle = resolved
+              ? avJoin(this.name(resolved), !this.available(resolved) && "Unavailable")
+              : "Needs Setup";
+            open = () => this.go("appPlayer", { id: f.id, app: item, title });
+          } else if (key === "channels") {
+            subtitle = "Channel " + item;
+            open = () =>
+              this.editChannel(
+                f.id,
+                this.db[f.id].channels?.find((x) => x.number === item) || { number: item, name: title },
+              );
+          }
+          const row = c.btn(
+            "<span><b>" + avText(title) + "</b><small>" + avText(subtitle) + "</small></span>",
+            open,
+            "eq-name",
+          );
+          const add = extra ? extra(item, chosen) : "";
+          return (
+            '<div class="eq-favorite" data-find="' +
+            avText(title + " " + item) +
+            '" data-position="' +
+            i +
+            '">' +
+            drag +
+            row +
+            add +
+            star +
+            "</div>"
+          );
+        })
+        .join("") +
+      "</div>"
+    );
+  }
+  bindDrag(area) {
+    for (const handle of area.querySelectorAll(".eq-handle")) {
+      const row = handle.parentElement,
+        group = row.parentElement;
+      const reorder = this.moves[group.dataset.order],
+        from = +row.dataset.position;
+      handle.onkeydown = (ev) => {
+        if (ev.key !== "ArrowUp" && ev.key !== "ArrowDown") return;
+        ev.preventDefault();
+        reorder(from, from + (ev.key === "ArrowUp" ? -1 : 1));
+      };
+      handle.onpointerdown = (ev) => {
+        if (ev.button || this.c.busy) return;
+        const start = ev.clientY,
+          scroll = area.scrollTop;
+        let dest = from,
+          y = start,
+          dragging = false,
+          frame;
+        const rows = [...group.children].filter((x) => !x.hidden && x.querySelector(".eq-handle"));
+        const move = () => {
+          const bounds = area.getBoundingClientRect();
+          if (y < bounds.top + 28) area.scrollTop -= 6;
+          if (y > bounds.bottom - 28) area.scrollTop += 6;
+          row.style.transform = "translateY(" + (y - start + area.scrollTop - scroll) + "px)";
+          dest = from;
+          for (const other of rows) {
+            if (other === row) continue;
+            const n = +other.dataset.position,
+              r = other.getBoundingClientRect(),
+              mid = r.top + r.height / 2;
+            if (n < from && y < mid) dest = Math.min(dest, n);
+            if (n > from && y > mid) dest = Math.max(dest, n);
+          }
+          frame = requestAnimationFrame(move);
+        };
+        handle.setPointerCapture(ev.pointerId);
+        handle.onpointermove = (e) => {
+          y = e.clientY;
+          if (!dragging && Math.abs(y - start) > 6) {
+            dragging = true;
+            row.classList.add("lift");
+            move();
+          }
+        };
+        const stop = (commit) => {
+          cancelAnimationFrame(frame);
+          handle.onpointermove =
+            handle.onpointerup =
+            handle.onpointercancel =
+            handle.onlostpointercapture =
+              null;
+          row.classList.remove("lift");
+          row.style.transform = "";
+          this.c.cancelMove = null;
+          if (dragging) {
+            const consume = (e) => e.stopPropagation();
+            handle.addEventListener("click", consume, { once: true });
+            setTimeout(() => handle.removeEventListener("click", consume), 400);
+            if (commit) reorder(from, dest);
+          }
+        };
+        handle.onpointerup = () => stop(true);
+        this.c.cancelMove = handle.onlostpointercapture = handle.onpointercancel = () => stop(false);
+      };
+    }
+  }
+  channelChoices(id) {
+    return new Map((this.db[id]?.channels || []).map((x) => [x.number, x.name]));
+  }
+  favorites(f) {
+    const { id, work: w } = f,
+      c = this.c;
+    this.page(
+      "Favorites",
+      this.system(id)?.name || this.name(id),
+      "Star the apps and channels you want at your fingertips. Drag favorites into order.",
+      id,
+    );
+    let html = "";
+    if (this.playerChoices(id).length || w.apps.length)
+      html +=
+        c.heading("Streaming Apps") +
+        this.favoriteRows(f, "apps", this.appChoices(w)) +
+        this.linkButton("Streaming Apps", () => this.beginApps(id, true));
+    if (w.live)
+      html +=
+        c.heading("Live TV") +
+        this.favoriteRows(f, "channels", this.channelChoices(id)) +
+        this.linkButton("Live TV", () => this.beginChannels(id, true));
+    if (avAudio(this.db[id]) && (this.ports(id).length || w.music.length))
+      html +=
+        c.heading("Music Sources") +
+        this.favoriteRows(f, "music", new Map(this.ports(id).map((k) => [k, k])));
+    this.mount(
+      html,
+      this.linkButton("Set Up Later", () => this.finish()) +
+        this.acceptButton("Apply Favorites", () => this.applyChoices(f)),
+    );
+  }
+  apps(f) {
+    const { id, work: w } = f,
+      players = this.playerChoices(id);
+    this.page(
+      "Streaming Apps",
+      this.name(id),
+      "Star an app to add it. Drag to reorder, or select its name to choose where it opens.",
+      id,
+    );
+    let html = "";
+    if (players.length > 1 || w.preferred)
+      html += this.row(
+        "Preferred Streaming Device",
+        w.preferred
+          ? avJoin(this.name(w.preferred), !players.includes(w.preferred) && "Needs Setup")
+          : "Automatic",
+        () => this.go("preferred", { id }),
+        "remote",
+      );
+    html +=
+      this.c.heading("Your Apps") +
+      this.c.search("Find an app") +
+      this.favoriteRows(f, "apps", this.appChoices(w)) +
+      (players.length
+        ? this.linkButton("+ Add Apps", () => this.go("appsFor", { id }))
+        : "<p>Connect a player or enable Built-in TV Apps to add apps.</p>");
+    this.mount(
+      html,
+      this.acceptButton("Apply Apps", () => this.applyChoices(f)),
+    );
+  }
+  preferred({ id }) {
+    const w = this.frames.at(-2).work;
+    this.page(
+      "Streaming Apps",
+      "Preferred Streaming Device",
+      "Apps with an individual preference keep their own player.",
+      id,
+    );
+    const select = (k) => {
+      w.preferred = k;
+      this.pop();
+    };
+    this.mount(
+      this.row(
+        "Automatic",
+        "Ask when several players qualify.",
+        () => select(""),
+        "apps",
+        "",
+        !w.preferred,
+      ) +
+        this.playerChoices(id)
+          .map((k) => this.deviceRow(k, () => select(k), "", "", k === w.preferred))
+          .join(""),
+    );
+  }
+  appPlayer({ id, app, title }) {
+    const w = this.frames.at(-2).work,
+      ids = avAppPlayers(w, this.db, app);
+    const automatic = avAppPlayer({ ...w, overrides: {} }, ids, app, this.db);
+    this.page(
+      "Streaming Apps",
+      "Open " + (title || this.appChoices(w).get(app) || app) + " With",
+      "This choice applies to this scene.",
+      id,
+    );
+    const choose = (k) => {
+      if (k) w.overrides[app] = k;
+      else delete w.overrides[app];
+      this.pop();
+    };
+    this.mount(
+      this.row(
+        "Automatic",
+        automatic ? this.name(automatic) : "Choose a player to resolve this shortcut.",
+        () => choose(""),
+        "apps",
+        "",
+        !w.overrides[app],
+      ) +
+        ids
+          .map((k) =>
+            this.deviceRow(
+              k,
+              () => choose(k),
+              k === id ? "Built-in TV Apps" : "",
+              "",
+              w.overrides[app] === k,
+            ),
+          )
+          .join(""),
+    );
+  }
+  appsFor({ id }) {
+    const choices = this.playerChoices(id);
+    if (choices.length === 1) return this.go("catalog", { id, target: choices[0] }, true);
+    this.page("Streaming Apps", "Add Apps", "Choose the player that opens the app.", id);
+    this.mount(
+      choices.map((k) => this.deviceRow(k, () => this.go("catalog", { id, target: k }, true))).join(""),
+    );
+  }
+  async refreshList(id, field) {
+    await this.refresh();
+    if (!this.c.current()) return;
+    const item = this.db[id],
+      incoming = this.entry(id)[field];
+    if (!incoming?.length)
+      throw Error("No new information was reported. Your existing choices are safe.");
+    const { result, conflicts } = avMergeInventory(
+      item[field],
+      incoming,
+      field === "apps" ? "id" : "number",
+    );
+    if (!avSame(result, item[field])) this.change(id, { ...item, [field]: result });
+    this.render();
+    if (conflicts.length)
+      throw Error("Review these changed entries before replacing them: " + conflicts.join(", "));
+  }
+  catalog({ id, target }) {
+    const c = this.c,
+      e = this.entry(target),
+      installed = this.db[target].apps || [];
+    this.page(
+      "Add Apps",
+      this.name(target),
+      "Only add apps installed on this device. A catalog suggestion does not confirm installation.",
+      target,
+    );
+    let html =
+      this.linkButton("Refresh Apps", () => this.refreshList(target, "apps")) + c.search("Search apps");
+    const row = (name, hint, init) =>
+      '<div data-find="' +
+      avText(name) +
+      '">' +
+      this.row(name, hint, () => this.task("manualApp", { id, target }, init), "apps") +
+      "</div>";
+    if (installed.length)
+      html +=
+        c.heading("On this device") +
+        installed.map((a) => row(a.name, "Review launch method", a)).join("");
+    const found = this.state(target)?.attributes;
+    if (
+      found?.app_id &&
+      found?.app_name &&
+      typeof found.app_id === "string" &&
+      typeof found.app_name === "string"
+    )
+      html +=
+        c.heading("Currently playing") +
+        row(found.app_name, "Observed on this device", {
+          name: found.app_name,
+          value: found.app_id,
+          method: e.platform === "androidtv_remote" ? "activity" : "play_media",
+        });
+    const groups = new Map();
+    for (const [name, android, apple] of streamingSuggestions) {
+      if (installed.some((a) => a.id === avAppId(name))) continue;
+      const key = avCategory(name);
+      if (!groups.has(key)) groups.set(key, []);
+      const google = /androidtv/.test(e.platform),
+        source = e.platform === "apple_tv";
+      const value = google ? android || "" : source ? apple || name : "";
+      groups.get(key).push(
+        row(name, "Catalog suggestion", {
+          name,
+          value,
+          method: google ? "activity" : source ? "source" : "play_media",
+        }),
+      );
+    }
+    html +=
+      c.heading("Curated Catalog") +
+      [...groups]
+        .map(
+          ([k, rows]) =>
+            '<details class="eq-other" data-section><summary>' +
+            k +
+            "</summary>" +
+            rows.join("") +
+            "</details>",
+        )
+        .join("") +
+      this.linkButton("+ Add Manually", () =>
+        this.task("manualApp", { id, target }, { name: "", method: "play_media", value: "" }),
+      );
+    this.mount(
+      html,
+      this.primary("Done", () => this.pop()),
+    );
+  }
+  methods(w, methods) {
+    const c = this.c;
+    let html = '<details class="eq-other" open><summary>Advanced</summary>';
+    for (const [key, label] of Object.entries(methods))
+      html += this.row(
+        label,
+        "",
+        () => {
+          w.method = key;
+          w.value = "";
+          this.render();
+        },
+        "layers",
+        "",
+        key === w.method,
+      );
+    if (w.method === "script") {
+      html += this.groups(this.ids("script"), (k) =>
+        this.deviceRow(
+          k,
+          () => {
+            w.value = k;
+            this.render();
+          },
+          "",
+          "",
+          k === w.value,
+        ),
+      );
+    } else if (!["channel", "keys"].includes(w.method)) {
+      html += c.input(
+        methods[w.method] || "Launch identifier",
+        w.value,
+        (v) => {
+          w.value = v.trim();
+          this.remember();
+        },
+        512,
+      );
+    }
+    return html + "</details>";
+  }
+  manualApp({ id, target, work: w }) {
+    const c = this.c;
+    this.page(
+      "Add Apps",
+      this.name(target),
+      "Confirm that the app is installed and check how it opens.",
+      target,
+    );
+    const save = (test) => {
+      if (!w.value || !w.name?.trim()) throw Error("Enter an app name and choose a launch method.");
+      const app = { ...w, id: w.id || avAppId(w.name) };
+      if (!app.id) throw Error("Choose a name with a letter or number.");
+      return this.addShortcut(id, target, "apps", app, test);
+    };
+    this.mount(
+      c.input(
+        "App name",
+        w.name,
+        (v) => {
+          w.name = v.trim();
+          this.remember();
+        },
+        120,
+      ) +
+        this.methods(w, {
+          source: "Reported app name",
+          play_media: "Application ID",
+          activity: "Android activity",
+          deep_link: "Deep link",
+          script: "Home Assistant script",
+        }) +
+        (!this.backstage ? this.linkButton("Test Launch", () => save(true)) : ""),
+      this.acceptButton("Confirm App", () => save(false)),
+    );
+  }
+  addShortcut(id, target, field, item, test) {
+    const key = field === "apps" ? "id" : "number",
+      value = item[key],
+      isApp = field === "apps";
+    const current = this.db[target];
+    const row = {
+      ...current,
+      [field]: [...(current[field] || []).filter((x) => x[key] !== value), item],
+    };
+    const parent = [...this.frames]
+      .reverse()
+      .find((f) => ["favorites", "apps", "channels"].includes(f.view));
+    if (test) {
+      const local = avCopy(this.sceneSetup),
+        s = local.systems.find((x) => x.id === id);
+      s[field] = avUnique([...(s[field] || []), value]);
+      if (isApp) (s.overrides ||= {})[value] = target;
+      return this.trial(id, isApp ? "app" : "channel", value, target, {
+        db: { ...this.db, [target]: row },
+        sceneSetup: local,
+      });
+    }
+    this.change(target, row);
+    if (parent && !this.backstage) {
+      parent.work[field] = avUnique([...parent.work[field], value]);
+      if (isApp) parent.work.overrides[value] = target;
+    }
+    this.frames.pop();
+    if (this.top?.view === "catalog") this.frames.pop();
+    this.render();
+  }
+  editChannel(id, item) {
+    this.task("manualChannel", { id }, { method: "channel", number: "", name: "", ...item });
+  }
+  channels(f) {
+    const c = this.c,
+      { id, work: w } = f,
+      g = this.db[id],
+      e = this.entry(id);
+    this.page(
+      "Live TV",
+      this.name(id),
+      "Use the built-in tuner. Choose channels and pin favorites beside your apps.",
+      id,
+    );
+    const extra = (number, chosen) => {
+      if (!chosen || this.backstage) return "";
+      const pinned = w.pins.includes(number);
+      return c.btn(
+        renderIcon("mdi:pin", 17),
+        () => {
+          if (pinned) w.pins.splice(w.pins.indexOf(number), 1);
+          else w.pins.push(number);
+          this.capture();
+          this.render();
+        },
+        "cs-mini" + (pinned ? " chosen" : ""),
+        false,
+        (pinned ? "Unpin " : "Pin ") + number,
+      );
+    };
+    let html = c.heading("Add Channels") + c.search("Find a channel or station");
+    if (this.backstage)
+      html += (g.channels || [])
+        .map(
+          (ch) =>
+            '<div data-find="' +
+            avText(ch.name + " " + ch.number) +
+            '">' +
+            this.row(ch.name, ch.number, () => this.editChannel(id, ch), "tv") +
+            "</div>",
+        )
+        .join("");
+    else html += this.favoriteRows(f, "channels", this.channelChoices(id), extra);
+    html += this.linkButton("Refresh Channels", () => this.refreshList(id, "channels"));
+    if (e.channel)
+      html += this.linkButton("Add Current Channel", () => this.editChannel(id, { number: e.channel }));
+    html += this.linkButton("+ Add Manually", () => this.editChannel(id));
+    if (!this.backstage) {
+      html +=
+        '<details class="eq-other"><summary>Channel Settings</summary>' +
+        this.row(
+          "Last Watched",
+          "Start where you left off.",
+          () => {
+            delete w.startChannel;
+            this.render();
+          },
+          "tv",
+          "",
+          !w.startChannel,
+        ) +
+        [...this.channelChoices(id)]
+          .map(([k, name]) =>
+            this.row(
+              name,
+              "Start on " + k,
+              () => {
+                w.startChannel = k;
+                this.render();
+              },
+              "tv",
+              "",
+              w.startChannel === k,
+            ),
+          )
+          .join("") +
+        this.toggle(
+          "Favorites only",
+          "Use your chosen order for Channel Up and Down.",
+          w.favoritesOnly,
+          () => {
+            w.favoritesOnly = !w.favoritesOnly;
+            this.render();
+          },
+        ) +
+        "</details>";
+    }
+    this.mount(
+      html,
+      this.acceptButton(this.backstage ? "Done" : "Apply Channels", () => this.applyChoices(f)),
+    );
+  }
+  manualChannel({ id, work: w }) {
+    const c = this.c;
+    this.page(
+      "Live TV",
+      this.name(id),
+      "Keep digital subchannels separate. Enter the complete number as shown on your television.",
+      id,
+    );
+    const submit = (test) => {
+      if (!/^\d{1,4}([.-]\d{1,3})?$/.test(w.number)) throw Error("Enter the complete channel number.");
+      const item = { ...w, name: w.name || w.number };
+      if (["channel", "keys"].includes(w.method)) {
+        if (/[.-]/.test(w.number) && (this.entry(id).platform === "samsungtv" || w.method === "keys"))
+          throw Error("Use a confirmed tuner source or a script for a digital subchannel.");
+        item.value = w.number;
+      }
+      if (!item.value) throw Error("Choose a supported tuning method.");
+      if (!item.logo) delete item.logo;
+      return this.addShortcut(id, id, "channels", item, test);
+    };
+    this.mount(
+      c.input(
+        "Channel number",
+        w.number,
+        (v) => {
+          w.number = v.trim();
+          this.remember();
+        },
+        8,
+      ) +
+        c.input(
+          "Station name",
+          w.name,
+          (v) => {
+            w.name = v.trim();
+            this.remember();
+          },
+          120,
+        ) +
+        c.input(
+          "Private logo filename (optional)",
+          w.logo,
+          (v) => {
+            w.logo = v.trim();
+            this.remember();
+          },
+          80,
+        ) +
+        this.methods(w, {
+          channel: "Direct tuning",
+          keys: "Remote digits",
+          source: "Reported source",
+          script: "Home Assistant script",
+        }) +
+        (!this.backstage ? this.linkButton("Test Channel", () => submit(true)) : ""),
+      this.acceptButton("Save to Lineup", () => submit(false)),
+    );
+  }
+}
+
+
+// src/appearance.js
+/** The collection uses content-addressed names shared with gallery.py.
+ * Saved photos are fetched on demand through the admin-only image route.
+ * The editor owns the object URLs. They expire on close or account change.
+ */
+const sceneCollection = {
+  mainstay: "ensemble_mainstay_a95ed6dad9.webp",
+  retreat: "ensemble_retreat_b2ade8d451.webp",
+  study: "ensemble_study_94e9968c82.webp",
+  lounge: "ensemble_lounge_a8b445886e.webp",
+  apps: "ensemble_apps_f06eb28559.webp",
+  rooms: "ensemble_rooms_99116141fe.webp",
+  security: "ensemble_security_dc7faae532.webp",
+};
+function suggestedScenePhoto(c) {
+  const primary = c.d.areas[0];
+  const hint = [c.s.areas[primary], c.meta?.[primary]?.icon]
+    .join(" ")
+    .toLowerCase()
+    .replace(/[_-]/g, " ");
+  for (const [key, pattern] of [
+    ["retreat", /bedroom|bed room|nursery|\bbed\b/],
+    ["study", /office|study|library|desk/],
+    ["lounge", /theat(er|re)|lounge|cinema|movie|game room|basement/],
+    ["mainstay", /living|family|kitchen|dining|sofa|great room/],
+    ["rooms", /stair|foyer/],
+    ["security", /entry|door|entrance/],
+    ["apps", /hall|corridor/],
+  ])
+    if (pattern.test(hint)) return sceneCollection[key];
+  return sceneCollection.rooms;
+}
+function galleryImage(card, session, key) {
+  const editor = card.composer;
+  if (
+    !key ||
+    !editor?.current() ||
+    !card.h?.fetchWithAuth ||
+    !/^[a-zA-Z0-9_-]{1,180}\.(?:jpg|jpeg|png|webp)$/.test(key)
+  )
+    return "";
+  const cache = (editor.galleryCache ??= new Map());
+  if (!editor.releaseGallery) {
+    const controller = new AbortController();
+    editor.gallerySignal = controller.signal;
+    editor.releaseGallery = () => {
+      controller.abort();
+      for (const value of cache.values()) if (value) URL.revokeObjectURL(value);
+      cache.clear();
+    };
+    editor.el.addEventListener("close", editor.releaseGallery, { once: true });
+  }
+  if (!cache.has(key)) {
+    cache.set(key, null);
+    card.h
+      .fetchWithAuth("/api/ensemble/gallery/" + encodeURIComponent(key), {
+        signal: editor.gallerySignal,
+      })
+      .then((response) => {
+        if (!response.ok) throw Error();
+        return response.blob();
+      })
+      .then((blob) => {
+        if (!editor.current() || editor.gallerySignal.aborted) return;
+        const url = URL.createObjectURL(blob);
+        cache.set(key, url);
+        for (const image of editor.el.querySelectorAll("[data-gallery-photo]"))
+          if (image.dataset.galleryPhoto === key) image.src = url;
+      })
+      .catch(() => {
+        cache.delete(key);
+        if (!editor.current()) return;
+        for (const image of editor.el.querySelectorAll("[data-gallery-photo]"))
+          if (image.dataset.galleryPhoto === key) image.alt = "Photo unavailable";
+      });
+  }
+  return (
+    '<img alt="" data-gallery-photo="' +
+    escapeHtml(key) +
+    '"' +
+    (cache.get(key) ? ' src="' + escapeHtml(cache.get(key)) + '"' : "") +
+    ">"
+  );
+}
+const sceneAppearance = (() => {
+  const E = escapeHtml,
+    icon = renderIcon;
+  const labels = {
+    mainstay: "The Mainstay",
+    retreat: "The Retreat",
+    study: "The Study",
+    lounge: "The Lounge",
+    rooms: "The Staircase",
+    apps: "The Hallway",
+    security: "The Entrance",
+  };
+  const art = () => Object.values(sceneCollection);
+  const title = (k) =>
+    k === "welcome.webp"
+      ? "Welcome"
+      : labels[Object.keys(sceneCollection).find((key) => sceneCollection[key] === k)] ||
+        k.replace(/\.[^.]+$/, "").replace(/[_-]/g, " ");
+  function img(c, key) {
+    const asset = c.card.studioBackground(c.s, { background: key });
+    return asset.photo || "<i" + asset.background + "></i>";
+  }
+  function setPhoto(c, key) {
+    const el = c.el.querySelector(".cs-photo");
+    if (!el || !key) return;
+    el.removeAttribute("style");
+    el.innerHTML = img(c, key);
+    const scene = c.card.d?.pages?.[c.key] || (c.d ? { focus: 50, ...c.d } : {});
+    el.style.setProperty("--g5x", (scene.focus ?? 50) + "%");
+    el.style.setProperty("--g5y", (scene.focus_y ?? 50) + "%");
+    el.style.setProperty("--g5wide", (scene.wide_y ?? scene.focus_y ?? 50) + "%");
+    el.classList.add("g5-cover");
+  }
+  function gallery(c, chosen, personal = false, notice = "", test = null) {
+    function remember() {
+      if (!test && (chosen !== c.d.background || c.task === "gallery"))
+        c.remember("gallery", { chosen, personal });
+    }
+    const back = () =>
+      test
+        ? test.done(test.original)
+        : c.guardTask("the background", chosen !== c.d.background, "Apply Background", () => c.editor());
+    const apply = () => {
+      if (test) return test.done(chosen);
+      c.d.background = chosen;
+      c.editor();
+    };
+    c.page(
+      test ? "Appearance · Glass" : "Compose",
+      test ? "Change Background" : "Select Background",
+      test
+        ? "Try a photograph with your glass settings. Your scene will stay as it is."
+        : "Choose a photograph to set the tone for your scene.",
+      back,
+    );
+    const select = (key) => {
+      chosen = key;
+      remember();
+      for (const b of c.el.querySelectorAll(".g5-thumb"))
+        b.setAttribute("aria-pressed", String(b.dataset.key === key));
+      setPhoto(c, key);
+      c.el.querySelector(".g5-name").textContent = title(key);
+      c.el.querySelector("footer .primary").disabled = false;
+    };
+    const read = async (input) => {
+      const file = input.files[0];
+      if (!file) return;
+      input.value = "";
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 4 * 1024 ** 2)
+        throw Error("Choose a JPG, PNG or WebP up to 4 MB.");
+      const src = await new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = () => reject(Error("Couldn’t open this photo. Try another one."));
+        r.readAsDataURL(file);
+      });
+      const pic = new Image();
+      pic.src = src;
+      try {
+        await pic.decode();
+      } catch {
+        throw Error("Couldn’t open this photo. Try another one.");
+      }
+      if (!c.current() || !input.isConnected || !c.el.contains(input)) return;
+      const key =
+        "scene_" +
+        crypto.getRandomValues(new Uint32Array(2)).join("_") +
+        "." +
+        file.type.slice(6).replace("jpeg", "jpg");
+      c.s.pictures[key] = src.split(",")[1];
+      gallery(c, key, true);
+    };
+    const list = art();
+    // A profile can replace its welcome photo. Never use a user file for a collection tile.
+    const mine = [...new Set([...Object.keys(c.s.pictures).reverse(), ...c.s.photos, chosen])].filter(
+      (key) => key && !list.includes(key),
+    );
+    const buttons = (personal ? mine : list)
+      .map((k) =>
+        c
+          .btn(
+            '<span class="g5-picture">' +
+              img(c, k) +
+              "<span>" +
+              icon("check", 19) +
+              "</span></span><b>" +
+              E(title(k)) +
+              "</b>",
+            () => select(k),
+            "g5-thumb",
+            false,
+            title(k),
+          )
+          .replace("<button ", '<button aria-pressed="' + (k === chosen) + '" data-key="' + E(k) + '" '),
+      )
+      .join("");
+    const tabs = test
+      ? c.heading("Ensemble Collection")
+      : '<div class="g5-tabs">' +
+        ["Ensemble Collection", "My Photos"]
+          .map((name, i) =>
+            c
+              .btn(name, () => gallery(c, chosen, !!i), personal === !!i ? "chosen" : "link")
+              .replace("<button ", '<button aria-pressed="' + (personal === !!i) + '" '),
+          )
+          .join("") +
+        "</div>";
+    const upload = personal
+      ? c.btn(
+          icon("plus", 18) + "Add a Photo",
+          () => c.el.querySelector(".g5-upload").click(),
+          "soft g5-upload-btn",
+        ) +
+        '<input type="file" accept="image/jpeg,image/png,image/webp" hidden class="g5-upload" data-change="' +
+        c.on(read) +
+        '"><small class="g5-note">JPG, PNG or WebP · Up to 4 MB</small>'
+      : "";
+    c.intro += '<span class="g5-name" aria-live="polite">' + E(chosen ? title(chosen) : "") + "</span>";
+    c.mount(
+      tabs +
+        upload +
+        (notice ? '<p role="status">' + E(notice) + "</p>" : "") +
+        '<div class="g5-grid">' +
+        buttons +
+        "</div>",
+      c.btn("Cancel", back, "soft") +
+        c.primary(test ? "Preview Background" : "Apply Background", apply, !chosen),
+    );
+    setPhoto(c, chosen);
+    remember();
+  }
+  const presets = { Light: [28, 18], Balanced: [38, 24], Deep: [58, 30] };
+  const preset = (key) => ({ key, opacity: presets[key][0], blur: presets[key][1] });
+  const defaults = (group) => preset(group === "scene" ? "Light" : "Balanced");
+  const custom = (x) =>
+    x?.key === "Custom" &&
+    Number.isInteger(x.opacity) &&
+    x.opacity >= 0 &&
+    x.opacity <= 100 &&
+    Number.isInteger(x.blur) &&
+    x.blur >= 0 &&
+    x.blur <= 40;
+  const configurations = new WeakMap();
+  function settings(card) {
+    const known = configurations.get(card);
+    if (known && known.scope === card.scope) return known;
+    const pref = { scope: card.scope, scene: defaults("scene"), menu: defaults("menu"), link: false };
+    const stored = card.preference("glass");
+    for (const key of ["scene", "menu"]) {
+      const x = stored?.[key];
+      if (custom(x)) pref[key] = x;
+      else if (Object.hasOwn(presets, x?.key)) pref[key] = preset(x.key);
+    }
+    pref.link = stored?.link === true;
+    configurations.set(card, pref);
+    return pref;
+  }
+  const value = (p, g) => (p.link && g === "menu" ? p.scene : p[g]);
+  const tint = (x, active = false) => {
+    const a = x.opacity / 100;
+    return active
+      ? "linear-gradient(130deg,rgba(123,85,43," + a + "),rgba(61,45,34," + a + "))"
+      : "linear-gradient(135deg,rgba(52,50,52," + a + "),rgba(30,29,33," + a + "))";
+  };
+  const blur = (x) => (x.blur ? "blur(" + x.blur + "px)" : "none");
+  function apply(card) {
+    if (!card) return;
+    const pref = settings(card);
+    const scene = pref.scene,
+      menu = value(pref, "menu");
+    const supports =
+      CSS.supports("backdrop-filter", "blur(1px)") ||
+      CSS.supports("-webkit-backdrop-filter", "blur(1px)");
+    const vars = {
+      "tile-tone": supports ? tint(scene) : "#302e30",
+      "active-tone": supports ? tint(scene, true) : "#503d29",
+      "menu-tone": supports ? tint(menu) : "#28272b",
+      "dock-tone": supports ? tint(menu) : "#28272b",
+      blur: blur(scene),
+      "menu-blur": blur(menu),
+      "dock-blur": blur(menu),
+    };
+    for (const el of [card, card.shadowRoot?.querySelector("#app")]) {
+      if (el?.style) for (const [k, v] of Object.entries(vars)) el.style.setProperty("--" + k, v);
+    }
+  }
+  const summary = (x) => x.opacity + "% · " + x.blur + " px";
+  function preview(c) {
+    const card = c.card;
+    const scene =
+      card.d.order.find((k) => card.d.pages[k].controls?.length > 1 && card.d.pages[k].nearby?.length) ||
+      card.d.order.find((k) => card.d.pages[k].controls?.length);
+    const root = document.createElement("div");
+    try {
+      root.innerHTML = card.controls(scene);
+    } catch {}
+    const quick = [...root.querySelectorAll(".quick .big")]
+      .slice(0, 2)
+      .map(
+        (n) => '<div class="g5-tile' + (n.closest(".lit") ? " lit" : "") + '">' + n.innerHTML + "</div>",
+      );
+    if (!quick.length) quick.push('<div class="g5-tile lit">' + icon("bulb", 22) + "Lights</div>");
+    if (quick.length === 1) quick.push('<div class="g5-tile">' + icon("fan", 22) + "Fans</div>");
+    const nearby = [...root.querySelectorAll(".near")]
+      .slice(0, 4)
+      .map((n) => "<div>" + n.innerHTML + "</div>");
+    if (!nearby.length)
+      for (const [symbol, name] of [
+        ["house", "Living Room"],
+        ["bulb", "Foyer"],
+        ["tv", "Theater"],
+        ["plug", "Office"],
+      ])
+        nearby.push(
+          '<div><span class="near-icon">' + icon(symbol, 22) + "</span><span>" + name + "</span></div>",
+        );
+    const dock = [...card.shadowRoot.querySelectorAll("#dock button")].map(
+      (n) =>
+        '<div class="' +
+        (n.classList.contains("chosen") ? "g5-current" : "") +
+        '">' +
+        n.innerHTML +
+        "</div>",
+    );
+    if (!dock.length)
+      for (const [symbol, name] of [
+        ["house", "Home"],
+        ["layers", "Rooms"],
+        ["tv", "Remote"],
+        ["more", "More"],
+      ])
+        dock.push("<div>" + icon(symbol, 22) + "<span>" + name + "</span></div>");
+    let lamp = "Living Room",
+      level = "65%";
+    try {
+      const page = card.d.pages[scene],
+        id = (page.composition?.lights || card.visibleLights(page))[0];
+      if (id && card.d.devices[id]) {
+        lamp = card.d.devices[id].name || card.label(page.area);
+        level = offline(card.state(id))
+          ? "Unavailable"
+          : card.level(id)
+            ? card.dimmerDevice(id)
+              ? Math.round(card.level(id)) + "%"
+              : "On"
+            : "Off";
+      }
+    } catch {}
+    return (
+      '<div class="g5-film" role="img" aria-label="Live preview of scene controls, nearby areas, an open lighting menu and the navigation dock"><div inert class="g5-frame"><div class="g5-pair">' +
+      quick.join("") +
+      '</div><div class="g5-near">' +
+      nearby.join("") +
+      '</div><div class="g5-sheet"><i></i><b>Lights</b><span>' +
+      icon("bulb", 20) +
+      " " +
+      E(lamp) +
+      " <strong>" +
+      E(level) +
+      '</strong></span></div><div class="g5-dock">' +
+      dock.join("") +
+      "</div></div></div>"
+    );
+  }
+  const readability = (x) => x.opacity < 18 || (x.opacity < 35 && x.blur < 8);
+  function open(c, backFn, bg = art()[0], preserve = false) {
+    const pref = settings(c.card);
+    apply(c.card);
+    c.page("Backstage · Appearance", "Glass", "", backFn, "Appearance", preserve);
+    c.intro +=
+      '<div class="g5-heading"><span class="cs-tag">Live Preview</span>' +
+      c.btn(
+        icon("camera", 16) + "Change Background",
+        () => gallery(c, bg, false, "", { original: bg, done: (k) => open(c, backFn, k, true) }),
+        "soft g5-change",
+      ) +
+      "</div>" +
+      preview(c);
+    const redraw = () => open(c, backFn, bg, true);
+    const save = (render = true) => {
+      c.card.preference("glass", { scene: pref.scene, menu: pref.menu, link: pref.link });
+      apply(c.card);
+      if (render) return redraw();
+      c.el.querySelector(".g5-persist").textContent = storageHint();
+      for (const g of ["scene", "menu"]) {
+        const box = c.el.querySelector(".g5-" + g);
+        box.querySelector(".g5-values").textContent = summary(value(pref, g));
+        box.querySelector(".g5-warn").hidden = !readability(value(pref, g));
+      }
+    };
+    const section = (g) => {
+      const scene = g === "scene",
+        linked = !scene && pref.link,
+        x = value(pref, g);
+      const label = scene ? "Scene Glass" : "Menu Glass";
+      const toggle = !scene
+        ? c
+            .btn(
+              "<span>Match Scene Glass</span><i></i>",
+              () => {
+                pref.link = !pref.link;
+                save();
+              },
+              "g5-link",
+            )
+            .replace("<button ", '<button role="switch" aria-checked="' + pref.link + '" ')
+        : "";
+      const presetsBar =
+        '<div class="g5-presets">' +
+        [...Object.keys(presets), "Custom"]
+          .map((key) =>
+            c
+              .btn(
+                key,
+                () => {
+                  pref[g] = key === "Custom" ? { ...pref[g], key } : preset(key);
+                  save();
+                },
+                x.key === key ? "chosen" : "",
+                false,
+                label + " · " + key,
+              )
+              .replace("<button ", '<button aria-pressed="' + (key === x.key) + '" '),
+          )
+          .join("") +
+        "</div>";
+      const slider = (k, name, unit, max) =>
+        '<label class="g5-slider"><span>' +
+        name +
+        "</span><output>" +
+        x[k] +
+        unit +
+        "</output>" +
+        '<input type="range" min="0" max="' +
+        max +
+        '" value="' +
+        x[k] +
+        '" style="--pct:' +
+        (100 * x[k]) / max +
+        '%" step="1" aria-label="' +
+        label +
+        " " +
+        name +
+        '" aria-valuetext="' +
+        x[k] +
+        unit +
+        '" data-input="' +
+        c.on((t) => {
+          pref[g][k] = +t.value;
+          t.style.setProperty("--pct", (100 * t.value) / max + "%");
+          t.previousElementSibling.textContent = t.value + unit;
+          t.setAttribute("aria-valuetext", t.value + unit);
+          save(false);
+        }) +
+        '"></label>';
+      const sliders =
+        x.key === "Custom"
+          ? slider("opacity", "Opacity", "%", 100) + slider("blur", "Background Blur", " px", 40)
+          : "";
+      const reset = c.btn(
+        "Restore Defaults",
+        () => {
+          if (pref.link && scene) pref.menu = { ...pref.scene };
+          pref.link = false;
+          pref[g] = defaults(g);
+          save();
+        },
+        "link g5-default",
+        false,
+        "Restore Defaults for " + label,
+      );
+      return (
+        '<section class="g5-block g5-' +
+        g +
+        '" aria-label="' +
+        label +
+        '"><div class="g5-heading">' +
+        c.heading(label) +
+        '<b class="g5-values">' +
+        summary(x) +
+        "</b></div>" +
+        "<p>" +
+        (scene ? "Let your surroundings shine through." : "Bring your controls into focus.") +
+        '</p><small class="g5-note">' +
+        (scene
+          ? "Scene buttons and Nearby Areas"
+          : "Floating dock, swipe menus, Compose and Backstage") +
+        "</small>" +
+        toggle +
+        (linked ? "" : presetsBar + sliders) +
+        '<small role="status" class="g5-warn" ' +
+        (readability(x) ? "" : "hidden") +
+        ">Text may be hard to read against a bright photo. Try more opacity or blur.</small>" +
+        '<div class="g5-reset">' +
+        reset +
+        "<small>" +
+        (pref.link
+          ? "Unlinks both and keeps " + (scene ? "Menu Glass" : "Scene Glass") + " as it is."
+          : defaults(g).key + " · " + summary(defaults(g))) +
+        "</small></div></section>"
+      );
+    };
+    const storageHint = () =>
+      c.card.localOnly?.has(c.card.scope + "glass")
+        ? "This browser can only keep changes for this visit."
+        : "Saved on this device only.";
+    c.mount(
+      section("scene") +
+        section("menu") +
+        '<small class="g5-note g5-persist">' +
+        storageHint() +
+        "</small>",
+      c.btn("Done", backFn, "primary"),
+    );
+    setPhoto(c, bg);
+  }
+  return { open, apply, gallery };
+})();
+
+function openSceneGallery(c, state) {
+  const chosen = state?.chosen || c.d.background || sceneCollection.rooms;
+  const personal = state?.personal ?? !Object.values(sceneCollection).includes(chosen);
+  return sceneAppearance.gallery(c, chosen, personal);
+}
+function openSceneGlass(c) {
+  return sceneAppearance.open(c, () => c.close());
+}
+
+
+// src/system_playback.js
+/**
+ * The dashboard receives only the systems, shortcuts and keys available to this
+ * account. HA resolves the physical route again for every command. Opening a
+ * sheet, selecting a system and browsing channels never send device commands.
+ */
+class SystemPlayback {
+  sceneSystem(page, id) {
+    const config = this.d?.pages[page]?.entertainment;
+    if (!config?.systems?.length) return;
+    const find = (key) => config.systems.find((s) => s.id === key);
+    if (id) return find(id);
+    return find(this.preference("system." + page)) || find(config.default) || config.systems[0];
+  }
+
+  systemCaption(page) {
+    const s = this.sceneSystem(page);
+    if (!s?.available || !s.current || !s.title) return "";
+    const context = [s.state === "paused" && "Paused", s.artist || s.name].filter(Boolean).join(" · ");
+    return renderButton(
+      "system:" + page + ":remote",
+      this.mediaIcon({ dest: s.kind === "display" ? "tv" : "music", paused: s.state === "paused" }) +
+        renderLabel(s.title, context) +
+        renderIcon("next", 15),
+      "playing",
+      "Now playing · " + s.title + " · Open remote",
+    );
+  }
+
+  systemTile(page) {
+    const s = this.sceneSystem(page);
+    if (!s) return "";
+    const active = s.sources.find((x) => x.id === s.current);
+    const summary = s.available ? s.title || active?.name || s.name : s.name + " · Unavailable";
+    const open = renderButton(
+      "system:" + page + ":open",
+      disc(s.kind === "display" ? "tv" : "volume", "gold", 22) +
+        renderLabel("Entertainment", summary) +
+        renderIcon("next", 17),
+      "ent-title",
+      "Entertainment · " + summary,
+    );
+    const remote =
+      s.available && (s.current || s.volume || s.ir || s.mute)
+        ? '<div class="tools">' +
+          renderButton(
+            "system:" + page + ":remote",
+            renderIcon("remote", 22) + "Remote",
+            "",
+            "Open remote",
+          ) +
+          "</div>"
+        : "";
+    return (
+      '<div class="ent glass ' +
+      (remote ? "on" : "idle") +
+      '"><div class="ent-row">' +
+      open +
+      remote +
+      "</div></div>"
+    );
+  }
+
+  systemView(panel) {
+    const [kind, page, id] = panel,
+      s = this.sceneSystem(page, id);
+    if (!s) return this.unavailable();
+    const prefix = "system:" + page + ":";
+    const controls = s.available && this.d.controls && !panel.waiting;
+    const action = (key, value = "") => prefix + key + ":" + encodeURIComponent(value);
+    const sourceName = (key) => (key === id ? s.name : s.sources.find((v) => v.id === key)?.name);
+    const button = (command, value, title, subtitle, available = true, artwork = "") =>
+      renderButton(
+        action(command, value),
+        (logoType(artwork) ? playbackImage(artwork, logoType(artwork)) : "") +
+          renderLabel(title, available ? subtitle : "Needs setup or unavailable"),
+        "system-choice",
+        title,
+        !controls || !available,
+      );
+    const group = (title, rows) =>
+      rows.length ? section(title) + '<div class="system-options">' + rows.join("") + "</div>" : "";
+    const station = (item) =>
+      button("channel", item.number, item.name, "Channel " + item.number, item.available, item.logo);
+    const disabled = !s.available
+      ? "This system is unavailable."
+      : !this.d.controls
+        ? "Controls are off."
+        : "";
+    let html = disabled ? helpText(disabled) : "";
+    if (panel.confirm) {
+      return [
+        "Continue playback?",
+        helpText(panel.confirm.message) +
+          '<div class="system-options">' +
+          renderButton(prefix + "cancel", "Cancel", "system-choice") +
+          renderButton(prefix + "approve", "Continue", "system-choice", "", !controls) +
+          "</div>",
+        s.name,
+      ];
+    }
+    if (panel.waiting) html += helpText("Waiting for " + s.name + "…");
+    if (kind === "systemRemote") {
+      const keys = new Set(s.current ? s.keys : []);
+      const keyButton = (key, name, icon) =>
+        keys.has(key)
+          ? renderButton(
+              "key:" + page + ":" + s.current + ":" + key,
+              (icon ? renderIcon(icon, 21) : "") + escapeHtml(name),
+              "",
+              name,
+              !controls,
+            )
+          : "";
+      const nav = ["up", "down", "left", "right", "ok"];
+      if (s.title) html += list(line("play", s.title, s.artist));
+      if (nav.every((key) => keys.has(key))) {
+        html +=
+          '<button type="button" class="pad" data-pad="' +
+          escapeHtml(page) +
+          '" data-player="' +
+          escapeHtml(s.current) +
+          '" data-a="key:' +
+          escapeHtml(page) +
+          ":" +
+          escapeHtml(s.current) +
+          ':ok" aria-label="Remote touchpad" ' +
+          (controls ? "" : "disabled") +
+          ">" +
+          renderIcon("up", 20) +
+          renderIcon("back", 20) +
+          "<span>OK</span>" +
+          renderIcon("next", 20) +
+          renderIcon("down", 20) +
+          "</button>";
+      } else {
+        html += group(
+          "Navigation",
+          nav
+            .filter((k) => keys.has(k))
+            .map((k) => keyButton(k, k === "ok" ? "OK" : k[0].toUpperCase() + k.slice(1))),
+        );
+      }
+      const commands =
+        keyButton("back", "Back", "back") +
+        keyButton("home", "Home", "home") +
+        (s.state === "playing" && keys.has("pause")
+          ? keyButton("pause", "Pause", "pause")
+          : keys.has("play")
+            ? keyButton("play", "Play", "play")
+            : keyButton("pause", "Pause", "pause")) +
+        keyButton("stop", "Stop") +
+        keyButton("channel_down", "Channel −") +
+        keyButton("channel_up", "Channel +");
+      if (commands) html += '<div class="remoteBtns system-transport">' + commands + "</div>";
+      if (s.live && s.channels.length && s.current === id) {
+        html +=
+          section("Favorite Channels") +
+          '<div class="system-options system-stations" role="group" aria-label="Favorite Channels">' +
+          s.channels.map(station).join("") +
+          "</div>";
+      }
+      if (!s.current)
+        html += helpText("Waiting for the active input. Choose a favorite or check your equipment.");
+      else if (!keys.size) html += helpText("Use the device remote for this input.");
+      if (controls && Number.isFinite(s.volumeLevel)) {
+        html +=
+          '<div class="volume"><span>Volume</span>' +
+          range("systemVolume:" + page, s.volumeLevel, "Volume") +
+          "<output>" +
+          s.volumeLevel +
+          "%</output></div>";
+      } else if (s.volume || s.ir) {
+        html += group("Volume", [button("volume", "down", "Quieter"), button("volume", "up", "Louder")]);
+      }
+      if (s.mute)
+        html += list(line("volume", s.muted ? "Unmute" : "Mute", "", controls ? prefix + "mute" : ""));
+      return [
+        sourceName(s.current) || s.name,
+        html,
+        s.current && s.current !== id ? s.name : this.d.pages[page].title,
+      ];
+    }
+    if (kind === "systemChannels")
+      return ["Live TV", html + group("Favorite Channels", s.channels.map(station)), s.name];
+    const systems = this.d.pages[page].entertainment.systems;
+    if (systems.length > 1)
+      html += group(
+        "Play on",
+        systems.map((item) =>
+          renderButton(
+            action("select", item.id),
+            renderLabel(item.name, item.id === id ? "Selected" : ""),
+            "system-choice" + (item.id === id ? " selected" : ""),
+            item.name,
+            panel.waiting,
+          ),
+        ),
+      );
+    html += group(
+      "Streaming Apps",
+      s.apps.map((app) => button("app", app.id, app.name, sourceName(app.source), app.available)),
+    );
+    html += group(
+      "Music",
+      s.music.map((item) => button("music", item, sourceName(item) || item)),
+    );
+    if (s.live) {
+      html += group("Live TV", [
+        button("channel", "", "Watch TV", s.startChannel ? "Channel " + s.startChannel : "TV tuner"),
+        ...s.channels.filter((item) => s.pins.includes(item.number)).map(station),
+      ]);
+      if (s.channels.length) html += list(line("tv", "Favorite Channels", "", prefix + "channels"));
+    }
+    html += group(
+      "Inputs",
+      s.sources
+        .filter((item) => !s.music.includes(item.id))
+        .map((item) =>
+          button("source", item.id, item.name, item.id === s.current ? "Active" : "", item.available),
+        ),
+    );
+    if (!html) html = helpText("Use the remote for playback and volume.");
+    html += list(
+      line("remote", "Remote", s.title || sourceName(s.current) || s.name, prefix + "remote"),
+    );
+    return ["Entertainment", html, s.name];
+  }
+
+  async systemAction(page, action, value = "") {
+    const panel = this.stack.at(-1);
+    const inside = ["systemPick", "systemRemote", "systemChannels"].includes(panel?.[0]);
+    if (inside && (panel[1] !== page || panel.waiting)) return;
+    const s = this.sceneSystem(page, inside ? panel[2] : undefined);
+    if (!s) return;
+    if (typeof value === "string") value = decodeURIComponent(value);
+    if (action === "open") return this.open(["systemPick", page, s.id]);
+    if (action === "remote") return this.open(["systemRemote", page, s.id]);
+    if (!inside) return;
+    if (action === "channels") return this.open(["systemChannels", page, s.id]);
+    if (action === "select" && value && this.sceneSystem(page, value)) {
+      this.preference("system." + page, value);
+      panel[2] = value;
+      panel.confirm = null;
+      this.draw(true);
+      return;
+    }
+    if (action === "cancel") {
+      panel.confirm = null;
+      this.draw(true);
+      return;
+    }
+    if (!this.d.controls || !s.available) return;
+    let message = { type: "ensemble/equipment", page, system: s.id, action, value };
+    if (action === "approve") {
+      if (!panel.confirm) return;
+      message = panel.confirm.request;
+      panel.confirm = null;
+    } else if (panel.confirm) return;
+    else if (action === "key") {
+      if (!s.current || !s.keys.includes(value) || panel[0] !== "systemRemote") return;
+      message.source = s.current;
+      if (["play", "pause", "stop"].includes(value)) message.action = value;
+    }
+    const epoch = this.epoch;
+    const current = () =>
+      this.epoch === epoch &&
+      this.stack.at(-1) === panel &&
+      panel[2] === s.id &&
+      this.d?.controls &&
+      this.sceneSystem(page, s.id);
+    const launch = ["app", "music", "channel", "source"].includes(message.action);
+    panel.waiting = true;
+    if (launch) this.draw(true);
+    try {
+      const result = await this.h.callWS(message);
+      if (!current()) return;
+      if (result.status === "confirm") {
+        panel.confirm = { message: result.message, request: { ...message, approved: result.approved } };
+        return;
+      }
+      if (result.status !== "ok") throw Error("Check the connection in Backstage.");
+      if (launch) {
+        await this.sync();
+        if (!current()) return;
+        if (panel[0] === "systemChannels") this.stack.pop();
+        const refreshed = this.sceneSystem(page, s.id);
+        if (result.source && refreshed?.current && result.source !== refreshed.current) {
+          this.say("A different input is active. Check the display.");
+          this.draw(true);
+          return;
+        }
+        if (this.stack.at(-1)?.[0] !== "systemRemote") await this.open(["systemRemote", page, s.id]);
+      } else this.refreshSoon();
+    } catch (error) {
+      if (current()) this.say(error.message || "Check your equipment and try again.");
+    } finally {
+      panel.waiting = false;
+      if (current() && (launch || panel.confirm || action === "approve")) this.draw(true);
+    }
+  }
+}
+
+
 // src/scene_preview.js
 /** Show the actual installed card in a separate viewport. The editor stays
  * mounted behind it so an exit also preserves scroll, choices and uploads. */
@@ -30550,9 +36041,9 @@ function addScenePreview(editor, header) {
   const eye =
     '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.5"/></svg>';
   header.insertAdjacentHTML(
-    "beforeend",
+    "afterbegin",
     editor.btn(
-      eye + "Preview",
+      eye + "<span>Preview</span>",
       () => openScenePreview(editor),
       "soft previewButton",
       false,
@@ -30755,6 +36246,11 @@ async function openScenePreview(editor) {
           return snapshot;
         }
         return (await request("refresh")).snapshot;
+      }
+      if (msg.type === "ensemble/equipment") {
+        if (!enabled || !editor.current() || document.hidden || msg.page !== page)
+          throw Error("Live Controls are off.");
+        return h.callWS({ ...msg, preview: draft.token });
       }
       if (msg.type === "call_service" && msg.domain === "ensemble")
         return command(msg.domain, msg.service, msg.service_data);
@@ -31418,6 +36914,7 @@ for (const feature of [
   Scenes,
   Navigation,
   Entertainment,
+  SystemPlayback,
   Weather,
   WeatherLocation,
   Sensors,

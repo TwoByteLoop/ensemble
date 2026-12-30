@@ -135,7 +135,7 @@ def inspect_profile(
                         "areas": p.get("areas") or [p.get("area", "")],
                         "lights": len(p.get("lighting", {})),
                         "fan": bool(p.get("fan")),
-                        "media": bool(p.get("av")),
+                        "media": bool(p.get("av") or p.get("entertainment")),
                     }
                     for p in config["scenes"].values()
                 ],

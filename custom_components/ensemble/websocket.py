@@ -16,6 +16,7 @@ from homeassistant.helpers.json import json_bytes
 from . import (
     audio_systems,
     entertainment,
+    equipment_view,
     repairs,
     scene_options,
     setup_tools,
@@ -36,6 +37,9 @@ def watch_ids(data) -> list[str]:
         ids.add(data["weather"])
     for page in data["pages"].values():
         ids.update(page.get("readings", {}).values())
+        for system in page.get("entertainment", {}).get("systems", []):
+            ids.update((system["id"], system["volume"], system["output"]))
+            ids.update(row["id"] for row in system["sources"])
         av = page.get("av", {})
         ids.update(
             av[k]
@@ -72,7 +76,8 @@ def scene_page(runtime, access, key: str, data, missing) -> dict:
         field_id: field_value
         for field_id, field_value in source.items()
         if not field_id.startswith("_")
-        and field_id not in ("lighting", "readings", "fan", "av", "nearby", "areas")
+        and field_id
+        not in ("lighting", "readings", "fan", "av", "nearby", "areas", "entertainment")
     }
     visible_page["nearby"] = [a for a in source["nearby"] if access.area(a)]
     # Scene membership must survive partial labeling. Nearby is separate.
@@ -155,7 +160,13 @@ def scene_page(runtime, access, key: str, data, missing) -> dict:
         )
         if "fan" in source and "fan" not in visible_page:
             missing.append(source["fan"])
-    if (av := source.get("av")) and entertainment.readable(access, av):
+    if shared := source.get("entertainment"):
+        systems = equipment_view.listing(
+            access, shared, configuration.get("equipment", {})
+        )
+        if systems["systems"]:
+            visible_page["entertainment"] = systems
+    elif (av := source.get("av")) and entertainment.readable(access, av):
         attach_av(runtime, access, key, av, visible_page, data)
     if key in runtime.moods and runtime.moods[key]["name"] in visible_page["presets"]:
         data["moods"][key] = runtime.moods[key]["name"]

@@ -20,6 +20,10 @@ from homeassistant.helpers.storage import Store
 
 from . import (
     activity,
+    equipment_commands,
+    equipment_observation,
+    equipment_view,
+    gallery,
     lighting,
     migrations,
     occupancy,
@@ -44,11 +48,14 @@ async def async_setup(hass, config) -> bool:
         [StaticPathConfig("/ensemble-assets", str(ROOT / "frontend"), False)]
     )
     hass.http.register_view(websocket.Background(hass))
+    hass.http.register_view(gallery.Gallery(hass))
     hass.http.register_view(profile_api.ProfileView(hass))
     websocket_api.async_register_command(hass, activity.ws_activity)
+    websocket_api.async_register_command(hass, equipment_commands.ws_equipment)
     websocket_api.async_register_command(hass, websocket.ws_snapshot)
     websocket_api.async_register_command(hass, websocket.ws_history)
     websocket_api.async_register_command(hass, websocket.ws_subscribe)
+    websocket_api.async_register_command(hass, equipment_observation.ws_observation)
     services.register(hass)
     return True
 
@@ -66,6 +73,22 @@ def av_changed(before, after, config: Profile | None = None) -> bool:
     ):
         return True
 
+    if (
+        config
+        and getattr(after, "entity_id", None) in config.get("equipment", {})
+        and any(
+            before.attributes.get(k) != after.attributes.get(k)
+            for k in (
+                "is_volume_muted",
+                "volume_level",
+                "media_title",
+                "media_artist",
+                "app_name",
+                "media_channel",
+            )
+        )
+    ):
+        return True
     old = before.attributes.get("source_list")
     new = after.attributes.get("source_list")
     if old == new:
@@ -122,6 +145,10 @@ class Runtime:
         self.dim_sessions = {}
         self.favorites_store = Store(hass, 1, "ensemble.favorites")
         self.favorites_lock = asyncio.Lock()
+        self.equipment_busy = set()
+        self.equipment_approvals = {}
+        self.observations = {}
+        self.equipment_activity = {}
         self.favorites = {}
         self.store = Store(hass, 1, "ensemble.contacts")
         self.cancel_track = None
@@ -183,6 +210,7 @@ class Runtime:
     @callback
     def registry_changed(self, event) -> None:
         """Rebuild the inventory after area, label or device edits have settled."""
+        equipment_observation.prune(self)
         if "registry" in self.timers:
             self.timers.pop("registry")()
 
@@ -263,6 +291,10 @@ class Runtime:
         entity_id = event_data["entity_id"]
         old_state, new_state = event_data["old_state"], event_data["new_state"]
         if entity_id in self.av_keys and av_changed(old_state, new_state, self.config):
+            if entity_id in self.config.get("equipment", {}):
+                self.equipment_activity[entity_id] = (
+                    self.equipment_activity.get(entity_id, 0) + 1
+                )
             self.changed()
         if entity_id in self.signals and self.hass.is_running:
             room, action, ids = self.signals[entity_id]
@@ -420,6 +452,7 @@ class Runtime:
             for value in page.get("av", {}).values()
             if isinstance(value, str) and value.startswith(("media_player.", "remote."))
         }
+        av_keys.update(equipment_view.watched(config.get("equipment", {})))
         presence = occupancy.Rooms(self.hass, config)
         system = registry.Access(SimpleNamespace(config=config, hass=self.hass), None)
         locks = {key: asyncio.Lock() for key in config["scenes"]}
@@ -467,6 +500,8 @@ class Runtime:
             self.dim_sessions.clear()
             self.error = ""
             self.revision = revision
+            self.equipment_activity.clear()
+            self.equipment_approvals.clear()
 
             # A failed cleanup must never turn a completed swap into a rollback.
             try:
@@ -477,6 +512,7 @@ class Runtime:
                     for area, old in old_presence.groups.items():
                         if presence.groups.get(area) != old:
                             self.contacts.pop("@occupancy/" + area, None)
+                equipment_observation.prune(self)
                 self.prune(config, contacts)
                 repairs.invalid(self.hass)
                 self.refresh_panel()
@@ -517,6 +553,7 @@ class Runtime:
             k: v
             for k, v in self.favorites.items()
             if "live" in config["scenes"].get(k, {}).get("av", {}).get("ports", {})
+            or "entertainment" in config["scenes"].get(k, {})
         }
         if before[1] != len(self.favorites):
             self.favorites_store.async_delay_save(lambda: dict(self.favorites), 3)
@@ -535,6 +572,7 @@ class Runtime:
             for preview in list(self.previews.values()):
                 preview.close(self.previews)
             self.closed = True
+            equipment_observation.prune(self, close=True)
         self.dim_sessions.clear()
         for run in self.running:
             run.stale = True
@@ -576,6 +614,7 @@ async def async_setup_entry(hass, entry) -> bool:
     @callback
     def issues_changed(event) -> None:
         """Refresh subscribed clients when repairs or access change."""
+        equipment_observation.prune(runtime)
         runtime.changed()
 
     for event_name in (

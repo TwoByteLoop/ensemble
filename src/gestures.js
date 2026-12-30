@@ -146,7 +146,7 @@ class Gestures {
     }
     input.style.setProperty("--pct", input.value + "%");
     input.setAttribute("aria-valuetext", input.value + "%");
-    if (input.dataset.range?.startsWith("volume:")) {
+    if (/^(volume|systemVolume):/.test(input.dataset.range)) {
       const readout = input.closest(".volume:not(.is-muted)")?.querySelector("output");
       if (readout) readout.value = input.value + "%";
     }
@@ -211,6 +211,7 @@ class Gestures {
       const [cmd, targetId] = input.dataset.range.split(":"),
         level = Number(input.value);
       if (!input.matches(":focus-visible")) input.blur();
+      if (cmd === "systemVolume") return this.systemAction(targetId, "volume", level);
       if (cmd === "volume" || cmd === "volumeSteps") {
         const relative = cmd === "volumeSteps";
         if (relative) {
@@ -369,7 +370,7 @@ class Gestures {
         this.exit ||
         !event.isPrimary ||
         event.button !== 0 ||
-        event.target.closest("input:not([data-range]),select,textarea,.hourly,summary,.chartArea")
+        event.target.closest("input:not([data-range]),select,textarea,.hourly,.system-stations,summary,.chartArea")
       )
         return;
       const lightControl = this.lightFace(event.target);
@@ -478,7 +479,9 @@ class Gestures {
         this.block = Date.now() + 360;
         try {
           this.feedback("", gesture.dir);
-          await this.service("remote", {
+          if (gesture.sheet?.[0] === "systemRemote")
+            await this.systemAction(gesture.pad, "key", gesture.dir);
+          else await this.service("remote", {
             room: gesture.pad,
             player: gesture.player,
             command: gesture.dir,
@@ -619,7 +622,9 @@ class Gestures {
       if (
         gesture.count ||
         gesture.sheet !== this.stack.at(-1) ||
-        this.media(gesture.pad).dest !== gesture.player
+        (gesture.sheet?.[0] === "systemRemote"
+          ? this.sceneSystem(gesture.pad, gesture.sheet[2])?.current
+          : this.media(gesture.pad).dest) !== gesture.player
       )
         return;
       const key = isHorizontal ? (distanceX > 0 ? "right" : "left") : distanceY > 0 ? "down" : "up";
@@ -703,7 +708,7 @@ class Gestures {
         if (
           !this.d ||
           event.target.closest(
-            "input:not([data-range]),select,textarea,[data-pad],.chartArea,.hourly",
+            "input:not([data-range]),select,textarea,[data-pad],.chartArea,.hourly,.system-stations",
           )
         )
           return;
