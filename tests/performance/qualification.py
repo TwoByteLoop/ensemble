@@ -20,6 +20,8 @@ STAGES = """Build
 Public release files
 Privacy and artwork safeguards
 Profiles
+Scene settings and zones
+Shared audio systems
 Entertainment safeguards
 Profile updates
 Schema 3 profiles
@@ -39,6 +41,7 @@ gestures
 configurable_ui
 Standalone demo
 Maintenance and delayed replies
+Available readings and activity
 Entertainment confirmations
 Playback artwork
 Demo audio
@@ -416,7 +419,7 @@ def review(mode):
         "",
         f"**{mode}** · v{expected['version']} · `{expected['revision']}`",
         "",
-        "Package, privacy, Hassfest and HACS passed. All 48 functional stages, both demo retests, the short benchmark and five sustained workers passed.",
+        "Package, privacy, Hassfest and HACS passed. All 51 functional stages, both demo retests, the short benchmark and five sustained workers passed.",
         "",
         f"[Jobs and reports]({link}/actions/runs/{expected['run']}) · [Release notes]({source}/CHANGELOG.md) · [Install and rollback]({source}/CONFIGURATION.md)",
         "",

@@ -41,7 +41,16 @@ def exercise(browser, w, h):
       else if(path.endsWith("-review")){
         posts.push(JSON.parse(opts.body));v={token:"reviewed",files:{Added:[]}};
       }else if(path.endsWith("-apply")&&opts.headers["X-Ensemble-Review"]==="reviewed"){
-        posts.push(JSON.parse(opts.body));const applied=posts.at(-1);data.scenes=applied.scenes;data.common.navigation={home:applied.home,swipe_order:applied.order};v={};
+        posts.push(JSON.parse(opts.body));const applied=posts.at(-1);
+        if(applied.audio_only){
+          data.common.audio_systems??={};
+          data.common.audio_systems[applied.audio_only]=applied.system;
+          data.revision=ui.d.revision="audio-revision";data.digest="audio-digest";
+          v={revision:data.revision};
+        }else{
+          data.scenes=applied.scenes;
+          data.common.navigation={home:applied.home,swipe_order:applied.order};v={};
+        }
       }else throw Error("Unexpected request");
       return {ok:true,json:async()=>structuredClone(v)}
     };
@@ -124,6 +133,7 @@ def exercise(browser, w, h):
       return c.lights.length===1&&c.moods.length===1&&c.fans.length===1&&c.switches.length===1&&!c.switch_button.length&&JSON.stringify(posts[0])===JSON.stringify(posts[1])
     }""")
     click("Add Scene")
+    click("Create a Scene")
     click("Your Scenes")
     verify_management(tab)
     click("Close")
@@ -203,6 +213,122 @@ def verify_management(tab):
     )
 
 
+def verify_lighting_options(tab):
+    """Exercise native zone choices, ordering and icon overrides before live control."""
+    editor = tab.locator("#composer")
+    js = tab.evaluate
+
+    def click(text):
+        editor.locator("button").filter(has_text=text).first.click()
+        tab.wait_for_function("()=>!ui.composer.busy")
+
+    def order():
+        return editor.locator(".cs-grid[data-id]").evaluate_all(
+            "rows=>rows.map(r=>r.dataset.id)"
+        )
+
+    assert order() == ["light.demo_fill", "light.demo_key", "light.demo_second"]
+    editor.locator('[aria-label="Options for Gallery"]').click()
+    click("Organize into Zones")
+    editor.get_by_label("Fill light", exact=True).check()
+    click("Create Zone")
+    editor.locator(".cs-input input").fill("Wash")
+    editor.locator('[aria-label="Rename Fill light"]').click()
+    editor.locator(".cs-options-dialog .cs-input input").fill("Accent")
+    click("Apply")
+    click("Save Zone")
+    click("Add Zone")
+    editor.get_by_label("Key light", exact=True).check()
+    editor.locator(".cs-input input").fill("Stage")
+    click("Save Zone")
+    editor.locator('[aria-label="Move Stage"]').press("ArrowUp")
+    click("Done")
+    assert order() == ["light.demo_key", "light.demo_fill", "light.demo_second"]
+    assert editor.locator("[data-zone-heading]").all_text_contents() == [
+        "Stage",
+        "Wash",
+    ]
+    assert (
+        editor.locator('[data-id="light.demo_fill"]').inner_text().startswith("Accent")
+    )
+    click("Mood Lighting")
+    click("Focus")
+    title = editor.locator(".cs-mood-name input")
+    icon = editor.locator(".cs-mood-icon")
+    title.fill("Movie Night")
+    assert icon.locator('[data-glyph="clapper"]').count() == 1
+    icon.click()
+    editor.get_by_label("Find an icon").fill("popcorn")
+    editor.locator('[aria-label="Popcorn"]').click()
+    title.fill("Family Night")
+    assert icon.locator('[data-glyph="popcorn"]').count() == 1
+    icon.click()
+    click("Use Suggested Icon")
+    assert icon.locator('[data-glyph="night"]').count() == 1
+    title.fill("Focus")
+    icon.click()
+    editor.locator('[aria-label="Popcorn"]').click()
+    assert js("!sent.length && ui.composer.mood.icon==='popcorn' && !writes")
+
+
+def verify_zone_controls(browser):
+    """Exercise the dashboard drawer with a long list and intercept every action."""
+    tab = make(browser, ROOT.parent / "docs/index.html", w=360, h=740)
+    errors = []
+    tab.on("pageerror", lambda error: errors.append(str(error)))
+    tab.evaluate("""()=>{
+      const scene=ui.d.pages[ui.d.home], area=scene.area;
+      const [id]=Object.keys(scene.lighting), sample=ui.d.devices[id], row=scene.lighting[id];
+      const ids=Array.from({length:30},(_,n)=>"light.sample_"+n);
+      window.sent=[];
+      ui.h.callService=async(domain,method,data)=>sent.push(data);
+      scene.areas=[area];scene.presets=['mood_1','mood_2','max'];scene.complete=true;
+      scene.moodNames={mood_1:'Movie Night',mood_2:'Evening'};scene.moodIcons={mood_2:'popcorn'};
+      scene.composition={lights:ids.slice(0,2),fans:[],switches:[],fan_button:[],switch_button:[],
+        controlNames:{[ids[2]]:'Accent'},lightZones:[
+          {key:'group_one',area,name:'Window',ids:ids.slice(0,13)},
+          {key:'group_two',area,name:'Reading nook',ids:ids.slice(13,25)},
+          {key:'group_three',area,name:'Solo',ids:[ids[25]]}
+        ]};
+      scene.lighting={};
+      ids.forEach((key,i)=>{
+        scene.lighting[key]={...row,area,name:'Light '+i,dim:true,starter:'native'};
+        ui.d.devices[key]={...sample,kind:'light',name:'Light '+i,area,control:true,hidden:false};
+        ui.h.states[key]={state:i<2?'on':'off',attributes:{brightness:255,supported_color_modes:['brightness']}};
+      });
+      ui.open(['lights',ui.d.home]);
+    }""")
+    panel = tab.locator("#sheet .body")
+    row = panel.locator('[data-zone-heading="Window"]')
+    assert row.get_by_text("2 of 13 on").count() == 1
+    assert panel.get_by_text("Solo", exact=True).count() == 1
+    assert panel.locator(".moods [data-glyph]").evaluate_all(
+        "icons=>icons.map(i=>i.dataset.glyph)"
+    ) == ["clapper", "popcorn", "sun"]
+    row.locator("button[aria-expanded]").click()
+    group = panel.locator('[data-zone-member="Window"]')
+    group.wait_for()
+    assert group.inner_text().startswith("Accent")
+    tab.evaluate("""()=>{
+      const body=ui.$('#sheet .body');
+      body.scrollTop+=ui.$('[data-zone-member]').getBoundingClientRect().top-body.getBoundingClientRect().top+130;
+    }""")
+    context = panel.locator(".room-context")
+    context.locator("b").wait_for()
+    assert context.locator("b").text_content() == "Window"
+    context.locator("div").click()
+    panel.evaluate("body=>body.scrollTop=0")
+    context.locator("div").wait_for(state="detached")
+    assert tab.evaluate("sent.length===0")
+    row.locator(".group-toggle").click()
+    tab.wait_for_function("()=>sent.length>0")
+    assert tab.evaluate(
+        "sent.length===1 && sent[0].zone==='group_one' && sent[0].operation==='off'"
+    )
+    assert not errors, errors
+    tab.close()
+
+
 def verify_refinements(tab):
     """Use the built production card and a local home, never live equipment."""
     js = tab.evaluate
@@ -255,12 +381,12 @@ def verify_refinements(tab):
       const c=ui.composer;
       c.create();c.pending=['a','b'];c.acceptRooms();c.configure('light');
       c.e['light.demo_second'].dim=true;
-      c.tune(-1,'Focus');
       window.sent=[];
       window.realCall=ui.h.callService;
       ui.h.callService=async(domain,service,data)=>{sent.push([domain,service,data])};
       ui.h.states['light.demo_key']={state:'on',attributes:{brightness:51}};
     }""")
+    verify_lighting_options(tab)
     assert js(
         "ui.composer.mood.levels['light.demo_key']>ui.composer.mood.levels['light.demo_second']"
     )
@@ -304,6 +430,11 @@ def verify_refinements(tab):
     assert js(
         "ui.composer.ids('light').length===3 && ui.composer.d.spec.lights.length===2"
     )
+    assert js("""()=>{
+      const spec=ui.composer.d.spec;
+      return spec.lightZones.map(z=>z.name).join()==="Stage,Wash" &&
+        spec.controlNames["light.demo_fill"]==="Accent" && spec.moods[0].icon==="popcorn";
+    }""")
     js("""()=>{
       const c=ui.composer;
       for(const [id,name,platform,pair] of [
@@ -335,19 +466,27 @@ def verify_refinements(tab):
     assert js(
         "ui.composer.av.googleRemote==='remote.stream' && ui.composer.av.cast==='media_player.mirror'"
     )
-    click("Audio output")
-    click("Other audio output")
+    click("Audio Output")
+    click("Add Audio System")
+    click("External Audio")
     tab.locator("#composer .cs-input input").fill("Receiver")
-    click("Done")
-    click("Volume controls")
+    click("Save Audio System")
+    assert js("""()=>{
+      const c=ui.composer, key=c.av.systemOut, system=c.s.common.audio_systems[key];
+      return system.type==="external" && system.name==="Receiver" &&
+        posts.at(-1).audio_only===key && !posts.at(-1).scenes &&
+        JSON.stringify(posts.at(-2))===JSON.stringify(posts.at(-1)) &&
+        c.s.digest==="audio-digest" && sent.length===5 && !writes;
+    }""")
+    click("Volume Controls")
     click("No volume control")
     assert js(
-        "ui.composer.av.volumeVia==='none' && ui.composer.av.audioOutput.name==='Receiver'"
+        "ui.composer.av.volumeVia==='none' && ui.composer.av.systemOut===posts.at(-1).audio_only"
     )
-    click("Volume controls")
+    click("Volume Controls")
     click("Apple TV")
     assert js(
-        "ui.composer.av.volumeVia==='apple' && ui.composer.av.audioOutput.name==='Receiver'"
+        "ui.composer.av.volumeVia==='apple' && ui.composer.av.systemOut===posts.at(-1).audio_only"
     )
     click("Choose Your Apps")
     netflix = tab.locator('#composer input[aria-label="Include Netflix in Scene"]')
@@ -388,4 +527,5 @@ if __name__ == "__main__":
         instance = launch(driver)
         for size in [(360, 740), (1280, 800)]:
             exercise(instance, *size)
+        verify_zone_controls(instance)
         instance.close()

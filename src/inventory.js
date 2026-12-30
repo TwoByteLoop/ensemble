@@ -10,6 +10,7 @@ class Inventory {
   // After rendering, set accessible button states and decide how many groups fit in the visible
   // space.
   annotate(root, panel = this.stack.at(-1)) {
+    root.querySelectorAll(".nearby .neighbors").forEach(attachTrack);
     if (root.dataset?.panel === "active") {
       const body = root.querySelector(".body");
       if (panel) {
@@ -88,7 +89,7 @@ class Inventory {
     // For each active item, find its room, then its category, then add its ID to the set for
     // that category.
     const put = (area, kind, id) => {
-      if (!area || !this.activeSource(id)) return;
+      if (!area || this.d.directory?.[area]?.hidden || !this.activeSource(id)) return;
       if (!groupsByRoom.has(area)) groupsByRoom.set(area, new Map());
       const room = groupsByRoom.get(area);
       if (!room.has(kind)) room.set(kind, new Set());
@@ -113,12 +114,34 @@ class Inventory {
     }
     return groupsByRoom;
   }
+  // Resolve the exact members shown in the summary. Individual controls keep their own icons.
+  summaryIcon(ids, kind) {
+    let common, count = 0, outlets = 0;
+    for (const id of ids) {
+      const device = this.d.devices[id];
+      if (!device || device.hidden || this.d.directory?.[device.area]?.hidden) continue;
+      const attr = this.attr(id);
+      const symbol = device.nativeIcon || attr.icon || "";
+      if (attr.device_class === "outlet" || device.kind === "outlet") outlets++;
+      if (!count) common = symbol;
+      else if (symbol !== common) common = "";
+      count++;
+    }
+    if (common && (Object.hasOwn(deviceFaces, common) || Object.hasOwn(glyphs, common) ||
+        (isNativeIcon(common) && (common.startsWith("mdi:") || window.customIcons?.[common.split(":")[0]]))))
+      return localIcon(common);
+    if (kind === "light") return localIcon("bulb");
+    if (kind === "fan") return "fanBlades";
+    if (outlets && outlets !== count) return "power";
+    return outlets || kind === "outlet" ? localIcon("plug") : "controlSwitch";
+  }
+
   // Turn per-category counts into the small summary symbols next to a room.
   badges(room, controls = false) {
     const kinds = {
       light: ["bulb", "lights"],
       fan: ["fan", "fans"],
-      switch: ["plug", "outlets"],
+      switch: ["plug", "switches and outlets"],
       running: ["laundry", "appliances"],
       door: ["door", "doors"],
       garage: ["garage", "garage doors"],
@@ -144,7 +167,8 @@ class Inventory {
               kinds[category][1] +
               '">' +
               count +
-              renderIcon(localIcon(kinds[category][0]), 18) +
+              renderIcon(["light","fan","switch"].includes(category)
+                ? this.summaryIcon(room.get(category), category) : localIcon(kinds[category][0]), 18) +
               "</span>"
             );
           }) +
@@ -152,17 +176,15 @@ class Inventory {
       : "";
   }
   // Build a directory entry with the room name, picture and activity summary.
-  roomCard(areaId, inventory) {
-    const room = inventory.get(areaId),
-      missing = this.visibleDevices(areaId).filter((x) => offline(this.state(x))).length;
-    return renderButton(
+  roomCard(areaId, inventory, missing = 0) {
+    const room = inventory.get(areaId);
+    const card = renderButton(
       "room:" + areaId,
       renderIcon(localIcon(this.areaIcon(areaId)), 24) +
         '<span class="room-label"><strong>' +
         escapeHtml(this.label(areaId)) +
         "</strong>" +
         this.badges(room) +
-        (missing ? "<small>" + missing + " offline</small>" : "") +
         "</span>",
       "room-card glass" +
         (room?.size > 4 ? " dense" : "") +
@@ -170,6 +192,11 @@ class Inventory {
         (room?.size >= 3 && [...room.values()].some((x) => x.size > 9) ? " oversize" : "") +
         (room ? " busy" : " quiet"),
     );
+    if (!missing) return card;
+    // Two independent targets, so tapping the count can never open the room behind it.
+    return '<div class="offline-room">' + card +
+      renderButton("roomOffline:" + encodeURIComponent(areaId), missing + " offline" + renderIcon("next",14),
+        "room-offline-count", this.label(areaId) + " · " + missing + " offline") + "</div>";
   }
   // Only an existing authorized scene or zone with the identical membership can
   // execute a physical room command. A partial match must stay disclosure-only.
@@ -256,7 +283,7 @@ class Inventory {
           ? group + this.disclose(key, "Lighting", expanded)
           : renderButton(
               "fold:" + encodeURIComponent(key),
-              disc(localIcon("bulb"), lights.some((x) => this.level(x)) ? "gold" : "", 24) +
+              disc(this.summaryIcon(lights, "light"), lights.some((x) => this.level(x)) ? "gold" : "", 24) +
                 '<span class="group-label">Lighting</span><span class="sensor-count">' +
                 lights.length +
                 "</span>" +
@@ -277,7 +304,8 @@ class Inventory {
     const sec = this.d.pages.security;
     let signals = "";
     for (const [groupName, items] of Object.entries(sec?.groups || {})) {
-      const contacts = items.filter((id) => sec.locations[id] === area);
+      const contacts = items.filter((id) => sec.locations[id] === area)
+        .sort((a,b) => activityCompare(this.sensorName(sec,a,true), this.sensorName(sec,b,true)));
       if (contacts.length)
         signals += list(
           joinMarkup(contacts, (id) =>
@@ -333,7 +361,7 @@ class Inventory {
       counts.set(symbol, entry);
     }
     const key = "activity-" + kind;
-    const expanded = top.categories?.get(key) ?? kind === "safety";
+    const expanded = top.categories?.get(key) ?? false;
     priorities.push([key, expanded, items.map(({ symbol, label }) => [symbol, label])]);
     return (
       '<details class="activity-category ' +
@@ -371,55 +399,26 @@ class Inventory {
     );
   }
 
-  /**
-   * Build the safety, security and appliance summaries first. Each uses the same category
-   * renderer so the following rooms know how much space is already taken.
-   */
-  activityPriorities(top, priorities, sec, dashboard) {
+  // Keep alerts and missing contacts in view. Only routine activity is collapsible.
+  activityPriorities(top, priorities, readings, dashboard) {
     let markup = "";
-    const summary = (title, kind, icon, items, badge) =>
-      this.activityCategory(top, priorities, title, kind, icon, items, badge);
-    // Pair each known class of alarm with an icon and a short name for the summary.
-    const symbols = {
-      smoke: ["flame", "smoke"],
-      carbon_monoxide: ["carbonMonoxide", "carbon monoxide"],
-      water: ["drop", "water"],
-      garage: ["garage", "garage doors"],
-      door: ["door", "doors"],
-      window: ["window", "windows"],
-    };
-    for (const [title, types] of [
-      ["Safety", ["smoke", "water"]],
-      ["Security", ["garage", "door", "window"]],
-    ]) {
-      const items = [];
-      for (const type of types)
-        for (const g of Object.keys(sec?.groups || {}).filter((g) => sec.types[g] === type)) {
-          for (const id of sec.groups[g].filter((id) => this.activeSource(id))) {
-            const isCarbonMonoxide =
-              (sec.classes?.[id] || this.attr(id).device_class) === "carbon_monoxide";
-            const [symbol, label] = symbols[isCarbonMonoxide ? "carbon_monoxide" : type];
-            items.push({
-              symbol,
-              label,
-              row: line(
-                this.sensorIcon(sec, g, id) || symbol,
-                this.sensorName(sec, id),
-                this.statusLabel(type, this.state(id)),
-                "",
-                title === "Safety" ? "peach" : "blue",
-              ),
-            });
-          }
-        }
-      markup +=
-        title === "Safety"
-          ? summary(title, "safety", "flame", items, items.length === 1 ? "alert" : "alerts")
-          : summary(title, "security", "security", items, "open");
+    for (const name of ["Safety", "Security"]) {
+      const items = [...readings.rows.values()].filter((row) => row.category === name)
+        .sort((a,b) => Number(a.gap) - Number(b.gap) || compareReadings(a,b));
+      if (!items.length) continue;
+      const gaps = items.filter((row) => row.gap).length, active = items.length - gaps;
+      const count = [
+        active && active + (name === "Security" ? " open" : active === 1 ? " alert" : " alerts"),
+        gaps && gaps + " unavailable",
+      ].filter(Boolean).join(" · ");
+      priorities.push([name, active, gaps]);
+      markup += section(name, '<span class="reading-total">' + count + "</span>") +
+        list(joinMarkup(items, (row) => this.readingRow(row)));
     }
     // Only list an appliance when the current reading indicates that it is running.
     const running = Object.keys(dashboard.running || {})
-      .filter((id) => this.activeSource(id))
+      .filter((id) => this.activeSource(id) && !dashboard.directory?.[dashboard.runningAreas?.[id]]?.hidden)
+      .sort((a,b) => activityCompare(dashboard.running[a], dashboard.running[b]))
       .map((id) => {
         const symbol = dashboard.runningIcons?.[id] || this.attr(id).icon || "laundry";
         const label = this.displayName(dashboard.running[id], "Appliance");
@@ -435,23 +434,24 @@ class Inventory {
           ),
         };
       });
-    markup += summary("Appliances", "running", running[0]?.symbol, running, "running");
+    markup += this.activityCategory(top, priorities, "Appliances", "running", running[0]?.symbol, running, "running");
     return markup;
   }
   // Build What's On from current reports. Remember the sections the user expanded as the list
   // changes.
   active(top = this.stack.at(-1) || {}) {
     const dashboard = this.d,
-      sec = dashboard.pages.security,
+      readings = this.activityReadings(),
       inventory = this.inventory(true);
     const priorities = [];
-    let markup = this.activityPriorities(top, priorities, sec, dashboard);
+    let markup = this.activityPriorities(top, priorities, readings, dashboard);
     const rooms = [];
     for (const [area, room] of inventory) {
       const ids = ["light", "fan", "switch"].flatMap((category) => [...(room.get(category) || [])]);
       if (ids.length) rooms.push({ area, ids, room });
     }
-    const listed = this.listedLights();
+    rooms.sort((a,b) => activityCompare(this.label(a.area), this.label(b.area)));
+    const listed = this.listedLights(inventory);
     if (listed.length)
       markup +=
         '<div class="activity-tools">' +
@@ -498,14 +498,19 @@ class Inventory {
         ).replace("<button", '<button aria-expanded="' + open + '"') +
         (open ? this.devices(ids, null, false, true) : "");
     }
-    const missing = [
-      ...Object.keys(dashboard.devices).filter((id) => !dashboard.devices[id].hidden),
-      ...Object.keys(dashboard.running || {}),
-      ...Object.values(sec?.groups || {}).flat(),
-    ].filter((id) => offline(this.state(id)));
-    if (missing.length)
-      markup += helpText(missing.length + " controls or sensors have no current reading.");
-    return markup || helpText("No activity reported.");
+    if (readings.total) {
+      markup += renderButton("unavailableItems", "Unavailable · " + readings.total +
+        renderIcon(top.unavailableOpen ? "down" : "next",18), "unavailable-items")
+        .replace("<button", '<button aria-expanded="' + !!top.unavailableOpen + '"');
+      if (top.unavailableOpen) markup += this.missingReadings(readings.missing);
+    } else top.unavailableOpen = false;
+    if (markup) return markup;
+    if (readings.readOnlyLights) return helpText("Some lights are on and can only be viewed.");
+    if (!readings.monitored || readings.incomplete || this.h.connected === false ||
+        this.h.connection?.connected === false || this.h.loading || this.d.error)
+      return helpText("Waiting for current readings.");
+    return '<strong class="activity-quiet">All is quiet.</strong>' +
+      helpText("Everything is off, secure and reporting normally.");
   }
   // Use a short fallback if a readable label is missing or looks like a raw entity ID.
   displayName(name, fallback) {
@@ -747,6 +752,7 @@ class Inventory {
       list(
         this.rehearsalLink() +
           (this.options?.preview ? "" : line("edit", "Scene Management", "Create and edit scenes in Compose", "compose:manage")) +
+          (this.options?.preview ? "" : line("volume", "Audio Systems", "Set up soundbars, receivers and speakers", "compose:audio")) +
           line("house", "Home Studio", "Scenes, Home Check and settings", "studio:open") +
           line("layers", "Profile Management", "Import, export and restore", "profile:open") +
           line("layers", "Reload configuration", "Validate household files", "reload"),

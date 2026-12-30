@@ -19,9 +19,11 @@ from homeassistant.helpers import label_registry as lr
 async def exercise(hass, entry, path):
     """Authorization, exact button membership, Max, a real backup and recovery."""
     from custom_components.ensemble import (
+        execution_history,
         lighting,
         profile_api,
         registry,
+        scene_preview,
         studio,
         websocket,
     )
@@ -143,6 +145,51 @@ async def exercise(hass, entry, path):
     comp["lights"].append(l3)
     await denied(change())
     comp["lights"].remove(l3)
+
+    # A draft uses the same projection as a saved scene. A preview token
+    # cannot substitute for administrator access or explicit enablement.
+    async def preview(action, actor=owner, **fields):
+        request = dict(action=action, **fields)
+        return await scene_preview.handle(rt, actor, json.dumps(request).encode())
+
+    draft = dict(page="gallery", **json.loads(payload()))
+    await denied(preview("open", guest, **draft))
+    opened = await preview("open", **draft)
+    assert opened["image"] and rt.config["starter"] and not sent
+    token = opened["token"]
+    toggle = {
+        "token": token,
+        "service": "set_lighting",
+        "data": {"room": "gallery", "operation": "toggle"},
+    }
+    await denied(preview("command", **toggle))
+    await denied(preview("live", guest, token=token, enabled=True))
+    assert not sent
+    await preview("live", token=token, enabled=True)
+    await preview("command", **toggle)
+    assert sent == [l1]
+    await preview("command", **toggle)
+    assert sent == [l1, l1]
+    current = rt.previews[token].view
+    with execution_history.Run(
+        current,
+        registry.Access(current, owner),
+        core.Context(user_id=owner.id),
+        "gallery",
+        "audio",
+        "volume",
+        transient=True,
+    ) as pending:
+        await preview("live", token=token, enabled=False)
+        await denied(preview("command", **toggle))
+        await preview("live", token=token, enabled=True)
+        await denied(pending.send(l1, "light.turn_off"))
+        assert sent == [l1, l1] and not rt.closed and not rt.previews[token].view.closed
+        await preview("live", token=token, enabled=False)
+    await preview("close", token=token)
+    await denied(preview("refresh", token=token))
+    assert not rt.previews and rt.config["starter"]
+    sent.clear()
     review = await change()
     assert rt.config["starter"] and not sent
     await denied(change("invalid"))
@@ -152,6 +199,7 @@ async def exercise(hass, entry, path):
     def projected():
         return websocket.snapshot(rt, registry.Access(rt, owner))["pages"]["gallery"]
 
+    assert projected() == opened["snapshot"]["pages"]["gallery"]
     assert projected()["presets"] == [f"mood_{i}" for i in range(1, 6)] + ["max"]
     assert projected()["composition"]["fan_button"] == [f2]
     await command("toggle")

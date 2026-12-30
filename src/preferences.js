@@ -3,14 +3,14 @@
  * truth for device state. A page can be hidden while its JavaScript still runs, so leaving and
  * returning need explicit handling.
  */
-/** Store only page IDs and a departure timestamp.
+/** Store navigation and per-browser weather choices. Live coordinates are never persisted.
  * Scope to HA user, dashboard and browser. A blocked storage API is harmless.
  */
 class Preferences {
   // Read a saved choice when value is omitted, erase it for null, or save a new choice as JSON
   // text.
   preference(name, value) {
-    if (!this.scope) return;
+    if (!this.scope || this.options?.draftPreview) return;
     const key = this.scope + name;
     try {
       if (value === undefined) {
@@ -93,7 +93,7 @@ class Preferences {
     // A displayed duration can change without any device event. Repaint the detail sheet
     // periodically using the data already here.
     this.relativeTimer = setInterval(() => {
-      if (this.stack.at(-1)?.[0] === "security") this.queue();
+      if (["security", "active", "roomOffline", "readingInfo"].includes(this.stack.at(-1)?.[0])) this.queue();
     }, 30000);
   }
 

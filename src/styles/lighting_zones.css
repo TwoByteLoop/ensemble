@@ -1,0 +1,194 @@
+#composer .cs-options-dialog {
+  box-sizing: border-box;
+  margin: auto;
+  padding: clamp(16px, 3.2vw, 28px);
+  width: min(460px, 94vw);
+  max-height: 88dvh;
+  border-radius: 26px;
+  border: 1px solid #ffffff38;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  background: linear-gradient(140deg, #312c2b, #211e20);
+  box-shadow: 0 16px 60px #0006;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#composer .cs-options-dialog::backdrop {
+  background: #0b080896;
+  backdrop-filter: blur(5px);
+}
+#composer :is(.cs-dialog-title, .cs-zone-row, .cs-zone-choice, .cs-mood-name) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#composer .cs-dialog-title {
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+#composer .cs-options-dialog h2 {
+  font: 700 clamp(22px, 3.6vw, 30px) / 1.15 var(--font);
+  letter-spacing: -0.04em;
+  margin: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#composer .cs-dialog-title .soft {
+  width: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  padding: 0;
+}
+#composer .cs-dialog-problem:not(:empty) {
+  color: var(--gold);
+  margin-top: 10px;
+}
+#composer .cs-zone-choice {
+  flex: 1;
+  min-height: 52px;
+  padding-block: 5px;
+  cursor: pointer;
+}
+#composer .cs-zone-choice input {
+  flex-shrink: 0;
+}
+#composer .cs-zone-row {
+  padding-block: 2px;
+  border-bottom: 1px solid var(--line);
+}
+#composer .cs-zone-row + .soft {
+  margin-top: 14px;
+}
+#composer .cs-name-row {
+  justify-content: space-between;
+}
+#composer .cs-zone-row .cs-name-row {
+  border-bottom: 0;
+}
+#composer .cs-name-row svg {
+  flex-shrink: 0;
+}
+#composer h3:has(.cs-room-options) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block: 6px 2px;
+  min-height: 44px;
+}
+#composer .cs-room-options {
+  flex-shrink: 0;
+  width: 44px;
+}
+#composer .cs-zone-title {
+  padding: 10px 0 4px;
+  color: var(--gold);
+  font-weight: 700;
+}
+#composer .cs-mood-name .cs-input {
+  flex: 1;
+  min-width: 0;
+}
+#composer .cs-mood-name .cs-mood-icon {
+  flex-shrink: 0;
+  position: relative;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  margin-top: 13px;
+  border-radius: 50%;
+}
+#composer .cs-mood-icon i {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  background: #4b4035;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+}
+#composer .cs-icon-grid {
+  display: grid;
+  gap: 9px;
+  grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+}
+#composer .cs-icon-grid button {
+  padding: 6px;
+  min-height: 50px;
+}
+#composer .cs-icon-grid [hidden],
+#composer .cs-icon-section[hidden] {
+  display: none;
+}
+#composer .cs-icon-grid .soft svg {
+  color: var(--ink);
+}
+#composer .cs-icon-grid .chosen {
+  background: #ffdc9d33;
+  border-color: var(--gold);
+}
+#composer .cs-options-dialog p svg,
+#composer p b svg {
+  vertical-align: middle;
+}
+:is(#composer, #sheet) .room-context {
+  position: sticky;
+  z-index: 2;
+  height: 0;
+  top: 0;
+  margin: 0;
+  padding: 0;
+}
+:is(#composer, #sheet) .room-context > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 31px;
+  padding: 4px 0;
+  color: #ebe7e6;
+  font: 700 0.86em/1.25 var(--font);
+  letter-spacing: 0.09em;
+  pointer-events: auto;
+  text-transform: uppercase;
+  background: #282426e8;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  animation: room-context-fade 0.14s ease-out;
+}
+:is(#composer, #sheet) .room-context :is(b, span) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:is(#composer, #sheet) .room-context svg {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+:is(#composer, #sheet) .room-context b {
+  color: var(--gold);
+}
+#sheet .zone-row[data-zone-heading] .text-action {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#sheet .zone-row[data-zone-heading] .group-label {
+  min-width: 0;
+}
+@keyframes room-context-fade {
+  from {
+    opacity: 0.65;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(#composer, #sheet) .room-context > div {
+    animation: none;
+  }
+}

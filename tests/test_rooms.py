@@ -213,13 +213,17 @@ def verify(page, path):
     }""")
     open_sheet("active")
     check(
-        "All priorities, class counts and informational rows",
+        "Active alerts and contacts stay visible above collapsible appliances",
         ev("""()=>{
-      const a=[...ui.shadowRoot.querySelectorAll('.activity-category')];
-      return a.map(c=>c.dataset.run).join() === 'activity-safety,activity-security,activity-running' &&
-        a[0].open && !a[1].open && !a[2].open && a[0].querySelectorAll('.activity-types span').length===3 &&
-        a[1].querySelectorAll('.activity-types span').length===3 && !ui.$('.activity-category button') &&
-        new Set([...a[0].querySelectorAll('.activity-types svg')].map(e=>e.innerHTML)).size===3 &&
+      const body=ui.$('.body'), active=body.querySelectorAll('.reading-row');
+      const labels=[...body.querySelectorAll('.section h3')].map(e=>e.textContent);
+      const running=ui.$('.activity-category');
+      const total=['smoke','water','garage','doors','windows'].reduce((n,k)=>n+d.pages.security.groups[k].length,0);
+      return labels[0]==='Safety' && labels[1]==='Security' &&
+        active.length===total && [...active].every(e=>!e.closest('details')&&e.dataset.a.startsWith('readingInfo:')) &&
+        new Set([...body.querySelectorAll('.reading-alert .disc')].map(e=>e.innerHTML)).size===3 &&
+        new Set([...body.querySelectorAll('.reading-open .disc')].map(e=>e.innerHTML)).size===3 &&
+        running.dataset.run==='activity-running' && !running.open && !ui.$('.activity-category button') &&
         !ui.listedLights().includes(testSecond) && !ui.listedLights().includes(testFan);
     }"""),
     )

@@ -14,8 +14,8 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import floor_registry as fr
 from homeassistant.helpers import label_registry as lr
 
+from . import audio_systems, registry, scene_options, scene_readings, schema
 from . import profile_files as files
-from . import registry, scene_readings, schema
 
 
 def inventory(runtime, user):
@@ -58,6 +58,8 @@ def inventory(runtime, user):
                 "binary_sensor",
                 "switch",
                 "remote",
+                "button",
+                "script",
                 "sensor",
                 "media_player",
                 "weather",
@@ -91,6 +93,8 @@ def inventory(runtime, user):
         )
         if registry_entry.entity_category and registry_entry.domain in (
             "switch",
+            "script",
+            "button",
             "light",
             "fan",
             "sensor",
@@ -135,12 +139,15 @@ def inventory(runtime, user):
             "fan",
             "switch",
             "remote",
+            "button",
+            "script",
             "media_player",
         ) and not access.control(entity_id):
             reason = "No control permission"
         elif (
             not state
-            or state.state in ("unknown", "unavailable")
+            or state.state == "unavailable"
+            or (state.state == "unknown" and registry_entry.domain != "button")
             or attrs.get("restored")
         ):
             reason = "Offline"
@@ -161,8 +168,24 @@ def inventory(runtime, user):
             result[entity_id]["bounds"] = list(
                 configuration.get("limits", {}).get(entity_id, (0, 100))
             )
-        if registry_entry.domain in ("media_player", "remote"):
+        if registry_entry.domain in audio_systems.SOURCES:
             result[entity_id]["platform"] = registry_entry.platform
+            # Identify candidate IR hardware by its display name only. An
+            # ESPHome button is an action, never an infrared code library.
+            if (
+                registry_entry.domain in ("remote", "button")
+                and (
+                    registry_entry.platform == "esphome"
+                    or registry_entry.domain == "remote"
+                )
+                and reason in ("", "Offline")
+            ):
+                sender = (device.name_by_user or device.name) if device else None
+                result[entity_id]["sender"] = (
+                    "ESPHome · "
+                    if registry_entry.platform == "esphome"
+                    else "Remote · "
+                ) + (sender or result[entity_id]["name"])[:80]
             if registry_entry.device_id:
                 result[entity_id]["equipment"] = pair_ids.setdefault(
                     registry_entry.device_id, len(pair_ids) + 1
@@ -256,6 +279,11 @@ def stage(root, request, scan):
         ).encode()
 
     common = deepcopy(original["common"])
+    if "audio_only" in request:
+        audio_systems.update(common, request, scan)
+        if common != original["common"]:
+            write("config/common.yaml", common)
+        return files.pack(tree), ["Audio Systems"]
     source = _update_weather(common, request, scan)
     if request.get("weather_only") is True:
         # A shortcut can never submit unrelated edits, even from an old tab.
@@ -385,6 +413,7 @@ def _validate_room_controls(scene, scan):
     if (spec := scene.get("composition")) is not None:
         for name in ("fans", "switches"):
             ids.extend(spec[name])
+        scene_options.check_inventory(spec, scan["entities"])
         for metric, eid in scene.get("sensors", {}).items():
             row = scan["entities"].get(eid)
             if not row or row["reason"] or row["kind"] != metric:

@@ -66,7 +66,7 @@ class Studio {
     // The authorized card snapshot describes audio as an endpoint, not
     // a writable hardware command. Mirror it only in the practice draft.
     const equipment = scene.av ? structuredClone(scene.av) : undefined;
-    if (equipment?.audio?.entity && !equipment.audio.fallback && !equipment.soundbar)
+    if (equipment?.audio?.entity && !equipment.audio.routes && !equipment.audio.fallback && !equipment.soundbar)
       equipment.soundbar = equipment.audio.ir
         ? { remote: equipment.audio.entity }
         : { player: equipment.audio.entity };
@@ -1068,7 +1068,7 @@ class Studio {
           false,
         ) +
         tick("Allow waking players", equipment.wakePlayers, (on) => (equipment.wakePlayers = on));
-      if (!equipment.soundbar?.remote) {
+      if (!equipment.systemVol && !equipment.soundbar?.remote) {
         const audio = choices("media_player");
         for (const id of [equipment.tv, equipment.apple, equipment.google, equipment.cast])
           delete audio[id];
@@ -1340,7 +1340,7 @@ class Studio {
           equipment.ports = Object.fromEntries(
             Object.entries(equipment.ports).filter(([, v]) => v),
           );
-          if (!equipment.soundbar?.remote) {
+          if (!equipment.systemVol && !equipment.soundbar?.remote) {
             if (draft.audio) equipment.soundbar = { player: draft.audio };
             else delete equipment.soundbar;
           }

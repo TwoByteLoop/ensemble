@@ -7,12 +7,14 @@ from homeassistant.components.media_player.const import (
     MediaPlayerEntityFeature as Feature,
 )
 
-from . import entertainment
+from . import audio_systems, entertainment
 from .registry import Access, require
 
 
 def endpoint(av: dict) -> str | None:
     """Resolve before checking availability. Never switch targets during an outage."""
+    if "systemVol" in av:
+        return None
     if "volumeVia" in av:
         via = av["volumeVia"]
         return av.get(via) if via in ("apple", "google") else None
@@ -34,6 +36,10 @@ async def audio(run, data: dict) -> None:
         "Check volume command and amount",
     )
     av = run.access.scene(run.room).get("av", {})
+    if "systemVol" in av:
+        await shared_audio(run, data, av["systemVol"], steps)
+        return
+    require(command in ("up", "down", "set", "mute"), "Unmapped audio command")
     target = endpoint(av)
     require(target, "Audio control unavailable")
     mapping = dict(av.get("soundbar", {}))
@@ -115,3 +121,56 @@ async def _press(run, data: dict, target: str, configuration: dict) -> None:
             "Volume steps unsupported",
         )
         await run.send(target, "media_player.volume_" + command)
+
+
+def shared_route(access, room, key, command):
+    """Select only the saved mapping for this scene. Do not accept targets from callers."""
+    equipment = access.scene(room).get("av", {})
+    system = access.cfg.get("audio_systems", {}).get(key)
+    require(
+        system
+        and equipment.get("systemVol") == key
+        and access.allowed("activities", "audio")
+        and entertainment.readable(access, equipment),
+        "Audio system unavailable",
+    )
+    maps = system["maps"]
+    if command == "set":
+        require(
+            "up" in maps
+            and maps["up"] == maps.get("down")
+            and maps["up"]["target"].startswith("media_player."),
+            "No absolute volume control",
+        )
+        command = "up"
+    route = maps.get(command)
+    require(
+        route and audio_systems.permitted(access, route["target"]),
+        "Audio source unavailable",
+    )
+    return route
+
+
+async def shared_audio(run, data, key, steps):
+    """Serialize both the system and mapped source, even across scenes."""
+    command = data["command"]
+    route = dict(shared_route(run.access, run.room, key, command))
+    reservations = {("system", key), route["target"]}
+    busy = run.rt.audio_busy
+    require(not reservations.intersection(busy), "Audio adjustment in progress")
+    busy.update(reservations)
+    try:
+        for index in range(steps):
+            if index:
+                await asyncio.sleep(0.12)
+                require(monotonic() - run.t0 < 2, "Volume adjustment expired")
+            run.check()
+            current = Access(run.rt, run.access.user)
+            require(
+                run.room not in run.rt.pending
+                and shared_route(current, run.room, key, command) == route,
+                "Audio route changed. Check before continuing.",
+            )
+            await audio_systems.send(run, command, route, data.get("level"))
+    finally:
+        busy.difference_update(reservations)

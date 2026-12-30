@@ -109,7 +109,7 @@ audio:
       required: true
       selector:
         select:
-          options: [set, mute, up, down]
+          options: [set, mute, up, down, power_on, power_off, tv_input, music_input, normal, night, bass]
     # An absolute target uses a percentage. A step-only device uses a count of button presses
     # instead.
     level:

@@ -37,6 +37,13 @@ STYLE_PARTS = (
     "styles/atmosphere-and-calendar.css",
     "styles/rehearsal.css",
     "styles/composer.css",
+    "styles/scene_rooms.css",
+    "styles/lighting_zones.css",
+    "styles/audio_systems.css",
+    "styles/activity_details.css",
+    "styles/scene_preview.css",
+    "styles/weather_location.css",
+    "styles/mobile.css",
 )
 
 

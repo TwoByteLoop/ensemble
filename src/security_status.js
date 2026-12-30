@@ -50,6 +50,16 @@ class Sensors {
     return total ? total + " min" : "Just now";
   }
 
+  // Security and What’s On share the same rule for recorded transitions.
+  sensorSince(id) {
+    const sec = this.d.pages.security, state = this.state(id);
+    if (sec?.uncertain?.[id] || !["on", "off"].includes(state)) return;
+    const live = this.d.events?.[id];
+    const event = live?.time ? live : this.activity?.latest?.[id];
+    if (!live?.uncertain && event?.state === state && !event.uncertain)
+      return validReadingTime(event.time);
+  }
+
   /**
    * Prepare the row and table builders for one type of sensor. Match live readings to recorded
    * changes before using a timestamp. A missing timestamp leaves the age unknown.
@@ -61,9 +71,7 @@ class Sensors {
       if (event?.state === state && !event.uncertain && Date.parse(event.time) <= Date.now())
         return event.time;
     };
-    const sinceFor = (id) =>
-      !sec.uncertain?.[id] &&
-      verified(this.state(id), this.d.events?.[id], this.activity?.latest?.[id]);
+    const sinceFor = (id) => this.sensorSince(id);
     const record = (name, icon, state, time, anchor) => {
       const valid = state === "on" || state === "off";
       const duration = valid && this.elapsed(time);
@@ -550,8 +558,8 @@ class Sensors {
   }
 
   /** Sort visible, controllable targets for an exact comparison on confirmation. */
-  listedLights() {
-    return [...this.inventory(true).values()]
+  listedLights(inventory = this.inventory(true)) {
+    return [...inventory.values()]
       .flatMap((room) => [...(room.get("light") || [])])
       .sort();
   }

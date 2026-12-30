@@ -23,7 +23,13 @@
   "rehearsal.js",
   "composition.js",
   "streaming.js",
+  "audio_systems.js",
+  "lighting_zones.js",
   "composer.js",
   "studio.js",
+  "scene_rooms.js",
+  "scene_preview.js",
+  "weather_location.js",
+  "activity_details.js",
   "register_card.js"
 ]

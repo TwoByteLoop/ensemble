@@ -1,0 +1,47 @@
+/* Use the standard sheet rows and accent colors. Only the status needs a second column. */
+#app #sheet .body .reading-total {
+  color:var(--secondary); font-size:14px; text-transform:none; letter-spacing:normal; font-weight:400;
+}
+#app #sheet .body .lines .line.reading-row {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:9px;
+  min-height:58px; height:auto; text-align:left; padding:10px;
+}
+#app #sheet .body .lines .line.reading-row .label { min-width:0; overflow:visible }
+#app #sheet .body .lines .line.reading-row .label :is(strong,small) {
+  display:block; overflow:visible; text-overflow:clip; white-space:normal; text-wrap:pretty;
+  overflow-wrap:anywhere; line-height:1.18;
+}
+#app #sheet .body .reading-row .label small { margin-top:3px }
+#app #sheet .body .reading-alert { --reading-color:#ff998e }
+#app #sheet .body .reading-open { --reading-color:#9cddff }
+#app #sheet .body .reading-gap { --reading-color:#e6bd9f }
+#app #sheet .body .lines .line.reading-row .disc {
+  width:30px; height:30px; margin:0; color:var(--reading-color);
+  background:color-mix(in srgb,var(--reading-color) 12%,transparent);
+}
+#app #sheet .body .reading-status { font-size:15px; line-height:1.25; text-align:right; color:var(--reading-color) }
+#app #sheet .body .reading-status small {
+  display:block; white-space:nowrap; margin-top:3px; font-size:12px; line-height:1.2; letter-spacing:-.016em;
+  color:var(--secondary);
+}
+#app #sheet .body .unavailable-items {
+  display:flex; justify-content:space-between; align-items:center; width:100%; padding:0 3px; margin-top:8px;
+  box-shadow:inset 0 1px #fffaf320; border-radius:0; min-height:52px; color:#e6bd9f; font-weight:600;
+}
+#app #sheet .body .reading-tech { margin:12px 0; color:var(--secondary); overflow-wrap:anywhere }
+#app #sheet .body .reading-tech summary { cursor:pointer; line-height:44px; color:var(--gold) }
+#app #sheet .body .activity-quiet { display:block; margin:16px 0 8px }
+#app #scene .directory .room-grid .offline-room { position:relative; display:grid; min-width:0 }
+#app #scene .directory .room-grid .offline-room:has(.oversize) { grid-column:1/-1 }
+#app #scene .directory .room-grid .offline-room .room-card { width:100%; height:100%; padding-bottom:44px }
+#app #scene .directory .room-grid .room-offline-count {
+  position:absolute; bottom:0; left:0; width:100%; min-height:44px; display:flex;
+  align-items:center; justify-content:center; color:#e6bd9f; gap:4px; font-size:14px;
+}
+#app #sheet[data-panel="readingInfo"] .body>.wide { color:var(--gold); margin-top:12px }
+@media (max-width:390px) {
+  #app #sheet .body .lines .line.reading-row { grid-template-columns:auto minmax(0,1fr); gap:6px 9px }
+  #app #sheet .body .lines .line.reading-row .reading-status {
+    grid-column:2; display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:3px 8px;
+  }
+}

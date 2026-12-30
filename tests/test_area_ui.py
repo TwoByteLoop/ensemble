@@ -71,10 +71,11 @@ with sync_playwright() as p:
             assert "calendar" in inspect("ui.$('.body').textContent.toLowerCase()")
         inspect("ui.hide()")
         inspect("ui.act('weather')")
-        assert inspect("ui.$('.wx-location').textContent==='Home forecast'")
-        assert inspect("!!ui.$('button.wx-location')") is admin
+        assert inspect("ui.$('.wx-location').textContent==='Home'")
+        card.locator("button.wx-location").press("Shift+F10")
+        assert inspect("""!!ui.$('[data-a="place:source"]')""") is admin
         if admin:
-            card.locator("button.wx-location").press("Shift+F10")
+            card.locator('[data-a="place:source"]').click()
             card.locator('input[maxlength="80"]').fill("Lakeshore")
             inspect("ui.act('studio:review')")
             assert inspect(

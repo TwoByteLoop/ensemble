@@ -87,9 +87,9 @@ class Scenes {
 
   // Both faces use identical geometry. The fill boundary clips the dark
   // lettering as it rises so labels stay readable at any brightness.
-  dimTile(level, count) {
+  dimTile(level, count, symbol) {
     const copy =
-      disc(localIcon("bulb"), "", 24) +
+      disc(symbol || localIcon("bulb"), "", 24) +
       '<span class="dim-caption">Lights<span class="dim-count">' +
       escapeHtml(count) +
       '</span></span><span class="dim-percent">' +
@@ -167,6 +167,8 @@ class Scenes {
       const short = raw.slice(area.length).replace(/^[\s·–-]+/, "");
       return raw.toLowerCase().startsWith(area.toLowerCase() + " ") && short ? short : raw;
     };
+    // Order the rendered labels without changing the profile or the IDs used by gestures.
+    ids = ids.slice().sort((left, right) => sceneLights.cmp(name(left), name(right)));
     const render = (id) => this.device(id, "", name(id), offOnly);
     let rows = "";
     for (let index = 0; index < ids.length; index++) {
@@ -203,9 +205,9 @@ class Scenes {
   /** Keep a native range for keyboard access. Pointer gestures use the whole face. */
   groupFill(sceneId, zone = null, shortcut = false) {
     const scene = this.d.pages[sceneId];
-    const ids = (shortcut && scene.composition ? scene.composition.lights : Object.keys(scene.lighting)).filter(
-      (id) => !zone || scene.lighting[id].zone === zone,
-    );
+    const ids = sceneLights.members(scene, zone, shortcut);
+    const custom = sceneLights.zone(scene, zone);
+    const groupName = custom?.name || zone || "Group";
     const visible = ids.filter(
       (id) => this.d.devices[id]?.kind === "light" && !this.d.devices[id].hidden,
     );
@@ -220,7 +222,7 @@ class Scenes {
       !on &&
       dimmers.some((id) => {
         const starter = scene.lighting[id].starter;
-        return starter === "native" || starter > 0;
+        return !!custom || starter === "native" || starter > 0;
       });
     const key = "mix:" + sceneId + (zone ? ":" + encodeURIComponent(zone) : "");
     // A group slider represents its brightest active dimmer. An empty list has a peak of zero.
@@ -241,7 +243,7 @@ class Scenes {
       level,
       slider:
         ready && (active.length || fromOff)
-          ? range(key, level, (zone || "Group") + " brightness", this.d.discovery ? 0 : 1)
+          ? range(key, level, groupName + " brightness", this.d.discovery ? 0 : 1)
           : "",
     };
   }
@@ -325,7 +327,7 @@ class Scenes {
       renderButton(
         group.ready ? "light:" + sceneId + ":toggle" : "lights:" + sceneId,
         top(
-          "bulb",
+          this.summaryIcon(ids, "light"),
           !ids.length
             ? "Set up"
             : ids.some((entityId) => offline(this.state(entityId)))
@@ -348,7 +350,7 @@ class Scenes {
         ? renderButton("lights:" + sceneId, "", "lighting-access", "Lighting controls")
         : "") +
       (group.slider
-        ? this.dimTile(group.level, count) +
+        ? this.dimTile(group.level, count, this.summaryIcon(ids, "light")) +
           group.slider.replace("<input", '<input aria-orientation="vertical"')
         : "") +
       "</div>"
@@ -379,7 +381,7 @@ class Scenes {
         const fan=control==="fan";
         tiles[control]='<div class="quick glass fan'+(count?' lit':'')+'">'+
           renderButton("light:"+sceneId+":"+(fan?"fans":"switches"),
-            top(fan?"fan":"plug", !ready?"Unavailable":count?count+" on":"Off",
+            top(this.summaryIcon(members,control), !ready?"Unavailable":count?count+" on":"Off",
                 fan?"Fans":"Switches & Outlets", !!count),"big","",!ready)+"</div>";
         continue;
       }
@@ -399,8 +401,9 @@ class Scenes {
           tools || !fan ? "room:" + scene.area : "dev:" + fan,
           top(
             tools
-              ? "plug"
-              : (fan && (dashboard.devices[fan]?.nativeIcon || this.attr(fan).icon)) || "fan",
+              ? this.summaryIcon(this.visibleDevices(scene.area).filter(
+                  (id) => dashboard.devices[id].kind !== "light" && this.level(id)), "switch")
+              : this.summaryIcon(fan ? [fan] : [], "fan"),
             active
               ? tools
                 ? active + " on"
@@ -487,12 +490,14 @@ class Scenes {
   /** Group visible controls by room for the directory. */
   roomList() {
     const query = this.query.toLowerCase(),
-      inventory = this.inventory();
+      inventory = this.inventory(),
+      gaps = this.activityReadings().missing,
+      areas = this.areas().sort((a,b) => activityCompare(this.label(a), this.label(b)));
     return (
       joinMarkup(
         this.floors().filter((floorName) => !this.floor || this.floor === floorName),
         (floorName) => {
-          const items = this.areas().filter(
+          const items = areas.filter(
             (areaId) =>
               (this.d.directory?.[areaId]?.floor === floorName &&
                 (this.label(areaId) + " " + floorName).toLowerCase().includes(query)) ||
@@ -511,7 +516,7 @@ class Scenes {
             ? section(floorName, "<span>" + items.length + "</span>") +
                 '<div class="room-grid">' +
                 joinMarkup(items, (areaId) => {
-                  return this.roomCard(areaId, inventory);
+                  return this.roomCard(areaId, inventory, gaps.get(areaId)?.length || 0);
                 }) +
                 "</div>"
             : "";

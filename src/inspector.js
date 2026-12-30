@@ -18,9 +18,9 @@ class Inspector {
   }
 
   // Convert a moment into a sortable YYYY-MM-DD string in the home's time zone.
-  dateKey(timestamp) {
+  dateKey(timestamp, zone = this.h.config?.time_zone || "UTC") {
     const items = new Intl.DateTimeFormat("en-CA", {
-      timeZone: this.h.config?.time_zone || "UTC",
+      timeZone: zone,
       year: "numeric",
       month: "2-digit",
       day: "2-digit",

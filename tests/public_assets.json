@@ -6,7 +6,7 @@
     "custom_components/ensemble/defaults/backgrounds/welcome.webp": "99116141feff1b8788facb6d4d9573fece13a21472de40d0caa216d9645b62fe",
     "custom_components/ensemble/defaults/config/apps.yaml": "c430acf092d90bf8b2b9bb74a8ce96b64724f214643cbaf4df715ec3981bc0e7",
     "custom_components/ensemble/defaults/config/common.yaml": "7246e7c9afef2dccca2adfe247d866f979786d6afe5c9457bc9742e3b762eb74",
-    "custom_components/ensemble/services.yaml": "923c46d231a2b492569e9d7db0ffa42559d2acbb82b31769b8210f030827ce02",
+    "custom_components/ensemble/services.yaml": "85dfbe743aca98f467a373c7e67ee7c5be4d6f46539cd642a3e6cfca7d2952e9",
     "examples/dashboards/dashboard-kiosk.yaml": "3f86db14a9b5f0787842c53d6370bc99765a074e6c6054cd1a5e771dcbeb3f55",
     "examples/dashboards/dashboard.yaml": "05d84b59642a0ab4674d2250d0b5ca5b4e6293b18c9c05e31b40ebbc71906431",
     "examples/demo/backgrounds/apps.webp": "f06eb28559ee2c596d26551dacadeefb6383520329126f6b4bbd4e45c1f83944",
@@ -61,7 +61,9 @@
     "src/inspector.js": "9a27acd4e24ba4e079ac47023ee077fb78f9b897c508871f509a28c7b2f98baf",
     "src/state.js": "03bfca7c6f039578293ea170b0f3e5b0a21b671ae98cdb593e5e3beaa6b1a2a6",
     "src/studio.js": "63ccabc0ac7606d52eacc7289b510a112f0b79883e0cbd25a5d70372ac75df29",
-    "src/ui_helpers.js": "1fabaca7f54f442ea66a712d7729c4cf9674a1eb761d38c3d9e8445bc73a3ba3"
+    "src/ui_helpers.js": "43f6cf1d069f0cfaeb28601d5327f27b5d317915b2ecb3f8dd681b7033cc1064",
+    "src/lighting_zones.js": "35045d825978e5a33cf19f4018c1023c883f18ee57959edf4b36c9fbb0966bee",
+    "src/scene_preview.js": "735cef9084ff0255530b80db409173d490f61c9451135e1d06f444c5a3e7a9c3"
   },
   "fixture": "9a0388900cf03c311437dd8565ff9c5e40d1cd050a7de6246720eeeff8c78509"
 }

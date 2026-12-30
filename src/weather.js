@@ -7,20 +7,11 @@
 class Weather {
   /** An installation name and a provider's friendly name needn't identify a place. */
   weatherLocationView() {
-    const dashboard = this.d;
-    const location =
-      dashboard.weatherLocation?.trim() || dashboard.weatherArea?.trim() || "Home forecast";
-    const pin = renderIcon("wxPin", 16) + "<span>" + escapeHtml(location) + "</span>";
-    return dashboard.admin && dashboard.discovery
-      ? renderButton(
-          "weatherHint",
-          pin,
-          "wx-location",
-          location + " · Hold or press Shift + F10 to edit weather settings",
-          false,
-          "studio:weather",
-        )
-      : '<div class="wx-location">' + pin + "</div>";
+    const selected = this.weatherSelection(this.stack.at(-1));
+    const location = selected.alias || selected.name;
+    const pin = renderIcon("wxPin", 16) + "<span>" + escapeHtml(location) + "</span>" + renderIcon("next",14);
+    return renderButton("weatherHint", pin, "wx-location",
+      location + " · Weather Location", false, "weatherHint");
   }
 
   /**
@@ -95,11 +86,11 @@ class Weather {
     const name = this.displayName(attributes.friendly_name, "");
     const source = name && name !== this.h.config?.location_name ? name : "Home forecast";
     const observation = Date.parse(attributes.observation_time || attributes.observed_at);
-    const updated = Date.parse(this.h.states[this.d.weather]?.last_updated);
+    const updated = attributes === this.attr(this.d.weather) ? Date.parse(this.h.states[this.d.weather]?.last_updated) : NaN;
     const stamp = (time) =>
       new Date(time).toLocaleString(undefined, {
         timeZone: zone,
-        dateStyle: this.dateKey(time) === localDay ? undefined : "medium",
+        dateStyle: this.dateKey(time, zone) === localDay ? undefined : "medium",
         timeStyle: "short",
       });
     const time =
@@ -228,7 +219,7 @@ class Weather {
       section(days.length + "-day forecast") +
       '<div class="list">' +
       joinMarkup(days, (row) => {
-        const today = this.dateKey(Date.parse(row.datetime)) === localDay;
+        const today = this.dateKey(Date.parse(row.datetime), zone) === localDay;
         const name = today
           ? "Today"
           : new Date(row.datetime).toLocaleDateString([], { weekday: "short", timeZone: zone });
@@ -265,24 +256,27 @@ class Weather {
   }
   /** Keep the current conditions usable while optional forecasts load. */
   forecastView() {
-    const weather = this.weather(),
-      attributes = this.attr(this.d.weather);
-    // Use the home's calendar day even if the viewer's phone is in a different time zone.
-    const zone = this.h.config?.time_zone || "UTC";
+    const sheet = this.stack.at(-1);
+    const regional = sheet?.regional;
+    const weather = regional?.weather || this.weather(),
+      attributes = regional?.attributes || this.attr(this.d.weather),
+      forecast = regional?.forecast || this.forecast;
+    // Calendar days follow the selected place.
+    const zone = regional?.zone || this.h.config?.time_zone || "UTC";
     const now = Date.now(),
-      localDay = this.dateKey(now);
+      localDay = this.dateKey(now, zone);
     const valid = (row) => Number.isFinite(Date.parse(row?.datetime));
     const dateOrdered = (earlier, later) =>
       Date.parse(earlier.datetime) - Date.parse(later.datetime);
     // Discard unreadable dates before sorting. For hourly entries we also skip observations that
     // have already passed.
-    const days = (this.forecast?.daily || []).filter(valid).sort(dateOrdered).slice(0, 7);
-    const hours = (this.forecast?.hourly || [])
+    const days = (forecast?.daily || []).filter(valid).sort(dateOrdered).slice(0, 7);
+    const hours = (forecast?.hourly || [])
       .filter((row) => Date.parse(row?.datetime) > now)
       .sort(dateOrdered);
     // The first row might be tomorrow. Only today’s row may supply the high and low
     // beside the current temperature.
-    const first = days.find((row) => this.dateKey(Date.parse(row.datetime)) === localDay);
+    const first = days.find((row) => this.dateKey(Date.parse(row.datetime), zone) === localDay);
     const formatters = this.forecastFormatters();
     let result = this.currentConditions(
       { weather, attributes, zone, now, localDay, first },
@@ -290,10 +284,12 @@ class Weather {
     );
     // A null forecast means the requests are still running. Empty arrays mean they finished
     // without usable rows.
-    if (this.forecast === null) return result + helpText("Loading forecast…");
+    if (sheet?.placeNotice) result = helpText(sheet.placeNotice) + result;
+    if (forecast === null) return result + helpText("Loading forecast…");
     if (hours.length) result += this.hourlyForecast(hours, zone, formatters);
     if (days.length) result += this.dailyForecast(days, weather, zone, localDay, formatters);
     if (!days.length && !hours.length) result += helpText("Forecast unavailable.");
+    if (regional) result += weatherAttribution;
     return result;
   }
 

@@ -305,7 +305,7 @@ class Navigation {
     this.finishSettle();
     // Replacing HTML also replaces the scrolling elements. Remember both directions so a state
     // refresh won't jump back to the start.
-    const records = [".wrap", "main", ".hero", ".content", ".results", ".chips"].map((c) => [
+    const records = [".neighbors", ".wrap", "main", ".hero", ".content", ".results", ".chips"].map((c) => [
       c,
       this.$(c)?.scrollTop || 0,
       this.$(c)?.scrollLeft || 0,

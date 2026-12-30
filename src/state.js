@@ -477,6 +477,7 @@ class State {
   volume(sceneId) {
     const endpoint = this.d.pages[sceneId]?.av?.audio;
     if (!endpoint || !this.d.controls) return "";
+    if (endpoint.routes) return sharedVolume(this, sceneId, endpoint);
     const id = endpoint.entity,
       attributes = this.attr(id),
       label = endpoint.fallback ? "TV volume" : "Volume",

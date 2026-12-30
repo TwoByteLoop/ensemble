@@ -6,7 +6,7 @@ from pathlib import Path
 import probatio as v
 import yaml
 
-from . import receivers
+from . import audio_systems, receivers, scene_options
 from .const import DATA, INDEXED_VERSION, ROOT, SCHEMA_VERSION
 from .contracts import Profile
 
@@ -113,6 +113,7 @@ common = {
         R("home"): slug,
         R("swipe_order"): [slug],
     },
+    O("audio_systems"): {slug: audio_systems.check_system},
     O("weather"): entity("weather"),
     O("weather_location"): weather_location,
     O("ownership", default={}): {entity(): slug},
@@ -166,6 +167,8 @@ av = {
     O("audioOutput"): v.Any(
         "none", {R("player"): entity("media_player")}, {R("name"): text}
     ),
+    O("systemOut"): slug,
+    O("systemVol"): slug,
     O("volumeVia"): v.In(["none", "apple", "google"]),
     O("wakePlayers"): bool,
     O("ports", default={}): {slug: text},
@@ -282,6 +285,7 @@ def expand_scene(page: dict, configuration: dict) -> None:
         # Never serialize this raw structure to clients. Project it against
         # the caller's current HA permissions in websocket.scene_page.
         spec = page["_composition"] = page.pop("composition")
+        scene_options.validate(spec, group, refs)
         if "fan" in page:
             raise ValueError("Use the composed fan list only")
         for key, permitted in (
@@ -579,6 +583,19 @@ def normalize(page, configuration, flags: dict) -> None:
     lamps = page["lighting"]
     if "av" in page:
         validate_av(page["av"], configuration["catalog"])
+        equipment = page["av"]
+        systems = configuration.get("audio_systems", {})
+        for field in ("systemOut", "systemVol"):
+            if field in equipment and equipment[field] not in systems:
+                raise ValueError("Select an existing audio system.")
+        if "systemVol" in equipment and (
+            systems[equipment["systemVol"]]["type"] == "external"
+            or "soundbar" in equipment
+            or "volumeVia" in equipment
+        ):
+            raise ValueError("Choose one volume route with mapped controls.")
+        if "systemOut" in equipment and "audioOutput" in equipment:
+            raise ValueError("Choose one physical audio output.")
     controls = page.setdefault(
         "controls", (["lights"] if lamps else []) + (["fan"] if page.get("fan") else [])
     )
@@ -814,6 +831,7 @@ def flat_scene(root, key):
         }
     )
     spec[O("composition")] = {
+        **scene_options.fields(entity),
         R("lights"): [entity("light")],
         R("fans"): [entity("fan")],
         R("fan_button"): [entity("fan")],
@@ -826,6 +844,7 @@ def flat_scene(root, key):
                 {
                     R("name"): v.All(str, v.Length(min=1, max=32)),
                     R("levels"): {entity("light"): percent},
+                    O("icon"): v.In(scene_options.MOOD_ICONS),
                 }
             ],
             v.Length(max=5),

@@ -3,7 +3,7 @@
 import probatio as v
 from homeassistant.exceptions import HomeAssistantError
 
-from . import entertainment, lighting, setup_tools, soundbar
+from . import audio_systems, entertainment, lighting, setup_tools, soundbar
 from .const import DOMAIN
 from .execution_history import Run
 from .registry import Access, require
@@ -91,7 +91,7 @@ SCHEMAS = {
     },
     "audio": {
         R("room"): slug,
-        R("command"): v.In(["set", "mute", "down", "up"]),
+        R("command"): v.In(["set", *audio_systems.COMMANDS]),
         O("level"): v.All(integer, v.Range(min=0, max=100)),
         O("steps"): v.All(integer, v.Range(min=1, max=5)),
     },

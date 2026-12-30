@@ -71,13 +71,18 @@ class Transport extends HTMLElement {
     }
     // HA replaces a changed entity with a new object. Comparing these references
     // lets us skip a repaint when an unrelated device reports a change.
+    this.composer?.previewHass?.(homeAssistant);
+    let changed = previous.connected !== homeAssistant.connected;
+    if (this.d) for (const id of this.watch) {
+      const before = previous.states[id], after = homeAssistant.states[id];
+      if (before === after) continue;
+      if (before?.state !== after?.state || before?.attributes?.restored !== after?.attributes?.restored)
+        this.trackReading(id, before, after);
+      changed ||= !this.canSkipPlaybackRedraw(id, before, after, previous);
+    }
     if (
       this.d &&
-      (this.watch.some((id) => {
-        const before = previous.states[id];
-        const after = homeAssistant.states[id];
-        return before !== after && !this.canSkipPlaybackRedraw(id, before, after, previous);
-      }) ||
+      (changed ||
         previous.services?.apple_tv?.set_keyboard_text !==
           homeAssistant.services?.apple_tv?.set_keyboard_text ||
         previous.services?.remote?.send_command !== homeAssistant.services?.remote?.send_command)
@@ -157,7 +162,10 @@ class Transport extends HTMLElement {
     window.addEventListener("resize", this.size);
     window.addEventListener("orientationchange", this.size);
     this.ro = new ResizeObserver(() => this.size());
-    this.ro.observe(this.parentElement || this);
+    // The HA sidebar can finish collapsing after the window resize event.
+    // Measure the card's own width even when its wrapper doesn't resize.
+    this.ro.observe(this);
+    if (this.parentElement) this.ro.observe(this.parentElement);
     if (this.h) this.connect();
   }
 
@@ -185,6 +193,8 @@ class Transport extends HTMLElement {
     // Increase the connection number before clearing the old page. A reply sent to login 2 must
     // be ignored if login 3 is now using the card.
     this.epoch++;
+    this.readingGaps?.clear();
+    this.checkedReadings?.clear();
     this.observedApps?.clear();
     this.mediaRecords?.clear();
     this.adjustments?.clear();
@@ -320,8 +330,10 @@ class Transport extends HTMLElement {
         Object.entries(this.d.devices).some(
           ([id, old]) => !snapshot.devices[id] || (old.control && !snapshot.devices[id].control),
         ));
-    if (invalidate || !snapshot.admin) { this.composeDraft=null; if (!snapshot.admin || !this.composer?.applying) this.composer?.close(); }
+    if (fresh || rightsChanged || !snapshot.admin) { this.composeDraft=null; if (!snapshot.admin || !this.composer?.applying) this.composer?.close(); }
     if (invalidate) {
+      this.readingGaps?.clear();
+      this.checkedReadings?.clear();
       if (this.stack.some(([kind]) => kind === "rehearsal")) this.hide();
       this.observedApps?.clear();
       this.mediaRecords?.clear();
@@ -455,6 +467,8 @@ class Transport extends HTMLElement {
       this.plot = null;
       this.plotRequest++;
       this.watch = [];
+      this.readingGaps?.clear();
+      this.checkedReadings?.clear();
       this.activity = null;
       this.snapshotTag = null;
       this.d = null;
