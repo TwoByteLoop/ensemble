@@ -84,8 +84,11 @@ def browser():
             if confirm.is_visible():
                 confirm.click()
             add.click()
-            tab.locator("input:visible").last.fill("Ensemble")
-            tab.get_by_text("Ensemble", exact=True).last.click()
+            # The page behind the picker has its own search field. Wait for
+            # the dialog's field even when Home Assistant loads it slowly.
+            picker = tab.locator("dialog-add-integration")
+            picker.locator("input:visible").fill("Ensemble")
+            picker.get_by_text("Ensemble", exact=True).click()
             title = "Welcome to Ensemble" if fresh else "Welcome back to Ensemble"
             submit = "Set up Ensemble" if fresh else "Use existing setup"
             tab.get_by_text(title, exact=True).first.wait_for()
