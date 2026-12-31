@@ -178,15 +178,46 @@ class SceneComposer extends ComposeSession {
     return this.card.composer===this && this.epoch===this.card.epoch &&
       this.card.d?.admin && this.el.open && this.book?.user===this.card.h?.user?.id;
   }
-  close(){
+  async close(force=false){
+    // A close can trigger a pending dashboard reload. Keep failed edits
+    // reachable until they commit, even if another key already succeeded.
+    // A permission or account change always tears the editor down now.
+    if(!force && this.current() && this.book.pending.size){
+      const saved=await this.book.settled();
+      if(!this.current())return false;
+      if(!saved){
+        const conflict=[...this.book.pending].some(key=>this.book.blocked.has(key));
+        const explain=conflict
+          ? "Another tab has a newer draft. Your changes in this tab are still in memory."
+          : "Your latest changes are only in this tab. Keep Compose open or retry before leaving.";
+        const choices=[["Keep Editing",()=>{}]];
+        if(!conflict)choices.push(["Retry Draft Save",async()=>{
+          await this.book.retry();
+          if(this.current())return this.close();
+        },"primary"]);
+        choices.push(["Leave Without Saving",()=>this.prompt("Discard unsaved changes?",
+          "<p>This will lose unsaved changes in this tab. Previously saved drafts will remain.</p>",
+          [["Keep Editing",()=>{}],["Discard and Leave",()=>this.close(true),"soft cs-caution"]]),"link"]);
+        this.prompt("Draft not saved","<p>"+explain+"</p>",choices);
+        return false;
+      }
+    }
+    this.discovery?.destroy();
     this.releaseHistory?.();
     this.endPreview?.();
     clearTimeout(this.positionTimer);
+    // Wait for the last IndexedDB transaction before a pending upgrade.
+    const tail = this.card.draftWrite = this.book.tail;
+    tail.then(() => {
+      if (this.card.draftWrite === tail) this.card.draftWrite = null;
+      dashboardRefresh.check();
+    });
     this.book.close();
     this.el.close();this.el.remove();this.handlers=[];
     clearTimeout(this.tapTimer);clearTimeout(this.undoTimer);this.cancelMove?.();
     if(this.card.composer===this)this.card.composer=null;
     if(this.origin?.isConnected)this.origin.focus({preventScroll:true});
+    return true;
   }
   async run(cb){
     if(!this.current()||this.busy)return;
@@ -321,15 +352,16 @@ class SceneComposer extends ComposeSession {
     c.handlers[house.dataset.c]=()=>c.commitList(c.s.order,c.s.scenes,k);
   }
   library(){
+    this.discovery?.destroy();
     this.entered=false;
     this.d=this.s.edit=this.draftId=this.initial=this.task=this.taskState=null;
     this.work=this.originalWork=this.readingStart=this.resume=this.editorPosition=null;
     this.pendingEquipment=this.conflict=false;
     this.live=false;
     const s=this.s;
-    const back=()=>{
+    const back=async()=>{
       const card=this.card;
-      this.close();
+      if(!await this.close())return;
       if(this.entry==="manage" && card.d?.admin && card.stack.at(-1)?.[0]!=="setup")return card.open(["setup"]);
     };
     this.page("Home Studio",this.entry==="manage"?"Scene Management":"Your Scenes",
@@ -349,12 +381,12 @@ class SceneComposer extends ComposeSession {
       const button=(icon,label,fn,cls="",off=false)=>this.btn(renderIcon(icon,19),fn,"cs-mini "+cls,off,label+" "+name);
       return `<div class="cs-managed" data-index="${i}">
         ${this.btn('<span aria-hidden="true">⠿</span><span class="arr-position">'+(i+1)+'</span>',()=>this.moveMenu(i),'cs-mini grip',s.order.length===1,'Move '+name+', position '+(i+1)+' of '+s.order.length)}
-        ${this.btn(`<span class="thumb"${background}>${photo}</span><span><b>${escapeHtml(name)}</b>${s.home===k?'<small class="arr-label">Opening Scene</small>':""}<small>${escapeHtml([floor,room].filter(Boolean).join(" · "))}</small></span>`,()=>{this.close();this.card.hide();this.card.go(k)},"view",false,"Open "+name+(s.home===k?", Opening Scene":""))}
+        ${this.btn(`<span class="thumb"${background}>${photo}</span><span><b>${escapeHtml(name)}</b>${s.home===k?'<small class="arr-label">Opening Scene</small>':""}<small>${escapeHtml([floor,room].filter(Boolean).join(" · "))}</small></span>`,async()=>{if(!await this.close())return;this.card.hide();this.card.go(k)},"view",false,"Open "+name+(s.home===k?", Opening Scene":""))}
         <div>${button("house",s.home===k?"Opening Scene ·":"Set as Opening Scene ·",()=>this.commitList(s.order,s.scenes,k),s.home===k?"chosen":"muted",s.home===k)}
         ${button("edit","Edit",()=>this.create(k))}${button("mdi:trash-can-outline","Delete",()=>this.deleteScene(k),"delete")}</div></div>`;
     }).join("");
-    this.mount(html,this.btn("+ Add Scene",()=>this.create(),"soft")+(s.order.length?this.primary("Open Ensemble",()=>{
-      const card=this.card;this.close();card.hide();
+    this.mount(html,this.btn("+ Add Scene",()=>this.create(),"soft")+(s.order.length?this.primary("Open Ensemble",async()=>{
+      const card=this.card;if(!await this.close())return;card.hide();
       if(card.d.pages[s.home])card.go(s.home);
     }):""));
     this.offerUndo();
@@ -587,6 +619,7 @@ class SceneComposer extends ComposeSession {
     this.el.querySelector(".cs-row.chosen")?.scrollIntoView({block:"nearest"});
   }
   editor(){
+    this.discovery?.destroy();
     const d=this.d,back=()=>this.editor();
     this.task="editor";
     this.taskState=this.originalWork=null;
@@ -1166,7 +1199,12 @@ class SceneComposer extends ComposeSession {
           this.pendingEquipment=true;
           this.remember("editor");
         }
-        if(!partial||oldId!==this.draftId)await this.book.drop(oldId);
+        const scan = this.book.records.get("scan:" + oldId);
+        if(scan && oldId!==this.draftId && partial) await this.book.put("scan:" + this.draftId, scan);
+        if(!partial||oldId!==this.draftId){
+          if(scan)await this.book.drop("scan:" + oldId);
+          await this.book.drop(oldId);
+        }
         if(!this.current())return;
       }
       this.undo=undo;

@@ -1,5 +1,11 @@
 # Ensemble regression results
 
+## Version 0.14.0b6
+
+The [server tests](test_discovery_cases.py) and [browser walkthroughs](test_scene_discovery_ui.py) bring the functional suite to 59 stages. They cover scene scope, separate receiver outputs, typed catalogs, power changes, ignored entries, draft recovery, handoff to the existing setup screens and the temporary diagnostics download. The existing setup and maintenance stages also exercise the [display summary](test_display_setup.py) and [dashboard refresh](test_dashboard_refresh.py).
+
+Use the [qualification procedure](PERFORMANCE.md) for the candidate revision. Simulated equipment and viewport checks cannot confirm physical wiring, actual device reporting or a Companion app upgrade.
+
 ## Version 0.14.0b5
 
 Six additional functional stages cover [resumable drafts](test_b5_compose.py), [background portability](test_b5_gallery.py), [guided setup](test_b5_equipment_ui.py), [shared equipment](test_b5_equipment.py), [authenticated equipment commands](test_b5_equipment_ha.py) and [dashboard shortcuts](test_b5_playback.py). These use disposable profiles, synthetic devices and local browsers. Verify the [complete 57-stage run and performance evidence](PERFORMANCE.md) on the exact commit before publishing. Physical input reporting, app launches, audio return, remote control and tuner behavior still need a pilot installation.

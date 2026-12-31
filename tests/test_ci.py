@@ -82,7 +82,7 @@ class Decisions(unittest.TestCase):
             check_jobs("optimized", jobs("compare"))
 
     def test_stage_inventory(self):
-        self.assertEqual(len(set(q.STAGES)), 57)
+        self.assertEqual(len(set(q.STAGES)), 59)
         records = dict.fromkeys(q.STAGES, "PASS")
         q.validate("stages", records, "functional")
         for key in q.STAGES:

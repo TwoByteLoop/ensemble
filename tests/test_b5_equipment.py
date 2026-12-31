@@ -193,6 +193,28 @@ class Profiles(unittest.TestCase):
         discovery.remotes(rows)
         self.assertEqual(rows[PLAYER]["remote"], REMOTE)
 
+    def test_model_number_is_available_without_device_identifiers(self):
+        entity = SimpleNamespace(domain="media_player", platform="braviatv")
+        device = SimpleNamespace(
+            manufacturer="Example",
+            model=None,
+            model_id="Model 7",
+            serial_number="private",
+        )
+        for reason in ("", "Offline", "Hidden", "No control permission"):
+            row = {"kind": "tv", "reason": reason}
+            discovery.properties(entity, device, None, row)
+            self.assertEqual(
+                row["model_id"], "Model 7" if reason in ("", "Offline") else ""
+            )
+            self.assertNotIn("private", str(row))
+        device.model = "Series A"
+        row = {"kind": "tv", "reason": ""}
+        discovery.properties(entity, device, None, row)
+        self.assertEqual((row["model"], row["model_id"]), ("Series A", "Model 7"))
+        discovery.properties(entity, None, None, row)
+        self.assertEqual((row["model"], row["model_id"]), ("", ""))
+
     def test_identity_and_privilege_checks(self):
         with self.assertRaises(ValueError):
             equipment.updated(TABLE, {}, {"entities": {}}, {})

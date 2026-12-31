@@ -357,46 +357,219 @@ class EquipmentConnections extends EquipmentSetup {
       .btn(
         "<span><b>" +
           avText(title) +
-          "</b><small>" +
-          avText(hint) +
-          "</small></span>" +
-          '<i class="eq-switch' +
-          (on ? " on" : "") +
-          '"></i>',
-        change,
+          "</b>" + (hint ? "<small>" + avText(hint) + "</small>" : "") + "</span>" +
+          '<i class="eq-switch" aria-hidden="true"></i>',
+        () => {
+          const outer = this.c.el.scrollTop;
+          change();
+          const next = [...this.c.el.querySelectorAll(".eq-toggle")].find(
+            (button) => button.querySelector("b")?.textContent === title,
+          );
+          if (!next) return;
+          const group = next.closest("details");
+          if (group) group.open = true;
+          this.c.el.scrollTop = outer;
+          next.focus({ preventScroll: true });
+        },
         "cs-row eq-toggle",
       )
       .replace("<button ", '<button role="switch" aria-checked="' + !!on + '" ');
   }
   features(id, guided) {
-    const s = this.system(id),
-      e = this.entry(id);
-    if (this.backstage || !(e.live || e.native || s?.live || s?.native))
-      return this.afterDisplay(id, guided);
+    const s = this.system(id);
+    if (this.backstage) return this.afterDisplay(id, guided);
     this.task("display", { id, guided }, { native: !!s?.native, live: !!s?.live });
   }
-  display({ id, guided, work }) {
+
+  // Preview only the names reported by the device. Do not build commands
+  // from labels or treat a browser feature flag as a verified catalog.
+  previewList(title, values) {
+    const { box, close } = sheet(
+      this.c,
+      title,
+      '<input type="search" placeholder="Search" aria-label="Search list">' +
+        '<small role="status"></small><ul class="eq-list"></ul>',
+      actions(this.c)("Done", () => {}, "primary"),
+    );
+    const input = box.querySelector("input");
+    const draw = () => {
+      const hits = values.filter((value) => match(value, input?.value || ""));
+      box.querySelector("[role=status]").textContent = hits.length
+        ? hits.length + " of " + values.length
+        : "No matches";
+      box.querySelector("ul").innerHTML = hits.map((value) => "<li>" + avText(value) + "</li>").join("");
+    };
+    draw();
+    if (input) {
+      input.oninput = draw;
+      input.onkeydown = (event) => {
+        if (event.key !== "Escape" || event.isComposing) return;
+        event.preventDefault();
+        event.stopPropagation();
+        close();
+      };
+      input.focus();
+    }
+  }
+
+  displayStatus(id) {
+    const state = this.state(id);
+    if (!this.available(id) || state?.state === "unavailable") return "Unavailable";
+    if (!state || state.attributes?.restored || state.state === "unknown") return "Status unknown";
+    if (state.state === "off" || state.state === "standby") return "Available · Off";
+    return state.state === "on" ? "Available · On" : "Available";
+  }
+
+  displaySources(id) {
+    const state = this.state(id);
+    const fresh = this.available(id) && !state?.attributes?.restored &&
+      ["on", "idle", "paused", "playing", "buffering"].includes(state?.state);
+    const current = fresh && state.attributes?.source;
+    return this.ports(id).map(displayLabel).filter(Boolean)
+      .map((value) => value === current ? value + " (Active)" : value);
+  }
+
+  displayReport(id) {
     const e = this.entry(id);
-    this.page("Display", this.name(id), "Choose the features you use on this TV.", id);
-    let html = this.c.heading("Built Into This TV");
-    if (e.live || work.live)
-      html += this.toggle("Live TV", "Use the TV tuner and channel remote.", work.live, () => {
-        work.live = !work.live;
+    if (!this.allowed(id)) return "";
+    const remotes = this.choice(id) ? (e.remotes || []).filter((key) => this.allowed(key)) :
+      e.equipment ? this.ids("remote").filter((key) => this.entry(key).equipment === e.equipment) : [];
+    const remote = remotes.length === 1
+      ? avJoin(this.name(remotes[0]), this.available(remotes[0]) &&
+          this.state(remotes[0])?.state !== "unavailable" ? "Available" : "Unavailable")
+      : remotes.length ? avCount(remotes.length, "remote") + " on this device" : "Not reported";
+    const inputs = this.displaySources(id);
+    const model = avUnique([e.model, e.model_id]).join(" · ");
+    this.c.intro +=
+      '<div class="eq-summary"><b>' + avText(avJoin(e.manufacturer, this.place(id))) +
+      "</b><div>" + avText(model) + '</div><div class="eq-status">' +
+      avText(this.displayStatus(id)) + "</div></div>";
+    const fact = (label, value) => "<dt>" + label + "</dt><dd>" + avText(value) + "</dd>";
+    const info = this.c.btn("Technical details", () => {
+      const { box } = sheet(this.c, "Technical details", this.detailTable(id),
+        actions(this.c)("Done", () => {}, "primary"));
+      box.classList.add("eq-technical");
+    }, "link");
+    return (
+      '<div class="eq-report">' + this.c.heading("Reported by Home Assistant") +
+      '<dl class="eq-facts">' +
+      fact("Home Assistant Integration", displayIntegration(e) || "Not reported") +
+      fact("Remote", remote) +
+      fact("Controls", this.reportedControls(e).join(" · ") || "Not reported") +
+      '<dt>Sources</dt><dd class="eq-sources">' + avText(inputs.join(" · ") || "Not reported") + "</dd>" +
+      (e.tuner ? fact("Tuner", e.tuner) : "") +
+      '</dl><div class="eq-links">' +
+      (inputs.length ? this.linkButton("View sources", () => this.previewList("Source labels", this.displaySources(id))) : "") +
+      info + "</div></div>"
+    );
+  }
+
+  display({ id, guided, work, initial }) {
+    const c = this.c, e = this.entry(id);
+    const cache = c.displayCatalogs ??= new WeakMap();
+    const state = this.state(id);
+    let catalog = cache.get(e);
+    if (!this.allowed(id) || catalog?.denied || (catalog?.seen && !state)) {
+      if (catalog) {
+        catalog.denied = true;
+        for (const list of Object.values(catalog.lists)) list.values.clear();
+      }
+      c.displayChanged = null;
+      this.page("Display", "Check device access", "Recheck the device and permissions in Home Assistant.");
+      return this.mount("<p>Details are no longer available.</p>", this.primary("Back to setup", () => this.pop()));
+    }
+    this.page("Display", this.name(id));
+    const report = this.displayReport(id);
+    const visible = () => c.current() && this.top?.view === "display" && this.top.id === id;
+    const accessible = () => this.entry(id) === e && this.allowed(id) && !catalog.denied &&
+      (!catalog.seen || !!this.state(id));
+    const canRead = () => visible() && accessible() && this.available(id) &&
+      e.kind === "tv" && e.platform !== "cast" && (e.features & 131072) &&
+      !this.state(id)?.attributes?.restored &&
+      ["on", "idle", "paused", "playing", "buffering"].includes(this.state(id)?.state);
+    // A completed Discovery read can supply these sets directly. Keep the
+    // per-editor key tied to the exact authorized Studio object.
+    if (!catalog) {
+      catalog = { lists: displayLists(e, state?.attributes || {}) };
+      cache.set(e, catalog);
+    }
+    catalog.seen ||= !!state;
+    const notes = [];
+    const feature = (key, title, label, list, offered) => {
+      const toggle = this.toggle(title, "", work[key], () => {
+        if (!accessible()) return this.display(this.top);
+        work[key] = !work[key];
         this.render();
       });
-    if (e.native || work.native)
-      html += this.toggle("Built-in TV Apps", "Open apps with the TV remote.", work.native, () => {
-        work.native = !work.native;
-        this.render();
+      const preview = c.btn("", () => {
+        if (!accessible()) return this.display(this.top);
+        this.previewList(title, [...list.values]);
+      }, "link eq-preview");
+      notes.push(() => {
+        const row = c.el.querySelector('[data-feature="' + key + '"]');
+        if (!row) return;
+        const count = list.values.size;
+        const button = row.querySelector(".eq-preview");
+        button.hidden = !count;
+        button.textContent = avCount(count, label) + " Discovered";
+        const stale = catalog.retained || list.retained || !["Available", "Available · On"].includes(this.displayStatus(id));
+        const observed = key === "native" && !stale && displayLabel(this.state(id)?.attributes?.app_name);
+        const reported = key === "native" ? e.appCount : e.channelCount;
+        row.querySelector("small[role=status]").textContent = count ?
+          avJoin(list.partial && "Partial list", stale && "Earlier reading") :
+          catalog.loading ? "Checking list…" : reported ? avCount(reported, label) + " · Names unavailable" :
+          observed ? "1 App Observed · " + observed : list.status || "No list reported";
+        row.querySelector(".eq-toggle").disabled = !(offered || initial?.[key] || work[key] || count);
       });
+      return '<div class="eq-feature" data-feature="' + key + '">' + toggle +
+        '<small role="status"></small>' + preview + "</div>";
+    };
+    const choices =
+      feature("native", "Built-in TV Apps", "App", catalog.lists.apps, e.native) +
+      feature("live", "Live TV", "Channel", catalog.lists.channels, e.live);
     this.mount(
-      html,
+      report + c.heading("Use in this scene") + choices,
       this.acceptButton(guided && !this.db[id].output ? "Continue to Sound" : "Apply Features", () => {
+        if (!accessible()) return this.display(this.top);
         this.link(id, work);
         this.frames.pop();
         this.afterDisplay(id, guided);
       }),
     );
+    // Only patch live facts. A power transition must not overwrite the
+    // user's toggles or re-render the whole panel during a keyboard edit.
+    const panel = c.el.querySelector(".eq-body");
+    const update = () => {
+      if (!visible() || !panel.isConnected) return;
+      if (!accessible()) return this.display(this.top);
+      catalog.seen ||= !!this.state(id);
+      c.el.querySelector(".eq-status").textContent = this.displayStatus(id);
+      panel.querySelector(".eq-sources").textContent = this.displaySources(id).join(" · ") || "Not reported";
+      notes.forEach((note) => note());
+    };
+    let lastState = state;
+    c.displayChanged = () => {
+      if (!panel.isConnected) {
+        c.displayChanged = null;
+        return;
+      }
+      if (lastState === this.state(id) && accessible()) return;
+      lastState = this.state(id);
+      update();
+    };
+    if (!catalog.read && canRead()) {
+      catalog.loading = true;
+      catalog.read = readDisplayLists(c.card.h, id, catalog.lists, canRead).then((result) => {
+        catalog.loading = false;
+        if (result === false) catalog.denied = true;
+        else if (!canRead()) {
+          catalog.retained = true;
+          catalog.read = null;
+        }
+      });
+    }
+    update();
+    if (catalog.loading) catalog.read.then(update);
   }
   afterDisplay(id, guided) {
     if (!guided) return this.hub(id);
@@ -656,6 +829,7 @@ class EquipmentConnections extends EquipmentSetup {
           ),
         )
         .join("");
+      html += this.selectedPlayers(target, id, guided);
       html += this.linkButton("+ Add a Device to " + this.name(target), () =>
         this.go("choose", { role: "player", target, root: id, guided }),
       );

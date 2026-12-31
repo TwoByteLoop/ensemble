@@ -72,6 +72,8 @@ class Transport extends HTMLElement {
     // HA replaces a changed entity with a new object. Comparing these references
     // lets us skip a repaint when an unrelated device reports a change.
     this.composer?.previewHass?.(homeAssistant);
+    this.composer?.displayChanged?.();
+    this.composer?.discovery?.changed(previous, homeAssistant);
     let changed = previous.connected !== homeAssistant.connected;
     if (this.d) for (const id of this.watch) {
       const before = previous.states[id], after = homeAssistant.states[id];
@@ -88,6 +90,7 @@ class Transport extends HTMLElement {
         previous.services?.remote?.send_command !== homeAssistant.services?.remote?.send_command)
     )
       this.queue();
+    if (previous.connected !== homeAssistant.connected) dashboardRefresh.check();
   }
 
   /** Apple TV choices depend on exact catalog labels, not list order or duplicates.
@@ -150,6 +153,7 @@ class Transport extends HTMLElement {
 
   /** Track the height available below the host toolbar. */
   connectedCallback() {
+    dashboardRefresh.add(this);
     this.watchVisibility();
     this.cancelLightInput = () => {
       if (this.g?.fill || this.lightTap) this.cancelInteraction();
@@ -173,6 +177,7 @@ class Transport extends HTMLElement {
   disconnectedCallback() {
     window.removeEventListener("blur", this.cancelLightInput);
     this.depart();
+    dashboardRefresh.remove(this);
     this.unwatchVisibility();
     this.cleanup();
     this.ro?.disconnect();
@@ -185,7 +190,7 @@ class Transport extends HTMLElement {
 
   /** Invalidate asynchronous replies, resolve pending callers and forget the previous user. */
   cleanup() {
-    this.composer?.close(); this.composeDraft=null;
+    this.composer?.close(true); this.composeDraft=null;
     if (this.d) this.cancelInteraction();
     this.neighbors = null;
     this.localOnly?.clear();
@@ -322,15 +327,23 @@ class Transport extends HTMLElement {
       this.d && (this.d.admin !== snapshot.admin || this.d.controls !== snapshot.controls);
     // If a registry change retracts a control, a preview built from the old
     // projection must never be promoted. Ordinary state updates can wait.
-    const invalidate =
-      this.d &&
-      (fresh ||
-        rightsChanged ||
-        this.watch.some((id) => !watch.has(id)) ||
-        Object.entries(this.d.devices).some(
-          ([id, old]) => !snapshot.devices[id] || (old.control && !snapshot.devices[id].control),
-        ));
-    if (fresh || rightsChanged || !snapshot.admin) { this.composeDraft=null; if (!snapshot.admin || !this.composer?.applying) this.composer?.close(); }
+    const lostAccess = this.d && (rightsChanged ||
+      this.d.order.some((id) => !snapshot.order.includes(id) || !snapshot.pages[id]) ||
+      this.watch.some((id) => !watch.has(id)) ||
+      Object.entries(this.d.devices).some(
+        ([id, old]) => !snapshot.devices[id] || (old.control && !snapshot.devices[id].control),
+      ));
+    // HA assigns a new revision on every restart, even for an identical
+    // profile. Do not tear down an active editor or gesture just to refresh.
+    // Keep its original revision for the existing stale-save checks.
+    const defer = this.d && !lostAccess && dashboardRefresh.different(snapshot) &&
+      dashboardRefresh.occupied(this);
+    const invalidate = this.d && (lostAccess || (fresh && !defer));
+    if ((fresh && !defer) || rightsChanged || !snapshot.admin ||
+        (lostAccess && dashboardRefresh.different(snapshot))) {
+      this.composeDraft = null;
+      if (!snapshot.admin || lostAccess || !this.composer?.applying) this.composer?.close(!snapshot.admin || lostAccess);
+    }
     if (invalidate) {
       this.readingGaps?.clear();
       this.checkedReadings?.clear();
@@ -354,7 +367,7 @@ class Transport extends HTMLElement {
       this.history = null;
       this.approval = null;
     }
-    return fresh;
+    return fresh && !defer;
   }
 
   /**
@@ -387,6 +400,7 @@ class Transport extends HTMLElement {
     else this.style.removeProperty("--font");
     sceneAppearance.apply(this);
     this.resume(snapshot, !this.d);
+    if (!this.d) dashboardRefresh.restore(this, snapshot);
     this.activity = null;
     this.adjustments?.clear();
     for (const pageId of snapshot.order) this.photo(pageId, this.photoGeneration);
@@ -445,6 +459,7 @@ class Transport extends HTMLElement {
         );
       if (fresh) this.resetPages(snapshot);
       this.d = snapshot;
+      this.composer?.discovery?.changed(this.h, this.h);
       // At this point the new list of pages is authoritative. Refresh history and remove any
       // menu that points to a device the user can no longer see.
       this.collectActivity(snapshot);
@@ -480,6 +495,7 @@ class Transport extends HTMLElement {
     } finally {
       if (connectionId === this.epoch) {
         this.busy = false;
+        dashboardRefresh.accepted(this);
         // Take the waiting callbacks out of the list before starting the next read. New arrivals
         // must wait for their own later snapshot.
         const waiting = this.waiters.splice(0);
@@ -516,6 +532,7 @@ class Transport extends HTMLElement {
       this.update = setTimeout(() => {
         this.update = 0;
         if (this.d) this.paint();
+        dashboardRefresh.check();
       }, 70);
   }
 

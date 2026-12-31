@@ -1,6 +1,7 @@
 """Compose wiring, independent review, preview tests and reuse against a synthetic Studio."""
 
 from browser_helpers import launch, sync_playwright
+from test_display_setup import exercise_display
 from test_rehearsal_ui import prepare_editor
 
 
@@ -52,6 +53,14 @@ def exercise(browser):
           ui.h.fetchWithAuth=async(path,opts)=>{
             let v;
             if(path.endsWith("profile/studio")&&!opts.method)v=data;
+            else if(path.endsWith("profile/studio-discover")){
+              // The b5 workflow now starts by selecting its screen in Discovery.
+              const item={...data.entities[tv],identity:"screen",device:"d",role:"tv",physical:1,
+                endpoint:1,state:"on",available:true,remotes:[],integration:"Example",
+                sources:["Port 1","Port 2"].map(name=>({kind:"input",name})),
+                catalogChannels:data.entities[tv].channels};
+              v={home:"local",owner:"admin",revision:data.revision,entities:{[tv]:item}};
+            }
             else if(path.endsWith("-review")){
               posts.push(JSON.parse(opts.body));v={token:"reviewed",changes:[],files:{Added:[]}};
             }else if(path.endsWith("-apply")&&opts.headers["X-Ensemble-Review"]==="reviewed"){
@@ -72,9 +81,10 @@ def exercise(browser):
         field.fill("Evening")
         field.press("Enter")
         button("Add Entertainment").click()
-        click("Display")
+        click("Choose Equipment")
         assert "Do not display" not in screen.text_content()
-        click("Gallery TV")
+        screen.get_by_role("checkbox", name="Gallery TV").click()
+        click("Connections")
         click("Live TV")
         click("Continue to Sound")
         assert not screen.get_by_text("Other stereo").first.is_visible()
@@ -159,6 +169,7 @@ def exercise(browser):
         click("Gallery")
         button("Compose Your Scene").click()
         button("Add Entertainment").click()
+        click("Saved equipment")
         click("Add to Scene")
         assert button("Add YouTube to favorites").count() == 1
         assert js("""()=>{
@@ -219,5 +230,6 @@ if __name__ == "__main__":
         instance = launch(driver)
         try:
             exercise(instance)
+            exercise_display(instance)
         finally:
             instance.close()

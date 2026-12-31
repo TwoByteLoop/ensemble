@@ -2,6 +2,7 @@
 
 from browser_helpers import ROOT, launch, make, sync_playwright
 from playwright.sync_api import Error as BrowserError
+from test_dashboard_refresh import run_checks
 
 
 def main():
@@ -28,6 +29,7 @@ def main():
                     print("FAIL", case, str(exc))
                 finally:
                     page.close()
+            run_checks(browser)
         finally:
             browser.close()
     if failures:

@@ -48,6 +48,7 @@ STYLE_PARTS = (
     "styles/compose_editor.css",
     "styles/equipment_setup.css",
     "styles/system_playback.css",
+    "styles/scene_discovery.css",
 )
 
 
@@ -91,6 +92,7 @@ def artifacts():
             for weight in (400, 700)
         ),
         "}",
+        "const DASHBOARD_VERSION = " + json.dumps(version) + ";",
         "const STYLE = `" + literal + "`;",
         "const words = " + json.dumps(words, indent=2) + ";",
         *(

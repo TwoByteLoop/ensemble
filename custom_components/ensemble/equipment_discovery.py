@@ -116,6 +116,9 @@ def properties(entry, device, state, row):
     row.update(
         manufacturer=(device.manufacturer if device else "") or "",
         model=(device.model if device else "") or "",
+        model_id=(getattr(device, "model_id", None) or "")
+        if row["reason"] in ("", "Offline") and entry.domain == "media_player"
+        else "",
         available=not row["reason"],
         identity=equipment.identity(entry),
     )

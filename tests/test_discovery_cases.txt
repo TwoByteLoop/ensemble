@@ -1,0 +1,1088 @@
+{
+  "theater": {
+    "areas": [
+      "room"
+    ],
+    "steps": [
+      {
+        "rows": {
+          "media_player.item_0": {
+            "platform": "braviatv",
+            "device": "d0",
+            "room": "room",
+            "state": "playing",
+            "attrs": {
+              "friendly_name": "BRAVIA TV",
+              "device_class": "tv",
+              "supported_features": 155581,
+              "source_list": [
+                "HDMI 1",
+                "HDMI 2",
+                "AV/Component"
+              ],
+              "source": "HDMI 1",
+              "volume_level": 0.32,
+              "is_volume_muted": false,
+              "assumed_state": true,
+              "media_title": "Sample title"
+            }
+          },
+          "remote.item_0": {
+            "platform": "braviatv",
+            "device": "d0",
+            "room": "room",
+            "state": "on",
+            "attrs": {
+              "friendly_name": "BRAVIA TV remote"
+            }
+          },
+          "media_player.item_1": {
+            "platform": "androidtv_remote",
+            "device": "box",
+            "room": "room",
+            "state": "playing",
+            "attrs": {
+              "friendly_name": "Streaming box",
+              "device_class": "tv",
+              "supported_features": 153529,
+              "volume_level": 0.32,
+              "is_volume_muted": false,
+              "assumed_state": true,
+              "app_name": "Cinema Lab",
+              "app_id": "com.example.cinema"
+            }
+          },
+          "remote.item_1": {
+            "platform": "androidtv_remote",
+            "device": "box",
+            "room": "room",
+            "state": "on",
+            "attrs": {
+              "friendly_name": "Streaming box remote"
+            }
+          },
+          "media_player.item_2": {
+            "platform": "cast",
+            "device": "box",
+            "room": "room",
+            "state": "off",
+            "attrs": {
+              "friendly_name": "Chromecast",
+              "supported_features": 152511
+            }
+          },
+          "media_player.item_3": {
+            "platform": "apple_tv",
+            "device": "d3",
+            "room": "room",
+            "state": "playing",
+            "attrs": {
+              "friendly_name": "Apple TV",
+              "supported_features": 450487,
+              "source_list": [
+                "Cinema Lab",
+                "News Lab"
+              ],
+              "source": "Cinema Lab",
+              "volume_level": 0.32,
+              "app_name": "Cinema Lab",
+              "app_id": "com.example.cinema",
+              "media_title": "Sample title",
+              "media_artist": "Sample artist"
+            }
+          },
+          "remote.item_3": {
+            "platform": "apple_tv",
+            "device": "d3",
+            "room": "room",
+            "state": "on",
+            "attrs": {
+              "friendly_name": "Apple TV remote"
+            }
+          },
+          "media_player.item_4": {
+            "platform": "onkyo",
+            "device": "avr",
+            "room": "room",
+            "state": "on",
+            "attrs": {
+              "friendly_name": "Main",
+              "device_class": "receiver",
+              "supported_features": 69516,
+              "source_list": [
+                "BD/DVD",
+                "CBL/SAT",
+                "Game",
+                "TV",
+                "NET",
+                "Bluetooth"
+              ],
+              "sound_mode_list": [
+                "Stereo",
+                "Cinema"
+              ],
+              "source": "BD/DVD",
+              "sound_mode": "Stereo",
+              "volume_level": 0.32,
+              "is_volume_muted": false
+            }
+          },
+          "media_player.item_5": {
+            "platform": "onkyo",
+            "device": "avr",
+            "room": "room",
+            "state": "off",
+            "attrs": {
+              "friendly_name": "Zone 2",
+              "device_class": "receiver",
+              "supported_features": 69516,
+              "source_list": [
+                "NET",
+                "FM"
+              ],
+              "sound_mode_list": [
+                "Stereo",
+                "Cinema"
+              ]
+            }
+          }
+        },
+        "pages": {}
+      }
+    ]
+  },
+  "zones": {
+    "areas": [
+      "room",
+      "patio",
+      "den"
+    ],
+    "steps": [
+      {
+        "rows": {
+          "media_player.item_0": {
+            "platform": "braviatv",
+            "device": "d0",
+            "room": "room",
+            "state": "playing",
+            "attrs": {
+              "friendly_name": "BRAVIA TV",
+              "device_class": "tv",
+              "supported_features": 155581,
+              "source_list": [
+                "HDMI 1",
+                "HDMI 2",
+                "AV/Component"
+              ],
+              "source": "HDMI 1",
+              "volume_level": 0.32,
+              "is_volume_muted": false,
+              "assumed_state": true,
+              "media_title": "Sample title"
+            }
+          },
+          "remote.item_0": {
+            "platform": "braviatv",
+            "device": "d0",
+            "room": "room",
+            "state": "on",
+            "attrs": {
+              "friendly_name": "BRAVIA TV remote"
+            }
+          },
+          "media_player.item_1": {
+            "platform": "apple_tv",
+            "device": "d1",
+            "room": "room",
+            "state": "playing",
+            "attrs": {
+              "friendly_name": "Apple TV",
+              "supported_features": 450487,
+              "source_list": [
+                "Cinema Lab",
+                "News Lab"
+              ],
+              "source": "Cinema Lab",
+              "volume_level": 0.32,
+              "app_name": "Cinema Lab",
+              "app_id": "com.example.cinema",
+              "media_title": "Sample title",
+              "media_artist": "Sample artist"
+            }
+          },
+          "remote.item_1": {
+            "platform": "apple_tv",
+            "device": "d1",
+            "room": "room",
+            "state": "on",
+            "attrs": {
+              "friendly_name": "Apple TV remote"
+            }
+          },
+          "media_player.item_2": {
+            "platform": "onkyo",
+            "device": "avr",
+            "room": "room",
+            "state": "off",
+            "attrs": {
+              "friendly_name": "Main",
+              "device_class": "receiver",
+              "supported_features": 69516,
+              "source_list": [
+                "BD/DVD",
+                "CBL/SAT",
+                "Game",
+                "TV",
+                "NET",
+                "Bluetooth"
+              ],
+              "sound_mode_list": [
+                "Stereo",
+                "Cinema"
+              ]
+            }
+          },
+          "media_player.item_3": {
+            "platform": "onkyo",
+            "device": "avr",
+            "room": "room",
+            "area": "patio",
+            "state": "playing",
+            "attrs": {
+              "friendly_name": "Zone 2",
+              "device_class": "receiver",
+              "supported_features": 2060,
+              "source_list": [
+                "FM",
+                "NET"
+              ],
+              "sound_mode_list": [
+                "Stereo",
+                "Cinema"
+              ],
+              "source": "FM",
+              "sound_mode": "Stereo",
+              "volume_level": 0.32,
+              "is_volume_muted": false
+            }
+          },
+          "media_player.item_4": {
+            "platform": "onkyo",
+            "device": "avr",
+            "room": "room",
+            "area": "den",
+            "state": "unavailable",
+            "attrs": {
+              "friendly_name": "Zone 3",
+              "device_class": "receiver",
+              "supported_features": 0
+            }
+          }
+        },
+        "pages": {}
+      }
+    ]
+  },
+  "mixed": {
+    "areas": [
+      "room"
+    ],
+    "steps": [
+      {
+        "rows": {
+          "media_player.item_0": {
+            "platform": "braviatv",
+            "device": "bridge",
+            "room": "room",
+            "state": "playing",
+            "attrs": {
+              "friendly_name": "BRAVIA TV",
+              "device_class": "tv",
+              "supported_features": 155581,
+              "source_list": [
+                "HDMI 1",
+                "HDMI 2",
+                "AV/Component"
+              ],
+              "source": "HDMI 1",
+              "volume_level": 0.32,
+              "is_volume_muted": false,
+              "assumed_state": true,
+              "media_title": "Sample title"
+            }
+          },
+          "remote.item_0": {
+            "platform": "braviatv",
+            "device": "bridge",
+            "room": "room",
+            "state": "on",
+            "attrs": {
+              "friendly_name": "BRAVIA TV remote"
+            }
+          },
+          "media_player.item_1": {
+            "platform": "onkyo",
+            "device": "bridge",
+            "room": "room",
+            "state": "on",
+            "attrs": {
+              "friendly_name": "TX-NR7100",
+              "device_class": "receiver",
+              "supported_features": 69516,
+              "source_list": [
+                "BD/DVD",
+                "CBL/SAT",
+                "Game",
+                "TV",
+                "NET",
+                "Bluetooth"
+              ],
+              "sound_mode_list": [
+                "Stereo",
+                "Cinema"
+              ],
+              "source": "BD/DVD",
+              "sound_mode": "Stereo",
+              "volume_level": 0.32,
+              "is_volume_muted": false
+            }
+          }
+        },
+        "pages": {}
+      }
+    ]
+  },
+  "roku": {
+    "areas": [
+      "room"
+    ],
+    "steps": [
+      {
+        "rows": {
+          "media_player.item_0": {
+            "platform": "roku",
+            "device": "d0",
+            "room": "room",
+            "state": "playing",
+            "attrs": {
+              "friendly_name": "Roku Express",
+              "device_class": "receiver",
+              "supported_features": 151481,
+              "source_list": [
+                "Home",
+                "Cinema Lab",
+                "News Lab"
+              ],
+              "source": "Home",
+              "app_name": "Cinema Lab",
+              "app_id": "com.example.cinema",
+              "media_title": "Sample title"
+            }
+          },
+          "remote.item_0": {
+            "platform": "roku",
+            "device": "d0",
+            "room": "room",
+            "state": "on",
+            "attrs": {
+              "friendly_name": "Roku Express remote"
+            }
+          }
+        },
+        "pages": {
+          "media_player.item_0": {
+            "root": {
+              "children": [
+                {
+                  "title": "Cinema Lab",
+                  "media_class": "app",
+                  "media_content_type": "app",
+                  "media_content_id": "com.example.cinema",
+                  "can_play": false,
+                  "can_expand": false
+                },
+                {
+                  "title": "News Lab",
+                  "media_class": "app",
+                  "media_content_type": "app",
+                  "media_content_id": "com.example.news",
+                  "can_play": false,
+                  "can_expand": false
+                }
+              ],
+              "children_media_class": "app",
+              "not_shown": 0
+            }
+          }
+        }
+      }
+    ]
+  },
+  "rokutv": {
+    "areas": [
+      "room"
+    ],
+    "steps": [
+      {
+        "rows": {
+          "media_player.item_0": {
+            "platform": "roku",
+            "device": "d0",
+            "room": "room",
+            "state": "playing",
+            "attrs": {
+              "friendly_name": "Roku TV",
+              "device_class": "tv",
+              "supported_features": 151481,
+              "source_list": [
+                "Home",
+                "HDMI 1",
+                "Cinema Lab",
+                "News Lab"
+              ],
+              "source": "Home",
+              "app_name": "Cinema Lab",
+              "app_id": "com.example.cinema",
+              "media_title": "Sample title"
+            }
+          },
+          "remote.item_0": {
+            "platform": "roku",
+            "device": "d0",
+            "room": "room",
+            "state": "on",
+            "attrs": {
+              "friendly_name": "Roku TV remote"
+            }
+          }
+        },
+        "pages": {
+          "media_player.item_0": {
+            "root": {
+              "children": [
+                {
+                  "title": "Apps",
+                  "media_class": "app",
+                  "media_content_type": "apps",
+                  "media_content_id": "",
+                  "children_media_class": null,
+                  "can_expand": true,
+                  "can_play": false
+                },
+                {
+                  "title": "Channels",
+                  "media_class": "channel",
+                  "media_content_type": "channels",
+                  "media_content_id": "",
+                  "children_media_class": null,
+                  "can_expand": true,
+                  "can_play": false
+                },
+                {
+                  "title": "Apps",
+                  "media_class": "app",
+                  "media_content_type": "media-source",
+                  "media_content_id": "media-source://sample",
+                  "children_media_class": "app",
+                  "can_expand": true,
+                  "can_play": false
+                }
+              ],
+              "children_media_class": null,
+              "not_shown": 0
+            },
+            "apps": {
+              "children": [
+                {
+                  "title": "Cinema Lab",
+                  "media_class": "app",
+                  "media_content_type": "app",
+                  "media_content_id": "100",
+                  "can_play": true,
+                  "can_expand": false,
+                  "thumbnail": "/api/media_player_proxy_browse/fixture0"
+                },
+                {
+                  "title": "News Lab",
+                  "media_class": "app",
+                  "media_content_type": "app",
+                  "media_content_id": "101",
+                  "can_play": true,
+                  "can_expand": false,
+                  "thumbnail": "/api/media_player_proxy_browse/fixture1"
+                }
+              ],
+              "children_media_class": "app",
+              "not_shown": 0
+            },
+            "channels": {
+              "children": [
+                {
+                  "title": "2.1  Station 1",
+                  "media_class": "channel",
+                  "media_content_type": "channel",
+                  "media_content_id": "2.1",
+                  "can_play": true,
+                  "can_expand": false
+                },
+                {
+                  "title": "2.10  Station 2",
+                  "media_class": "channel",
+                  "media_content_type": "channel",
+                  "media_content_id": "2.10",
+                  "can_play": true,
+                  "can_expand": false
+                }
+              ],
+              "children_media_class": "channel",
+              "not_shown": 0
+            }
+          }
+        }
+      }
+    ]
+  },
+  "psn": {
+    "areas": [
+      "room"
+    ],
+    "steps": [
+      {
+        "rows": {
+          "media_player.item_0": {
+            "platform": "playstation_network",
+            "device": "d0",
+            "room": "room",
+            "state": "on",
+            "attrs": {
+              "friendly_name": "PlayStation 5",
+              "device_class": "receiver",
+              "supported_features": 0
+            }
+          },
+          "media_player.item_1": {
+            "platform": "apple_tv",
+            "device": "d1",
+            "room": "room",
+            "state": "playing",
+            "attrs": {
+              "friendly_name": "Apple TV",
+              "supported_features": 450487,
+              "source_list": [
+                "Cinema Lab",
+                "News Lab"
+              ],
+              "source": "Cinema Lab",
+              "volume_level": 0.32,
+              "app_name": "Cinema Lab",
+              "app_id": "com.example.cinema",
+              "media_title": "Sample title",
+              "media_artist": "Sample artist"
+            }
+          },
+          "remote.item_1": {
+            "platform": "apple_tv",
+            "device": "d1",
+            "room": "room",
+            "state": "on",
+            "attrs": {
+              "friendly_name": "Apple TV remote"
+            }
+          }
+        },
+        "pages": {}
+      }
+    ]
+  },
+  "sat": {
+    "areas": [
+      "room"
+    ],
+    "steps": [
+      {
+        "rows": {
+          "media_player.item_0": {
+            "platform": "directv",
+            "device": "d0",
+            "room": "room",
+            "state": "playing",
+            "attrs": {
+              "friendly_name": "DirecTV",
+              "device_class": "receiver",
+              "supported_features": 21425,
+              "assumed_state": true,
+              "media_title": "Sample title",
+              "media_artist": "Sample artist",
+              "media_channel": "2.1"
+            }
+          },
+          "remote.item_0": {
+            "platform": "directv",
+            "device": "d0",
+            "room": "room",
+            "state": "on",
+            "attrs": {
+              "friendly_name": "DirecTV remote"
+            }
+          },
+          "media_player.item_1": {
+            "platform": "apple_tv",
+            "device": "d1",
+            "room": "room",
+            "state": "playing",
+            "attrs": {
+              "friendly_name": "Apple TV",
+              "supported_features": 450487,
+              "source_list": [
+                "Cinema Lab",
+                "News Lab"
+              ],
+              "source": "Cinema Lab",
+              "volume_level": 0.32,
+              "app_name": "Cinema Lab",
+              "app_id": "com.example.cinema",
+              "media_title": "Sample title",
+              "media_artist": "Sample artist"
+            }
+          },
+          "remote.item_1": {
+            "platform": "apple_tv",
+            "device": "d1",
+            "room": "room",
+            "state": "on",
+            "attrs": {
+              "friendly_name": "Apple TV remote"
+            }
+          }
+        },
+        "pages": {}
+      }
+    ]
+  },
+  "xbox": {
+    "areas": [
+      "room"
+    ],
+    "steps": [
+      {
+        "rows": {
+          "media_player.item_0": {
+            "platform": "xbox",
+            "device": "d0",
+            "room": "room",
+            "state": "playing",
+            "attrs": {
+              "friendly_name": "Xbox Series X",
+              "supported_features": 149433,
+              "is_volume_muted": false,
+              "media_title": "Sample title"
+            }
+          },
+          "remote.item_0": {
+            "platform": "xbox",
+            "device": "d0",
+            "room": "room",
+            "state": "on",
+            "attrs": {
+              "friendly_name": "Xbox Series X remote"
+            }
+          }
+        },
+        "pages": {
+          "media_player.item_0": {
+            "root": {
+              "children": [
+                {
+                  "title": "Home",
+                  "media_class": "app",
+                  "media_content_type": "app",
+                  "media_content_id": "Home",
+                  "can_play": true,
+                  "can_expand": false
+                },
+                {
+                  "title": "Apps",
+                  "media_class": "directory",
+                  "media_content_type": "app",
+                  "media_content_id": "App",
+                  "children_media_class": "app",
+                  "can_expand": true,
+                  "can_play": false
+                },
+                {
+                  "title": "Games",
+                  "media_class": "directory",
+                  "media_content_type": "game",
+                  "media_content_id": "Game",
+                  "children_media_class": "game",
+                  "can_expand": true,
+                  "can_play": false
+                }
+              ],
+              "children_media_class": null,
+              "not_shown": 0
+            },
+            "app": {
+              "children": [
+                {
+                  "title": "Cinema Lab",
+                  "media_class": "app",
+                  "media_content_type": "app",
+                  "media_content_id": "com.example.cinema",
+                  "can_play": false,
+                  "can_expand": false
+                },
+                {
+                  "title": "News Lab",
+                  "media_class": "app",
+                  "media_content_type": "app",
+                  "media_content_id": "com.example.news",
+                  "can_play": false,
+                  "can_expand": false
+                }
+              ],
+              "children_media_class": "app",
+              "not_shown": 0
+            }
+          }
+        }
+      }
+    ]
+  },
+  "project": {
+    "areas": [
+      "room"
+    ],
+    "steps": [
+      {
+        "rows": {
+          "media_player.item_0": {
+            "platform": "pjlink",
+            "device": "d0",
+            "room": "room",
+            "state": "on",
+            "attrs": {
+              "friendly_name": "Ceiling",
+              "device_class": "projector",
+              "supported_features": 2440,
+              "source_list": [
+                "RGB 1",
+                "DIGITAL 1"
+              ],
+              "source": "RGB 1",
+              "is_volume_muted": false
+            }
+          },
+          "media_player.item_1": {
+            "platform": "apple_tv",
+            "device": "d1",
+            "room": "room",
+            "state": "playing",
+            "attrs": {
+              "friendly_name": "Apple TV",
+              "supported_features": 450487,
+              "source_list": [
+                "Cinema Lab",
+                "News Lab"
+              ],
+              "source": "Cinema Lab",
+              "volume_level": 0.32,
+              "app_name": "Cinema Lab",
+              "app_id": "com.example.cinema",
+              "media_title": "Sample title",
+              "media_artist": "Sample artist"
+            }
+          },
+          "remote.item_1": {
+            "platform": "apple_tv",
+            "device": "d1",
+            "room": "room",
+            "state": "on",
+            "attrs": {
+              "friendly_name": "Apple TV remote"
+            }
+          }
+        },
+        "pages": {}
+      }
+    ]
+  },
+  "hidden": {
+    "areas": [
+      "room"
+    ],
+    "steps": [
+      {
+        "rows": {
+          "media_player.item_0": {
+            "platform": "braviatv",
+            "device": "a",
+            "room": "room",
+            "state": "playing",
+            "attrs": {
+              "friendly_name": "BRAVIA TV",
+              "device_class": "tv",
+              "supported_features": 155581,
+              "source_list": [
+                "HDMI 1",
+                "HDMI 2",
+                "AV/Component"
+              ],
+              "source": "HDMI 1",
+              "volume_level": 0.32,
+              "is_volume_muted": false,
+              "assumed_state": true,
+              "media_title": "Sample title"
+            }
+          },
+          "remote.item_1": {
+            "platform": "harmony",
+            "device": "a",
+            "room": "room",
+            "hidden": true,
+            "state": "on",
+            "attrs": {
+              "friendly_name": "Activity hub"
+            }
+          }
+        },
+        "pages": {}
+      }
+    ]
+  },
+  "denied2": {
+    "areas": [
+      "room"
+    ],
+    "steps": [
+      {
+        "rows": {
+          "media_player.item_0": {
+            "platform": "braviatv",
+            "device": "d0",
+            "room": "room",
+            "state": "playing",
+            "attrs": {
+              "friendly_name": "BRAVIA TV",
+              "device_class": "tv",
+              "supported_features": 155581,
+              "source_list": [
+                "HDMI 1",
+                "HDMI 2",
+                "AV/Component"
+              ],
+              "source": "HDMI 1",
+              "volume_level": 0.32,
+              "is_volume_muted": false,
+              "assumed_state": true,
+              "media_title": "Sample title"
+            }
+          },
+          "remote.item_0": {
+            "platform": "braviatv",
+            "device": "d0",
+            "room": "room",
+            "state": "on",
+            "attrs": {
+              "friendly_name": "BRAVIA TV remote"
+            }
+          }
+        },
+        "pages": {}
+      },
+      {
+        "rows": {
+          "media_player.item_0": {
+            "platform": "braviatv",
+            "device": "d0",
+            "room": "room",
+            "denied": true,
+            "state": "playing",
+            "attrs": {
+              "friendly_name": "BRAVIA TV",
+              "device_class": "tv",
+              "supported_features": 155581,
+              "source_list": [
+                "HDMI 1",
+                "HDMI 2",
+                "AV/Component"
+              ],
+              "source": "HDMI 1",
+              "volume_level": 0.32,
+              "is_volume_muted": false,
+              "assumed_state": true,
+              "media_title": "Sample title"
+            }
+          },
+          "remote.item_0": {
+            "platform": "braviatv",
+            "device": "d0",
+            "room": "room",
+            "denied": true,
+            "state": "on",
+            "attrs": {
+              "friendly_name": "BRAVIA TV remote"
+            }
+          }
+        },
+        "pages": {}
+      }
+    ]
+  },
+  "group": {
+    "areas": [
+      "room"
+    ],
+    "steps": [
+      {
+        "rows": {
+          "media_player.item_0": {
+            "platform": "sonos",
+            "device": "d0",
+            "room": "room",
+            "state": "playing",
+            "attrs": {
+              "friendly_name": "Sonos",
+              "device_class": "speaker",
+              "supported_features": 8321599,
+              "source_list": [
+                "TV",
+                "Line-in"
+              ],
+              "source": "TV",
+              "volume_level": 0.32,
+              "is_volume_muted": false,
+              "media_title": "Sample title",
+              "media_artist": "Sample artist",
+              "group_members": [
+                "media_player.item_0",
+                "media_player.item_1"
+              ]
+            }
+          },
+          "media_player.item_1": {
+            "platform": "sonos",
+            "device": "d1",
+            "room": "room",
+            "state": "playing",
+            "attrs": {
+              "friendly_name": "Right",
+              "device_class": "speaker",
+              "supported_features": 8321599,
+              "source_list": [
+                "TV",
+                "Line-in"
+              ],
+              "source": "TV",
+              "volume_level": 0.32,
+              "is_volume_muted": false,
+              "media_title": "Sample title",
+              "media_artist": "Sample artist"
+            }
+          },
+          "media_player.item_2": {
+            "platform": "group",
+            "device": "d2",
+            "room": "room",
+            "state": "playing",
+            "attrs": {
+              "friendly_name": "Group",
+              "supported_features": 3209151,
+              "volume_level": 0.32
+            }
+          }
+        },
+        "pages": {}
+      }
+    ]
+  },
+  "matrix": {
+    "areas": [
+      "room"
+    ],
+    "steps": [
+      {
+        "rows": {
+          "media_player.item_0": {
+            "platform": "blackbird",
+            "device": "matrix",
+            "room": "room",
+            "state": "on",
+            "attrs": {
+              "friendly_name": "North",
+              "supported_features": 2432,
+              "source_list": [
+                "Input 1",
+                "Input 2"
+              ],
+              "source": "Input 1"
+            }
+          },
+          "media_player.item_1": {
+            "platform": "blackbird",
+            "device": "matrix",
+            "room": "room",
+            "state": "on",
+            "attrs": {
+              "friendly_name": "South",
+              "supported_features": 2432,
+              "source_list": [
+                "Input 1",
+                "Input 2"
+              ],
+              "source": "Input 1"
+            }
+          }
+        },
+        "pages": {}
+      }
+    ]
+  },
+  "onkyo": {
+    "areas": [
+      "room"
+    ],
+    "steps": [
+      {
+        "rows": {
+          "media_player.item_0": {
+            "platform": "onkyo",
+            "device": "d0",
+            "room": "room",
+            "state": "on",
+            "attrs": {
+              "friendly_name": "TX-NR7100",
+              "device_class": "receiver",
+              "supported_features": 69516,
+              "source_list": [
+                "BD/DVD",
+                "CBL/SAT",
+                "Game",
+                "TV",
+                "NET",
+                "Bluetooth"
+              ],
+              "sound_mode_list": [
+                "Stereo",
+                "Cinema"
+              ],
+              "source": "BD/DVD",
+              "sound_mode": "Stereo",
+              "volume_level": 0.32,
+              "is_volume_muted": false,
+              "video_information": {
+                "video_input_port": "HDMI 2",
+                "video_output_port": "MAIN",
+                "input_resolution": "2160p"
+              },
+              "audio_information": {
+                "input_signal_format": "PCM"
+              }
+            }
+          }
+        },
+        "pages": {}
+      }
+    ]
+  }
+}

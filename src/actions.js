@@ -12,6 +12,7 @@ class Actions {
   requiresAdmin(kind) {
     return [
       "setup",
+      "refreshDashboard",
       "openHA",
       "report",
       "assign",
@@ -203,6 +204,8 @@ class Actions {
     if (!dashboard) return;
     if (this.options?.draftPreview && (this.requiresAdmin(kind) || ["compose","openHA","rehearsal","report","weatherHint"].includes(kind))) return;
     if (!dashboard.admin && this.requiresAdmin(kind)) return;
+    if (kind === "refreshDashboard" && this.stack.at(-1)?.[0] === "setup")
+      return dashboardRefresh.manual(this);
     if(kind==="compose" && this.d.admin && !this.options?.preview && this.stack.at(-1)?.[0]!=="rehearsal")
       return openComposer(this,targetKey);
     if (kind === "rehearsal") return this.rehearsalAction(targetKey, argument, via);
@@ -347,6 +350,7 @@ class Actions {
         // Remove only the current sheet. The previous one still remembers its scroll position
         // and which lists were expanded.
         this.stack.pop();
+        dashboardRefresh.check();
         return this.draw();
       case "zone":
         this.floor = ["", ...this.floors()][+pageOrStep];

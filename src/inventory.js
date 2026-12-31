@@ -761,11 +761,13 @@ class Inventory {
       ) +
       section("About") +
       helpText(
-        "Ensemble " +
-          dashboard.version +
-          " · Schema " +
-          (dashboard.schema || (dashboard.discovery ? 3 : 2)),
-      )
+        "Dashboard " + DASHBOARD_VERSION + " · Integration " + (dashboard.version || "unknown") +
+          " · Schema " + (dashboard.schema || (dashboard.discovery ? 3 : 2)),
+      ) +
+      (dashboardRefresh.different(dashboard) && !this.options?.preview
+        ? helpText("The dashboard and integration versions differ. Refresh to load the installed version.") +
+          renderButton("refreshDashboard", "Refresh", "wide")
+        : "")
     );
   }
   // Only the administrator inventory shows HA entity IDs.

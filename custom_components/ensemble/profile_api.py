@@ -14,7 +14,15 @@ from homeassistant.components.http import KEY_HASS_USER, HomeAssistantView
 from homeassistant.core import Context
 from homeassistant.exceptions import HomeAssistantError
 
-from . import audio_systems, migrations, rehearsal, scene_preview, schema, studio
+from . import (
+    audio_systems,
+    migrations,
+    rehearsal,
+    scene_discovery,
+    scene_preview,
+    schema,
+    studio,
+)
 from . import profile_files as files
 from .const import DATA, DOMAIN, SCHEMA_VERSION
 from .execution_history import Run
@@ -260,6 +268,7 @@ class ProfileView(HomeAssistantView):
         """Check the caller before accessing private profile contents."""
         runtime = admin_runtime(self.hass, request)
         if action not in (
+            "studio-discover",
             "studio-preview",
             "studio-audio-test",
             "review",
@@ -269,10 +278,11 @@ class ProfileView(HomeAssistantView):
         ):
             raise web.HTTPNotFound
         data = bytearray()
+        limit = scene_discovery.MAX_BODY if action == "studio-discover" else files.LIMIT
         async for chunk in request.content.iter_chunked(65536):
-            if len(data) + len(chunk) > files.LIMIT:
+            if len(data) + len(chunk) > limit:
                 raise web.HTTPRequestEntityTooLarge(
-                    max_size=files.LIMIT, actual_size=len(data) + len(chunk)
+                    max_size=limit, actual_size=len(data) + len(chunk)
                 )
             data.extend(chunk)
         backup = request.query.get("backup", "")
@@ -283,6 +293,13 @@ class ProfileView(HomeAssistantView):
         )
         user = request[KEY_HASS_USER]
         try:
+            if action == "studio-discover":
+                # The caller or integration may have changed while reading the body.
+                if admin_runtime(self.hass, request) is not runtime:
+                    raise web.HTTPConflict
+                return web.json_response(
+                    scene_discovery.scan(runtime, user, data), headers=HEADERS
+                )
             if action == "studio-preview":
                 return web.json_response(
                     await scene_preview.handle(runtime, user, data), headers=HEADERS

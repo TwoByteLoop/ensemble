@@ -1,0 +1,373 @@
+/* The approved Compose discovery and selection views. Scoping to their
+   main element keeps the existing editor and everyday sheet untouched. */
+#composer:has(>.sdPage){--ink:#fffaf7;--muted:#ded8d5;--line:#ffffff24;--safe:max(16px,env(safe-area-inset-bottom),var(--reserve,0px));--top:max(24px,4.3vh,env(safe-area-inset-top));scrollbar-width:thin;scrollbar-color:#ffffff34 transparent;isolation:isolate}
+#composer:has(>.sdPage)>header{display:flex;margin:0;justify-content:space-between}
+#composer:has(>.sdPage) header small{margin:0;text-align:center}
+#composer:has(>.sdPage) svg{flex-shrink:0}
+#composer:has(>.sdPage) main small,#composer:has(>.sdPage) .sdModal small{letter-spacing:inherit}
+#composer:has(>.sdPage) h3{font-weight:700;line-height:1.3}
+#composer:has(>.sdPage) .cs-photo.photo:after{background:linear-gradient(96deg,#0b0606ae,#1c10077d 65%,#120f0b5c),linear-gradient(#0d080c3d,#100b0966)}
+#composer>.sdPage{flex:0 0 auto}
+#composer:has(>.sdPage) header .soft{background:#fff1;text-shadow:none}
+#composer:has(>.sdPage) .sdChoose .cs-panel{background:linear-gradient(140deg,#312c2bfa,#211e20fa)}
+#composer:has(>.sdPage) .cs-panel{text-shadow:none;backdrop-filter:blur(33px);-webkit-backdrop-filter:blur(33px)}
+#composer:has(>.sdPage) .cs-body{padding:0 5px 0 0;margin-right:-5px;scrollbar-gutter:auto}
+#composer:has(>.sdPage) .cs-intro p.gold{background:none;color:var(--gold);font-size:clamp(1rem,1.3vw,1.25rem);line-height:1.48;margin-bottom:14px;max-width:34ch}
+#composer:has(>.sdPage) .cs-intro{text-shadow:0 1px 14px #15060435}
+#composer:has(>.sdPage) .cs-intro h1{letter-spacing:-.061em;font-size:clamp(2.1rem,5.05vw,5.2rem)}
+#composer:has(>.sdPage) p.sdHint{font:400 .91em/1.47 var(--font);color:var(--muted);margin:6px 0 11px}
+#composer:has(>.sdPage) button.compact{min-height:36px;padding:4px 0;font-size:.87em}
+#composer:has(>.sdPage) .cs-row>span{overflow-wrap:anywhere}
+#composer:has(>.sdPage) button.link{font-size:.91em;gap:5px}
+#composer:has(>.sdPage) button.primary{letter-spacing:-.022em}
+#composer:has(>.sdPage) .footcol{width:100%}
+#composer:has(>.sdPage) .footrow{display:flex;align-items:center;gap:10px}
+#composer:has(>.sdPage) .footcol small{color:var(--gold)}
+#composer:has(>.sdPage) :is(.between,.wrapline,.pair,.steps){display:flex;align-items:center;gap:9px}
+#composer:has(>.sdPage) :is(.between,.pair,.steps){justify-content:space-between}
+#composer:has(>.sdPage) .between h3,#composer:has(>.sdPage) .steps h3{margin:0}
+#composer:has(>.sdPage) .steps>span{font-size:.82em;color:var(--muted)}
+#composer:has(>.sdPage) .stepbar{display:flex;gap:6px;height:24px;margin:0 0 8px}
+#composer:has(>.sdPage) .stepbar button{padding:0;flex:1;min-height:24px}
+#composer:has(>.sdPage) .stepbar button:disabled{opacity:1}
+#composer:has(>.sdPage) .stepbar button span{display:block;width:100%;height:4px;border-radius:5px;background:#ffffff2b}
+#composer:has(>.sdPage) .stepbar .on span{background:var(--gold)}
+#composer:has(>.sdPage) progress{height:4px;width:100%;appearance:none;display:block;accent-color:var(--gold);margin:8px 0;border:0;background:#ffffff15;border-radius:5px;overflow:hidden}
+#composer:has(>.sdPage) progress::-webkit-progress-bar{background:#ffffff10}
+#composer:has(>.sdPage) progress::-webkit-progress-value{background:var(--gold)}
+#composer:has(>.sdPage) .wrapline{flex-wrap:wrap;gap:2px 9px}
+#composer:has(>.sdPage) .pickline{border-bottom:1px solid var(--line);gap:0}
+#composer:has(>.sdPage) .pickdev{display:flex;flex:1;justify-content:flex-start;gap:10px;padding:9px 6px;text-align:left;min-height:64px}
+#composer:has(>.sdPage) .pickdev i{width:30px;display:grid;place-items:center}
+#composer:has(>.sdPage) .pickdev .check{display:grid;place-items:center;width:22px;height:22px;flex:none;border-radius:6px;border:1px solid #ffffff5c}
+#composer:has(>.sdPage) .marked .check{background:var(--gold);border-color:var(--gold)}
+#composer:has(>.sdPage) .marked .check svg{color:#302015;stroke-width:2.8}
+#composer:has(>.sdPage) .pickline .ico{flex:0 0 38px}
+#composer:has(>.sdPage) .pickline .ico svg{color:#e4dbd0}
+#composer:has(>.sdPage) .pickline.marked{background:linear-gradient(90deg,#ffdc9d07,transparent)}
+#composer:has(>.sdPage) .between button{flex-shrink:0}
+#composer:has(>.sdPage) .sdModal .pair{border-bottom:1px solid var(--line);padding:10px 2px;gap:14px;align-items:baseline;font-size:.92em}
+#composer:has(>.sdPage) .sdModal .pair span{color:var(--muted);flex:0 1 auto}
+#composer:has(>.sdPage) .sdModal .pair b{text-align:right;max-width:69%;overflow-wrap:anywhere}
+#composer:has(>.sdPage) .sdModal{border-radius:26px;border:1px solid #ffffff2b;box-shadow:0 21px 100px #0007;color:var(--ink);background:linear-gradient(135deg,#36302f,#221f1f);width:min(530px,95%);padding:0;max-width:96vw;max-height:min(91dvh,890px);overflow:hidden}
+#composer:has(>.sdPage) .sdModal[open]{display:flex;flex-direction:column}
+#composer:has(>.sdPage) .sdModal::backdrop{background:#0c0807a3;backdrop-filter:blur(7px)}
+#composer:has(>.sdPage) .sdModal .modalHead,#composer:has(>.sdPage) .sdModal footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
+#composer:has(>.sdPage) .sdModal .modalHead{padding:18px 20px 7px 24px}
+#composer:has(>.sdPage) .sdModal .modalHead h2{flex:1;font-size:1.43em;letter-spacing:-.047em;line-height:1.15;overflow-wrap:anywhere}
+#composer:has(>.sdPage) .sdModal .inside{padding:8px 24px 20px;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#fff3 transparent;overscroll-behavior:contain}
+#composer:has(>.sdPage) .sdModal .inside:has(+footer){padding-bottom:8px}
+#composer:has(>.sdPage) .sdModal footer{padding:12px 24px 22px}
+#composer:has(>.sdPage) .sdModal button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;min-height:44px;font-weight:700;padding:8px;letter-spacing:-.024em;min-width:0;font-size:.96em;line-height:1.3}
+#composer:has(>.sdPage) .sdModal button:hover:not(:disabled){background:#ffffff13}
+#composer:has(>.sdPage) .sdModal button.soft,#composer:has(>.sdPage) .sdModal .modalHead button{border:1px solid #fff2;background:#ffffff0b;padding:9px 14px}
+#composer:has(>.sdPage) .sdModal .modalHead button{border-radius:50%;border:0;width:42px;height:42px;min-height:42px;padding:0}
+#composer:has(>.sdPage) .sdModal button.primary{color:#271b0e;background:var(--gold);flex:1;padding:13px 15px}
+#composer:has(>.sdPage) .sdModal button.primary:hover{background:#ffe5b5}
+#composer:has(>.sdPage) .sdModal .cs-row{display:flex;justify-content:start;text-align:left;min-height:64px;width:100%;border-bottom:1px solid var(--line);border-radius:9px;padding:12px 3px;gap:10px}
+#composer:has(>.sdPage) .sdModal .cs-row span{flex:1;min-width:0;overflow-wrap:anywhere}
+#composer:has(>.sdPage) .sdModal .cs-row i{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#ffffff0e}
+#composer:has(>.sdPage) .sdModal small{display:block;color:var(--muted);font-weight:400;line-height:1.45;margin-top:4px}
+#composer:has(>.sdPage) .sdModal button.link,#composer:has(>.sdPage) .sdModal .cs-row svg{color:var(--gold)}
+#composer:has(>.sdPage) .sdModal h3{color:var(--gold);font-size:.75rem;letter-spacing:.13em;text-transform:uppercase;margin:17px 0 8px}
+#composer:has(>.sdPage) .sdModal h3:first-child{margin-top:0}
+#composer:has(>.sdPage) .sdModal .field{font-size:.9em;font-weight:700;margin-top:12px;display:block;min-width:0;color:#fff6ed}
+#composer:has(>.sdPage) .sdModal .field input,#composer:has(>.sdPage) .sdModal .field select{margin:6px 0 8px;background:#1513136b;border:1px solid #ffffff30;border-radius:13px;color:var(--ink);display:block;width:100%;font-size:16px;font-weight:400;padding:12px;min-height:46px;min-width:0;max-width:100%;text-overflow:ellipsis}
+#composer:has(>.sdPage) .sdModal select option{background:#302927}
+#composer:has(>.sdPage) .sdModal [role=alert]{color:#ffb498}
+#composer:has(>.sdPage) .sdModal .miniart{display:block;flex:0 0 74px;width:74px;border-radius:7px;overflow:hidden}
+
+#composer:has(>.sdPage) .sdModal{font:400 16px/1.4 var(--font);letter-spacing:-.02em;text-align:left;overflow-wrap:anywhere}
+#composer:has(>.sdPage) .sdModal .modalHead svg{color:var(--ink)}
+#composer:has(>.sdPage) .sdModal button.link{font-size:.91em;gap:5px}
+#composer:has(>.sdPage) .sdModal .cs-row small{font-size:.83em}
+#composer:has(>.sdPage) .sdModal footer{position:static;flex-wrap:wrap}
+#composer:has(>.sdPage) .sdModal footer button{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
+#composer:has(>.sdPage) .sdModal .field select{font-family:var(--font);cursor:pointer}
+#composer:has(>.sdPage) .sdModal .field select:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+#composer:has(>.sdPage) .sdModal .wordmark{width:100%;height:30px}
+#composer:has(>.sdPage) .sdModal .previewJson{white-space:pre-wrap;word-break:break-word;background:#0003;border-radius:12px;font-size:.83em;padding:12px;user-select:text;-webkit-user-select:text}
+#composer:has(>.sdPage) .sdModal :is(b,.sourceName){user-select:text;-webkit-user-select:text}
+#composer:has(>.sdPage) .sdModal .inside .matchChoice{font-size:.925em;min-height:52px}
+#composer:has(>.sdPage) .sdModal .matchChoice em{max-width:35%;text-align:right}
+#composer:has(>.sdPage) .sdModal .inside label.field{display:block}
+#composer:has(>.sdPage) .sdModal .modalHead h2{max-height:24dvh;overflow:auto;outline:none}
+#composer:has(>.sdPage) .cs-body:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(min-width:801px) and (max-width:1000px){
+ #composer:has(>.sdPage) main{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:3vw}
+ #composer:has(>.sdPage){font-size:15px}
+}
+@media(max-width:800px){
+ #composer:has(>.sdPage)[open]{--top:max(14px,env(safe-area-inset-top));gap:12px;padding:var(--top) 14px var(--safe);scroll-padding-bottom:110px}
+ #composer:has(>.sdPage) main{max-width:620px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:16px;padding-bottom:4px;align-content:safe center;flex:1 0 auto}
+ #composer:has(>.sdPage) main .cs-panel{max-height:none;align-self:stretch}
+ #composer:has(>.sdPage) main .cs-panel .cs-body{overflow:visible;overscroll-behavior:auto;padding-bottom:8px}
+ #composer:has(>.sdPage) .cs-intro{max-height:none;overflow:visible}
+ #composer:has(>.sdPage) .cs-intro h1{font-size:clamp(2rem,9vw,3rem)}
+ #composer:has(>.sdPage) .cs-intro p{line-height:1.36;font-size:1em}
+ #composer:has(>.sdPage) .cs-intro p.gold{font-size:.935em}
+ #composer:has(>.sdPage) .footcol .footrow button{padding-inline:8px}
+ #composer:has(>.sdPage) main footer{position:sticky;bottom:0;z-index:1;isolation:isolate;padding:12px 0 1px;flex-wrap:nowrap}
+ #composer:has(>.sdPage) main footer:before{content:"";position:absolute;inset:3px -13px -17px;background:#242021;z-index:-1;border-radius:0 0 18px 18px;box-shadow:0 -9px 15px #211d1f70;border-top:1px solid #fff1}
+ #composer:has(>.sdPage) main footer button{min-height:44px;min-width:0;flex:1 0 0;padding:9px 6px;font-size:.93em;overflow-wrap:anywhere}
+ #composer:has(>.sdPage) main footer button.primary{padding-block:14px}
+ #composer:has(>.sdPage) .sdChoose .cs-panel{padding:14px}
+ #composer:has(>.sdPage) .pickdev i{width:25px}
+ #composer:has(>.sdPage) .sdModal{font-size:15px;border-radius:22px}
+ #composer:has(>.sdPage) .sdModal .inside{padding:6px 16px 16px}
+ #composer:has(>.sdPage) .sdModal .modalHead{padding:14px 16px 6px}
+ #composer:has(>.sdPage) .sdModal footer{padding:10px 16px 16px}
+}
+@media(max-width:380px){
+ #composer:has(>.sdPage){font-size:14px}
+ #composer:has(>.sdPage)>header{gap:4px}
+ #composer:has(>.sdPage) button.soft{padding-inline:9px}
+ #composer:has(>.sdPage) .sdChoose .cs-panel{padding:12px}
+ #composer:has(>.sdPage) .sdModal .inside{padding-inline:13px}
+ #composer:has(>.sdPage) .sdModal .modalHead h2{font-size:1.25em}
+ #composer:has(>.sdPage) .sdModal .pair{font-size:.88em}
+}
+@media(max-height:580px) and (min-width:801px){
+ #composer[open]:has(>.sdChoose){gap:18px;padding:var(--top) clamp(14px,4vw,72px) var(--safe)}
+ #composer:has(>.sdPage) main{flex:0 0 auto;grid-template-rows:auto}
+ #composer:has(>.sdPage) main.sdChoose{align-items:start;padding-bottom:4vh}
+ #composer:has(>.sdPage) .sdChoose .cs-intro{max-height:none;overflow:visible}
+ #composer:has(>.sdPage) .sdChoose .cs-panel{max-height:none;padding:clamp(16px,2.25vw,34px)}
+ #composer:has(>.sdPage) main footer button.primary{padding-block:14px}
+ #composer:has(>.sdPage) main .cs-body{overflow:visible}
+ #composer:has(>.sdPage) main.scanGrid .inventory .cs-body{overflow:auto}
+}
+/* Scene discovery, with the Compose header and the Rehearsal result layout. */
+#composer[open]:has(>.sdPage.scanGrid){--side:clamp(20px,2.35vw,40px);--gap:clamp(10px,1.9vh,22px);padding-top:max(16px,2.6vh,env(safe-area-inset-top));padding-bottom:max(19px,3vh,env(safe-area-inset-bottom));gap:var(--gap)}
+#composer[open]:has(>.sdPage.scanGrid) .cs-photo.photo:after{background:linear-gradient(115deg,#1d1510b3,#100d0ed9 63%,#0d0e11dd)}
+#composer:has(>.sdPage) .scanGrid{gap:clamp(16px,2vw,32px);grid-template-columns:minmax(0,.97fr) minmax(0,1.03fr);align-items:stretch;padding:0;max-width:1420px}
+#composer:has(>.sdPage) .scanGrid .cs-panel{max-height:none;padding:var(--side);border-color:#fffaec26;box-shadow:0 14px 44px #1009062e}
+#composer:has(>.sdPage) .scanGrid .stage{align-items:center;justify-content:center;text-align:center;background:radial-gradient(ellipse at 52% 34%,#7c583436,transparent 57%),linear-gradient(120deg,#332e29ef,#211f20f2)}
+#composer:has(>.sdPage) .stage h1{text-align:center;font-size:clamp(1.9rem,2.78vw,2.9rem);letter-spacing:-.054em;margin:8px 0 0;line-height:1.1}
+#composer:has(>.sdPage) .scanArt{margin:clamp(14px,2.8vh,34px) auto clamp(25px,3.9vh,46px);width:min(39%,25vh,265px);min-width:140px;position:relative;filter:drop-shadow(0 0 18px #e8b15b19)}
+#composer:has(>.sdPage) .scanArt:before,#composer:has(>.sdPage) .scanArt:after{content:"";display:block;background:linear-gradient(transparent,#f9dbafcc 15%,#ffdda39a);width:2px;height:11%;position:absolute;bottom:-10%;left:16%;transform:skew(-27deg)}
+#composer:has(>.sdPage) .scanArt:after{left:auto;right:16%;transform:skew(27deg)}
+#composer:has(>.sdPage) .landscape{width:100%;aspect-ratio:16/9;position:relative;display:grid;place-items:center;border:1px solid #fbd594a3;border-radius:7px;box-shadow:inset 0 0 0 3px #100e10a6,inset 0 15px 37px #0e0b1594;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 59% 79%,#ffdd95 0%,#ebaa72 9%,#af755b 22%,#695652 45%,#41434e 72%,#222932)}
+#composer:has(>.sdPage) .landscape:before,#composer:has(>.sdPage) .landscape:after{content:"";position:absolute;width:113%;height:47%;background:#262c34;border-radius:100% 100% 0 0;bottom:-24%;left:-53%;transform:rotate(12deg)}
+#composer:has(>.sdPage) .landscape:after{background:#151d26;left:30%;bottom:-17%;transform:rotate(-11deg)}
+#composer:has(>.sdPage) .landscape svg{width:24%;height:auto;color:#fff3d9;position:relative;z-index:1;filter:drop-shadow(0 1px 4px #3114072e)}
+#composer:has(>.sdPage) .pulse{border:2px solid #ffedd865;border-top-color:#fff2dd;border-radius:50%;width:17%;aspect-ratio:1;animation:sdSpinner 1.1s linear infinite}
+@keyframes sdSpinner{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#composer:has(>.sdPage) .pulse{animation:none}}
+#composer:has(>.sdPage) .stage .reading h3{margin:0 0 5px}
+#composer:has(>.sdPage) .reading h2{font-size:clamp(1.55rem,2.2vw,2.6rem);line-height:1.18;letter-spacing:-.047em}
+#composer:has(>.sdPage) .stage progress{width:90%;margin:10px 0 -4px}
+#composer:has(>.sdPage) .scanStats{width:100%;max-width:510px;border:1px solid #fff2;border-radius:18px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:var(--gap) 0 0;background:#160f0b17;padding:13px 0}
+#composer:has(>.sdPage) .scanStats>div{display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:4px;padding:0 2px}
+#composer:has(>.sdPage) .scanStats>div+div{border-left:1px solid var(--line)}
+#composer:has(>.sdPage) .scanStats b{font-size:clamp(1.2em,1.75vw,1.7em);color:var(--gold);font-weight:600;line-height:1.18}
+#composer:has(>.sdPage) .scanStats>div:first-child b{color:#aadecf}
+#composer:has(>.sdPage) .scanStats span{color:var(--muted);font-size:clamp(.75rem,.96vw,.94rem);letter-spacing:-.02em}
+#composer:has(>.sdPage) .instructions{max-width:51ch;text-wrap:pretty;margin:var(--gap) 0 8px}
+#composer:has(>.sdPage) .instructions p{margin:0;line-height:1.48;color:var(--ink)}
+#composer:has(>.sdPage) .instructions p+p{margin-top:9px;color:var(--muted);font-size:.91em}
+#composer:has(>.sdPage) .scanActions{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+#composer:has(>.sdPage) button.rescan{background:#ffdc9d18;border-color:#ffdc9d5e;color:var(--gold);padding:12px 19px}
+#composer:has(>.sdPage) button.rescan:hover{background:#ffdc9d2c}
+#composer:has(>.sdPage) .scanActions button.subtle{font-size:.86em;font-weight:500;color:var(--muted)}
+#composer:has(>.sdPage) button.exportDiscovery{font-size:.81em;font-weight:500;min-height:38px;opacity:.94;gap:7px}
+#composer:has(>.sdPage) .scanGrid .inventory{background:linear-gradient(125deg,#282628f7,#1c1c1ff7);min-height:0;position:relative}
+#composer:has(>.sdPage) .resultHead h2{font-size:clamp(1.45em,1.95vw,1.9em);letter-spacing:-.045em}
+#composer:has(>.sdPage) .resultHead>span{color:var(--gold);font-size:.97em}
+#composer:has(>.sdPage) .inventory>.cs-body{margin:19px -10px 0 0;padding-right:10px;flex:1 1 0;min-height:0}
+#composer:has(>.sdPage) .inventory>.cs-body h3{margin:18px 0 4px}
+#composer:has(>.sdPage) .inventory>.cs-body h3:first-child{margin-top:0}
+#composer:has(>.sdPage) .inventory .resultRow{display:flex;align-items:center;text-align:left;justify-content:flex-start;width:100%;border-bottom:1px solid var(--line);border-radius:0;padding:clamp(11px,1.62vh,23px) 4px;gap:13px;font-weight:500}
+#composer:has(>.sdPage) .resultRow svg{color:#e5deda;opacity:.77}
+#composer:has(>.sdPage) .resultRow span:nth-child(2){flex:1;min-width:0}
+#composer:has(>.sdPage) .resultRow .seq{display:grid;place-items:center;border-radius:50%;width:35px;height:35px;background:#ffdfa30d;color:var(--gold);font-size:.9em;flex:none}
+#composer:has(>.sdPage) .resultRow b{font-weight:600;letter-spacing:-.025em}
+#composer:has(>.sdPage) .resultRow small{opacity:.9}
+#composer:has(>.sdPage) .inventory .resultHint{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:13px}
+#composer:has(>.sdPage) .resultHint small{margin:0;font-size:.85em}
+#composer:has(>.sdPage) .resultHint button{flex-shrink:0}
+#composer:has(>.sdPage) .inventory footer .soft{font-size:.93em}
+#composer:has(>.sdPage) .inventory footer .primary{gap:12px}
+#composer:has(>.sdPage) .sdChoose .cs-body>.between:not(.group){margin:0 0 2px}
+#composer:has(>.sdPage) .sdChoose .wrapline.addChoices{margin-top:9px;justify-content:space-between}
+#composer:has(>.sdPage) .sdChoose .addChoices button.link{padding-inline:1px}
+#composer:has(>.sdPage) .sdChoose .pickline .ico{flex-basis:44px}
+@media(min-width:801px){
+ #composer:has(>.sdPage) .scanGrid{min-height:clamp(620px,calc(100dvh - 122px),880px)}
+ #composer:has(>.sdPage) .scanGrid .inventory>.cs-body{height:0}
+ #composer:has(>.sdPage) .scanGrid .stage{padding-block:clamp(21px,3.1vh,38px)}
+}
+@media(min-width:801px) and (max-height:800px){
+ #composer:has(>.sdPage) .scanGrid{min-height:610px}
+ #composer:has(>.sdPage) .scanGrid .stage{padding-block:16px}
+ #composer:has(>.sdPage) .scanGrid .inventory{padding-block:22px}
+ #composer:has(>.sdPage) .scanArt{width:155px;margin:15px auto 22px}
+ #composer:has(>.sdPage) .stage h1{font-size:clamp(1.7rem,2.46vw,2.2rem)}
+ #composer:has(>.sdPage) .instructions p{font-size:.91em}
+ #composer:has(>.sdPage) .instructions p+p{font-size:.86em}
+ #composer:has(>.sdPage) .scanStats{padding:9px 0}
+ #composer:has(>.sdPage) .inventory .resultRow{padding-block:10px}
+ #composer:has(>.sdPage) .scanGrid .inventory h3{margin-top:12px}
+}
+@media(min-width:801px) and (max-width:1050px){
+ #composer[open]:has(>.sdPage.scanGrid){padding-inline:20px;--side:20px}
+ #composer:has(>.sdPage) .stage h1{font-size:1.8rem}
+ #composer:has(>.sdPage) .inventory .resultRow{gap:9px}
+ #composer:has(>.sdPage) .scanStats span{font-size:.74rem}
+ #composer:has(>.sdPage) .scanActions{gap:2px}
+ #composer:has(>.sdPage) .inventory footer button{padding-inline:8px;font-size:.9em}
+}
+@media(max-width:800px){
+ #composer[open]:has(>.sdPage.scanGrid){--side:18px;padding-top:max(14px,env(safe-area-inset-top));--gap:14px}
+ #composer:has(>.sdPage) .scanGrid{display:flex;flex-direction:column;padding:0;gap:14px}
+ #composer:has(>.sdPage) .scanGrid .stage{padding:22px var(--side) 8px}
+ #composer:has(>.sdPage) .stage h1{font-size:clamp(1.6rem,6.85vw,2.2rem)}
+ #composer:has(>.sdPage) .scanArt{width:145px;margin:17px auto 21px}
+ #composer:has(>.sdPage) .scanStats{padding:10px 0;border-radius:15px}
+ #composer:has(>.sdPage) .scanStats span{font-size:clamp(.67rem,2.7vw,.8rem)}
+ #composer:has(>.sdPage) .scanStats>div{gap:2px}
+ #composer:has(>.sdPage) .instructions p{font-size:.93em}
+ #composer:has(>.sdPage) .instructions p+p{font-size:.86em}
+ #composer:has(>.sdPage) .scanActions{gap:5px;margin-top:4px}
+ #composer:has(>.sdPage) button.rescan{padding:10px 12px;gap:5px;font-size:.93em}
+ #composer:has(>.sdPage) .scanActions button.subtle{padding-inline:4px;font-size:.82em}
+ #composer:has(>.sdPage) .inventory>.cs-body{margin-top:17px;height:auto;flex:auto}
+ #composer:has(>.sdPage) .inventory footer{gap:8px}
+ #composer:has(>.sdPage) .inventory footer button.soft{flex:0 0 auto;padding:9px 10px;font-size:.87em}
+ #composer:has(>.sdPage) .inventory footer button.primary{gap:5px;font-size:.94em}
+ #composer:has(>.sdPage) .cs-panel.inventory{background:#242021f7}
+ #composer:has(>.sdPage) .inventory .resultRow{gap:9px;padding:12px 0}
+ #composer:has(>.sdPage) .resultRow .seq{width:30px;height:30px}
+ #composer:has(>.sdPage) .addChoices button.link{font-size:.86em}
+ #composer:has(>.sdPage) .scanGrid .inventory .resultHead>span{font-size:.86em}
+}
+@media(max-width:370px){
+ #composer[open]:has(>.sdPage.scanGrid){--side:13px}
+ #composer:has(>.sdPage) .stage .scanStats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:8px}
+ #composer:has(>.sdPage) .scanStats>div:nth-child(3){border:0}
+ #composer:has(>.sdPage) .stage .scanActions{gap:0;flex-direction:column}
+ #composer:has(>.sdPage) .scanGrid .stage .scanActions .subtle{min-height:40px}
+ #composer:has(>.sdPage) .inventory footer button.primary{font-size:.86em}
+ #composer:has(>.sdPage) .inventory footer button.soft{font-size:.81em}
+}
+
+#composer:has(>.sdPage) .stage .tagline{margin-top:7px;color:var(--muted);font-size:.95em}
+#composer:has(>.sdPage) .scanGrid .inventory .readyChoice{font-size:.9em;font-style:italic;line-height:1.4;margin:6px 0 0;color:var(--gold)}
+#composer:has(>.sdPage) .resultHead>span{font-size:.9em;text-align:right}
+#composer:has(>.sdPage) .stage .reading small{font-size:.835em}
+#composer:has(>.sdPage) .scanGrid .inventory .resultRow{padding-block:clamp(9px,calc(3vh - 17.5px),16px)}
+#composer:has(>.sdPage) .scanGrid .inventory>.cs-body h3{margin-top:13px}
+#composer:has(>.sdPage) .scanGrid .inventory>.cs-body h3:first-child{margin-top:0}
+#composer:has(>.sdPage) .inventory>.cs-body{scrollbar-color:#ffefcf57 transparent}
+#composer:has(>.sdPage) .scanGrid .inventory footer{padding-top:12px}
+#composer:has(>.sdPage) .scanGrid .inventory .resultHint:has(small:empty){padding-top:0}
+#composer:has(>.sdPage) .scanGrid .resultRow:last-child{border-bottom:0}
+@media(min-width:801px) and (max-height:910px){
+  #composer:has(>.sdPage) .scanGrid .inventory{padding-block:20px}
+  #composer:has(>.sdPage) .inventory>.cs-body{margin-top:15px}
+}
+@media(max-width:800px){
+ #composer:has(>.sdPage) .scanGrid .inventory .resultRow{padding-block:12px}
+ #composer:has(>.sdPage) .scanGrid .stage .tagline{font-size:.86em}
+ #composer:has(>.sdPage) .stage .reading small{font-size:.8em}
+ #composer:has(>.sdPage) .scanGrid .inventory .resultHead>span{font-size:.8em}
+ #composer:has(>.sdPage) .scanGrid .inventory .resultHead{flex-wrap:wrap;gap:4px 10px}
+ #composer:has(>.sdPage) .scanGrid .inventory .resultHint{flex-wrap:wrap}
+ #composer:has(>.sdPage) .scanGrid .inventory .readyChoice{margin-bottom:6px}
+ #composer:has(>.sdPage) .stage .scanArt{margin-block:14px 21px}
+}
+@media(max-width:350px){
+  #composer:has(>.sdPage) .scanGrid .inventory .resultHead{align-items:baseline}
+}
+
+/* Keep the device details and scene exclusion as independent touch targets. */
+#composer:has(>.sdPage) .entryLine{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);min-width:0}
+#composer:has(>.sdPage) .entryLine:last-child{border:0}
+#composer:has(>.sdPage) .scanGrid .inventory .entryLine .resultRow{border:0;flex:1 1 0;min-width:0;width:auto;border-radius:10px}
+#composer:has(>.sdPage) .entryLine .ignoreEntry{flex:0 0 auto;min-height:44px;padding:6px 7px;color:var(--muted);font-size:.88em;font-weight:600}
+#composer:has(>.sdPage) .entryLine .ignoreEntry:hover{color:var(--gold)}
+#composer:has(>.sdPage) .scanGrid .inventory .resultHint small{min-width:0}
+#composer:has(>.sdPage) .scanGrid .inventory .resultHint:has(button){flex-wrap:wrap;gap:2px 10px}
+#composer:has(>.sdPage) .instructions b{white-space:nowrap}
+#composer:has(>.sdPage) .instructions p+p{margin-top:9px}
+#composer:has(>.sdPage) .sdModal .sources{align-items:flex-start}
+#composer:has(>.sdPage) .sdModal .sources>span{flex:none}
+#composer:has(>.sdPage) .sdModal .sources .sourceSet{display:flex;gap:6px 13px;justify-content:flex-end;flex-wrap:wrap;max-width:80%;text-align:right}
+#composer:has(>.sdPage) .sdModal .sourceName{font-weight:600;display:inline-block;overflow-wrap:anywhere;max-width:100%;color:var(--ink);font-size:.96em}
+#composer:has(>.sdPage) .sdModal .sourceName.active{color:var(--gold)}
+#composer:has(>.sdPage) .sdModal .sourceName strong{margin-left:6px;background:#ffdb9d1a;padding:2px 6px;border-radius:6px;font-size:.8em}
+#composer:has(>.sdPage) .sdModal .sources small{flex-basis:100%;margin-top:0}
+#composer:has(>.sdPage) .sdModal .deviceInfo .pair>span{max-width:46%}
+#composer:has(>.sdPage) .sdModal .deviceInfo .pair>b{min-width:0;flex-shrink:1}
+#composer:has(>.sdPage) .sdModal .deviceInfo .pair:first-child{padding-top:6px}
+#composer:has(>.sdPage) .sdModal .catalogNote{display:flex;align-items:center;gap:10px;min-height:66px;padding:10px 3px;border-bottom:1px solid var(--line);font-size:.96em}
+#composer:has(>.sdPage) .sdModal .catalogNote>svg{box-sizing:content-box;flex-shrink:0;padding:7px;background:#ffffff0e;border-radius:100%;color:var(--gold)}
+#composer:has(>.sdPage) .sdModal .catalogNote>span{min-width:0}
+#composer:has(>.sdPage) .sdModal .previewDevice{font-size:.875rem;color:var(--gold);font-weight:600;margin:0 0 6px}
+#composer:has(>.sdPage) .sdModal .appSearch{margin:12px 0 10px}
+#composer:has(>.sdPage) .sdModal .appSearch input{margin:0}
+#composer:has(>.sdPage) .sdModal .appEntry{display:flex;align-items:center;min-height:49px;border-bottom:1px solid var(--line);gap:14px;padding:6px 2px;font-size:.96em;font-weight:600}
+#composer:has(>.sdPage) .sdModal .appEntry .miniart{width:72px;flex-basis:72px}
+#composer:has(>.sdPage) .sdModal .appEntry .emptyArt{width:100%;display:grid;place-items:center;border-radius:6px;height:28px;background:linear-gradient(110deg,#ffffff0a,#ffdc9d12);color:var(--gold);font-size:.94rem;font-weight:700}
+#composer:has(>.sdPage) .sdModal .filterResults{font-size:.87rem;color:var(--gold);padding:5px 0}
+@media(max-width:1000px){
+ #composer:has(>.sdPage) .scanGrid .inventory .entryLine .resultRow{gap:8px;padding-inline:1px}
+ #composer:has(>.sdPage) .entryLine{gap:3px}
+ #composer:has(>.sdPage) .entryLine .ignoreEntry{padding-inline:5px;font-size:.84em}
+}
+@media(max-width:520px){
+ #composer:has(>.sdPage) .sdModal .sources .sourceSet{gap:5px 11px}
+ #composer:has(>.sdPage) .sdModal .deviceInfo .pair>span{min-width:24%;max-width:43%}
+ #composer:has(>.sdPage) .sdModal .deviceInfo .pair>b{max-width:65%}
+ #composer:has(>.sdPage) .sdModal .deviceInfo .pair,#composer:has(>.sdPage) .sdModal .sources{gap:10px}
+ #composer:has(>.sdPage) .sdModal .deviceInfo .pair.sources>span{min-width:0}
+ #composer:has(>.sdPage) .sdModal .deviceInfo .pair.sources .sourceSet{flex:1}
+ #composer:has(>.sdPage) .sdModal .deviceInfo .pair.sources .sourceName{font-size:.92em}
+ #composer:has(>.sdPage) .sdModal .deviceInfo .pair b{overflow-wrap:anywhere}
+ #composer:has(>.sdPage) .sdModal .deviceInfo .pair span{line-height:1.35}
+ #composer:has(>.sdPage) .sdModal .cs-row b{font-size:.97em}
+ #composer:has(>.sdPage) .sdModal .appEntry .miniart{width:66px;flex-basis:66px}
+}
+@media(max-width:370px){
+ #composer:has(>.sdPage) .scanGrid .inventory .entryLine .resultRow{gap:6px}
+ #composer:has(>.sdPage) .scanGrid .inventory .entryLine .resultRow .seq{width:23px;height:23px;font-size:.8em}
+ #composer:has(>.sdPage) .entryLine .ignoreEntry{padding-inline:3px}
+ #composer:has(>.sdPage) .sdModal .pair.sources{display:block}
+ #composer:has(>.sdPage) .sdModal .pair.sources .sourceSet{max-width:none;text-align:left;justify-content:flex-start;margin-top:7px}
+}
+
+/* Choose Equipment uses the same Compose shell as the other steps. */
+#composer:has(>.sdPage) .sdChoose .pickArea{margin:18px 0 0}
+#composer:has(>.sdPage) .sdChoose .stepbar+.pickArea{margin-top:10px}
+#composer:has(>.sdPage) .sdChoose .pickArea h3{margin:0 0 4px}
+#composer:has(>.sdPage) .sdChoose .pickline{--indent:46px;display:grid;grid-template-columns:var(--indent) minmax(0,1fr) 40px 44px;grid-template-rows:minmax(31px,auto) minmax(33px,auto);align-items:stretch}
+#composer:has(>.sdPage) .sdChoose .pickdev{padding:0;grid-row:1/3;grid-column:1/4;display:grid;grid-template-columns:var(--indent) minmax(0,1fr) 40px;gap:0;grid-template-rows:minmax(31px,auto) 33px;border-radius:8px}
+#composer:has(>.sdPage) .sdChoose .pickdev i{grid-column:1;grid-row:1/3;justify-self:center}
+#composer:has(>.sdPage) .sdChoose .pickdev b{grid-column:2;grid-row:1;align-self:end;min-width:0;padding:10px 4px 0 0}
+#composer:has(>.sdPage) .sdChoose .pickdev .check{grid-column:3;grid-row:1/3;justify-self:center}
+#composer:has(>.sdPage) .sdChoose .pickline>.ico{grid-row:1/3;grid-column:4}
+#composer:has(>.sdPage) .sdChoose :is(.typeLink,.manualType){grid-column:2;grid-row:2;align-self:start;justify-self:start;text-align:left;line-height:1.3;font-size:.82em;font-weight:400;color:var(--muted);padding:2px 3px 9px 0;gap:5px;min-height:30px;border-radius:4px;position:relative;min-width:0}
+#composer:has(>.sdPage) .sdChoose .typeLink svg{color:var(--gold)}
+#composer:has(>.sdPage) .sdChoose .typeLink.corrected,#composer:has(>.sdPage) .sdChoose .typeLink:hover{color:var(--gold)}
+#composer:has(>.sdPage) .sdChoose .typeLink:focus-visible{outline-offset:1px}
+#composer:has(>.sdPage) .sdChoose .typeLink:hover{background:none;text-decoration:underline;text-underline-offset:3px}
+#composer:has(>.sdPage) .sdChoose .pickSummary small{margin:0;color:var(--gold)}
+#composer:has(>.sdPage) .sdChoose .pickSummary{margin-bottom:5px}
+#composer:has(>.sdPage) .sdChoose .pickSummary button{min-height:36px;padding:5px}
+#composer:has(>.sdPage) .sdChoose footer{padding-top:4px}
+#composer:has(>.sdPage) .sdChoose .pickline{scroll-margin-block:14px}
+@media(max-width:800px){
+ #composer:has(>.sdPage) .sdChoose .pickline{--indent:35px;scroll-margin-bottom:120px}
+ #composer:has(>.sdPage) .sdChoose .pickSummary{margin:0 0 4px}
+ #composer:has(>.sdPage) .sdChoose .pickSummary button{min-height:36px;flex:0 0 auto}
+ #composer:has(>.sdPage) .sdChoose footer{padding-top:8px}
+ #composer:has(>.sdPage) .sdChoose .wrapline.addChoices{scroll-margin-bottom:118px}
+ #composer:has(>.sdPage) .sdChoose .addChoices button.link{font-size:.88em}
+ #composer:has(>.sdPage) .sdChoose .typeLink,#composer:has(>.sdPage) .sdChoose .manualType{font-size:.85em}
+}
+@media(max-width:365px){
+ #composer:has(>.sdPage) .sdChoose .pickline{--indent:29px}
+ #composer:has(>.sdPage) .sdChoose .addChoices button.link{font-size:.82em}
+}
+
+#composer:has(>.sdPage) .sdChoose .typeLink{margin-top:5px;min-height:25px;padding:0 3px 7px 0}

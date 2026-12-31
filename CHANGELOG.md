@@ -2,6 +2,16 @@
 
 [GitHub Releases](https://github.com/TwoByteLoop/ensemble/releases) · [Install or update](CONFIGURATION.md#install-or-update) · [Roll back](CONFIGURATION.md#storage-and-rollback)
 
+## 0.14.0b6
+
+**Beta build · Entertainment discovery and equipment selection**
+
+- Start [Discovery](CONFIGURATION.md#discover-equipment) in **Compose → Add Entertainment**. Turn on equipment and scan again to build up details across scans. Discovery sends no device commands.
+- Check source labels, remote availability and searchable app and channel lists where supported. Ignore an entry for this scene or restore it later.
+- Choose devices and separate audio outputs by room. Continue into the existing setup with **Connections**. Keep unresolved choices in the draft. Existing systems and everyday Entertainment controls retain the beta 5 workflow.
+- Review and download a local JSON summary with **Export Diagnostics** during beta testing. Sharing is optional.
+- Restore the background gallery, clarify location labels and improve switch controls and the TV setup summary. Retry failed local draft saves before closing. An open beta 5 dashboard may need one initial reload after updating.
+
 ## 0.14.0b5
 
 **Beta · Compose and shared entertainment**

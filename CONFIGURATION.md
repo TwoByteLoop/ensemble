@@ -1,12 +1,12 @@
-# Configure Ensemble 0.14.0b5
+# Configure Ensemble 0.14.0b6
 
 Administrators can [check the home](#rehearsal), [create a scene](#compose) or [restore a profile](#storage-and-rollback). Existing installations keep their profile and opening page during the upgrade.
 
 ## Install or update
 
 1. Confirm Home Assistant Core 2026.12.3 or later. Back up Home Assistant. For an existing installation, use **Apps → Backstage → Profile Management → Export ZIP** and keep a separate copy of `userdata/`. Store both backups outside the repository.
-2. For a first installation, [add the custom repository](README.md#install). Once published, select **v0.14.0b5** with pre-releases enabled in HACS or Marketplace. On an upgrade, keep the existing integration entry and profile files in place.
-3. Restart Home Assistant. Only new installations need to add the Ensemble integration. Refresh the frontend and verify **0.14.0b5** in **Backstage → About**.
+2. For a first installation, [add the custom repository](README.md#install). Once published, select **v0.14.0b6** with pre-releases enabled in HACS or Marketplace. Finish edits before upgrading. Keep the existing integration entry and profile files in place.
+3. Restart Home Assistant. Only new installations need to add the Ensemble integration. A dashboard left open on beta 5 may need one initial reload. Verify **0.14.0b6** in **Backstage → About**.
 4. On a new installation, open **Ensemble** in the administrator sidebar. Choose **Rehearsal** for recommendations, **Compose** to start a scene, **Encore** to import an existing profile or **Backstage** for diagnostics. On an existing dashboard, open **Apps → Backstage**.
 
 ## Rehearsal
@@ -26,7 +26,7 @@ A scene is one dashboard page for one or more rooms. Open **Compose** from Welco
 2. **Name the page.** Tap **Name Your Scene** or the pencil. Check the floor and rooms. Select a background and confirm temperature and humidity sources if you want readings.
 3. **Assign devices.** Open **Lights**, **Fans** or **Switches & Outlets** when available. Switches and outlets require the configured label on each entity, usually **Ensemble**. Use the two columns below, then choose **Done**.
 4. **Set lighting moods.** In **Lights → Mood Lighting**, try Calm, Movie or Focus, or add a mood. Tap a light to switch it, drag to dim or reset to leave it unchanged. **Set Mood** keeps your choices in the draft. Save up to five custom moods. **Max** covers every included light, even with an empty Lights button group.
-5. **Set up entertainment.** Open **Entertainment** to add a saved system or begin with a display, sound system or player. Follow the [setup steps](#shared-entertainment) or come back later.
+5. **Set up entertainment.** Choose **Add Entertainment** to [discover equipment](#discover-equipment) or reuse a saved system. Open **Entertainment** on an existing scene to edit its [shared equipment](#shared-entertainment).
 6. **Save Scene.** Review the first installation and confirm household access. Complete edits to existing scenes normally save in one step. Ensemble validates the profile and makes a private backup before replacing it. Save shared connections separately.
 
 | Selection | Effect on the saved scene |
@@ -38,6 +38,21 @@ For example, include seven lights and assign three to **Lights**. Swipe up to fi
 
 **Live testing is optional.** Live Controls in Preview and confirmed equipment tests can change devices. Discarding a draft or restoring a profile cannot undo those actions.
 
+### Discover equipment
+
+**Compose → Add Entertainment** checks the scene’s rooms using the equipment your account can access in Home Assistant. You can test Discovery without saving a scene or sending device commands.
+
+1. **Discover Your Equipment.** Turn on devices listed under **Reported Off**, then select **Scan Again**. You can do this one device at a time. Ensemble keeps earlier details when a device goes to sleep. One device can have several entries, including separate audio zones or a Cast interface.
+2. **Review the results.** Open an entry to check its Home Assistant integration, controls, remote and sources. Search apps and channels when the integration supplies names. Some integrations report only counts or the current app. **Ignore** hides an entry for this scene. Use **Ignored → Restore** to bring it back.
+3. **Choose Equipment.** Check the devices and individual outputs you want, even if they’re off. New choices start unchecked. The information button opens the same details. Correcting a device type leaves its checkbox unchanged. Use **Browse Other Areas** for unassigned equipment or devices elsewhere, or **Add Equipment** for a manual entry.
+4. **Connections.** Continue with compatible selections in the beta 5 editor. Checkboxes don’t assign inputs or decide where sound plays. Confirm wiring yourself, including any optical audio path. Unresolved choices stay under **Needs Setup**. Use **Finish Later** to resume the draft.
+
+To reuse existing connections, open **Saved equipment** in Discovery and choose **+ Add to Scene**. You can edit a system already in the scene directly. **Save Equipment** updates shared connections. **Save Scene** applies the scene’s choices.
+
+Scan results and drafts stay in this browser for the current Home Assistant account. **Clear Discovery Results** clears the scan after confirmation. It keeps selections, ignored entries, connections and favorites. If a local draft write fails, keep the tab open and use **Retry Draft Save** when offered.
+
+**Beta diagnostics.** After a scan, an administrator can choose **Export Diagnostics** on Discovery. Review the JSON, then choose **Download JSON** or **Cancel**. The summary uses numbered references for rooms and equipment. It includes versions, integration and device categories, capabilities, counts and scan outcomes. It omits household names, entity IDs and app and channel titles. The download stays on your device. Share it privately only if you choose. This option is disabled in stable builds.
+
 ### Shared entertainment
 
 Use **Entertainment** in Compose for the current scene. Use **Apps → Backstage → Entertainment Systems** to manage equipment across the home. Existing profiles keep their original controls. Check a proposed connection before replacing a working route.
@@ -48,7 +63,7 @@ Use **Entertainment** in Compose for the current scene. Use **Apps → Backstage
 4. **Favorites** lets you choose and reorder apps, music sources and tuner channels when available. Pin a station for direct access. Keep the full channel number, including any subchannel. Channel discovery and direct tuning each require support from the TV integration. A private station logo refers to a file already included in the profile.
 5. **Test Your Setup** is optional. Check the target before confirming a test. A test can interrupt playback. Change the assigned remote under **Customize Controls** when needed.
 
-You can start with any equipment. Review the affected scenes before saving shared changes. **Remove from Scene** removes a local assignment. **Disconnect Device** in Backstage changes the shared connection. On the dashboard, open **Entertainment** and choose a favorite. Ensemble uses the configured inputs, remote and volume route. Unavailable equipment, an unresolved route or another active input may require attention.
+Review the affected scenes before saving shared changes. **Remove from Scene** removes a local assignment. **Disconnect Device** in Backstage changes the shared connection. On the dashboard, open **Entertainment** and choose a favorite. Ensemble uses the configured inputs, remote and volume route. Unavailable equipment, an unresolved route or another active input may require attention.
 
 ### Streaming apps
 
@@ -311,6 +326,8 @@ New profiles use schema 3. Existing indexed profiles retain schema 2, their expl
 Open **Apps → What’s On** for active controls and current alerts. Safety and Security lists show active and unavailable devices directly. Select the unavailable count to inspect the affected devices and recheck their status. Times indicate when a reading changed or was first observed, where known.
 
 ## Storage and rollback
+
+**Returning to beta 5.** Finish any edits first. Beta 5 cannot resume the new Discovery steps. Keep a separate export of your current settings. To return to the original configuration, review and restore the pre-upgrade backup in **Profile Management** while beta 6 is installed. Reinstall the beta 5 component, restart Home Assistant and reload the dashboard. Verify the saved scenes, equipment and backgrounds.
 
 Before reverting to b3, restore a profile exported before you used b4-only settings. Older versions may reject new scene and audio fields. Keep both versions of your private export.
 

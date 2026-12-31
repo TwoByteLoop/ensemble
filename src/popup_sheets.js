@@ -899,6 +899,7 @@ class Sheets {
     this.failed = null;
     this.review = null;
     this.interruption = null;
+    dashboardRefresh.check();
     if (origin && origin.page === this.page)
       this.recallControl(this.$("#" + origin.owner), origin.control);
   }

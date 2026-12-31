@@ -98,7 +98,7 @@ function sceneEntertainmentSummary(c) {
   );
 }
 async function equipmentOpen(c, { backstage = false, state, review = false } = {}) {
-  const editor = new EquipmentFavorites(c, backstage);
+  const editor = new DiscoverySetup(c, backstage);
   await editor.open(state, review);
 }
 const equipmentSummary = sceneEntertainmentSummary;
@@ -145,11 +145,13 @@ class EquipmentSetup {
   }
   model(id) {
     const e = this.entry(id);
-    return [e.manufacturer, e.model].filter(Boolean).join(" ") || e.platform || "";
+    return avUnique([e.manufacturer, e.model, e.model_id]).join(" ") || e.platform || "";
   }
   place(id) {
     const area = this.entry(id).area;
-    return avJoin(this.c.s.areas[area] || "Unassigned", this.c.meta[area]?.floor);
+    const room = this.c.s.areas[area] || "Unassigned";
+    const floor = this.c.meta[area]?.floor;
+    return avJoin(room, searchText(room) === searchText(floor) ? "" : floor);
   }
   onScene(id) {
     return this.backstage || this.c.d.areas.includes(this.entry(id).area);
@@ -473,40 +475,49 @@ class EquipmentSetup {
     };
     this.bindDrag?.(area);
   }
-  details(id) {
+  reportedControls(e) {
+    const flags = e.features || 0;
+    return [
+      (flags & 384) === 384 ? "Power" : flags & 128 ? "Power on" : flags & 256 && "Power off",
+      flags & 2048 && "Input selection",
+      flags & (4 | 1024) && "Volume",
+      flags & 8 && "Mute",
+      flags & (1 | 16 | 32 | 4096 | 16384) && "Playback",
+      flags & 131072 && "Media browsing",
+    ].filter(Boolean);
+  }
+  detailTable(id) {
     if (!this.allowed(id)) return "";
     const e = this.entry(id),
       g = this.db[id] || {};
-    const controls = [
-      e.features & 128 && "Power",
-      this.ports(id).length && "Inputs",
-      e.live && "Live TV",
-      e.native && "Built-in TV Apps",
-      e.features & 4 && "Volume",
-      e.features & 8 && "Mute",
-    ].filter(Boolean);
+    const controls = this.reportedControls(e);
     const rows = [
       ["Home Assistant", e.name],
       ["Manufacturer", e.manufacturer],
       ["Model", e.model],
+      ["Model number", e.model_id !== e.model && e.model_id],
       ["Integration", e.platform],
       ["Location", this.place(id)],
-      ["Availability", e.reason || "Available"],
+      ["Availability", e.reason || (e.available === false ? "Unavailable" : "Available")],
       ["Controls", controls.join(" · ")],
       ["Entity", id],
       ["Remote", this.allowed(g.remote) && g.remote],
     ];
     return (
-      '<details class="eq-info"><summary aria-label="' +
-      avText("Device details for " + e.name) +
-      '">' +
-      renderIcon("info", 19) +
-      "</summary><dl>" +
+      "<dl>" +
       rows
         .filter(([, value]) => value)
         .map(([field, value]) => "<dt>" + field + "</dt><dd>" + avText(value) + "</dd>")
         .join("") +
-      "</dl></details>"
+      "</dl>"
+    );
+  }
+  details(id) {
+    if (!this.allowed(id)) return "";
+    return (
+      '<details class="eq-info"><summary aria-label="' +
+      avText("Device details for " + this.name(id)) + '">' +
+      renderIcon("info", 19) + "</summary>" + this.detailTable(id) + "</details>"
     );
   }
   identity(id) {

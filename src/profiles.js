@@ -218,6 +218,7 @@ class Profiles {
       this.say(error.message || "Unable to process this profile.");
     } finally {
       if (this.epoch === epoch) this.profileBusy = false;
+      dashboardRefresh.check();
     }
   }
 }

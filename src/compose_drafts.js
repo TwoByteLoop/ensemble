@@ -12,6 +12,9 @@ class SceneDraftBook {
     this.records = new Map();
     this.versions = new Map();
     this.blocked = new Set();
+    // Track every outstanding key, not just the outcome of the final
+    // transaction. A successful scene write cannot repair a lost AV edit.
+    this.pending = new Set();
     this.tail = Promise.resolve();
   }
 
@@ -19,18 +22,24 @@ class SceneDraftBook {
     return this.editor.current() && this.user === this.editor.card.h?.user?.id;
   }
 
-  async open() {
+  async connect() {
     if (!this.scope || !this.permitted()) return;
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open("ensemble-compose", 1);
+      request.onupgradeneeded = () => request.result.createObjectStore("drafts");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = request.onblocked = () => reject();
+    });
+    if (!this.permitted()) return db.close();
+    this.db = db;
+    db.onversionchange = () => { db.close(); if (this.db === db) this.db = null; };
+    return db;
+  }
+
+  async open() {
     try {
-      const db = await new Promise((resolve, reject) => {
-        const request = indexedDB.open("ensemble-compose", 1);
-        request.onupgradeneeded = () => request.result.createObjectStore("drafts");
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = request.onblocked = () => reject();
-      });
-      if (!this.permitted()) return db.close();
-      this.db = db;
-      db.onversionchange = () => { db.close(); this.db = null; };
+      const db = await this.connect();
+      if (!db) return;
       const tx = db.transaction("drafts");
       const range = IDBKeyRange.bound([this.scope], [this.scope, []], false, true);
       const scan = tx.objectStore("drafts").openCursor(range);
@@ -63,6 +72,7 @@ class SceneDraftBook {
     if (!this.permitted()) return Promise.resolve(false);
     if (value === undefined) this.records.delete(key);
     else this.records.set(key, value);
+    this.pending.add(key);
     this.tail = this.tail.then(async () => {
       if (this.blocked.has(key)) return false;
       if (this.records.get(key) !== value) return true;
@@ -85,6 +95,7 @@ class SceneDraftBook {
       });
       if (value === undefined) this.versions.delete(key);
       else this.versions.set(key, version);
+      if (this.records.get(key) === value) this.pending.delete(key);
       return true;
     }).catch(() => {
       if (this.permitted()) {
@@ -96,6 +107,30 @@ class SceneDraftBook {
       return false;
     });
     return this.tail;
+  }
+
+  async settled() {
+    // The shared equipment and scene drafts can be queued independently.
+    let last;
+    do {
+      last = this.tail;
+      await last;
+    } while (last !== this.tail);
+    return !this.pending.size;
+  }
+
+  async retry() {
+    if (await this.settled() || !this.permitted()) return;
+    this.db?.close();
+    this.db = null;
+    // Reconnect without reading over the user's newer in-memory values.
+    // The original per-key versions still guard concurrent edits.
+    try { await this.connect(); } catch { return; }
+    if (!this.db || !this.permitted()) return;
+    for (const key of this.pending) {
+      if (!this.blocked.has(key)) this.write(key, this.records.get(key));
+    }
+    await this.settled();
   }
 
   close() {
@@ -304,6 +339,7 @@ class ComposeSession extends AudioSystemsEditor {
         if (typeof equipmentDropObservations === "function") await equipmentDropObservations(this, id);
         if (!this.current()) return;
         this.entered = false;
+        if (this.book.records.has("scan:" + id)) await this.book.drop("scan:" + id);
         await this.book.drop(id);
         if (!this.current()) return;
         if (fromList || record.key) this.library();

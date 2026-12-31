@@ -71,6 +71,8 @@ def main() -> int:
     run("Shared equipment commands", HA, "test_b5_equipment.py")
     run("Authenticated equipment", HA, "test_b5_equipment_ha.py")
     run("Entertainment setup", BROWSER, "test_b5_equipment_ui.py")
+    run("Discovery data and permissions", HA, "test_discovery_cases.py")
+    run("Scene discovery and diagnostics", BROWSER, "test_scene_discovery_ui.py", HA=HA)
     run("System shortcuts and remote", BROWSER, "test_b5_playback.py")
     run("Portable gallery", HA, "test_b5_gallery.py")
     run("HA integration", HA, "test_ha_integration.py")

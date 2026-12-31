@@ -32,6 +32,10 @@ class Preferences {
   // Save where the user left once, then dismiss temporary menus and cancel incomplete actions.
   depart() {
     if (!this.d || this.leftAt) return;
+    if (dashboardRefresh.editing(this)) {
+      this.cancelInteraction();
+      return;
+    }
     this.leftAt = Date.now();
     this.cancelInteraction();
     this.starting = {};
@@ -71,6 +75,7 @@ class Preferences {
       if (document.hidden) return this.depart();
       if (location.pathname !== this.dashboardPath) return;
       this.measureViewport(true);
+      dashboardRefresh.check();
       if (this.d && this.leftAt) {
         this.resume(this.d, true);
         this.queue();
@@ -81,6 +86,7 @@ class Preferences {
     // Browser Back must restore the authorized page without repeating the action.
     this.routeChanged = () => {
       if (document.hidden || !this.d || location.pathname !== this.dashboardPath) return;
+      dashboardRefresh.check();
       if (this.leftAt) return this.visibility();
       const id = location.hash.replace(/^#(?:ensemble-)?/, "");
       if (id && this.d.order.includes(id) && id !== this.page) this.go(id);

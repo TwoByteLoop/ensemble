@@ -1,10 +1,10 @@
 # Ensemble
 
-**v0.14.0b5 · Pre-release for Home Assistant Core 2026.12.3 or later**
+**v0.14.0b6 · Beta build for Home Assistant Core 2026.12.3 or later**
 
 **Rehearsal** checks your Home Assistant setup and offers a downloadable report. **Compose** creates and edits dashboard scenes from your rooms. [Check your setup](CONFIGURATION.md#rehearsal) or [create a scene](CONFIGURATION.md#compose). Read the [rollback steps](CONFIGURATION.md#storage-and-rollback) before testing the beta.
 
-New in this beta, [shared entertainment](CONFIGURATION.md#shared-entertainment) lets scenes use the same physical connections and keep separate favorites. The [scene editor](CONFIGURATION.md#scene-management) includes resumable drafts, a background gallery and separate glass settings for scenes and menus.
+In beta 6, open **Compose → Add Entertainment** to [discover equipment](CONFIGURATION.md#discover-equipment) in the scene’s rooms. Turn on devices and scan again to collect more details. Preview available apps and channels, then choose equipment by room. Discovery sends no device commands. **Connections** continues into the beta 5 setup. Saved systems and the everyday Entertainment controls keep their existing layout.
 
 An in-room dashboard and local Home Assistant integration. Use one screen for lighting, fans, entertainment and household status. Each scene can cover multiple areas. A dotted touchpad, playback controls and an optional Live TV keypad share the same remote.
 
@@ -21,6 +21,8 @@ The self-contained demo uses fictional devices and simulated actions. App names 
 ## Updating an existing installation
 
 Back up your Home Assistant installation and export your profile before updating. This release retains schema 3, custom images and indexed profiles. A normal code upgrade uses the existing `userdata/` directory. Importing a profile replaces settings and images for the entire household.
+
+Finish any edits before updating. A dashboard left open on beta 5 may need one initial reload after Home Assistant restarts. Check **Backstage → About** for **0.14.0b6**.
 
 With enlarged text, the dock can use two rows and short scenes can scroll to keep every action reachable. After updating, check the dock above your phone’s navigation bar, including after rotation and resume. Confirm permissions with both administrator and household accounts. A new installation remembers the starter sidebar after importing a profile. Existing dedicated dashboards keep their routes. See [sidebar access](CONFIGURATION.md#sidebar-access) to override the default.
 

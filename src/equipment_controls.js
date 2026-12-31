@@ -39,7 +39,7 @@ class EquipmentControls extends EquipmentConnections {
     const issue = s && avProblem(s, this.db);
     if (issue) html += c.heading("Needs Setup") + "<p>" + avText(issue) + "</p>";
     const show = () => this.go("media", { id });
-    if (s && display && (this.entry(id).live || this.entry(id).native || s.live || s.native))
+    if (s && display)
       html += this.row(
         "Display",
         avJoin(s.native && "Built-in TV Apps", s.live && "Live TV") || "TV features",
